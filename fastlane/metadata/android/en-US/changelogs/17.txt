@@ -1,0 +1,8 @@
+- Support the GA-B2100, GBM-2100 and GM-B2100, with hand adjustment
+- Support the DW-B5600 and GCW-B5000
+- Use watches the app doesn't recognise with a custom model
+- Record the phone's location with a short press of the lower-right button
+- Find your phone by holding the lower-right button, with your own ringtone
+- Traditional Chinese (Hong Kong and Taiwan)
+- Try the app with a demo watch from the pairing screen
+- Bug fixes
