@@ -12,7 +12,7 @@ permissions:
 
 env:
   # Play track for -rc tags: alpha = closed testing, beta = open testing
-  PLAY_TESTING_TRACK: alpha
+  PLAY_TESTING_TRACK: beta
   # Must match the default language of the Play listing
   PLAY_LOCALE: en-AU
 
