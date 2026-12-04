@@ -13,6 +13,9 @@ Skuare is a minimal, open-source companion app for Casio G-Shock watches. It spe
 <li>Optional: hold the lower-right button to find your phone, it rings like an alarm even in silent mode, at full volume and with your own ringtone if you like</li>
 </ul>
 
+<b>Location permissions</b>
+Location is only asked for when you turn on location recording in App settings, and the recorded locations never leave the phone. The watch connection runs in the background, so recording also needs background location. Pairing and syncing don't use location: Bluetooth scanning is declared as never used for location.
+
 <b>Tested modules</b>
 3459, 3461, 3539, 3540, 3575 and 3578.
 
