@@ -1,5 +1,6 @@
 package xyz.d1n0.lib.connection
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.koin.core.context.startKoin
@@ -13,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class) // runCurrent
 class WatchConnectionManagerTest {
 	private class RecordingNotifier : WatchConnectionNotifier {
 		val events = mutableListOf<String>()
