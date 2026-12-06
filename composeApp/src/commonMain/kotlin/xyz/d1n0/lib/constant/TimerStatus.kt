@@ -4,7 +4,9 @@ enum class TimerStatus(val byte: Byte) {
 	NOT_STARTED(0), ACTIVE(1), SUSPENDED(2);
 
 	companion object {
-		fun fromByte(byte: Byte) = TimerStatus.entries.firstOrNull { it.byte == byte }
-			?: error("Unknown timer status value: ${byte.toHexString(HexFormat.UpperCase)}")
+		/** Read for a byte the watch isn't known to send, e.g. a corrupted reply. */
+		val FALLBACK = NOT_STARTED
+
+		fun fromByte(byte: Byte) = TimerStatus.entries.firstOrNull { it.byte == byte } ?: FALLBACK
 	}
 }

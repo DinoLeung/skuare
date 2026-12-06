@@ -89,4 +89,20 @@ class AlarmsSettingsTest {
 			AlarmsSettings().parseAlarmBPacket(alarmBPacket.copyOf(16))
 		}
 	}
+
+	// alarm_set_5_2100.pcapng: the official app sets a GA-B2100's alarm 5 to 13:00
+	private val casioakAlarmBPacket = "1600400000004000000040000040400D00".hexToByteArray()
+
+	@Test
+	fun timeOutOfRangeFallsBackToMidnight() {
+		// alarm 5's hour corrupted to 24, the other alarms in the packet still read
+		val settings = AlarmsSettings().parseAlarmBPacket(casioakAlarmBPacket.copyOf().also { it[15] = 0x18 })
+
+		assertEquals(Alarm(enable = true, time = Alarm.FALLBACK_TIME), settings.snoozeAlarm)
+		assertEquals(LocalTime(0, 0), Alarm.FALLBACK_TIME)
+		assertEquals(Alarm(enable = false, time = LocalTime(0, 0)), settings.alarms[1])
+
+		val minute = AlarmsSettings().parseAlarmBPacket(casioakAlarmBPacket.copyOf().also { it[16] = 0x3C })
+		assertEquals(Alarm.FALLBACK_TIME, minute.snoozeAlarm?.time)
+	}
 }

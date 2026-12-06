@@ -10,13 +10,19 @@ data class Alarm(
 	val time: LocalTime,
 ) {
 	companion object {
+		/**
+		 * Read for an hour or minute out of range, e.g. a corrupted reply. The time of an alarm
+		 * that was never set, a GA-B2100 sent 15 00 00 00 00 after going flat.
+		 */
+		val FALLBACK_TIME = LocalTime(hour = 0, minute = 0)
+
 		fun fromBytes(bytes: ByteArray): Alarm {
 			require(bytes.size == 4) {
 				"Alarm bytes must be exactly 4 bytes long, e.g. 40 00 17 3B"
 			}
 			return Alarm(
 				enable = bytes[0].toInt() and AlarmBitMask.ENABLE != 0,
-				time = LocalTime.fromByteArray(bytes.sliceArray(2..3)),
+				time = runCatching { LocalTime.fromByteArray(bytes.sliceArray(2..3)) }.getOrElse { FALLBACK_TIME },
 			)
 		}
 	}

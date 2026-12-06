@@ -6,8 +6,12 @@ enum class ConnectionTimeout(val byte: Byte) {
 	MINUTES_10(10);
 
 	companion object {
-		fun fromByte(byte: Byte) =
-			ConnectionTimeout.entries.firstOrNull { it.byte == byte }
-				?: error("Unknown connection timeout value: ${byte.toHexString(HexFormat.UpperCase)}")
+		/**
+		 * Read for a byte the watch isn't known to send, e.g. a corrupted reply. The factory
+		 * value, what a GA-B2100 reported after going flat, see research/casioak-research.md.
+		 */
+		val FALLBACK = MINUTES_3
+
+		fun fromByte(byte: Byte) = ConnectionTimeout.entries.firstOrNull { it.byte == byte } ?: FALLBACK
 	}
 }
