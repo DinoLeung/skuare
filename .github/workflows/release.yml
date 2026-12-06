@@ -25,17 +25,17 @@ jobs:
     environment: playstore
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full history and tags for scripts/github-release-notes.sh
           fetch-depth: 0
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: 21
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
       - name: Verify tag matches versionName
         run: |
           v=$(grep -oP 'versionName = "\K[^"]+' composeApp/build.gradle.kts)
