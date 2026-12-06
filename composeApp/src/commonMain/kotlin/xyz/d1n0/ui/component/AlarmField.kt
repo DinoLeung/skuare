@@ -44,7 +44,8 @@ fun AlarmField(
 					)
 				},
 				enabled = enabled,
-				modifier = Modifier.fillMaxWidth()
+				modifier = Modifier.fillMaxWidth(),
+				contentDescription = label,
 			)
 		},
 		check = alarm.enable,

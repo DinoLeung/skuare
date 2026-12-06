@@ -11,12 +11,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.d1n0.ui.text.LocalLocaleFormatter
 import xyz.d1n0.ui.text.formatShortDate
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.jetbrains.compose.resources.stringResource
+import xyz.d1n0.resources.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,12 +36,13 @@ fun SingleDatePickerField(
 	modifier: Modifier = Modifier,
 ) {
 	var expanded by remember { mutableStateOf(false) }
+	val date = LocalLocaleFormatter.current.formatShortDate(value)
 
 	Box(
 		modifier = modifier.height(IntrinsicSize.Min).width(IntrinsicSize.Min)
 	) {
 		OutlinedTextField(
-			value = LocalLocaleFormatter.current.formatShortDate(value),
+			value = date,
 			singleLine = true,
 			readOnly = true,
 			enabled = enabled,
@@ -43,14 +51,23 @@ fun SingleDatePickerField(
 			label = { Text(label) },
 			leadingIcon = leadingIcon,
 			colors = ExposedDropdownMenuDefaults.textFieldColors(),
-			modifier = Modifier.fillMaxWidth()
+			// the overlay below takes the taps, so screen readers read the field there as one control
+			modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}
 		)
 		Surface(
 			modifier = Modifier
 				.fillMaxSize()
 				.padding(top = 8.dp)
 				.clip(MaterialTheme.shapes.extraSmall)
-				.clickable(enabled = enabled) { expanded = true },
+				.clickable(
+					enabled = enabled,
+					onClickLabel = stringResource(Res.string.common_change_date),
+					role = Role.Button,
+				) { expanded = true }
+				.semantics {
+					contentDescription = label
+					stateDescription = date
+				},
 			color = Color.Transparent,
 		) {}
 
