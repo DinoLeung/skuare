@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.HandAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
 import kotlin.coroutines.cancellation.CancellationException
@@ -86,7 +87,7 @@ class HandAdjustSession(
 		val pending = job
 		return scope.launch {
 			pending?.cancelAndJoin()
-			runCatching { adjuster.finish() }
+			runSuspendCatching { adjuster.finish() }
 				.onFailure { log.e { "Failed to finish hand adjustment: ${it.message}" } }
 		}
 	}

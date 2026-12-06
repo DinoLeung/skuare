@@ -23,6 +23,7 @@ import xyz.d1n0.lib.constant.FontStyle
 import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.ConnectionSettings
 import xyz.d1n0.lib.model.handAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
@@ -279,7 +280,7 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	private suspend fun saveName(name: WatchName) {
 		watch.writeName(name)
 		// a failed read-back leaves the name the watch last reported, the other writes still go ahead
-		runCatching { watch.query(OpCode.WATCH_NAME) }
+		runSuspendCatching { watch.query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read back watch name: ${it.message}" } }
 		val address = watch.info.value.address ?: return
 		val displayName = watch.info.value.name?.value?.takeIf { it.isNotBlank() }
