@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -66,7 +68,8 @@ fun SliderField(
 				enabled = enabled,
 				keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
 				isError = error != null,
-				modifier = modifier.weight(1f),
+				// the label sits beside the field rather than in it, so name it for screen readers
+				modifier = modifier.weight(1f).semantics { contentDescription = label },
 			)
 		}
 		Slider(
@@ -76,7 +79,7 @@ fun SliderField(
 			steps = (range.last - range.first - 1).coerceAtLeast(0),
 			valueRange = range.first.toFloat()..range.last.toFloat(),
 			onValueChange = { onValueChange(it.roundToInt()) },
-			modifier = modifier,
+			modifier = modifier.semantics { contentDescription = label },
 		)
 		val errorMessage = error?.userMessage
 		if (errorMessage != null) {
