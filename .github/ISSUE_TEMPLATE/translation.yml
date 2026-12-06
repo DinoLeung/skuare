@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         See [TRANSLATING.md](https://github.com/DinoLeung/skuare/blob/main/TRANSLATING.md) for the
-        files to change. Open this issue first, then a pull request that says `Closes #<issue>`.
+        files to change. For a new language or a larger change, open this issue first, then a pull
+        request that says `Closes #<issue>`. A typo or a one-line fix can go straight to a pull request.
   - type: input
     id: language
     attributes:

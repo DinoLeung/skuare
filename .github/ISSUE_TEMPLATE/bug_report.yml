@@ -39,6 +39,11 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs or screenshots
+      label: Logs
       description: Optional. Logcat or Xcode console output helps with connection problems.
       render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Drag images or a screen recording here.
