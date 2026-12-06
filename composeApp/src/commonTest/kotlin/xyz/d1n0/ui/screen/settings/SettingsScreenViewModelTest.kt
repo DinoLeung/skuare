@@ -1,0 +1,157 @@
+package xyz.d1n0.ui.screen.settings
+
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
+import xyz.d1n0.Log
+import xyz.d1n0.data.database.FakePairedWatchDao
+import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.lib.model.TextTooLongException
+import xyz.d1n0.lib.model.ValueOutOfRangeException
+import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.lib.model.requestConnectionSettings
+import xyz.d1n0.lib.model.requestName
+import xyz.d1n0.lib.model.requestWatchSettings
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Runs on the demo watch, which reads back what was last written. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsScreenViewModelTest {
+	private lateinit var watch: Watch
+	private lateinit var viewModel: SettingsScreenViewModel
+
+	@BeforeTest
+	fun setUp() {
+		Dispatchers.setMain(UnconfinedTestDispatcher())
+		startKoin {
+			modules(
+				module {
+					single { Log }
+					single { watch }
+					single { PairedWatchRepository(FakePairedWatchDao()) }
+				}
+			)
+		}
+		watch = Watch.demo()
+	}
+
+	@AfterTest
+	fun tearDown() {
+		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
+		watch.close()
+		stopKoin()
+		Dispatchers.resetMain()
+	}
+
+	/** The view model with the name and settings read from the watch, like the screen on open. */
+	private suspend fun loadedViewModel(): SettingsScreenViewModel {
+		watch.connect()
+		viewModel = SettingsScreenViewModel()
+		watch.requestName()
+		watch.requestWatchSettings()
+		watch.requestConnectionSettings()
+		return viewModel
+	}
+
+	@Test
+	fun showsWhatWasReadFromTheWatch() = runTest {
+		val viewModel = loadedViewModel()
+		val state = viewModel.uiState.value
+
+		assertTrue(state.isInitialized)
+		assertEquals("CASIO GW-B5600#", state.savedName.value)
+		assertEquals(watch.info.value.watchSettings, state.savedWatchSettings)
+		assertEquals(watch.info.value.connectionSettings, state.savedConnectionSettings)
+		// the demo watch has every feature
+		assertTrue(state.hasFontStyle)
+		assertTrue(state.hasWeekdayLanguage)
+		assertTrue(state.canAdjustHands)
+		assertFalse(viewModel.saveState.value.hasUpdates)
+	}
+
+	@Test
+	fun aNameTooLongCantBeSaved() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+
+		assertIs<TextTooLongException>(viewModel.uiState.value.pendingNameError)
+		assertEquals("CASIO GW-B5600#", viewModel.uiState.value.pendingName.value)
+		assertTrue(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun anAutoSyncDelayOutOfRangeCantBeSaved() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 60))
+
+		assertIs<ValueOutOfRangeException>(viewModel.uiState.value.pendingConnectionSettingsError)
+		assertTrue(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun aSavedNameIsReadBack() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		viewModel.save()
+
+		assertEquals("MY WATCH", watch.info.value.name?.value)
+		assertEquals("MY WATCH", viewModel.uiState.value.savedName.value)
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun savedWatchSettingsAreReadBack() = runTest {
+		val viewModel = loadedViewModel()
+		val is24Hour = viewModel.uiState.value.savedWatchSettings.preferences.is24HourTime
+
+		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
+		viewModel.save()
+
+		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun savedConnectionSettingsAreReadBack() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 15))
+		viewModel.save()
+
+		assertEquals(15, watch.info.value.connectionSettings?.autoSyncDelay?.minutes)
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun handAdjustShowsUntilFinished() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.HandGroupSelected(HandGroup.CLOCK))
+		assertEquals(HandGroup.CLOCK, viewModel.uiState.value.handAdjust?.group)
+
+		viewModel.onEvent(SettingsUiEvent.HandAdjustFinish)
+		assertNull(viewModel.uiState.value.handAdjust)
+	}
+}
