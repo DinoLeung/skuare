@@ -72,8 +72,9 @@ rules and the translation rules. The ones most often missed:
 
 - Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`,
   `fix:`, `refactor:`, `docs:`, `test:`, `build:`, `chore:`.
-- `feat` and `fix` subjects go into the store changelog and `refactor` subjects into the GitHub
-  release notes, so write them as a user would read them, e.g. `feat: add German` or
+- The store changelog lists each `feat` subject and adds one "Bug fixes" line for all `fix`
+  commits. The GitHub release notes list `feat`, `fix` and `refactor` subjects. So write them as a
+  user would read them, e.g. `feat: add German` or
   `fix: keep the alarm time when the watch disconnects`.
 - One topic per pull request, small enough to review in one sitting.
 - Fill in the pull request template: what changed, how you tested it, and on which watch.
