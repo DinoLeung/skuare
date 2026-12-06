@@ -8,6 +8,7 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| French | `fr` | `values-fr` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
 
