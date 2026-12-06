@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">시계 연결</string>
+    <string name="notification_connected">%1$s에 연결됨</string>
+    <string name="notification_connected_unnamed">시계에 연결됨</string>
+    <string name="notification_syncing">시간 동기화 중</string>
+    <string name="notification_saving_location">위치 저장 중</string>
+    <string name="notification_channel_find_phone">휴대폰 찾기</string>
+    <string name="notification_find_phone_title">시계가 이 휴대폰을 찾고 있습니다</string>
+    <string name="notification_find_phone_stop">중지</string>
+</resources>
