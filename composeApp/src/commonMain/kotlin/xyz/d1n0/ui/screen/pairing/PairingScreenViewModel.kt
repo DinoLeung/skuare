@@ -157,34 +157,40 @@ class PairingScreenViewModel(
 		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
 	}
 
-	private suspend fun requestScanPermission() = runCatching {
-		if (state.value.scanPermissionState != PermissionState.DeniedAlways)
+	private suspend fun requestScanPermission() {
+		// The system shows no dialog for a permanently denied permission, so keep DeniedAlways
+		if (state.value.scanPermissionState == PermissionState.DeniedAlways) return
+		runCatching {
 			permissionsController.providePermission(Permission.BLUETOOTH_SCAN)
-	}.onSuccess {
-		_state.value = _state.value.copy(scanPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
+		}.onSuccess {
+			_state.value = _state.value.copy(scanPermissionState = PermissionState.Granted)
+		}.onFailure {
+			val newPermissionState = when (it) {
+				is DeniedAlwaysException -> PermissionState.DeniedAlways
+				is DeniedException -> PermissionState.Denied
+				is RequestCanceledException -> PermissionState.NotDetermined
+				else -> PermissionState.NotDetermined
+			}
+			_state.value = _state.value.copy(scanPermissionState = newPermissionState)
 		}
-		_state.value = _state.value.copy(scanPermissionState = newPermissionState)
 	}
 
-	private suspend fun requestConnectionPermission() = runCatching {
-		if (state.value.connectPermissionState != PermissionState.DeniedAlways)
+	private suspend fun requestConnectionPermission() {
+		// The system shows no dialog for a permanently denied permission, so keep DeniedAlways
+		if (state.value.connectPermissionState == PermissionState.DeniedAlways) return
+		runCatching {
 			permissionsController.providePermission(Permission.BLUETOOTH_CONNECT)
-	}.onSuccess {
-		_state.value = _state.value.copy(connectPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
+		}.onSuccess {
+			_state.value = _state.value.copy(connectPermissionState = PermissionState.Granted)
+		}.onFailure {
+			val newPermissionState = when (it) {
+				is DeniedAlwaysException -> PermissionState.DeniedAlways
+				is DeniedException -> PermissionState.Denied
+				is RequestCanceledException -> PermissionState.NotDetermined
+				else -> PermissionState.NotDetermined
+			}
+			_state.value = _state.value.copy(connectPermissionState = newPermissionState)
 		}
-		_state.value = _state.value.copy(connectPermissionState = newPermissionState)
 	}
 
 	/**
