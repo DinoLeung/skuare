@@ -6,6 +6,47 @@ An alternative companion app that connects G-Shock watches via BLE.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J1WRFA)
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Time zones" width="160"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Alarms" width="160"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Timer" width="160"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Reminders" width="160"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Watch settings" width="160"/>
+</p>
+
+## At a glance
+
+- Skuare has no account and no network permission. All data stays on the phone.
+- Skuare sets the time, home and world time zones, alarms, timer, reminders and watch settings.
+  For the full list, see [Supported watch features](#supported-watch-features).
+- On Android, Skuare adjusts the watch time in the background when the watch connects.
+- Skuare works with square and round watches. See [Compatibility](#compatibility).
+
+## Install
+
+Skuare needs Android 13 or later.
+
+Download `composeApp-release.apk` from the
+[latest GitHub release](https://github.com/DinoLeung/skuare/releases/latest).
+
+There is no iOS release at this time.
+
+### Pair your watch
+
+1. Open Skuare. Give the Bluetooth permission.
+2. On the watch, push and hold the MODE button (lower-left) until the watch starts to connect.
+3. In Skuare, tap **+**. Select the watch.
+
+If you do not have a watch, open the title bar menu and select **Connect to a demo watch**.
+
+### Test a release candidate
+
+Release candidates (`-rc` tags) are available as
+[GitHub pre-releases](https://github.com/DinoLeung/skuare/releases) and on the Google Play open
+testing track. If you find a problem, or if
+your watch is not in the [Compatibility](#compatibility) table, please
+[open an issue](https://github.com/DinoLeung/skuare/issues).
+
 ## Background
 
 In October 2024, a significant [data breach](https://world.casio.com/news/2025/0107-incident)
