@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.resources.stringResource
@@ -79,9 +80,9 @@ fun NavBarScaffold(
 		NavBarRoute.Settings to settingsViewModel,
 	).filterKeys { route -> navBarItems.any { it.route == route } }
 	val saveStates = saveableScreens.mapValues { (_, screen) ->
-		screen.saveState.collectAsState().value
+		screen.saveState.collectAsStateWithLifecycle().value
 	}
-	val isSaving by viewModel.isSaving.collectAsState()
+	val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
 	val isLoading = isSaving || saveStates.values.any { it.isLoading }
 
 	val startDestination = navBarItems.find { it.route.route == startRoute }?.route
@@ -97,7 +98,7 @@ fun NavBarScaffold(
 	}
 
 	val watchConnectionState =
-		viewModel.watchState.collectAsState(initial = PeripheralState.Disconnected())
+		viewModel.watchState.collectAsStateWithLifecycle(initialValue = PeripheralState.Disconnected())
 
 	LaunchedEffect(viewModel.disconnectEvents) {
 		// disconnectEvents drops a disconnect nobody collected, e.g. while App settings covered
@@ -113,8 +114,8 @@ fun NavBarScaffold(
 		}
 	}
 
-	val customModel by viewModel.customModel.collectAsState()
-	val showCustomModelIntro by viewModel.showCustomModelIntro.collectAsState()
+	val customModel by viewModel.customModel.collectAsStateWithLifecycle()
+	val showCustomModelIntro by viewModel.showCustomModelIntro.collectAsStateWithLifecycle()
 	var showCustomModelDialog by remember { mutableStateOf(false) }
 	// only when opened from the watch error dialog, see NavBarViewModel.saveCustomModel
 	var customModelDisconnectsOnSave by remember { mutableStateOf(false) }
@@ -134,7 +135,7 @@ fun NavBarScaffold(
 		)
 	}
 
-	val watchError by viewModel.watchError.collectAsState()
+	val watchError by viewModel.watchError.collectAsStateWithLifecycle()
 	watchError?.let { error ->
 		WatchErrorDialog(
 			error = error,
