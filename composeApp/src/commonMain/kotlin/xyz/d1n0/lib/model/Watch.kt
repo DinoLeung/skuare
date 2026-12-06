@@ -75,6 +75,9 @@ class Watch private constructor(
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
+		/** [id] of the demo watch, it has no peripheral. */
+		const val DEMO_ID = "demo"
+
 		fun demo(): Watch = Watch(blePeripheral = null, advertisedName = null, customModel = DemoWatch.model, demo = DemoWatch())
 
 		private val requestCharacteristic = characteristicOf(
@@ -120,6 +123,15 @@ class Watch private constructor(
 
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
+
+	/**
+	 * How the platform identifies the watch, known before connecting: the BLE address on Android,
+	 * a UUID iOS assigns per phone. Not the same as [WatchInfo.address], which iOS only learns from
+	 * the watch after connecting. [DEMO_ID] for the demo watch.
+	 */
+	@OptIn(ExperimentalKableApi::class)
+	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
+	val id: String = blePeripheral?.identifier?.toString() ?: DEMO_ID
 
 	/** Only used once [demo] has been ruled out. */
 	private val peripheral: Peripheral

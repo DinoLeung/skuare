@@ -15,16 +15,18 @@ import kotlin.time.Instant
 class PairedWatchRepositoryTest {
 	private companion object {
 		const val ADDRESS = "ED:A1:AF:D5:A2:40"
+		const val IOS_PERIPHERAL_ID = "6f1c2a4e-3b7d-4f0a-9c5e-2d8b1a7e4c90"
 	}
 
 	private val repository = PairedWatchRepository(FakePairedWatchDao())
 
-	private fun pairedWatch(customModel: CustomWatchModel?) = PairedWatch(
+	private fun pairedWatch(customModel: CustomWatchModel?, peripheralId: String? = null) = PairedWatch(
 		address = ADDRESS,
 		advertisedName = "CASIO GBD-H2000",
 		displayName = "My watch",
 		pairedAt = Instant.parse("2026-01-01T00:00:00Z"),
 		customModel = customModel,
+		peripheralId = peripheralId,
 	)
 
 	@Test
@@ -65,5 +67,23 @@ class PairedWatchRepositoryTest {
 		repository.markCustomModelIntroShown(ADDRESS)
 
 		assertTrue(repository.observe(ADDRESS).first()!!.customModelIntroShown)
+	}
+
+	@Test
+	fun findsWatchByPeripheralId() = runTest {
+		repository.upsert(pairedWatch(customModel = null, peripheralId = IOS_PERIPHERAL_ID))
+
+		assertEquals(ADDRESS, repository.findByPeripheralId(IOS_PERIPHERAL_ID)?.address)
+		assertNull(repository.findByPeripheralId("0a1b2c3d-0000-4000-8000-000000000000"))
+	}
+
+	@Test
+	fun findsWatchStoredWithoutPeripheralIdByAddress() = runTest {
+		// stored before the peripheral id was recorded, on Android the address is the peripheral id
+		repository.upsert(pairedWatch(customModel = null))
+
+		assertEquals(ADDRESS, repository.findByPeripheralId(ADDRESS)?.address)
+		assertEquals(ADDRESS, repository.findByPeripheralId(ADDRESS.lowercase())?.address)
+		assertNull(repository.findByPeripheralId(IOS_PERIPHERAL_ID))
 	}
 }

@@ -1,5 +1,6 @@
 package xyz.d1n0.sync
 
+import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -181,6 +182,7 @@ class WatchSessionHandler(
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
+	 *    Stores the peripheral id of a paired watch stored without one.
 	 * 4. Acts on the connect reason:
 	 *    - auto sync: adjusts the time and stores the result in [PairedWatch].
 	 *    - manual sync (lower-right short press): the same, and if the user turned on location
@@ -198,28 +200,32 @@ class WatchSessionHandler(
 	 * 6. Waits for the location read, if one started, so the watch isn't kept connected for it: up to
 	 *    10 s from the disconnect, then a recent last known location, see [finishLocationRead].
 	 *
-	 * @param peripheral The watch that wants to connect.
-	 * @param address BLE address of the watch, used to look up its stored row, for its name in case
-	 *        the platform doesn't know the peripheral's name, and its custom model.
+	 * @param peripheral The watch that wants to connect. Its identifier is used to look up its
+	 *        stored row before connecting, for its name in case the platform doesn't know the
+	 *        peripheral's name, and its custom model, see [PairedWatchRepository.findByPeripheralId].
 	 * @param timeout How long the session with the watch may take, the location read after it has
 	 *        its own limit.
 	 */
+	@OptIn(ExperimentalKableApi::class)
+	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
 	suspend fun runBackground(
 		peripheral: Peripheral,
-		address: String,
 		timeout: Duration = 60.seconds,
-	): BackgroundSessionResult = runBackground(address, timeout) { stored ->
+	): BackgroundSessionResult = runBackground(peripheral.identifier.toString(), timeout) { stored ->
 		connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
 	}
 
+	/**
+	 * @param peripheralId See [Watch.id], the watch's stored row is looked up by it.
+	 */
 	internal suspend fun runBackground(
-		address: String,
+		peripheralId: String,
 		timeout: Duration = 60.seconds,
 		connectIfIdle: suspend (stored: PairedWatch?) -> ConnectedWatch?,
 	): BackgroundSessionResult = coroutineScope {
 		// started in this scope rather than inside the timeout, so it outlives the watch session
 		var locationRead: LocationRead? = null
-		val result = runWatchSession(address, timeout, connectIfIdle) { request ->
+		val result = runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
 			locationRead = LocationRead(request, async { readCurrentLocation() })
 		}
 		val read = locationRead ?: return@coroutineScope result
@@ -238,7 +244,7 @@ class WatchSessionHandler(
 	 * @param startLocationRead Starts reading the phone's location without waiting for it.
 	 */
 	private suspend fun runWatchSession(
-		address: String,
+		peripheralId: String,
 		timeout: Duration,
 		connectIfIdle: suspend (stored: PairedWatch?) -> ConnectedWatch?,
 		startLocationRead: (LocationRequest) -> Unit,
@@ -247,7 +253,7 @@ class WatchSessionHandler(
 		var keepConnected = false
 		try {
 			val result = withTimeoutOrNull(timeout) {
-				val connected = connectIfIdle(pairedWatchRepository.find(address))
+				val connected = connectIfIdle(pairedWatchRepository.findByPeripheralId(peripheralId))
 					?: return@withTimeoutOrNull BackgroundSessionResult.Busy
 				watch = connected
 				backgroundSession(connected, startLocationRead)
@@ -316,6 +322,7 @@ class WatchSessionHandler(
 		if (appInfo != installationRepository.appInfo())
 			return BackgroundSessionResult.Skipped("$address is paired with another app")
 		val stored = pairedWatchRepository.find(address)
+			?.let { storePeripheralIdIfMissing(watch, it) }
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
@@ -461,7 +468,7 @@ class WatchSessionHandler(
 	/**
 	 * Pairs the watch with this install:
 	 * 1. Writes our app info if the watch holds another one, then checks the watch stored it.
-	 * 2. Stores the watch with its display name, keeping the settings of an existing entry, its
+	 * 2. Stores the watch with its display name and [ConnectedWatch.id], keeping the settings of an existing entry, its
 	 *    custom model and intro flag included. An unrecognised watch without a custom model gets
 	 *    the default [CustomWatchModel]. A known watch has none, one stored while it wasn't
 	 *    recognised, e.g. before skuare supported it, is cleared with its intro flag.
@@ -491,6 +498,7 @@ class WatchSessionHandler(
 		val pairedWatch = existing?.copy(
 			advertisedName = advertisedName,
 			displayName = displayName,
+			peripheralId = watch.id,
 			customModel = customModel,
 			// the intro is about the custom model, a known watch never shows it
 			customModelIntroShown = customModel != null && existing.customModelIntroShown,
@@ -500,8 +508,22 @@ class WatchSessionHandler(
 			displayName = displayName,
 			pairedAt = Clock.System.now(),
 			customModel = customModel,
+			peripheralId = watch.id,
 		)
 		return presenceMonitor.register(pairedWatch).also { pairedWatchRepository.upsert(it) }
+	}
+
+	/**
+	 * Stores the peripheral id of a watch stored before it was recorded, so it is found by it
+	 * before connecting, see [PairedWatch.peripheralId]. [pair] stores it when connecting from the
+	 * app.
+	 *
+	 * @return [stored] with its peripheral id.
+	 */
+	private suspend fun storePeripheralIdIfMissing(watch: ConnectedWatch, stored: PairedWatch): PairedWatch {
+		if (stored.peripheralId != null) return stored
+		log.i { "Storing the peripheral id of ${stored.address}" }
+		return stored.copy(peripheralId = watch.id).also { pairedWatchRepository.upsert(it) }
 	}
 
 	/**

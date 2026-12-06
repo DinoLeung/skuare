@@ -20,6 +20,8 @@ import xyz.d1n0.lib.model.writeAppInfo
  * background-sync decisions testable in common code.
  */
 interface ConnectedWatch {
+	/** See [Watch.id]. */
+	val id: String
 	val advertisedName: String?
 	val info: StateFlow<WatchInfo>
 	val model: WatchFeatures
@@ -36,6 +38,7 @@ interface ConnectedWatch {
 }
 
 internal class KableConnectedWatch(private val watch: Watch) : ConnectedWatch {
+	override val id: String get() = watch.id
 	override val advertisedName: String? get() = watch.advertisedName
 	override val info: StateFlow<WatchInfo> get() = watch.info
 	override val model: WatchFeatures get() = watch.model

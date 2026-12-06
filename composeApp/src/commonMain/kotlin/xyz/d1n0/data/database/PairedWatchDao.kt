@@ -14,6 +14,18 @@ interface PairedWatchDao {
 	@Query("SELECT * FROM paired_watch WHERE address = :address")
 	suspend fun find(address: String): PairedWatch?
 
+	/**
+	 * Finds a watch before connecting, by [PairedWatch.peripheralId] or by [PairedWatch.address].
+	 * A row stored before the peripheral id was recorded has none, on Android its address is the
+	 * peripheral id. A UUID never equals an address, so this is safe on iOS. Case is ignored, the
+	 * platform may spell an address in lower case.
+	 */
+	@Query(
+		"SELECT * FROM paired_watch WHERE peripheralId = :peripheralId COLLATE NOCASE " +
+			"OR address = :peripheralId COLLATE NOCASE"
+	)
+	suspend fun findByPeripheralId(peripheralId: String): PairedWatch?
+
 	@Query("SELECT * FROM paired_watch WHERE address = :address")
 	fun observe(address: String): Flow<PairedWatch?>
 

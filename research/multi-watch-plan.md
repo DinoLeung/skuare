@@ -4,9 +4,9 @@ Several watches connected at once. The pairing screen shows which paired watches
 and the watch screens open for the one the user picks, instead of opening as soon as a watch
 connects. Needed before the GBD-H2000, which is expected to keep its connection open.
 
-Nothing here is implemented. Branch 2 was written once (2026-11-16, compiled and passed the unit
-tests, never run on a device) and discarded, so the peripheral id column could go in first. Its
-design is what branch 2 below describes.
+Branch 1 is implemented, nothing else is. Branch 2 was written once (2026-11-16, compiled and
+passed the unit tests, never run on a device) and discarded, so the peripheral id column could go
+in first. Its design is what branch 2 below describes.
 
 ## What blocks it today
 
@@ -68,19 +68,19 @@ list, more than one held watch).
 
 Branch 1, `feat/peripheral-id-column`:
 
-- [ ] `PairedWatch.peripheralId: String?`, database v5 as a Room auto-migration like v2–v4
+- [x] `PairedWatch.peripheralId: String?`, database v10 as a Room auto-migration like v2–v4
       (never destructive, it would wipe the install token). Existing rows start with null and
       are filled on the next connect
-- [ ] `PairedWatchDao` / `PairedWatchRepository.findByPeripheralId` matches `peripheralId` or
+- [x] `PairedWatchDao` / `PairedWatchRepository.findByPeripheralId` matches `peripheralId` or
       `address` in one query, so a row from before the migration is still found before
       connecting on Android, where the two are the same. Without it the first background sync
       after the update loses the stored advertised name and custom model. A UUID never equals
       an address, so it is safe on iOS
-- [ ] `Watch.id` and `ConnectedWatch.id` from the peripheral identifier, `pair` stores it,
+- [x] `Watch.id` and `ConnectedWatch.id` from the peripheral identifier, `pair` stores it,
       a background session fills it in when missing
-- [ ] `resolveInitialNotificationName` and `runBackground` look the stored watch up by
+- [x] `resolveInitialNotificationName` and `runBackground` look the stored watch up by
       peripheral id, `runBackground` drops its `address` parameter
-- [ ] Tests: migration, repository (a row with and without `peripheralId`), session handler
+- [x] Tests: migration, repository (a row with and without `peripheralId`), session handler
 
 Branch 2, `refactor/connection-registry` (no behaviour change):
 

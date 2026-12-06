@@ -18,6 +18,12 @@ internal class FakePairedWatchDao : PairedWatchDao {
 	override suspend fun find(address: String): PairedWatch? =
 		watches.value.firstOrNull { it.address == address }
 
+	override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? =
+		watches.value.firstOrNull {
+			// like the query's COLLATE NOCASE
+			it.peripheralId.equals(peripheralId, ignoreCase = true) || it.address.equals(peripheralId, ignoreCase = true)
+		}
+
 	override fun observe(address: String): Flow<PairedWatch?> =
 		watches.map { current -> current.firstOrNull { it.address == address } }
 

@@ -13,6 +13,9 @@ class PairedWatchRepository(private val dao: PairedWatchDao) {
 
 	suspend fun find(address: String): PairedWatch? = dao.find(address)
 
+	/** See [PairedWatchDao.findByPeripheralId]. */
+	suspend fun findByPeripheralId(peripheralId: String): PairedWatch? = dao.findByPeripheralId(peripheralId)
+
 	fun observe(address: String): Flow<PairedWatch?> = dao.observe(address)
 
 	suspend fun upsert(watch: PairedWatch) = dao.upsert(watch)

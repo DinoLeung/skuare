@@ -104,7 +104,6 @@ class WatchConnectionManager(
 		)
 
 	@OptIn(ExperimentalKableApi::class)
-	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
 	private suspend fun connectPeripheral(
 		peripheral: Peripheral,
 		advertisedName: String? = peripheral.name,
@@ -112,7 +111,7 @@ class WatchConnectionManager(
 	): Watch {
 		val watch = Watch(peripheral, advertisedName, customModel)
 		val notificationName = resolveInitialNotificationName(
-			identifier = peripheral.identifier.toString(),
+			identifier = watch.id,
 			peripheralName = peripheral.name,
 		)
 		connectionNotifier.connectionStarted(notificationName)
@@ -127,7 +126,7 @@ class WatchConnectionManager(
 
 	internal suspend fun resolveInitialNotificationName(identifier: String, peripheralName: String?): String? =
 		pairedWatchRepository
-			?.find(identifier.uppercase())
+			?.findByPeripheralId(identifier)
 			?.displayName
 			?.takeIf { it.isNotBlank() }
 			?: peripheralName

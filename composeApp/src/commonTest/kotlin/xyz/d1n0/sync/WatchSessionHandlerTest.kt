@@ -71,6 +71,9 @@ class WatchSessionHandlerTest {
 		val OTHER_APP_INFO = AppInfo(byteArrayOf(10, 9, 8, 7, 6, 5, 4, 3, 2, 1))
 		val PAIRED_AT = Instant.parse("2026-01-01T00:00:00Z")
 		const val UNKNOWN_NAME = "CASIO GBD-H2000"
+
+		/** A peripheral id as iOS assigns it, never the watch's address. */
+		const val IOS_PERIPHERAL_ID = "6f1c2a4e-3b7d-4f0a-9c5e-2d8b1a7e4c90"
 		val ADJUSTED_MODEL = CustomWatchModel(clockCount = 4, reminderCount = 5, hasWeekdayLanguage = true)
 	}
 
@@ -125,6 +128,7 @@ class WatchSessionHandlerTest {
 		private val reportedName: String? = "Test watch",
 		var adjustResult: Result<Unit> = Result.success(Unit),
 		customModel: CustomWatchModel? = null,
+		override val id: String = ADDRESS,
 	) : ConnectedWatch {
 		private val mutableInfo = MutableStateFlow(
 			WatchInfo(address = address, connectReason = connectReason),
@@ -243,6 +247,7 @@ class WatchSessionHandlerTest {
 			displayName: String = advertisedName,
 			customModel: CustomWatchModel? = null,
 			customModelIntroShown: Boolean = false,
+			peripheralId: String? = null,
 		): PairedWatch = PairedWatch(
 			address = address,
 			advertisedName = advertisedName,
@@ -250,6 +255,7 @@ class WatchSessionHandlerTest {
 			pairedAt = PAIRED_AT,
 			customModel = customModel,
 			customModelIntroShown = customModelIntroShown,
+			peripheralId = peripheralId,
 		).also { repository.upsert(it) }
 	}
 
@@ -490,6 +496,82 @@ class WatchSessionHandlerTest {
 		)
 
 		assertEquals("Stored watch", name)
+	}
+
+	@Test
+	fun initialNotificationFindsStoredDisplayNameByIosPeripheralId() = runTest {
+		val fixture = Fixture()
+		fixture.pair(displayName = "Stored watch", peripheralId = IOS_PERIPHERAL_ID)
+		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
+
+		val name = manager.resolveInitialNotificationName(
+			identifier = IOS_PERIPHERAL_ID,
+			peripheralName = "CASIO GMW-B5000#",
+		)
+
+		assertEquals("Stored watch", name)
+	}
+
+	@Test
+	fun foregroundStoresPeripheralId() = runTest {
+		val fixture = Fixture()
+
+		fixture.handler.runForeground(FakeConnectedWatch(id = IOS_PERIPHERAL_ID))
+
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+	}
+
+	@Test
+	fun backgroundFindsWatchStoredWithoutPeripheralIdByAddressAndFillsItIn() = runTest {
+		val fixture = Fixture()
+		// stored before the peripheral id was recorded, while its advertised name was known
+		fixture.pair(advertisedName = "CASIO GW-BX5600", displayName = "Stored watch")
+		var storedBeforeConnecting: PairedWatch? = null
+
+		val result = fixture.handler.runBackground(ADDRESS) { stored ->
+			storedBeforeConnecting = stored
+			FakeConnectedWatch(advertisedName = UNKNOWN_NAME)
+		}
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertEquals("Stored watch", storedBeforeConnecting?.displayName)
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(ADDRESS, stored.peripheralId)
+		// storing the default custom model afterwards keeps the peripheral id
+		assertEquals(CustomWatchModel(), stored.customModel)
+	}
+
+	@Test
+	fun backgroundFindsWatchByIosPeripheralIdBeforeConnecting() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, peripheralId = IOS_PERIPHERAL_ID)
+		var watch: FakeConnectedWatch? = null
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) { stored ->
+			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = UNKNOWN_NAME, customModel = stored?.customModel)
+				.also { watch = it }
+		}
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertEquals(ADJUSTED_MODEL, watch?.modelAtAdjust)
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+	}
+
+	@Test
+	fun backgroundDoesNotFindWatchByAnotherPeripheralId() = runTest {
+		val fixture = Fixture()
+		fixture.pair(displayName = "Stored watch", peripheralId = IOS_PERIPHERAL_ID)
+		var called = false
+		var storedBeforeConnecting: PairedWatch? = null
+
+		fixture.handler.runBackground("0a1b2c3d-0000-4000-8000-000000000000") { stored ->
+			called = true
+			storedBeforeConnecting = stored
+			null
+		}
+
+		assertTrue(called)
+		assertNull(storedBeforeConnecting)
 	}
 
 	@Test
