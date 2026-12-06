@@ -98,7 +98,8 @@ Skuare supports the following watch models and Casio modules:
 - **Community tested**: reported working by users.
 - **Untested**: should work, as it shares its protocol with a tested model, but no one has
   confirmed it yet. If you own one, please
-  [open an issue](https://github.com/DinoLeung/skuare/issues) to say how it went.
+  [open a watch test report](https://github.com/DinoLeung/skuare/issues/new?template=watch_report.yml)
+  to say how it went.
 
 Other watches can be paired too. They start with only a home clock and one world clock; adjust
 the watch features from Adjust watch features in the title bar's menu to match the watch.
@@ -162,6 +163,11 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
 
 Skuare is available in English and Traditional Chinese (Hong Kong and Taiwan). To add a language or
 improve one, see [TRANSLATING.md](TRANSLATING.md).
+
+## Contributing
+
+Bug reports, watch test reports, translations and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and send a change.
 
 ## Disclaimer
 
