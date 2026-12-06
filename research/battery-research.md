@@ -27,9 +27,9 @@ Battery values are hex as sent, with decimal in brackets where it helps.
   BX is 0x20 byte 2 (`03` vs `07`), not yet confirmed as a MIP marker.
 - Two alternatives still fit every value: one scale for all modules, and a shared `0f`–`18`
   range on the 9-byte-0x28 watches. A GA-B2100 capture at 3/5 tells them apart.
-- skuare: `BatteryLevel` maps exactly `10`–`14` and throws on anything else, including `0f` and
-  the BX's `17`/`18`. `WatchStatus` only parses the 171-byte layout, so it fails on the BX
-  (216 bytes) and the GA-B2100 (172 bytes).
+- skuare: `BatteryLevel` maps exactly `10`–`14` and returns null for anything else, including
+  `0f` and the BX's `17`/`18`. `WatchStatus` picks the layout from the reply size and parses all
+  three: 171 bytes (battery at [7]), the GA-B2100's 172 ([110]) and the BX's 216 ([158]).
 
 ## Captures
 
@@ -177,7 +177,7 @@ The temperature log on the three watches 5 minutes apart on 11-12, sitting in th
 The 3540 runs about 3 higher in every entry, matching its 2–3 °C higher live temperature, plus
 one spike (`95`) where it was probably handled. The last entry minus the live temperature is
 `0x69`–`0x6a` on all three (104–109 in October), so maybe °C + ~`0x6a`. Which end is newest
-isn't settled. Parsed (battery only) by skuare's `WatchStatus`.
+isn't settled. skuare's `WatchStatus` parses the timestamp and the battery byte.
 
 ## Watch status layout, GW-BX5600 (216 bytes)
 
@@ -354,8 +354,9 @@ is taken later. Note the app's bars, any [LOW]/[CHG] indicator, and the watch's 
 
 - `BatteryLevel` per range (non-MIP vs MIP, picked by model), with thresholds rather than exact
   values, once the tests above settle the model.
-- Watch status request size and parser per model (BX: 216 bytes, battery at [158]; GA-B2100:
-  172 bytes, battery at [110]).
+- Watch status request size per model, as the official app sends it (`ab`, `ac`, `d8`). skuare
+  always sends `ab`, and the BX still replies with 216 bytes. The parser per model is done:
+  `WatchStatus` picks the layout from the reply size.
 
 ## Open questions
 
