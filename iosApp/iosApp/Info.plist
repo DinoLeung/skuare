@@ -12,6 +12,7 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
+		<string>pt-BR</string>
 		<string>zh-HK</string>
 		<string>zh-TW</string>
 	</array>
