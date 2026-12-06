@@ -2,6 +2,8 @@ package xyz.d1n0.lib.connection
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -18,10 +20,13 @@ class SingleConnectionSlotTest {
 		var closeCalls = 0
 	}
 
-	private fun kotlinx.coroutines.test.TestScope.slot(onDisconnected: () -> Unit = {}) =
+	private fun kotlinx.coroutines.test.TestScope.slot(
+		disconnect: suspend (FakeConnection) -> Unit = { it.disconnectCalls++ },
+		onDisconnected: () -> Unit = {},
+	) =
 		SingleConnectionSlot<FakeConnection>(
 			scope = backgroundScope,
-			disconnect = { it.disconnectCalls++ },
+			disconnect = disconnect,
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
 			onDisconnected = onDisconnected,
@@ -63,7 +68,7 @@ class SingleConnectionSlotTest {
 		val first = FakeConnection()
 		val second = FakeConnection()
 		var observed = 0
-		val slot = slot { observed++ }
+		val slot = slot(onDisconnected = { observed++ })
 		slot.replace { first }
 		slot.replace { second }
 
@@ -100,7 +105,7 @@ class SingleConnectionSlotTest {
 	fun observedDisconnectionClearsAndClosesValue() = runTest {
 		val connection = FakeConnection()
 		var observed = 0
-		val slot = slot { observed++ }
+		val slot = slot(onDisconnected = { observed++ })
 		slot.replace { connection }
 
 		connection.disconnected.complete(Unit)
@@ -145,5 +150,56 @@ class SingleConnectionSlotTest {
 
 		assertTrue(thrown === failure)
 		assertNull(slot.value.value)
+	}
+
+	@Test
+	fun cancelledReplaceReleasesPreviousValueAndPropagatesCancellation() = runTest {
+		val first = FakeConnection()
+		var observed = 0
+		val slot = slot(disconnect = { awaitCancellation() }, onDisconnected = { observed++ })
+		slot.replace { first }
+		var connectCalls = 0
+
+		val job = launch {
+			slot.replace {
+				connectCalls++
+				FakeConnection()
+			}
+		}
+		runCurrent()
+		job.cancel()
+		runCurrent()
+
+		assertTrue(job.isCancelled)
+		assertEquals(1, first.closeCalls)
+		assertEquals(0, connectCalls)
+		assertEquals(1, observed)
+		assertNull(slot.value.value)
+	}
+
+	@Test
+	fun disconnectErrorDoesNotBlockReplacement() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val slot = slot(disconnect = { throw NotImplementedError() })
+		slot.replace { first }
+
+		slot.replace { second }
+
+		assertEquals(1, first.closeCalls)
+		assertTrue(slot.value.value === second)
+	}
+
+	@Test
+	fun failedDisconnectStillReleasesPreviousValueAndConnects() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val slot = slot(disconnect = { error("disconnect failed") })
+		slot.replace { first }
+
+		slot.replace { second }
+
+		assertEquals(1, first.closeCalls)
+		assertTrue(slot.value.value === second)
 	}
 }
