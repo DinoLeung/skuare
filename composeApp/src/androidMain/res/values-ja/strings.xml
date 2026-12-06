@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">ウォッチとの接続</string>
+    <string name="notification_connected">%1$s に接続中</string>
+    <string name="notification_connected_unnamed">ウォッチに接続中</string>
+    <string name="notification_syncing">時刻を同期しています</string>
+    <string name="notification_saving_location">位置情報を保存しています</string>
+    <string name="notification_channel_find_phone">電話を探す</string>
+    <string name="notification_find_phone_title">ウォッチがこのスマートフォンを探しています</string>
+    <string name="notification_find_phone_stop">停止</string>
+</resources>
