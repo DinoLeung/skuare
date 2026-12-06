@@ -2,11 +2,13 @@
 
 ## Unicode CLDR
 
-The Traditional Chinese city names in
-`composeApp/src/commonMain/composeResources/values-zh-rHK/` and `values-zh-rTW/`
+The city names in these folders of `composeApp/src/commonMain/composeResources/`
 (`home_timezones.xml`, `world_timezones.xml`) are partly derived from the exemplar city names of
 the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), version 49, under
-the following license.
+the following license:
+
+- German: `values-de/`
+- Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 
 ```
 UNICODE LICENSE V3

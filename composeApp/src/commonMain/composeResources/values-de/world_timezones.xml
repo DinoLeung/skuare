@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	German names of the cities in values/world_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (de, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Berlin or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="world_tz_4">Addis Abeba</string>
+	<string name="world_tz_6">Algier</string>
+	<string name="world_tz_15">Aschgabat</string>
+	<string name="world_tz_18">Asunción</string>
+	<string name="world_tz_19">Athen</string>
+	<string name="world_tz_23">Bagdad</string>
+	<string name="world_tz_33">Peking</string>
+	<string name="world_tz_35">Belgrad</string>
+	<string name="world_tz_39">Bischkek</string>
+	<string name="world_tz_41">Bogotá</string>
+	<string name="world_tz_44">Brasília</string>
+	<string name="world_tz_48">Brüssel</string>
+	<string name="world_tz_49">Bukarest</string>
+	<string name="world_tz_52">Kairo</string>
+	<string name="world_tz_55">Kapstadt</string>
+	<string name="world_tz_63">Chathaminseln</string>
+	<string name="world_tz_64">Tscheljabinsk</string>
+	<string name="world_tz_68">Chișinău</string>
+	<string name="world_tz_69">Tschita</string>
+	<string name="world_tz_74">Kopenhagen</string>
+	<string name="world_tz_79">Damaskus</string>
+	<string name="world_tz_80">Daressalam</string>
+	<string name="world_tz_88">Dschibuti</string>
+	<string name="world_tz_93">Duschanbe</string>
+	<string name="world_tz_94">Osterinsel</string>
+	<string name="world_tz_99">Florenz</string>
+	<string name="world_tz_104">Galapagosinseln</string>
+	<string name="world_tz_105">Genf</string>
+	<string name="world_tz_106">Genua</string>
+	<string name="world_tz_111">Guatemala-Stadt</string>
+	<string name="world_tz_117">Havanna</string>
+	<string name="world_tz_120">Ho-Chi-Minh-Stadt</string>
+	<string name="world_tz_122">Hongkong</string>
+	<string name="world_tz_131">Ischewsk</string>
+	<string name="world_tz_133">Dschidda</string>
+	<string name="world_tz_139">Karatschi</string>
+	<string name="world_tz_141">Chabarowsk</string>
+	<string name="world_tz_142">Charkiw</string>
+	<string name="world_tz_143">Khartum</string>
+	<string name="world_tz_148">Kalkutta</string>
+	<string name="world_tz_149">Krasnojarsk</string>
+	<string name="world_tz_151">Kuwait-Stadt</string>
+	<string name="world_tz_152">Kiew</string>
+	<string name="world_tz_158">Lissabon</string>
+	<string name="world_tz_166">Luxemburg</string>
+	<string name="world_tz_167">Lwiw</string>
+	<string name="world_tz_172">Malé</string>
+	<string name="world_tz_179">Mazatlán</string>
+	<string name="world_tz_180">Mekka</string>
+	<string name="world_tz_184">Mexiko-Stadt</string>
+	<string name="world_tz_187">Mailand</string>
+	<string name="world_tz_190">Mogadischu</string>
+	<string name="world_tz_194">Moskau</string>
+	<string name="world_tz_196">München</string>
+	<string name="world_tz_197">Maskat</string>
+	<string name="world_tz_200">Neapel</string>
+	<string name="world_tz_205">Nouméa</string>
+	<string name="world_tz_206">Nowokuznetsk</string>
+	<string name="world_tz_207">Nowosibirsk</string>
+	<string name="world_tz_217">Panama-Stadt</string>
+	<string name="world_tz_223">Petropawlowsk-Kamtschatski</string>
+	<string name="world_tz_232">Prag</string>
+	<string name="world_tz_234">Pjöngjang</string>
+	<string name="world_tz_239">Reykjavík</string>
+	<string name="world_tz_242">Riad</string>
+	<string name="world_tz_243">Rom</string>
+	<string name="world_tz_247">Sankt Petersburg</string>
+	<string name="world_tz_257">Sanaa</string>
+	<string name="world_tz_260">São Paulo</string>
+	<string name="world_tz_265">Singapur</string>
+	<string name="world_tz_272">Taipeh</string>
+	<string name="world_tz_275">Taschkent</string>
+	<string name="world_tz_276">Tiflis</string>
+	<string name="world_tz_278">Teheran</string>
+	<string name="world_tz_281">Tokio</string>
+	<string name="world_tz_283">Tripolis</string>
+	<string name="world_tz_293">Wien</string>
+	<string name="world_tz_295">Wladiwostok</string>
+	<string name="world_tz_296">Wolgograd</string>
+	<string name="world_tz_297">Warschau</string>
+	<string name="world_tz_301">Jakutsk</string>
+	<string name="world_tz_303">Rangun</string>
+	<string name="world_tz_304">Jaunde</string>
+	<string name="world_tz_305">Jekaterinburg</string>
+	<string name="world_tz_306">Eriwan</string>
+	<string name="world_tz_307">Juschno-Sachalinsk</string>
+	<string name="world_tz_309">Zürich</string>
+	<string name="world_tz_311">Lord-Howe-Insel</string>
+	<string name="world_tz_312">Norfolkinsel</string>
+	<string name="world_tz_313">Bakerinsel</string>
+	<string name="world_tz_314">Marquesas</string>
+</resources>
