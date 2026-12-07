@@ -513,12 +513,25 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
-	fun foregroundStoresPeripheralId() = runTest {
+	fun foregroundStoresPeripheralIdWhenPairing() = runTest {
 		val fixture = Fixture()
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
+
+		fixture.handler.runForeground(watch)
+
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+		// registered with it, iOS needs it to wait for the watch
+		assertEquals(IOS_PERIPHERAL_ID, fixture.presenceMonitor.registered.single().peripheralId)
+	}
+
+	@Test
+	fun foregroundStoresPeripheralIdOfWatchPairedBeforeIt() = runTest {
+		val fixture = Fixture()
+		fixture.pair(displayName = "Stored watch")
 
 		fixture.handler.runForeground(FakeConnectedWatch(id = IOS_PERIPHERAL_ID))
 
-		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+		assertEquals(IOS_PERIPHERAL_ID, fixture.repository.find(ADDRESS)?.peripheralId)
 	}
 
 	@Test
@@ -548,6 +561,8 @@ class WatchSessionHandlerTest {
 		var watch: FakeConnectedWatch? = null
 
 		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) { stored ->
+			// found before connecting, the custom model applied after connecting would hide a miss
+			assertEquals(ADDRESS, stored?.address)
 			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = UNKNOWN_NAME, customModel = stored?.customModel)
 				.also { watch = it }
 		}
