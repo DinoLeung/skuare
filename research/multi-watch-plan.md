@@ -79,7 +79,9 @@ Branch 1, `feat/peripheral-id-column` (PR #56):
 - [x] `Watch.id` and `ConnectedWatch.id` from the peripheral identifier, `pair` stores it,
       a background session stores it when missing or changed, writing only that column. The demo
       watch has the id `Watch.DEMO_ID`. A row found only by address after connecting (iOS, no or
-      an old id) still gives the watch its custom model before the time is adjusted
+      an old id) still gives the watch its custom model before the time is adjusted, and a watch
+      the platform connected without its advertised name gets the stored one, so a known watch
+      keeps its model
 - [x] `resolveInitialNotificationName` and `runBackground` look the stored watch up by
       peripheral id, `runBackground` drops its `address` parameter
 - [x] Tests: migration, repository (a row with and without `peripheralId`), session handler
