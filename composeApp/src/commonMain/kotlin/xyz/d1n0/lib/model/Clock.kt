@@ -3,7 +3,9 @@ package xyz.d1n0.lib.model
 import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.toLocalDateTime
+import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.constant.WorldTimezoneData
 import xyz.d1n0.lib.helper.toByteArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -34,6 +36,17 @@ sealed class Clock {
 		fun fromTimeZoneId(timeZoneId: Short, dstSettings: DstSettings): Clock =
 			if (timeZoneId >= HOME_TIMEZONE_ID_START) HomeClock.fromTimeZoneId(timeZoneId, dstSettings)
 			else WorldClock.fromTimeZoneId(timeZoneId, dstSettings)
+
+		/**
+		 * Like [fromTimeZoneId], null if the time zone ID exists in neither table, e.g. a corrupted
+		 * reply from the watch.
+		 */
+		fun fromTimeZoneIdOrNull(timeZoneId: Short, dstSettings: DstSettings): Clock? =
+			if (timeZoneId >= HOME_TIMEZONE_ID_START) {
+				HomeTimezoneData[timeZoneId.toInt()]?.let { HomeClock(it, dstSettings) }
+			} else {
+				WorldTimezoneData[timeZoneId.toInt()]?.let { WorldClock(it, dstSettings) }
+			}
 	}
 
 	/**

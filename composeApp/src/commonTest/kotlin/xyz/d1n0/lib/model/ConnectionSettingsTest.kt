@@ -57,11 +57,27 @@ class ConnectionSettingsTest {
 		assertFailsWith<IllegalArgumentException> {
 			ConnectionSettings.fromPacket(enabledPacket.copyOf(14))
 		}
-		assertFailsWith<IllegalArgumentException> {
-			ConnectionSettings.fromPacket(enabledPacket.copyOf().also { it[13] = 60 })
+	}
+
+	// GA-B2100 after going flat, settings_2100.pcapng, see research/casioak-research.md
+	private val casioakPacket = "110F0F0F0600000000000100002603".hexToByteArray()
+
+	@Test
+	fun delayOutOfRangeFallsBack() {
+		listOf(60, 0x80, 0xFF).forEach { delay ->
+			val settings = ConnectionSettings.fromPacket(casioakPacket.copyOf().also { it[13] = delay.toByte() })
+
+			assertEquals(AutoSyncDelay.FALLBACK, settings.autoSyncDelay)
+			assertEquals(ConnectionTimeout.MINUTES_3, settings.connectionTimeout)
+			assertTrue(settings.autoSyncEnable)
 		}
-		assertFailsWith<IllegalStateException> {
-			ConnectionSettings.fromPacket(enabledPacket.copyOf().also { it[14] = 4 })
-		}
+	}
+
+	@Test
+	fun unknownTimeoutFallsBackToThreeMinutes() {
+		val settings = ConnectionSettings.fromPacket(casioakPacket.copyOf().also { it[14] = 4 })
+
+		assertEquals(ConnectionTimeout.MINUTES_3, settings.connectionTimeout)
+		assertEquals(AutoSyncDelay(38), settings.autoSyncDelay)
 	}
 }
