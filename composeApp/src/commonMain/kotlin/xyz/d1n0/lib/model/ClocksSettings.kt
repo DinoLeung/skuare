@@ -1,6 +1,7 @@
 package xyz.d1n0.lib.model
 
 import kotlinx.datetime.TimeZone
+import xyz.d1n0.Log
 import xyz.d1n0.lib.constant.ClocksUpdateSession
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.fromLittleEndianByteArray
@@ -72,6 +73,10 @@ data class ClocksSettings(
 		val clock = Clock.fromTimeZoneIdOrNull(timeZoneId, dstSettings) ?: when (index) {
 			0 -> HomeClock.fallback(dstSettings, fallbackTimeZone)
 			else -> WorldClock.fallback(dstSettings)
+		}.also {
+			Log.w {
+				"Unknown time zone ID $timeZoneId at clock position $index, read as ${it.timeZone.timeZone} (${it.timeZone.identifier})"
+			}
 		}
 		return when (index) {
 			0 -> this.copy(pinnedClock = clock)

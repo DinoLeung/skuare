@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class TimerStatus(val byte: Byte) {
 	NOT_STARTED(0), ACTIVE(1), SUSPENDED(2);
 
@@ -7,6 +9,7 @@ enum class TimerStatus(val byte: Byte) {
 		/** Read for a byte the watch isn't known to send, e.g. a corrupted reply. */
 		val FALLBACK = NOT_STARTED
 
-		fun fromByte(byte: Byte) = TimerStatus.entries.firstOrNull { it.byte == byte } ?: FALLBACK
+		fun fromByte(byte: Byte) = TimerStatus.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown timer status value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

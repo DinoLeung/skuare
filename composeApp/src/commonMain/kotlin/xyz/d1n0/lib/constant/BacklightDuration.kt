@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class BacklightDuration(val byte: Byte) {
 	SHORT(0),
 	LONG(1);
@@ -11,6 +13,7 @@ enum class BacklightDuration(val byte: Byte) {
 		 */
 		val FALLBACK = SHORT
 
-		fun fromByte(byte: Byte) = BacklightDuration.entries.firstOrNull { it.byte == byte } ?: FALLBACK
+		fun fromByte(byte: Byte) = BacklightDuration.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown backlight duration value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

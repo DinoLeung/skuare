@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class WeekdayLanguage(val byte: Byte) {
 	EN(0), ES(1), FR(2), DE(3), IT(4), RU(5);
 
@@ -10,6 +12,7 @@ enum class WeekdayLanguage(val byte: Byte) {
 		 */
 		val FALLBACK = EN
 
-		fun fromByte(byte: Byte) = WeekdayLanguage.entries.firstOrNull { it.byte == byte } ?: FALLBACK
+		fun fromByte(byte: Byte) = WeekdayLanguage.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown weekday language value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class DateFormat(val byte: Byte) {
 	MMDD(0),
 	DDMM(1);
@@ -11,6 +13,7 @@ enum class DateFormat(val byte: Byte) {
 		 */
 		val FALLBACK = DDMM
 
-		fun fromByte(byte: Byte) = DateFormat.entries.firstOrNull { it.byte == byte } ?: FALLBACK
+		fun fromByte(byte: Byte) = DateFormat.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown date format value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

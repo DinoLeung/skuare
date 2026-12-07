@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class ConnectionTimeout(val byte: Byte) {
 	MINUTES_3(3),
 	MINUTES_5(5),
@@ -12,6 +14,7 @@ enum class ConnectionTimeout(val byte: Byte) {
 		 */
 		val FALLBACK = MINUTES_3
 
-		fun fromByte(byte: Byte) = ConnectionTimeout.entries.firstOrNull { it.byte == byte } ?: FALLBACK
+		fun fromByte(byte: Byte) = ConnectionTimeout.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown connection timeout value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

@@ -94,15 +94,31 @@ class AlarmsSettingsTest {
 	private val casioakAlarmBPacket = "1600400000004000000040000040400D00".hexToByteArray()
 
 	@Test
-	fun timeOutOfRangeFallsBackToMidnight() {
-		// alarm 5's hour corrupted to 24, the other alarms in the packet still read
+	fun timeOutOfRangeReadsAsDisabledAtMidnight() {
+		// alarm 5 is enabled, its hour corrupted to 24, the other alarms in the packet still read
 		val settings = AlarmsSettings().parseAlarmBPacket(casioakAlarmBPacket.copyOf().also { it[15] = 0x18 })
 
-		assertEquals(Alarm(enable = true, time = Alarm.FALLBACK_TIME), settings.snoozeAlarm)
+		assertEquals(Alarm(enable = false, time = Alarm.FALLBACK_TIME), settings.snoozeAlarm)
 		assertEquals(LocalTime(0, 0), Alarm.FALLBACK_TIME)
 		assertEquals(Alarm(enable = false, time = LocalTime(0, 0)), settings.alarms[1])
 
-		val minute = AlarmsSettings().parseAlarmBPacket(casioakAlarmBPacket.copyOf().also { it[16] = 0x3C })
-		assertEquals(Alarm.FALLBACK_TIME, minute.snoozeAlarm?.time)
+		listOf(0x3C, 0x80, 0xFF).forEach { minute ->
+			val corrupted = AlarmsSettings().parseAlarmBPacket(
+				casioakAlarmBPacket.copyOf().also { it[16] = minute.toByte() }
+			)
+			assertEquals(Alarm(enable = false, time = Alarm.FALLBACK_TIME), corrupted.snoozeAlarm)
+		}
+	}
+
+	@Test
+	fun timeAtTheEdgeOfTheRangeReads() {
+		val settings = AlarmsSettings().parseAlarmBPacket(
+			casioakAlarmBPacket.copyOf().also {
+				it[15] = 23
+				it[16] = 59
+			}
+		)
+
+		assertEquals(Alarm(enable = true, time = LocalTime(23, 59)), settings.snoozeAlarm)
 	}
 }
