@@ -74,6 +74,36 @@ interface PairedWatchDao {
 	): Int
 
 	/**
+	 * Stores a custom model for a watch stored without one, e.g. paired while its model was known,
+	 * and resets its intro. A watch that has one is left alone, and a watch forgotten meanwhile
+	 * isn't stored again, unlike an upsert of the row read earlier.
+	 *
+	 * @return Rows updated, 0 if the watch isn't paired or already has a custom model.
+	 */
+	@Query(
+		"""
+		UPDATE paired_watch SET
+			model_clockCount = :clockCount, model_reminderCount = :reminderCount,
+			model_hasFontStyle = :hasFontStyle, model_hasShortCityNames = :hasShortCityNames,
+			model_hasWeekdayLanguage = :hasWeekdayLanguage, model_hasSnoozeAlarm = :hasSnoozeAlarm,
+			model_hasTimeZoneLocation = :hasTimeZoneLocation, model_canAdjustHands = :canAdjustHands,
+			customModelIntroShown = 0
+		WHERE address = :address AND model_clockCount IS NULL
+		"""
+	)
+	suspend fun storeCustomModelIfMissing(
+		address: String,
+		clockCount: Int,
+		reminderCount: Int,
+		hasFontStyle: Boolean,
+		hasShortCityNames: Boolean,
+		hasWeekdayLanguage: Boolean,
+		hasSnoozeAlarm: Boolean,
+		hasTimeZoneLocation: Boolean,
+		canAdjustHands: Boolean,
+	): Int
+
+	/**
 	 * Removes the custom model and resets its intro, for a watch that is a known
 	 * [xyz.d1n0.lib.model.WatchModel] now, so its row is the same as a watch that never had one.
 	 */

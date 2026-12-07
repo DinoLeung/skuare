@@ -70,6 +70,37 @@ internal class FakePairedWatchDao : PairedWatchDao {
 		return 1
 	}
 
+	override suspend fun storeCustomModelIfMissing(
+		address: String,
+		clockCount: Int,
+		reminderCount: Int,
+		hasFontStyle: Boolean,
+		hasShortCityNames: Boolean,
+		hasWeekdayLanguage: Boolean,
+		hasSnoozeAlarm: Boolean,
+		hasTimeZoneLocation: Boolean,
+		canAdjustHands: Boolean,
+	): Int {
+		// like the query, only a stored watch without a custom model is updated
+		val target = find(address)?.takeIf { it.customModel == null } ?: return 0
+		upsert(
+			target.copy(
+				customModel = CustomWatchModel(
+					clockCount = clockCount,
+					reminderCount = reminderCount,
+					hasFontStyle = hasFontStyle,
+					hasShortCityNames = hasShortCityNames,
+					hasWeekdayLanguage = hasWeekdayLanguage,
+					hasSnoozeAlarm = hasSnoozeAlarm,
+					hasTimeZoneLocation = hasTimeZoneLocation,
+					canAdjustHands = canAdjustHands,
+				),
+				customModelIntroShown = false,
+			)
+		)
+		return 1
+	}
+
 	override suspend fun clearCustomModel(address: String) =
 		updateWhere(address) { it.copy(customModel = null, customModelIntroShown = false) }
 

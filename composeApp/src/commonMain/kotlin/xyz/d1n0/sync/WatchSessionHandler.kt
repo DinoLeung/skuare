@@ -539,13 +539,14 @@ class WatchSessionHandler(
 	/**
 	 * Stores the default [CustomWatchModel] for an unrecognised watch stored without one, e.g. one
 	 * paired while its model was known. The watch already uses it, see [xyz.d1n0.lib.model.resolveWatchModel], and
-	 * the Adjust button and intro only show once it is stored. [pair] does the same when
-	 * connecting from the app.
+	 * the Adjust button and intro only show once it is stored. Only the custom model columns are
+	 * written, an upsert of [stored] would bring back a row forgotten meanwhile. [pair] does the
+	 * same when connecting from the app.
 	 */
 	private suspend fun storeDefaultCustomModelIfMissing(stored: PairedWatch) {
 		if (stored.customModel != null) return
 		log.i { "Storing the default custom model of ${stored.address}, it isn't recognised now" }
-		pairedWatchRepository.upsert(stored.copy(customModel = CustomWatchModel(), customModelIntroShown = false))
+		pairedWatchRepository.storeCustomModelIfMissing(stored.address, CustomWatchModel())
 	}
 
 	/**

@@ -59,6 +59,25 @@ class PairedWatchRepository(private val dao: PairedWatchDao) {
 			canAdjustHands = model.canAdjustHands,
 		) > 0
 
+	/**
+	 * Stores [model] for a watch stored without a custom model, see
+	 * [PairedWatchDao.storeCustomModelIfMissing].
+	 *
+	 * @return false if the watch isn't paired or already has one, nothing was stored then.
+	 */
+	suspend fun storeCustomModelIfMissing(address: String, model: CustomWatchModel): Boolean =
+		dao.storeCustomModelIfMissing(
+			address = address,
+			clockCount = model.clockCount,
+			reminderCount = model.reminderCount,
+			hasFontStyle = model.hasFontStyle,
+			hasShortCityNames = model.hasShortCityNames,
+			hasWeekdayLanguage = model.hasWeekdayLanguage,
+			hasSnoozeAlarm = model.hasSnoozeAlarm,
+			hasTimeZoneLocation = model.hasTimeZoneLocation,
+			canAdjustHands = model.canAdjustHands,
+		) > 0
+
 	suspend fun markCustomModelIntroShown(address: String) = dao.markCustomModelIntroShown(address)
 
 	/** See [PairedWatchDao.clearCustomModel]. */

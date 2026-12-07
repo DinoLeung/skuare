@@ -8,6 +8,7 @@ import xyz.d1n0.lib.model.CustomWatchModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -56,6 +57,31 @@ class PairedWatchRepositoryTest {
 	@Test
 	fun doesNotUpdateUnpairedWatch() = runTest {
 		assertFalse(repository.updateCustomModel(ADDRESS, CustomWatchModel()))
+		assertNull(repository.find(ADDRESS))
+	}
+
+	@Test
+	fun storesCustomModelOfWatchStoredWithoutOne() = runTest {
+		repository.upsert(pairedWatch(customModel = null).copy(customModelIntroShown = true))
+
+		assertTrue(repository.storeCustomModelIfMissing(ADDRESS, CustomWatchModel()))
+		val stored = assertNotNull(repository.find(ADDRESS))
+		assertEquals(CustomWatchModel(), stored.customModel)
+		assertFalse(stored.customModelIntroShown)
+	}
+
+	@Test
+	fun doesNotReplaceStoredCustomModel() = runTest {
+		val adjusted = CustomWatchModel(clockCount = 4)
+		repository.upsert(pairedWatch(customModel = adjusted))
+
+		assertFalse(repository.storeCustomModelIfMissing(ADDRESS, CustomWatchModel()))
+		assertEquals(adjusted, repository.find(ADDRESS)?.customModel)
+	}
+
+	@Test
+	fun storingCustomModelOfForgottenWatchStoresNothing() = runTest {
+		assertFalse(repository.storeCustomModelIfMissing(ADDRESS, CustomWatchModel()))
 		assertNull(repository.find(ADDRESS))
 	}
 
