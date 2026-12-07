@@ -326,8 +326,11 @@ class WatchSessionHandler(
 
 		// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't there
 		// to connect with: a watch the platform gave no name has its model from the stored one, so a
-		// known watch isn't taken for an unrecognised one below
-		watch.useStoredAdvertisedName(stored.advertisedName, stored.customModel)
+		// known watch isn't taken for an unrecognised one below. A watch paired without a name has
+		// its address stored in its place, see pair, which isn't an advertised name to show
+		if (stored.advertisedName != stored.address) {
+			watch.useStoredAdvertisedName(stored.advertisedName, stored.customModel)
+		}
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
 		if (watch.model is CustomWatchModel) {

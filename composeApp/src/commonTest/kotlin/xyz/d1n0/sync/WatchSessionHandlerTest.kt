@@ -661,6 +661,23 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun backgroundDoesNotGiveWatchConnectedWithoutNameTheAddressStoredInItsPlace() = runTest {
+		val fixture = Fixture()
+		// paired without a name, pair stores the address instead
+		fixture.pair(advertisedName = ADDRESS, customModel = ADJUSTED_MODEL)
+		var watch: FakeConnectedWatch? = null
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) {
+			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = null).also { watch = it }
+		}
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertNull(watch?.advertisedName)
+		// its custom model is still used
+		assertEquals(ADJUSTED_MODEL, watch?.modelAtAdjust)
+	}
+
+	@Test
 	fun backgroundKeepsTheAdvertisedNameTheWatchConnectedWith() = runTest {
 		val fixture = Fixture()
 		// stored while known, the watch now advertises a name skuare doesn't recognise
