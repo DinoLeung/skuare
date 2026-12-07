@@ -338,6 +338,49 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun foregroundKeepsStoredKnownModelOfWatchPairedAgainWithoutName() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = "CASIO GW-BX5600")
+		// e.g. iOS connected to the watch without its name
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = null)
+
+		fixture.handler.runForeground(watch)
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals("CASIO GW-BX5600", stored.advertisedName)
+		assertNull(stored.customModel)
+		assertEquals(WatchModel.MIP_SQUARE, watch.modelAtAdjust)
+	}
+
+	@Test
+	fun foregroundKeepsStoredCustomModelOfWatchPairedAgainWithoutName() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, customModelIntroShown = true)
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = null)
+
+		fixture.handler.runForeground(watch)
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(UNKNOWN_NAME, stored.advertisedName)
+		assertEquals(ADJUSTED_MODEL, stored.customModel)
+		assertTrue(stored.customModelIntroShown)
+		assertEquals(ADJUSTED_MODEL, watch.modelAtAdjust)
+	}
+
+	@Test
+	fun foregroundStoresAddressForNewWatchWithoutName() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(advertisedName = null, reportedName = null)
+
+		fixture.handler.runForeground(watch)
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(ADDRESS, stored.advertisedName)
+		assertEquals(CustomWatchModel(), stored.customModel)
+		assertNull(watch.advertisedName)
+	}
+
+	@Test
 	fun foregroundUsesStoredCustomModelBeforeAdjustingTime() = runTest {
 		val fixture = Fixture()
 		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, customModelIntroShown = true)
@@ -367,9 +410,11 @@ class WatchSessionHandlerTest {
 	@Test
 	fun foregroundGivesExistingRowWithoutCustomModelTheDefaultWhenWatchIsUnknown() = runTest {
 		val fixture = Fixture()
-		// stored while the watch advertised a known name
+		// stored while the watch advertised a known name, it now advertises one skuare doesn't
+		// recognise. A watch without a name keeps the stored one, see
+		// foregroundKeepsStoredKnownModelOfWatchPairedAgainWithoutName
 		fixture.pair(advertisedName = "CASIO GW-BX5600")
-		val watch = FakeConnectedWatch(advertisedName = null)
+		val watch = FakeConnectedWatch(advertisedName = UNKNOWN_NAME)
 
 		fixture.handler.runForeground(watch)
 

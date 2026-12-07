@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -326,11 +327,8 @@ class WatchSessionHandler(
 
 		// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't there
 		// to connect with: a watch the platform gave no name has its model from the stored one, so a
-		// known watch isn't taken for an unrecognised one below. A watch paired without a name has
-		// its address stored in its place, see pair, which isn't an advertised name to show
-		if (stored.advertisedName != stored.address) {
-			watch.useStoredAdvertisedName(stored.advertisedName, stored.customModel)
-		}
+		// known watch isn't taken for an unrecognised one below
+		stored.knownAdvertisedName?.let { watch.useStoredAdvertisedName(it, stored.customModel) }
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
 		if (watch.model is CustomWatchModel) {
@@ -479,10 +477,13 @@ class WatchSessionHandler(
 	/**
 	 * Pairs the watch with this install:
 	 * 1. Writes our app info if the watch holds another one, then checks the watch stored it.
-	 * 2. Stores the watch with its display name and [ConnectedWatch.id], keeping the settings of an existing entry, its
-	 *    custom model and intro flag included. An unrecognised watch without a custom model gets
-	 *    the default [CustomWatchModel]. A known watch has none, one stored while it wasn't
-	 *    recognised, e.g. before skuare supported it, is cleared with its intro flag.
+	 * 2. Stores the watch with its display name and [ConnectedWatch.id], keeping the settings of an
+	 *    existing entry, its custom model and intro flag included. A watch that connected without
+	 *    its advertised name gets the stored one, see [ConnectedWatch.useStoredAdvertisedName], a
+	 *    watch whose name was never known is stored with its address instead. An unrecognised
+	 *    watch without a custom model gets the default [CustomWatchModel]. A known watch has none,
+	 *    one stored while it wasn't recognised, e.g. before skuare supported it, is cleared with
+	 *    its intro flag.
 	 * 3. Registers the watch with [WatchPresenceMonitor] for background sync.
 	 *
 	 * @return The stored watch.
@@ -497,8 +498,12 @@ class WatchSessionHandler(
 			}
 		}
 
-		val advertisedName = watch.advertisedName ?: address
 		val existing = pairedWatchRepository.find(address)
+		// a watch the platform gave no name, e.g. on iOS, has its model from the stored one, so a
+		// known watch paired again isn't stored as an unrecognised one
+		existing?.knownAdvertisedName?.let { watch.useStoredAdvertisedName(it, existing.customModel) }
+		// the address only stands in for a watch whose name was never known
+		val advertisedName = watch.advertisedName ?: address
 		val displayName = watchDisplayName(watch) ?: existing?.displayName ?: advertisedName
 		val customModel = if (watch.model is CustomWatchModel) {
 			existing?.customModel ?: CustomWatchModel()

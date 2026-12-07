@@ -41,3 +41,9 @@ data class PairedWatch(
 	@ColumnInfo(defaultValue = "0") val customModelIntroShown: Boolean = false,
 	val peripheralId: String? = null,
 )
+
+/**
+ * [PairedWatch.advertisedName], null for a watch paired without one, which has its address stored
+ * in its place. It decides the watch's model, see [xyz.d1n0.lib.model.resolveWatchModel].
+ */
+val PairedWatch.knownAdvertisedName: String? get() = advertisedName.takeIf { it != address }
