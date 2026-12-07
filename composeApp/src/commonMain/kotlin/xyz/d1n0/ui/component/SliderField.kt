@@ -1,16 +1,24 @@
 package xyz.d1n0.ui.component
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.d1n0.lib.constant.AutoSyncDelay
@@ -48,28 +56,61 @@ fun SliderField(
 		modifier = Modifier.fillMaxWidth(),
 		verticalArrangement = Arrangement.spacedBy(8.dp)
 	) {
-		Row(
-			modifier = Modifier.fillMaxWidth(),
-			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.spacedBy(8.dp)
-		) {
-			Text(
-				text = label,
-				style = MaterialTheme.typography.bodyMedium,
-				modifier = modifier.weight(5f),
-			)
-			OutlinedTextField(
+		val errorMessage = error?.userMessage
+		val isError = errorMessage != null
+		// OutlinedTextField with the label beside the box instead of in it. The label is drawn in
+		// the field's decoration so screen readers read it as part of the field, which merges its
+		// children. A contentDescription on the field would name it too, but then TalkBack reads
+		// and moves through the description instead of the number typed in.
+		val colors = OutlinedTextFieldDefaults.colors()
+		val interactionSource = remember { MutableInteractionSource() }
+		val focused by interactionSource.collectIsFocusedAsState()
+		val textColor = when {
+			!enabled -> colors.disabledTextColor
+			isError -> colors.errorTextColor
+			focused -> colors.focusedTextColor
+			else -> colors.unfocusedTextColor
+		}
+		CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
+			BasicTextField(
 				value = textFieldValue,
 				onValueChange = {
 					textFieldValue = it.copy(selection = TextRange(it.text.length))
 					// e.g. a lone "-" isn't a number yet
 					it.text.toIntOrNull()?.let(onValueChange)
 				},
+				modifier = Modifier.fillMaxWidth().semantics {
+					if (errorMessage != null) error(errorMessage)
+				},
 				enabled = enabled,
+				textStyle = LocalTextStyle.current.merge(TextStyle(color = textColor)),
+				cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
 				keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
-				isError = error != null,
-				// the label sits beside the field rather than in it, so name it for screen readers
-				modifier = modifier.weight(1f).semantics { contentDescription = label },
+				interactionSource = interactionSource,
+				decorationBox = { innerTextField ->
+					Row(
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.spacedBy(8.dp)
+					) {
+						Text(
+							text = label,
+							style = MaterialTheme.typography.bodyMedium,
+							modifier = Modifier.weight(5f),
+						)
+						Box(modifier = Modifier.weight(1f)) {
+							OutlinedTextFieldDefaults.DecorationBox(
+								value = textFieldValue.text,
+								innerTextField = innerTextField,
+								enabled = enabled,
+								singleLine = false,
+								visualTransformation = VisualTransformation.None,
+								interactionSource = interactionSource,
+								isError = isError,
+								colors = colors,
+							)
+						}
+					}
+				},
 			)
 		}
 		Slider(
@@ -81,7 +122,6 @@ fun SliderField(
 			onValueChange = { onValueChange(it.roundToInt()) },
 			modifier = modifier.semantics { contentDescription = label },
 		)
-		val errorMessage = error?.userMessage
 		if (errorMessage != null) {
 			ErrorText(text = errorMessage)
 		} else if (supportingText != null) {
