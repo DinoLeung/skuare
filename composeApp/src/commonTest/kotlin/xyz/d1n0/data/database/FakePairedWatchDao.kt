@@ -34,6 +34,9 @@ internal class FakePairedWatchDao : PairedWatchDao {
 	override suspend fun updateLastSync(address: String, at: Instant, failure: SyncFailure?, errorDetail: String?) =
 		updateWhere(address) { it.copy(lastSyncAt = at, lastSyncFailure = failure, lastSyncErrorDetail = errorDetail) }
 
+	override suspend fun updatePeripheralId(address: String, peripheralId: String) =
+		updateWhere(address) { it.copy(peripheralId = peripheralId) }
+
 	override suspend fun updateDisplayName(address: String, displayName: String) =
 		updateWhere(address) { it.copy(displayName = displayName) }
 

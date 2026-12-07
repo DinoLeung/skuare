@@ -558,6 +558,18 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun backgroundUpdatesPeripheralIdTheWatchNoLongerHas() = runTest {
+		val fixture = Fixture()
+		// e.g. iOS gave the watch a new UUID after the phone was restored
+		fixture.pair(displayName = "Stored watch", peripheralId = "0a1b2c3d-0000-4000-8000-000000000000")
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) { FakeConnectedWatch(id = IOS_PERIPHERAL_ID) }
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertEquals(ADDRESS, fixture.repository.findByPeripheralId(IOS_PERIPHERAL_ID)?.address)
+	}
+
+	@Test
 	fun backgroundDoesNotFindWatchByAnotherPeripheralId() = runTest {
 		val fixture = Fixture()
 		fixture.pair(displayName = "Stored watch", peripheralId = IOS_PERIPHERAL_ID)

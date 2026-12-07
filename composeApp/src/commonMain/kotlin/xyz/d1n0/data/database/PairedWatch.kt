@@ -24,7 +24,8 @@ import kotlin.time.Instant
  * @property customModelIntroShown Whether the dialog explaining [customModel] was shown.
  * @property peripheralId How the platform identifies the watch before connecting, see
  *           [xyz.d1n0.lib.model.Watch.id]: the BLE address on Android, a UUID iOS assigns per
- *           phone. Null for a watch stored before it was recorded, filled in on its next connect.
+ *           phone. Null for a watch stored before it was recorded, filled in on its next connect,
+ *           and updated then if the platform changed it.
  */
 @Entity(tableName = "paired_watch")
 data class PairedWatch(

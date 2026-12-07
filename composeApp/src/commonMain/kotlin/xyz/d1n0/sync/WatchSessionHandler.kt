@@ -182,7 +182,7 @@ class WatchSessionHandler(
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
-	 *    Stores the peripheral id of a paired watch stored without one.
+	 *    Stores the peripheral id of a paired watch stored without it or with an older one.
 	 * 4. Acts on the connect reason:
 	 *    - auto sync: adjusts the time and stores the result in [PairedWatch].
 	 *    - manual sync (lower-right short press): the same, and if the user turned on location
@@ -322,7 +322,7 @@ class WatchSessionHandler(
 		if (appInfo != installationRepository.appInfo())
 			return BackgroundSessionResult.Skipped("$address is paired with another app")
 		val stored = pairedWatchRepository.find(address)
-			?.let { storePeripheralIdIfMissing(watch, it) }
+			?.let { storePeripheralIdIfChanged(watch, it) }
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
@@ -514,16 +514,18 @@ class WatchSessionHandler(
 	}
 
 	/**
-	 * Stores the peripheral id of a watch stored before it was recorded, so it is found by it
-	 * before connecting, see [PairedWatch.peripheralId]. [pair] stores it when connecting from the
-	 * app.
+	 * Stores the watch's [PairedWatch.peripheralId] if it differs, e.g. a watch paired before the
+	 * column was added, or one iOS gave a new UUID, so it can be found before connecting next time.
+	 * Only that column is written, an upsert of [stored] would bring back a row forgotten meanwhile.
+	 * [pair] stores it when connecting from the app.
 	 *
-	 * @return [stored] with its peripheral id.
+	 * @return [stored] with the watch's peripheral id, so a later upsert of it keeps the id.
 	 */
-	private suspend fun storePeripheralIdIfMissing(watch: ConnectedWatch, stored: PairedWatch): PairedWatch {
-		if (stored.peripheralId != null) return stored
+	private suspend fun storePeripheralIdIfChanged(watch: ConnectedWatch, stored: PairedWatch): PairedWatch {
+		if (stored.peripheralId == watch.id) return stored
 		log.i { "Storing the peripheral id of ${stored.address}" }
-		return stored.copy(peripheralId = watch.id).also { pairedWatchRepository.upsert(it) }
+		pairedWatchRepository.updatePeripheralId(stored.address, watch.id)
+		return stored.copy(peripheralId = watch.id)
 	}
 
 	/**

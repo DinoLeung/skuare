@@ -38,6 +38,9 @@ interface PairedWatchDao {
 	)
 	suspend fun updateLastSync(address: String, at: Instant, failure: SyncFailure?, errorDetail: String?)
 
+	@Query("UPDATE paired_watch SET peripheralId = :peripheralId WHERE address = :address")
+	suspend fun updatePeripheralId(address: String, peripheralId: String)
+
 	@Query("UPDATE paired_watch SET displayName = :displayName WHERE address = :address")
 	suspend fun updateDisplayName(address: String, displayName: String)
 
