@@ -29,6 +29,9 @@ interface ConnectedWatch {
 	/** See [Watch.useCustomModel]. */
 	fun useCustomModel(customModel: CustomWatchModel)
 
+	/** See [Watch.useStoredAdvertisedName]. */
+	fun useStoredAdvertisedName(advertisedName: String, customModel: CustomWatchModel?)
+
 	suspend fun query(opCode: OpCode): ByteArray
 	suspend fun writeAppInfo(appInfo: AppInfo)
 	suspend fun requestWatchStatus()
@@ -44,6 +47,8 @@ internal class KableConnectedWatch(private val watch: Watch) : ConnectedWatch {
 	override val model: WatchFeatures get() = watch.model
 
 	override fun useCustomModel(customModel: CustomWatchModel) = watch.useCustomModel(customModel)
+	override fun useStoredAdvertisedName(advertisedName: String, customModel: CustomWatchModel?) =
+		watch.useStoredAdvertisedName(advertisedName, customModel)
 
 	override suspend fun query(opCode: OpCode): ByteArray = watch.query(opCode)
 	override suspend fun writeAppInfo(appInfo: AppInfo) = watch.writeAppInfo(appInfo)

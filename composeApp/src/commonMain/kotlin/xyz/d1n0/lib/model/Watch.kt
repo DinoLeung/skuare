@@ -48,16 +48,15 @@ import kotlin.uuid.ExperimentalUuidApi
  */
 class Watch private constructor(
 	private val blePeripheral: Peripheral?,
-	val advertisedName: String?,
+	advertisedName: String?,
 	customModel: CustomWatchModel?,
 	private val demo: DemoWatch?,
 ) : KoinComponent {
 
 	/**
 	 * @param peripheral The watch to talk to.
-	 * @param advertisedName Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown. It
-	 *        decides [model], so it is fixed when the watch is created. Not the same as the watch
-	 *        name from [OpCode.WATCH_NAME], which the user can set to anything.
+	 * @param advertisedName Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown, see
+	 *        [Watch.advertisedName].
 	 * @param customModel The custom model stored for the watch, null if none or not known yet, see
 	 *        [resolveWatchModel]. Ignored for watches with a known [advertisedName].
 	 */
@@ -140,13 +139,22 @@ class Watch private constructor(
 	private val peripheral: Peripheral
 		get() = checkNotNull(blePeripheral) { "The demo watch has no peripheral" }
 
+	/**
+	 * Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown. It decides [model], so it
+	 * is fixed once known, see [useStoredAdvertisedName]. Not the same as the watch name from
+	 * [OpCode.WATCH_NAME], which the user can set to anything.
+	 */
+	var advertisedName: String? = advertisedName
+		private set
+
 	private val _model = MutableStateFlow(
 		resolveWatchModel(advertisedName, customModel).also { log.i { "Watch $advertisedName is $it" } }
 	)
 
 	/**
 	 * What this watch has, see [resolveWatchModel]. A known [WatchModel] is fixed, a
-	 * [CustomWatchModel] can be replaced with [useCustomModel].
+	 * [CustomWatchModel] can be replaced with [useCustomModel], or with a known model by
+	 * [useStoredAdvertisedName].
 	 */
 	val model: WatchFeatures get() = _model.value
 
@@ -178,16 +186,37 @@ class Watch private constructor(
 	 * @throws IllegalStateException if the watch is a known [WatchModel], its features are fixed.
 	 */
 	internal fun useCustomModel(customModel: CustomWatchModel) {
+		if (!shouldSwitchToCustomModel(model, customModel)) return
+		switchModel(customModel)
+	}
+
+	/**
+	 * Gives a watch that connected without its advertised name the one stored when it was paired,
+	 * e.g. one iOS reconnected to without its name before its row could be looked up, and resolves
+	 * [model] again from it, see [resolveWatchModel]. Clocks and reminders are resized like in
+	 * [useCustomModel]. Does nothing if the watch already has an advertised name, which decided
+	 * its model, or for the demo watch.
+	 *
+	 * @param customModel The custom model stored for the watch, used if [advertisedName] isn't a
+	 *        known [WatchModel].
+	 */
+	internal fun useStoredAdvertisedName(advertisedName: String, customModel: CustomWatchModel?) {
+		if (this.advertisedName != null || isDemo) return
+		this.advertisedName = advertisedName
+		val next = resolveWatchModel(advertisedName, customModel)
+		if (next != model) switchModel(next)
+	}
+
+	private fun switchModel(next: WatchFeatures) {
 		val current = model
-		if (!shouldSwitchToCustomModel(current, customModel)) return
-		log.i { "Watch $advertisedName now uses $customModel" }
-		_model.value = customModel
-		if (customModel.clockCount != current.clockCount) {
-			_clocks.update { it.resizedTo(customModel.clockCount) }
+		log.i { "Watch $advertisedName now uses $next" }
+		_model.value = next
+		if (next.clockCount != current.clockCount) {
+			_clocks.update { it.resizedTo(next.clockCount) }
 			_clocksError.value = null
 		}
-		if (customModel.reminderCount != current.reminderCount) {
-			_reminders.update { it.resizedTo(customModel.reminderCount) }
+		if (next.reminderCount != current.reminderCount) {
+			_reminders.update { it.resizedTo(next.reminderCount) }
 		}
 	}
 

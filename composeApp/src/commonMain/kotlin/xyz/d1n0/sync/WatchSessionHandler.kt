@@ -181,7 +181,9 @@ class WatchSessionHandler(
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
-	 *    Stores the peripheral id of a paired watch stored without it or with an older one.
+	 *    Stores the peripheral id of a paired watch stored without it or with an older one. A watch
+	 *    that connected without its advertised name gets the stored one, see
+	 *    [ConnectedWatch.useStoredAdvertisedName].
 	 * 4. Acts on the connect reason:
 	 *    - auto sync: adjusts the time and stores the result in [PairedWatch].
 	 *    - manual sync (lower-right short press): the same, and if the user turned on location
@@ -321,6 +323,11 @@ class WatchSessionHandler(
 		val stored = pairedWatchRepository.find(address)
 			?.let { storePeripheralIdIfChanged(watch, it) }
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
+
+		// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't there
+		// to connect with: a watch the platform gave no name has its model from the stored one, so a
+		// known watch isn't taken for an unrecognised one below
+		watch.useStoredAdvertisedName(stored.advertisedName, stored.customModel)
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
 		if (watch.model is CustomWatchModel) {
