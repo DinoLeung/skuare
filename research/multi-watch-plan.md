@@ -4,9 +4,9 @@ Several watches connected at once. The pairing screen shows which paired watches
 and the watch screens open for the one the user picks, instead of opening as soon as a watch
 connects. Needed before the GBD-H2000, which is expected to keep its connection open.
 
-Branch 1 is implemented, nothing else is. Branch 2 was written once (2026-11-16, compiled and
-passed the unit tests, never run on a device) and discarded, so the peripheral id column could go
-in first. Its design is what branch 2 below describes.
+Branch 1 is written (PR #56), waiting for its device check. Branch 2 was written once (2026-11-16,
+compiled and passed the unit tests, never run on a device) and discarded, so the peripheral id
+column could go in first. Its design is what branch 2 below describes.
 
 ## What blocks it today
 
@@ -66,21 +66,25 @@ The list and its navigation come before several connections: they work with one 
 several connections need them (a status to know when a watch can be opened, a way back to the
 list, more than one held watch).
 
-Branch 1, `feat/peripheral-id-column`:
+Branch 1, `feat/peripheral-id-column` (PR #56):
 
-- [x] `PairedWatch.peripheralId: String?`, database v10 as a Room auto-migration like v2–v4
+- [x] `PairedWatch.peripheralId: String?`, database v10 as a Room auto-migration like v2–v9
       (never destructive, it would wipe the install token). Existing rows start with null and
       are filled on the next connect
 - [x] `PairedWatchDao` / `PairedWatchRepository.findByPeripheralId` matches `peripheralId` or
       `address` in one query, so a row from before the migration is still found before
-      connecting on Android, where the two are the same. Without it the first background sync
-      after the update loses the stored advertised name and custom model. A UUID never equals
-      an address, so it is safe on iOS
+      connecting on Android, where the two are the same. A peripheral id match comes first.
+      Without it the first background sync after the update loses the stored advertised name and
+      custom model. A UUID never equals an address, so it is safe on iOS
 - [x] `Watch.id` and `ConnectedWatch.id` from the peripheral identifier, `pair` stores it,
-      a background session fills it in when missing
+      a background session stores it when missing or changed, writing only that column. The demo
+      watch has the id `Watch.DEMO_ID`. A row found only by address after connecting (iOS, no or
+      an old id) still gives the watch its custom model before the time is adjusted
 - [x] `resolveInitialNotificationName` and `runBackground` look the stored watch up by
       peripheral id, `runBackground` drops its `address` parameter
 - [x] Tests: migration, repository (a row with and without `peripheralId`), session handler
+- [ ] Device check (user): a background sync of a watch paired on 0.2.0 (upgrade, row with no
+      id) shows its stored name in the notification and fills the id in, pairing a new watch
 
 Branch 2, `refactor/connection-registry` (no behaviour change):
 
