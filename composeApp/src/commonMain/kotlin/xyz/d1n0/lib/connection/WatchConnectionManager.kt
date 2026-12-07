@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.Watch
@@ -55,14 +56,27 @@ class WatchConnectionManager(
 	 *
 	 * This function:
 	 * 1. Disconnects and closes the current watch, if there is one.
-	 * 2. Connects to [peripheral], closing it if the connection fails.
-	 * 3. Stores the watch in [watch].
-	 * 4. Drops the watch from [watch] and closes it once it disconnects.
+	 * 2. Looks up the stored row of a paired watch by [Watch.idOf], for its name in case it isn't
+	 *    known, and its custom model, like [connectIfIdle].
+	 * 3. Connects to [peripheral], closing it if the connection fails.
+	 * 4. Stores the watch in [watch].
+	 * 5. Drops the watch from [watch] and closes it once it disconnects.
 	 *
 	 * @param peripheral The peripheral to connect to.
+	 * @param advertisedName The name the watch advertised, e.g. in the scan that found it, null if
+	 *        not known. The platform's name for the peripheral is used without it, then the stored
+	 *        one, see [advertisedNameToConnectWith].
 	 * @return The connected watch.
 	 */
-	suspend fun connect(peripheral: Peripheral): Watch = slot.replace { connectPeripheral(peripheral) }
+	@OptIn(ExperimentalKableApi::class)
+	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = slot.replace {
+		val stored = pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
+		connectPeripheral(
+			peripheral = peripheral,
+			advertisedName = advertisedNameToConnectWith(advertisedName ?: peripheral.name, stored),
+			customModel = stored?.customModel,
+		)
+	}
 
 	/**
 	 * Like [connect], but with [Watch.demo], to try the app without a watch. It uses no Bluetooth
@@ -83,9 +97,9 @@ class WatchConnectionManager(
 	 * takes over a watch the UI is connected to.
 	 *
 	 * @param peripheral The peripheral to connect to, closed if another watch is connected.
-	 * @param stored The watch's stored row, null if it isn't paired. Its
-	 *        [PairedWatch.advertisedName] is used when the platform doesn't know the peripheral's
-	 *        name, which can happen when the peripheral is made from an address, and its
+	 * @param stored The watch's stored row, null if it isn't paired. Its advertised name is used
+	 *        when the platform doesn't know the peripheral's name, which can happen when the
+	 *        peripheral is made from an address, see [advertisedNameToConnectWith], and its
 	 *        [PairedWatch.customModel] is used for an unrecognised watch, so the watch gets the
 	 *        right model either way.
 	 * @return The connected watch, or null if another watch is already connected.
@@ -97,7 +111,7 @@ class WatchConnectionManager(
 			connect = {
 				connectPeripheral(
 					peripheral = peripheral,
-					advertisedName = peripheral.name ?: stored?.advertisedName,
+					advertisedName = advertisedNameToConnectWith(peripheral.name, stored),
 					customModel = stored?.customModel,
 				)
 			},
@@ -139,3 +153,11 @@ class WatchConnectionManager(
 		slot.disconnect()
 	}
 }
+
+/**
+ * The advertised name a watch connects with, which decides its model: [platformName], the one the
+ * platform or a scan gave, else the one stored when it was paired, see
+ * [xyz.d1n0.data.database.knownAdvertisedName]. Null if neither is known.
+ */
+internal fun advertisedNameToConnectWith(platformName: String?, stored: PairedWatch?): String? =
+	platformName ?: stored?.knownAdvertisedName
