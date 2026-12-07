@@ -66,6 +66,7 @@ import kotlin.time.Instant
 class WatchSessionHandlerTest {
 	private companion object {
 		const val ADDRESS = "ED:A1:AF:D5:A2:40"
+		const val OTHER_ADDRESS = "C0:FF:EE:00:00:01"
 		val TONE = byteArrayOf(1, 2, 3)
 		val OUR_APP_INFO = AppInfo(byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
 		val OTHER_APP_INFO = AppInfo(byteArrayOf(10, 9, 8, 7, 6, 5, 4, 3, 2, 1))
@@ -542,6 +543,31 @@ class WatchSessionHandlerTest {
 		fixture.handler.runForeground(FakeConnectedWatch(id = IOS_PERIPHERAL_ID))
 
 		assertEquals(IOS_PERIPHERAL_ID, fixture.repository.find(ADDRESS)?.peripheralId)
+	}
+
+	@Test
+	fun foregroundPairingClearsPeripheralIdFromAnotherWatch() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS, peripheralId = IOS_PERIPHERAL_ID)
+
+		fixture.handler.runForeground(FakeConnectedWatch(id = IOS_PERIPHERAL_ID))
+
+		assertNull(assertNotNull(fixture.repository.find(OTHER_ADDRESS)).peripheralId)
+		assertEquals(ADDRESS, fixture.repository.findByPeripheralId(IOS_PERIPHERAL_ID)?.address)
+	}
+
+	@Test
+	fun backgroundClearsPeripheralIdFromAnotherWatch() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		// e.g. a stale id of another watch, which iOS now gives this one
+		fixture.pair(address = OTHER_ADDRESS, peripheralId = IOS_PERIPHERAL_ID)
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) { FakeConnectedWatch(id = IOS_PERIPHERAL_ID) }
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertNull(assertNotNull(fixture.repository.find(OTHER_ADDRESS)).peripheralId)
+		assertEquals(ADDRESS, fixture.repository.findByPeripheralId(IOS_PERIPHERAL_ID)?.address)
 	}
 
 	@Test

@@ -35,6 +35,7 @@ class PairedWatchRepository(private val dao: PairedWatchDao) {
 		at: Instant = Clock.System.now(),
 	) = dao.updateLastSync(address = address, at = at, failure = failure, errorDetail = errorDetail)
 
+	/** See [PairedWatchDao.updatePeripheralId]. */
 	suspend fun updatePeripheralId(address: String, peripheralId: String) =
 		dao.updatePeripheralId(address = address, peripheralId = peripheralId)
 
