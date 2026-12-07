@@ -86,4 +86,13 @@ class PairedWatchRepositoryTest {
 		assertEquals(ADDRESS, repository.findByPeripheralId(ADDRESS.lowercase())?.address)
 		assertNull(repository.findByPeripheralId(IOS_PERIPHERAL_ID))
 	}
+
+	@Test
+	fun prefersWatchMatchedByPeripheralIdOverAddress() = runTest {
+		repository.upsert(pairedWatch(customModel = null))
+		val other = pairedWatch(customModel = null, peripheralId = ADDRESS).copy(address = "C0:FF:EE:00:00:01")
+		repository.upsert(other)
+
+		assertEquals(other.address, repository.findByPeripheralId(ADDRESS)?.address)
+	}
 }
