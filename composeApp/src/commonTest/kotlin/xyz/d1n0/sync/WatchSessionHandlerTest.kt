@@ -558,6 +558,23 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun backgroundUsesStoredCustomModelOfIosWatchStoredWithoutPeripheralId() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL)
+		var watch: FakeConnectedWatch? = null
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) { stored ->
+			// a UUID is never an address, the row is only found once the watch says its address
+			assertNull(stored)
+			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = UNKNOWN_NAME).also { watch = it }
+		}
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertEquals(ADJUSTED_MODEL, watch?.modelAtAdjust)
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+	}
+
+	@Test
 	fun backgroundUpdatesPeripheralIdTheWatchNoLongerHas() = runTest {
 		val fixture = Fixture()
 		// e.g. iOS gave the watch a new UUID after the phone was restored

@@ -323,8 +323,12 @@ class WatchSessionHandler(
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
-		if (watch.model is CustomWatchModel) storeDefaultCustomModelIfMissing(stored)
-		else clearStoredCustomModel(watch, stored)
+		if (watch.model is CustomWatchModel) {
+			storeDefaultCustomModelIfMissing(stored)
+			// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't
+			// there to connect with its custom model, the time is adjusted with it all the same
+			stored.customModel?.let(watch::useCustomModel)
+		} else clearStoredCustomModel(watch, stored)
 
 		// the user may have renamed the watch since it was paired
 		watch.queryName()
