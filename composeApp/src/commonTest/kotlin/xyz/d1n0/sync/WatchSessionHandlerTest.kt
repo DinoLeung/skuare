@@ -491,7 +491,7 @@ class WatchSessionHandlerTest {
 		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
 
 		val name = manager.resolveInitialNotificationName(
-			identifier = ADDRESS.lowercase(),
+			peripheralId = ADDRESS.lowercase(),
 			peripheralName = "CASIO GMW-B5000#",
 		)
 
@@ -505,7 +505,7 @@ class WatchSessionHandlerTest {
 		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
 
 		val name = manager.resolveInitialNotificationName(
-			identifier = IOS_PERIPHERAL_ID,
+			peripheralId = IOS_PERIPHERAL_ID,
 			peripheralName = "CASIO GMW-B5000#",
 		)
 
@@ -592,7 +592,7 @@ class WatchSessionHandlerTest {
 		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
 
 		val name = manager.resolveInitialNotificationName(
-			identifier = ADDRESS,
+			peripheralId = ADDRESS,
 			peripheralName = "CASIO GMW-B5000#",
 		)
 

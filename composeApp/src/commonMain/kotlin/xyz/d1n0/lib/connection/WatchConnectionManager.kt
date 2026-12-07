@@ -111,7 +111,7 @@ class WatchConnectionManager(
 	): Watch {
 		val watch = Watch(peripheral, advertisedName, customModel)
 		val notificationName = resolveInitialNotificationName(
-			identifier = watch.id,
+			peripheralId = watch.id,
 			peripheralName = peripheral.name,
 		)
 		connectionNotifier.connectionStarted(notificationName)
@@ -124,9 +124,10 @@ class WatchConnectionManager(
 		return watch
 	}
 
-	internal suspend fun resolveInitialNotificationName(identifier: String, peripheralName: String?): String? =
+	/** The stored name of the watch about to connect, found by [Watch.id], else [peripheralName]. */
+	internal suspend fun resolveInitialNotificationName(peripheralId: String, peripheralName: String?): String? =
 		pairedWatchRepository
-			?.findByPeripheralId(identifier)
+			?.findByPeripheralId(peripheralId)
 			?.displayName
 			?.takeIf { it.isNotBlank() }
 			?: peripheralName

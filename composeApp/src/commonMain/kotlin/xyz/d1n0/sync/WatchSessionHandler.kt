@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -206,12 +205,10 @@ class WatchSessionHandler(
 	 * @param timeout How long the session with the watch may take, the location read after it has
 	 *        its own limit.
 	 */
-	@OptIn(ExperimentalKableApi::class)
-	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
 	suspend fun runBackground(
 		peripheral: Peripheral,
 		timeout: Duration = 60.seconds,
-	): BackgroundSessionResult = runBackground(peripheral.identifier.toString(), timeout) { stored ->
+	): BackgroundSessionResult = runBackground(Watch.idOf(peripheral), timeout) { stored ->
 		connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
 	}
 

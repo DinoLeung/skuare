@@ -75,10 +75,15 @@ class Watch private constructor(
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
-		/** [id] of the demo watch, it has no peripheral. */
+		fun demo(): Watch = Watch(blePeripheral = null, advertisedName = null, customModel = DemoWatch.model, demo = DemoWatch())
+
+		/** [id] of the demo watch, never a real peripheral's identifier. */
 		const val DEMO_ID = "demo"
 
-		fun demo(): Watch = Watch(blePeripheral = null, advertisedName = null, customModel = DemoWatch.model, demo = DemoWatch())
+		/** The [id] a watch connected to [peripheral] gets, known before connecting. */
+		@OptIn(ExperimentalKableApi::class)
+		@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
+		fun idOf(peripheral: Peripheral): String = peripheral.identifier.toString()
 
 		private val requestCharacteristic = characteristicOf(
 			service = BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID,
@@ -129,9 +134,7 @@ class Watch private constructor(
 	 * a UUID iOS assigns per phone. Not the same as [WatchInfo.address], which iOS only learns from
 	 * the watch after connecting. [DEMO_ID] for the demo watch.
 	 */
-	@OptIn(ExperimentalKableApi::class)
-	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
-	val id: String = blePeripheral?.identifier?.toString() ?: DEMO_ID
+	val id: String = blePeripheral?.let { idOf(it) } ?: DEMO_ID
 
 	/** Only used once [demo] has been ruled out. */
 	private val peripheral: Peripheral
