@@ -60,7 +60,7 @@ class LocationsScreenViewModelTest {
 	private val storedTimes get() = dao.all.map { it.pressedAt.toString() }.sorted()
 
 	@Test
-	fun aLocationRecordedWhileNothingCollectsIsCountedForDeleteAll() = runTest {
+	fun stateStaysCurrentWhileNothingCollects() = runTest {
 		val viewModel = viewModel()
 		recordAt("2026-11-21T08:00:00Z")
 		assertEquals(1, viewModel.state.value.locations!!.size)
