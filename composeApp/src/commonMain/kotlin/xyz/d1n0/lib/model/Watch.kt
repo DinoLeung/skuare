@@ -156,28 +156,35 @@ class Watch private constructor(
 	private val peripheral: Peripheral
 		get() = checkNotNull(blePeripheral) { "The demo watch has no peripheral" }
 
+	/** Whether the platform or a scan gave the advertised name, rather than a stored row. */
+	private val hasAdvertisedNameFromPlatform = advertisedName != null
+
+	private val _identity = MutableStateFlow(
+		(advertisedName ?: storedAdvertisedName).let { name ->
+			WatchIdentity(name, resolveWatchModel(name, customModel)).also { log.i { "Watch $name is ${it.model}" } }
+		}
+	)
+
+	/**
+	 * The watch's advertised name and the model it decided, changed together. Collect it to follow
+	 * [useStoredAdvertisedName] and [useCustomModel].
+	 */
+	val identity: StateFlow<WatchIdentity> = _identity.asStateFlow()
+
 	/**
 	 * Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown. It decides [model]. One the
 	 * platform gave is fixed, one stored for the watch can be replaced, see
 	 * [useStoredAdvertisedName]. Not the same as the watch name from [OpCode.WATCH_NAME], which the
 	 * user can set to anything.
 	 */
-	var advertisedName: String? = advertisedName ?: storedAdvertisedName
-		private set
-
-	/** Whether the platform or a scan gave [advertisedName], rather than a stored row. */
-	private val hasAdvertisedNameFromPlatform = advertisedName != null
-
-	private val _model = MutableStateFlow(
-		resolveWatchModel(this.advertisedName, customModel).also { log.i { "Watch ${this.advertisedName} is $it" } }
-	)
+	val advertisedName: String? get() = _identity.value.advertisedName
 
 	/**
 	 * What this watch has, see [resolveWatchModel]. A known [WatchModel] is fixed, a
 	 * [CustomWatchModel] can be replaced with [useCustomModel], or with a known model by
 	 * [useStoredAdvertisedName].
 	 */
-	val model: WatchFeatures get() = _model.value
+	val model: WatchFeatures get() = _identity.value.model
 
 	internal val _info = MutableStateFlow(WatchInfo())
 	val info: StateFlow<WatchInfo> = _info.asStateFlow()
@@ -208,7 +215,7 @@ class Watch private constructor(
 	 */
 	internal fun useCustomModel(customModel: CustomWatchModel) {
 		if (!shouldSwitchToCustomModel(model, customModel)) return
-		switchModel(customModel)
+		switchIdentity(WatchIdentity(advertisedName, customModel))
 	}
 
 	/**
@@ -225,15 +232,16 @@ class Watch private constructor(
 	 */
 	internal fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
 		if (hasAdvertisedNameFromPlatform || isDemo) return
-		this.advertisedName = advertisedName
-		val next = resolveWatchModel(advertisedName, customModel)
-		if (next != model) switchModel(next)
+		val next = WatchIdentity(advertisedName, resolveWatchModel(advertisedName, customModel))
+		if (next != _identity.value) switchIdentity(next)
 	}
 
-	private fun switchModel(next: WatchFeatures) {
+	/** Sets the name and model in one step, so nobody sees one without the other. */
+	private fun switchIdentity(identity: WatchIdentity) {
 		val current = model
-		log.i { "Watch $advertisedName now uses $next" }
-		_model.value = next
+		val next = identity.model
+		log.i { "Watch ${identity.advertisedName} now uses $next" }
+		_identity.value = identity
 		if (next.clockCount != current.clockCount) {
 			_clocks.update { it.resizedTo(next.clockCount) }
 			_clocksError.value = null

@@ -29,8 +29,13 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 	 */
 	val navBarItems: List<NavBarItem> = navBarItemsFor(watch.model)
 
-	/** Name to show for the watch's model, e.g. CASIO GA-B2100, null if it didn't advertise one. */
-	val watchName: String? = watch.advertisedName
+	/**
+	 * Name to show for the watch's model, e.g. CASIO GA-B2100, null if it didn't advertise one. It
+	 * can change while the watch is connected, see [Watch.useStoredAdvertisedName].
+	 */
+	val watchName: StateFlow<String?> = watch.identity
+		.map { it.advertisedName }
+		.stateIn(viewModelScope, SharingStarted.Eagerly, watch.advertisedName)
 
 	/** Whether this is the demo watch, see [Watch.demo]. */
 	val isDemo: Boolean = watch.isDemo
