@@ -67,7 +67,7 @@ fun NavBarScaffold(
 	val settingsViewModel = koinViewModel<SettingsScreenViewModel>()
 
 	val navBarItems = viewModel.navBarItems
-	val advertisedName by viewModel.watchName.collectAsState()
+	val advertisedName by viewModel.watchName.collectAsStateWithLifecycle()
 	val watchName = when {
 		viewModel.isDemo -> stringResource(Res.string.nav_demo_watch)
 		else -> advertisedName ?: stringResource(Res.string.nav_this_watch)
@@ -98,8 +98,7 @@ fun NavBarScaffold(
 		}
 	}
 
-	val watchConnectionState =
-		viewModel.watchState.collectAsStateWithLifecycle(initialValue = PeripheralState.Disconnected())
+	val watchConnectionState = viewModel.watchState.collectAsStateWithLifecycle()
 
 	LaunchedEffect(viewModel.disconnectEvents) {
 		// disconnectEvents drops a disconnect nobody collected, e.g. while App settings covered
