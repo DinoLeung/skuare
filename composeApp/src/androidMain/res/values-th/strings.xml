@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thai. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">การเชื่อมต่อนาฬิกา</string>
+    <string name="notification_connected">เชื่อมต่อกับ %1$s แล้ว</string>
+    <string name="notification_connected_unnamed">เชื่อมต่อกับนาฬิกาแล้ว</string>
+    <string name="notification_syncing">กำลังซิงค์เวลา</string>
+    <string name="notification_saving_location">กำลังบันทึกตำแหน่ง</string>
+    <string name="notification_channel_find_phone">ค้นหาโทรศัพท์</string>
+    <string name="notification_find_phone_title">นาฬิกากำลังค้นหาโทรศัพท์เครื่องนี้</string>
+    <string name="notification_find_phone_stop">หยุด</string>
+</resources>

@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thai. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">ยกเลิก</string>
+	<string name="common_close">ปิด</string>
+	<string name="common_confirm">ยืนยัน</string>
+	<string name="common_delete">ลบ</string>
+	<string name="common_disconnect">ตัดการเชื่อมต่อ</string>
+	<string name="common_more_options">ตัวเลือกเพิ่มเติม</string>
+	<string name="common_others">อื่นๆ</string>
+	<string name="common_save">บันทึก</string>
+	<string name="common_selected">เลือกแล้ว</string>
+	<string name="common_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">เปลี่ยนเวลา</string>
+	<string name="common_change_date">เปลี่ยนวันที่</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">เขตเวลา</string>
+	<string name="nav_alarms">ปลุก</string>
+	<string name="nav_timer">ตัวจับเวลา</string>
+	<string name="nav_reminders">เตือนความจำ</string>
+	<string name="nav_settings">ตั้งค่า</string>
+	<string name="nav_adjust_watch_features">ปรับฟีเจอร์นาฬิกา</string>
+	<string name="nav_this_watch">นาฬิกาเรือนนี้</string>
+	<string name="nav_demo_watch">นาฬิกาสาธิต</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">หยุดค้นหา</string>
+	<string name="pairing_pair_new_watch">จับคู่นาฬิกาเรือนใหม่</string>
+	<string name="pairing_connect_demo_watch">เชื่อมต่อกับนาฬิกาสาธิต</string>
+	<string name="pairing_grant_permissions">ให้สิทธิ์ในการตั้งค่าแอป</string>
+	<string name="pairing_no_watches">ไม่มีนาฬิกาที่จับคู่ไว้</string>
+	<string name="pairing_no_watches_hint">กดปุ่ม MODE (ซ้ายล่าง) บนนาฬิกาค้างไว้ แล้วแตะ + เพื่อจับคู่</string>
+	<string name="paired_watch_forget_button">ลืมนาฬิกา</string>
+	<string name="paired_watch_forget_title">ลืม %1$s ใช่ไหม</string>
+	<string name="paired_watch_forget_text">นาฬิกาจะไม่ปรับเวลาในเบื้องหลังจนกว่าคุณจะจับคู่อีกครั้ง</string>
+	<string name="paired_watch_forget_confirm">ลืม</string>
+	<string name="paired_watch_never_synced">ยังไม่เคยซิงค์</string>
+	<string name="paired_watch_last_synced">ซิงค์ล่าสุด %1$s</string>
+	<string name="paired_watch_last_sync_failed">ซิงค์ล่าสุดล้มเหลว %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="other">ลบตำแหน่งที่บันทึกไว้ %1$d ตำแหน่งด้วย</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">การตั้งค่าแอป</string>
+	<string name="app_settings_back">กลับ</string>
+	<string name="app_settings_location_title">บันทึกตำแหน่ง</string>
+	<string name="app_settings_location_switch">บันทึกตำแหน่งของโทรศัพท์เมื่อกดปุ่มขวาล่างสั้นๆ</string>
+	<string name="app_settings_location_description">นาฬิกาจะซิงค์เวลาตามปกติ และ Skuare จะบันทึกว่าโทรศัพท์ของคุณอยู่ที่ใด ต้องใช้ตำแหน่งที่แม่นยำและอนุญาตตลอดเวลา</string>
+	<string name="app_settings_location_disclosure_title">อนุญาตตำแหน่งในเบื้องหลังใช่ไหม</string>
+	<string name="app_settings_location_disclosure_text">Skuare เก็บข้อมูลตำแหน่งเพื่อบันทึกว่าโทรศัพท์ของคุณอยู่ที่ใดเมื่อคุณกดปุ่มขวาล่างบนนาฬิกาสั้นๆ แม้ในขณะที่ Skuare ปิดอยู่หรือไม่ได้ใช้งาน ตำแหน่งจะอยู่ในโทรศัพท์เครื่องนี้เท่านั้น Skuare จะไม่ส่งไปที่ใดเลย ขั้นต่อไป ให้อนุญาตตำแหน่งที่แม่นยำ แล้วอนุญาตตลอดเวลา</string>
+	<string name="app_settings_location_disclosure_continue">ดำเนินการต่อ</string>
+	<string name="app_settings_location_permission_missing">ไม่ได้อนุญาตตำแหน่งตลอดเวลา จึงไม่มีการบันทึกตำแหน่ง</string>
+	<string name="app_settings_location_permission_denied">ไม่ได้รับอนุญาตตำแหน่ง โปรดอนุญาตตำแหน่งที่แม่นยำตลอดเวลาในการตั้งค่าระบบ</string>
+	<string name="app_settings_open_system_settings">เปิดการตั้งค่าระบบ</string>
+	<string name="app_settings_location_unsupported">ยังใช้ไม่ได้ในอุปกรณ์นี้ เนื่องจากต้องใช้การซิงค์ในเบื้องหลัง</string>
+	<string name="app_settings_find_phone_title">ค้นหาโทรศัพท์</string>
+	<string name="app_settings_find_phone_switch">ให้โทรศัพท์ส่งเสียงเมื่อกดปุ่มขวาล่างค้างไว้</string>
+	<string name="app_settings_find_phone_description">กดปุ่มขวาล่างบนนาฬิกาค้างไว้ แล้วโทรศัพท์จะส่งเสียงเหมือนนาฬิกาปลุก แม้อยู่ในโหมดปิดเสียง หยุดได้จากการแจ้งเตือนหรือใน Skuare</string>
+	<string name="app_settings_find_phone_max_volume">ส่งเสียงที่ระดับเสียงปลุกสูงสุด</string>
+	<string name="app_settings_find_phone_until_stopped">ส่งเสียงจนกว่าจะหยุด</string>
+	<string name="app_settings_find_phone_ring_for">ส่งเสียงเป็นเวลา</string>
+	<string name="app_settings_find_phone_ring_length_error">อย่างน้อย 1 วินาที</string>
+	<string name="app_settings_find_phone_volume_note">ส่งเสียงที่ระดับเสียงปัจจุบันของโทรศัพท์ เนื่องจากแอปไม่สามารถเพิ่มระดับเสียงในระบบนี้ได้</string>
+	<string name="app_settings_find_phone_notifications_missing">การแจ้งเตือนปิดอยู่ จึงไม่มีปุ่มหยุดในการแจ้งเตือนขณะส่งเสียง</string>
+	<string name="app_settings_find_phone_notifications_denied">ไม่ได้รับอนุญาตการแจ้งเตือน โปรดอนุญาตในการตั้งค่าระบบเพื่อใช้ปุ่มหยุด</string>
+	<string name="app_settings_find_phone_unsupported">ยังใช้ไม่ได้ในอุปกรณ์นี้ เนื่องจากต้องใช้การซิงค์ในเบื้องหลัง</string>
+	<string name="app_settings_find_phone_sound">เสียง: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">เสียงในตัว</string>
+	<string name="app_settings_find_phone_sound_choose">เลือก</string>
+	<string name="app_settings_find_phone_sound_reset">ใช้เสียงในตัว</string>
+	<string name="app_settings_find_phone_sound_play">เล่นเสียง</string>
+	<string name="app_settings_find_phone_sound_missing">ไม่พบสำเนาเสียงของคุณ จึงใช้เสียงในตัวแทน โปรดเลือกอีกครั้ง</string>
+	<string name="app_settings_find_phone_sound_too_large">ไฟล์นี้มีขนาดเกิน %1$d MB</string>
+	<string name="app_settings_find_phone_sound_unplayable">โทรศัพท์เครื่องนี้เล่นไฟล์นี้ไม่ได้</string>
+	<string name="app_settings_find_phone_sound_failed">อ่านไฟล์นี้ไม่ได้</string>
+
+	<!-- Find phone ringing -->
+	<string name="find_phone_ringing_title">โทรศัพท์ของคุณกำลังส่งเสียง</string>
+	<string name="find_phone_ringing_text">นาฬิกากำลังค้นหาโทรศัพท์เครื่องนี้</string>
+	<string name="find_phone_stop">หยุด</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">ตำแหน่งที่บันทึกไว้</string>
+	<string name="locations_empty">ยังไม่มีตำแหน่งที่บันทึกไว้</string>
+	<string name="locations_empty_hint_off">เปิด “บันทึกตำแหน่ง” ในการตั้งค่าแอป แล้วกดปุ่มขวาล่างบนนาฬิกาสั้นๆ</string>
+	<string name="locations_empty_hint_on">กดปุ่มขวาล่างบนนาฬิกาสั้นๆ เพื่อบันทึกว่าโทรศัพท์ของคุณอยู่ที่ใด</string>
+	<string name="locations_accuracy">± %1$d ม.</string>
+	<string name="locations_no_map_app">ไม่มีแอปที่แสดงตำแหน่งนี้ได้</string>
+	<string name="locations_deleted">ลบตำแหน่งแล้ว</string>
+	<string name="locations_undo">เลิกทำ</string>
+	<string name="locations_rename">เปลี่ยนชื่อ</string>
+	<string name="locations_rename_title">เปลี่ยนชื่อตำแหน่ง</string>
+	<string name="locations_name">ชื่อ</string>
+	<string name="locations_name_hint">เว้นว่างไว้เพื่อใช้วันที่และเวลา</string>
+	<string name="locations_delete_all">ลบตำแหน่งทั้งหมด</string>
+	<string name="locations_delete_all_title">ลบตำแหน่งทั้งหมดใช่ไหม</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="other">ตำแหน่งที่บันทึกไว้ทั้งหมด %1$d ตำแหน่งจะถูกลบ และไม่สามารถเลิกทำได้</item>
+	</plurals>
+	<string name="locations_delete_older">ลบตำแหน่งที่เก่ากว่า</string>
+	<string name="locations_older_than_week">เก่ากว่า 1 สัปดาห์</string>
+	<string name="locations_older_than_month">เก่ากว่า 1 เดือน</string>
+	<string name="locations_older_than_three_months">เก่ากว่า 3 เดือน</string>
+	<string name="locations_older_than_six_months">เก่ากว่า 6 เดือน</string>
+	<string name="locations_older_than_year">เก่ากว่า 1 ปี</string>
+	<plurals name="locations_delete_count">
+		<item quantity="other">ลบ %1$d ตำแหน่ง</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">เลือกเขตเวลาบ้าน</string>
+	<string name="timezones_select_world">เลือกเขตเวลาโลก</string>
+	<string name="clock_home_time">เวลาบ้าน</string>
+	<string name="clock_world_time">เวลาโลก</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">ปักหมุด</string>
+	<string name="timezone_picker_title">เลือกเขตเวลา</string>
+	<string name="timezone_picker_search">เขตเวลา</string>
+	<string name="timezone_picker_clear_search">ล้างการค้นหา</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">ไม่พบเขตเวลาที่ตรงกัน</string>
+	<string name="dst_auto">อัตโนมัติ</string>
+	<string name="dst_on">เปิด</string>
+	<string name="dst_off">ปิด</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">ปลุก</string>
+	<string name="alarms_alarm">ปลุก %1$d</string>
+	<string name="alarms_snooze_alarm">ปลุกซ้ำ</string>
+	<string name="alarms_hourly_signal">สัญญาณบอกเวลารายชั่วโมง</string>
+
+	<!-- Timer -->
+	<string name="timer_title">ตัวจับเวลา</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">หัวข้อ</string>
+	<string name="reminder_recurrence">การทำซ้ำ</string>
+	<string name="reminder_date_on">ในวันที่</string>
+	<string name="reminder_from">ตั้งแต่</string>
+	<string name="reminder_to">ถึง</string>
+	<string name="reminder_days_on">ในวัน</string>
+	<string name="reminder_every_day">ทุกวัน</string>
+	<string name="reminder_never">ไม่ทำซ้ำ</string>
+	<string name="reminder_starts_on">เริ่มวันที่</string>
+
+	<!-- Settings -->
+	<string name="settings_display">การแสดงผล</string>
+	<string name="settings_24_hour_format">รูปแบบ 24 ชั่วโมง</string>
+	<string name="settings_date_format">รูปแบบวันที่</string>
+	<string name="settings_weekday_language">ภาษาของวันในสัปดาห์</string>
+	<string name="settings_font_style">รูปแบบตัวอักษร</string>
+	<string name="settings_backlight">ไฟส่องสว่าง</string>
+	<string name="settings_auto_backlight">ไฟส่องสว่างอัตโนมัติ</string>
+	<string name="settings_backlight_duration">ระยะเวลาไฟส่องสว่าง</string>
+	<string name="settings_time_adjustment">การปรับเวลา</string>
+	<string name="settings_auto_time_adjustment">ปรับเวลาอัตโนมัติ</string>
+	<string name="settings_minutes_past_hour">นาทีหลังต้นชั่วโมง</string>
+	<string name="settings_auto_time_adjustment_schedule">นาฬิกาจะปรับเวลาเวลา 00:%1$s, 06:%1$s, 12:%1$s และ 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">นาฬิกาจะไม่ปรับเวลาอัตโนมัติ</string>
+	<string name="settings_watch_name">ชื่อนาฬิกา</string>
+	<string name="settings_power_saving_mode">โหมดประหยัดพลังงาน</string>
+	<string name="settings_mute_button_tone">ปิดเสียงปุ่มกด</string>
+	<string name="settings_connection_timeout">หมดเวลาการเชื่อมต่อ</string>
+	<string name="settings_adjust_hands">ปรับเข็ม</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">ปรับเข็ม</string>
+	<string name="hand_adjust_moving">กำลังเลื่อนเข็ม…</string>
+	<string name="hand_adjust_moving_to_position">กำลังเลื่อนเข็มไปยังตำแหน่งปรับ…</string>
+	<string name="hand_adjust_steps">ขั้น</string>
+	<string name="hand_adjust_anticlockwise">ทวนเข็มนาฬิกา</string>
+	<string name="hand_adjust_clockwise">ตามเข็มนาฬิกา</string>
+	<string name="hand_adjust_set">ตั้ง</string>
+	<string name="hand_adjust_finish">เสร็จสิ้น</string>
+	<string name="hand_adjust_clock_step_hint">3 ขั้นเท่ากับ 1 นาที</string>
+	<string name="hand_adjust_mode_step_hint">90 ขั้นเท่ากับครึ่งรอบ</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">ข้อผิดพลาดของนาฬิกา</string>
+	<string name="watch_error_clocks">นาฬิกาส่งข้อมูลนาฬิกาไม่สำเร็จ นาฬิกาจะส่งข้อมูลนี้เพียงครั้งเดียวหลังเชื่อมต่อ การขออีกครั้ง เช่น หลังเปลี่ยนฟีเจอร์นาฬิกา จะได้ข้อผิดพลาดนี้จนกว่าจะเชื่อมต่อใหม่ การขอจำนวนนาฬิกามากกว่าที่มีก็จะได้ข้อผิดพลาดนี้เช่นกัน</string>
+	<string name="watch_error_clocks_check_features">ตรวจสอบจำนวนนาฬิกาในฟีเจอร์ของนาฬิกาคุณ การบันทึกจะตัดการเชื่อมต่อนาฬิกา หากถูกต้องอยู่แล้ว ให้ตัดการเชื่อมต่อ แล้วเชื่อมต่อใหม่จากนาฬิกา</string>
+	<string name="watch_error_clocks_reconnect">ตัดการเชื่อมต่อ แล้วเชื่อมต่อใหม่จากนาฬิกา</string>
+	<string name="watch_error_request">นาฬิกาทำคำขอไม่สำเร็จ ส่วนที่โหลดไม่ได้จะยังปิดใช้งานอยู่</string>
+	<string name="watch_error_keeps_happening">หากยังเกิดขึ้นอีก ให้ตัดการเชื่อมต่อแล้วเชื่อมต่อใหม่จากนาฬิกา</string>
+	<string name="watch_error_adjust_features">ปรับฟีเจอร์</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">ตัดการเชื่อมต่อนาฬิกาใช่ไหม</string>
+	<string name="disconnect_unsaved_changes">การเปลี่ยนแปลงที่ยังไม่บันทึกใน %1$s จะถูกยกเลิก โปรดบันทึกก่อนหากต้องการเก็บไว้</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">ฟีเจอร์ของ %1$s</string>
+	<string name="custom_model_clocks">นาฬิกา</string>
+	<string name="custom_model_clocks_hint">เวลาบ้านรวมกับเวลาโลกที่นาฬิกาของคุณแสดง</string>
+	<string name="custom_model_reminders">เตือนความจำ</string>
+	<string name="custom_model_reminders_hint">0 หากนาฬิกาของคุณไม่มี ค่าที่มากกว่านั้นจะเพิ่มแท็บเตือนความจำ</string>
+	<string name="custom_model_font_style">รูปแบบตัวอักษร</string>
+	<string name="custom_model_font_style_hint">นาฬิกาของคุณมีการตั้งค่าแบบอักษรบนหน้าจอ</string>
+	<string name="custom_model_short_city_names">ชื่อเมืองแบบย่อ</string>
+	<string name="custom_model_short_city_names_hint">นาฬิกาของคุณแสดงรหัสเมือง 3 ตัวอักษร เช่น TYO</string>
+	<string name="custom_model_weekday_language">ภาษาของวันในสัปดาห์</string>
+	<string name="custom_model_weekday_language_hint">แสดงวันในสัปดาห์เป็นภาษาอื่นได้</string>
+	<string name="custom_model_snooze_alarm">ปลุกซ้ำ</string>
+	<string name="custom_model_snooze_alarm_hint">การปลุกที่ห้าของนาฬิกาคุณเป็นการปลุกซ้ำ ปิดไว้หากเป็นการปลุกปกติ</string>
+	<string name="custom_model_time_zone_location">ตำแหน่งของเขตเวลา</string>
+	<string name="custom_model_time_zone_location_hint">ส่งตำแหน่งและสถานีวิทยุของแต่ละเมืองไปพร้อมกับเขตเวลาด้วย</string>
+	<string name="custom_model_hand_adjustment">การปรับเข็ม</string>
+	<string name="custom_model_hand_adjustment_hint">นาฬิกาของคุณมีเข็มที่ต้องปรับ คือเข็มบอกเวลาและเข็มโหมด เช่น GA-B2100</string>
+	<string name="custom_model_warning">การเปิดสิ่งที่นาฬิกาของคุณไม่มีอาจทำให้การซิงค์ล้มเหลว หากการซิงค์เวลาเริ่มล้มเหลว ให้ปิดกลับ</string>
+	<string name="custom_model_disconnects_on_save">นาฬิกาแจ้งข้อผิดพลาด การบันทึกจะตัดการเชื่อมต่อเพื่อให้นาฬิกากลับสู่สภาพปกติ จากนั้นให้เชื่อมต่อใหม่จากนาฬิกา</string>
+	<string name="custom_model_unsaved_other_tabs">การเปลี่ยนแปลงที่ยังไม่บันทึกในแท็บอื่นจะถูกยกเลิก</string>
+	<string name="custom_model_intro_title">%1$s ยังไม่รองรับอย่างสมบูรณ์</string>
+	<string name="custom_model_intro_text">เปิดไว้เฉพาะพื้นฐาน: นาฬิกาเวลาบ้านและนาฬิกาเวลาโลกหนึ่งเรือน เลือก “ปรับฟีเจอร์นาฬิกา” ในเมนูของแถบชื่อเพื่อเปิดฟีเจอร์ที่นาฬิกาของคุณมี</string>
+	<string name="custom_model_intro_adjust">ปรับ</string>
+	<string name="custom_model_intro_later">ภายหลัง</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">ยังไม่เริ่ม</string>
+	<string name="timer_status_active">กำลังทำงาน</string>
+	<string name="timer_status_suspended">หยุดชั่วคราว</string>
+	<string name="hand_group_clock">เข็มบอกเวลา</string>
+	<string name="hand_group_mode">เข็มโหมด</string>
+	<string name="font_style_standard">มาตรฐาน</string>
+	<string name="font_style_classic">คลาสสิก</string>
+	<string name="backlight_duration_short">สั้น</string>
+	<string name="backlight_duration_long">ยาว</string>
+	<string name="reminder_recurrence_once">ครั้งเดียว</string>
+	<string name="reminder_recurrence_daily">รายวัน</string>
+	<string name="reminder_recurrence_weekly">รายสัปดาห์</string>
+	<string name="reminder_recurrence_monthly">รายเดือน</string>
+	<string name="reminder_recurrence_yearly">รายปี</string>
+	<string name="weekday_language_english">อังกฤษ</string>
+	<string name="weekday_language_spanish">สเปน</string>
+	<string name="weekday_language_french">ฝรั่งเศส</string>
+	<string name="weekday_language_german">เยอรมัน</string>
+	<string name="weekday_language_italian">อิตาลี</string>
+	<string name="weekday_language_russian">รัสเซีย</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="other">ไม่เกิน %1$d ตัวอักษร</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="other">ต้องสั้นกว่า %1$d ชั่วโมง</item>
+	</plurals>
+	<string name="error_value_out_of_range">ต้องอยู่ระหว่าง %1$d ถึง %2$d</string>
+	<string name="error_watch_replied">นาฬิกาแจ้งข้อผิดพลาด: %1$s</string>
+	<string name="error_watch_timeout">นาฬิกาไม่ตอบสนองภายในเวลาที่กำหนด</string>
+	<string name="error_connection_lost">การเชื่อมต่อกับนาฬิกาขาดหาย</string>
+	<string name="error_unexpected">เกิดข้อผิดพลาด: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="other">%1$d นาที</item>
+	</plurals>
+</resources>
