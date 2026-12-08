@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese (mainland China). See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">手表连接</string>
+    <string name="notification_connected">已连接到 %1$s</string>
+    <string name="notification_connected_unnamed">已连接到手表</string>
+    <string name="notification_syncing">正在同步时间</string>
+    <string name="notification_saving_location">正在保存位置</string>
+    <string name="notification_channel_find_phone">寻找手机</string>
+    <string name="notification_find_phone_title">手表正在寻找这部手机</string>
+    <string name="notification_find_phone_stop">停止</string>
+</resources>
