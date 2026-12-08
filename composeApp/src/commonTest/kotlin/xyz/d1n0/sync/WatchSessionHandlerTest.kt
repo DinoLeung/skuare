@@ -413,6 +413,42 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun foregroundAdjustsTimeWithItsOwnStoredModelWhenPairingFails() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, customModelIntroShown = true)
+		// connected without a name, with the name of another watch's row found by a stale id
+		val watch = FakeConnectedWatch(
+			id = IOS_PERIPHERAL_ID,
+			advertisedName = null,
+			storedAdvertisedName = "CASIO GW-BX5600",
+			appInfo = OTHER_APP_INFO,
+		).also { it.ignoreAppInfoWrites = true }
+
+		val result = fixture.handler.runForeground(watch)
+
+		assertTrue(result.isFailure)
+		assertEquals(1, watch.adjustCount)
+		assertEquals(UNKNOWN_NAME, watch.advertisedName)
+		assertEquals(ADJUSTED_MODEL, watch.modelAtAdjust)
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(UNKNOWN_NAME, stored.advertisedName)
+		assertEquals(ADJUSTED_MODEL, stored.customModel)
+	}
+
+	@Test
+	fun foregroundDropsAnotherWatchsStoredNameWhenTheAddressIsUnknown() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(address = null, advertisedName = null, storedAdvertisedName = "CASIO GW-BX5600")
+
+		val result = fixture.handler.runForeground(watch)
+
+		assertTrue(result.isFailure)
+		assertEquals(1, watch.adjustCount)
+		assertNull(watch.advertisedName)
+		assertEquals(CustomWatchModel(), watch.modelAtAdjust)
+	}
+
+	@Test
 	fun foregroundUsesStoredCustomModelBeforeAdjustingTime() = runTest {
 		val fixture = Fixture()
 		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, customModelIntroShown = true)

@@ -147,7 +147,10 @@ class WatchSessionHandler(
 	 * 2. Pairs the watch, see [pair].
 	 * 3. Switches an unrecognised watch to its stored custom model, so the time is adjusted with
 	 *    the right clock count.
-	 * 4. Requests the watch status and adjusts the time.
+	 * 4. Gives a watch that connected without its advertised name the name and model of the row
+	 *    for the address it reported, also when pairing failed, see
+	 *    [ConnectedWatch.useStoredAdvertisedName].
+	 * 5. Requests the watch status and adjusts the time.
 	 *
 	 * Only pairing errors fail the result, a failed watch name, watch status or time adjustment is
 	 * logged. Every time adjustment is stored in [PairedWatch], like a background sync.
@@ -169,6 +172,12 @@ class WatchSessionHandler(
 		}.onFailure { error ->
 			log.e { "Failed to pair watch: ${error.message}" }
 		}
+		// the row found before connecting may be another watch's, and only pair replaces its name
+		// and model. Also when pairing failed, the time is adjusted with the model of the row for
+		// the address the watch reported, the default one if the address is unknown. Nothing
+		// changes after pair succeeded
+		val confirmed = watch.info.value.address?.let { pairedWatchRepository.find(it) }
+		watch.useStoredAdvertisedName(confirmed?.knownAdvertisedName, confirmed?.customModel)
 		watch.requestWatchStatus()
 		adjustTimeAndRecord(watch, watch.info.value.address)
 		return result
