@@ -41,11 +41,12 @@ interface PairedWatchDao {
 	/**
 	 * Stores [peripheralId] for the watch at [address] and clears it from any other row, so
 	 * [findByPeripheralId] never finds another watch by it, e.g. one that held it before. A watch
-	 * forgotten meanwhile isn't stored again.
+	 * forgotten meanwhile isn't stored again, and then no other row loses the id either.
 	 */
 	@Query(
 		"UPDATE paired_watch SET peripheralId = CASE WHEN address = :address THEN :peripheralId END " +
-			"WHERE address = :address OR peripheralId = :peripheralId"
+			"WHERE (address = :address OR peripheralId = :peripheralId) " +
+			"AND EXISTS (SELECT 1 FROM paired_watch WHERE address = :address)"
 	)
 	suspend fun updatePeripheralId(address: String, peripheralId: String)
 

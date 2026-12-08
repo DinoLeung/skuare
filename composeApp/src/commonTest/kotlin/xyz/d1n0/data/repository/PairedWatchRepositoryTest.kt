@@ -135,6 +135,17 @@ class PairedWatchRepositoryTest {
 	}
 
 	@Test
+	fun updatingPeripheralIdOfForgottenWatchLeavesAnotherWatchItsId() = runTest {
+		val other = pairedWatch(customModel = null, peripheralId = IOS_PERIPHERAL_ID).copy(address = "C0:FF:EE:00:00:01")
+		repository.upsert(other)
+
+		repository.updatePeripheralId(ADDRESS, IOS_PERIPHERAL_ID)
+
+		assertNull(repository.find(ADDRESS))
+		assertEquals(IOS_PERIPHERAL_ID, repository.find(other.address)?.peripheralId)
+	}
+
+	@Test
 	fun updatingPeripheralIdOfForgottenWatchStoresNothing() = runTest {
 		repository.updatePeripheralId(ADDRESS, IOS_PERIPHERAL_ID)
 

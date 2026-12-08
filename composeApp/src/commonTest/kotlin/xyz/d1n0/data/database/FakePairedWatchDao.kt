@@ -35,7 +35,8 @@ internal class FakePairedWatchDao : PairedWatchDao {
 		updateWhere(address) { it.copy(lastSyncAt = at, lastSyncFailure = failure, lastSyncErrorDetail = errorDetail) }
 
 	override suspend fun updatePeripheralId(address: String, peripheralId: String) {
-		// like the query, any other row holding the id loses it
+		// like the query, any other row holding the id loses it, unless the watch isn't stored
+		if (find(address) == null) return
 		watches.update { current ->
 			current.map {
 				when {
