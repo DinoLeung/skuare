@@ -174,19 +174,23 @@ class PairingScreenViewModel(
 		permission: Permission,
 		currentState: PairingUiState.() -> PermissionState,
 		updateState: PairingUiState.(PermissionState) -> PairingUiState,
-	) = runCatching {
-		if (state.value.currentState() != PermissionState.DeniedAlways)
+	) {
+		// The system won't prompt again, so the permission stays denied until it's allowed in the
+		// settings. Without a request there's no result to read it as granted from.
+		if (state.value.currentState() == PermissionState.DeniedAlways) return
+		runCatching {
 			permissionsController.providePermission(permission)
-	}.onSuccess {
-		_state.value = _state.value.updateState(PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
+		}.onSuccess {
+			_state.value = _state.value.updateState(PermissionState.Granted)
+		}.onFailure {
+			val newPermissionState = when (it) {
+				is DeniedAlwaysException -> PermissionState.DeniedAlways
+				is DeniedException -> PermissionState.Denied
+				is RequestCanceledException -> PermissionState.NotDetermined
+				else -> PermissionState.NotDetermined
+			}
+			_state.value = _state.value.updateState(newPermissionState)
 		}
-		_state.value = _state.value.updateState(newPermissionState)
 	}
 
 	/**
