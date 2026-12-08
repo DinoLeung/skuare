@@ -14,6 +14,7 @@ Languages so far:
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
+| Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
 | Spanish | `es` | `values-es` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |

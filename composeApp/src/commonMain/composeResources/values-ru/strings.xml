@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Отмена</string>
+	<string name="common_close">Закрыть</string>
+	<string name="common_confirm">Подтвердить</string>
+	<string name="common_delete">Удалить</string>
+	<string name="common_disconnect">Отключить</string>
+	<string name="common_more_options">Другие параметры</string>
+	<string name="common_others">Другое</string>
+	<string name="common_save">Сохранить</string>
+	<string name="common_selected">Выбрано</string>
+	<string name="common_unknown_error">Неизвестная ошибка</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Изменить время</string>
+	<string name="common_change_date">Изменить дату</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Пояса</string>
+	<string name="nav_alarms">Будильники</string>
+	<string name="nav_timer">Таймер</string>
+	<string name="nav_reminders">Напоминания</string>
+	<string name="nav_settings">Настройки</string>
+	<string name="nav_adjust_watch_features">Функции часов</string>
+	<string name="nav_this_watch">Эти часы</string>
+	<string name="nav_demo_watch">Демо-часы</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Остановить поиск</string>
+	<string name="pairing_pair_new_watch">Подключить новые часы</string>
+	<string name="pairing_connect_demo_watch">Подключить демо-часы</string>
+	<string name="pairing_grant_permissions">Выдать разрешения в настройках приложения</string>
+	<string name="pairing_no_watches">Нет сопряжённых часов</string>
+	<string name="pairing_no_watches_hint">Нажмите и удерживайте кнопку MODE (слева внизу) на часах, затем нажмите +, чтобы выполнить сопряжение.</string>
+	<string name="paired_watch_forget_button">Забыть часы</string>
+	<string name="paired_watch_forget_title">Забыть %1$s?</string>
+	<string name="paired_watch_forget_text">Часы не будут корректировать время в фоне, пока вы снова не выполните сопряжение.</string>
+	<string name="paired_watch_forget_confirm">Забыть</string>
+	<string name="paired_watch_never_synced">Ещё не синхронизировались</string>
+	<string name="paired_watch_last_synced">Последняя синхронизация: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Ошибка последней синхронизации: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Также удалить %1$d записанное местоположение</item>
+		<item quantity="few">Также удалить %1$d записанных местоположения</item>
+		<item quantity="many">Также удалить %1$d записанных местоположений</item>
+		<item quantity="other">Также удалить %1$d записанного местоположения</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Настройки приложения</string>
+	<string name="app_settings_back">Назад</string>
+	<string name="app_settings_location_title">Запись местоположения</string>
+	<string name="app_settings_location_switch">Сохранять местоположение телефона при кратком нажатии правой нижней кнопки</string>
+	<string name="app_settings_location_description">Часы синхронизируют время как обычно, а Skuare сохраняет, где находится телефон. Нужен доступ к точному местоположению в любом режиме.</string>
+	<string name="app_settings_location_disclosure_title">Разрешить доступ к местоположению в фоне?</string>
+	<string name="app_settings_location_disclosure_text">Skuare собирает данные о местоположении, чтобы сохранять, где находится телефон, когда вы кратко нажимаете правую нижнюю кнопку на часах, даже когда Skuare закрыто или не используется. Данные остаются на этом телефоне, Skuare никуда их не отправляет. Далее разрешите доступ к точному местоположению, а затем — в любом режиме.</string>
+	<string name="app_settings_location_disclosure_continue">Продолжить</string>
+	<string name="app_settings_location_permission_missing">Доступ к местоположению разрешён не в любом режиме, поэтому оно не сохраняется.</string>
+	<string name="app_settings_location_permission_denied">Доступ к местоположению не разрешён. Разрешите точное местоположение в любом режиме в настройках системы.</string>
+	<string name="app_settings_open_system_settings">Открыть настройки системы</string>
+	<string name="app_settings_location_unsupported">Пока недоступно на этом устройстве: требуется фоновая синхронизация.</string>
+	<string name="app_settings_find_phone_title">Поиск телефона</string>
+	<string name="app_settings_find_phone_switch">Звонить на телефоне при удержании правой нижней кнопки</string>
+	<string name="app_settings_find_phone_description">Удерживайте правую нижнюю кнопку на часах, и телефон зазвонит как будильник, даже в беззвучном режиме. Остановить звонок можно в уведомлении или в Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Звонить на полной громкости будильника</string>
+	<string name="app_settings_find_phone_until_stopped">Звонить до остановки</string>
+	<string name="app_settings_find_phone_ring_for">Длительность звонка</string>
+	<string name="app_settings_find_phone_ring_length_error">Не менее 1 секунды</string>
+	<string name="app_settings_find_phone_volume_note">Звонит с текущей громкостью телефона: в этой системе приложения не могут её повысить.</string>
+	<string name="app_settings_find_phone_notifications_missing">Уведомления выключены, поэтому в уведомлении не будет кнопки «Стоп».</string>
+	<string name="app_settings_find_phone_notifications_denied">Уведомления не разрешены. Разрешите их в настройках системы, чтобы появилась кнопка «Стоп».</string>
+	<string name="app_settings_find_phone_unsupported">Пока недоступно на этом устройстве: требуется фоновая синхронизация.</string>
+	<string name="app_settings_find_phone_sound">Звук: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Встроенный сигнал</string>
+	<string name="app_settings_find_phone_sound_choose">Выбрать</string>
+	<string name="app_settings_find_phone_sound_reset">Использовать встроенный сигнал</string>
+	<string name="app_settings_find_phone_sound_play">Воспроизвести</string>
+	<string name="app_settings_find_phone_sound_missing">Копия вашего звука не найдена, вместо неё звучит встроенный сигнал. Выберите звук снова.</string>
+	<string name="app_settings_find_phone_sound_too_large">Файл больше %1$d МБ.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Этот телефон не может воспроизвести файл.</string>
+	<string name="app_settings_find_phone_sound_failed">Не удалось прочитать файл.</string>
+
+	<!-- Find phone -->
+	<string name="find_phone_ringing_title">Телефон звонит</string>
+	<string name="find_phone_ringing_text">Часы ищут этот телефон.</string>
+	<string name="find_phone_stop">Стоп</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Записанные местоположения</string>
+	<string name="locations_empty">Местоположения ещё не записаны</string>
+	<string name="locations_empty_hint_off">Включите «Запись местоположения» в настройках приложения, затем кратко нажмите правую нижнюю кнопку на часах.</string>
+	<string name="locations_empty_hint_on">Кратко нажмите правую нижнюю кнопку на часах, чтобы записать, где находится телефон.</string>
+	<string name="locations_accuracy">± %1$d м</string>
+	<string name="locations_no_map_app">Нет приложения, которое может показать это место</string>
+	<string name="locations_deleted">Местоположение удалено</string>
+	<string name="locations_undo">Отменить</string>
+	<string name="locations_rename">Переименовать</string>
+	<string name="locations_rename_title">Переименовать местоположение</string>
+	<string name="locations_name">Название</string>
+	<string name="locations_name_hint">Оставьте пустым, чтобы использовать дату и время</string>
+	<string name="locations_delete_all">Удалить все местоположения</string>
+	<string name="locations_delete_all_title">Удалить все местоположения?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Будет удалено %1$d записанное местоположение. Это действие нельзя отменить.</item>
+		<item quantity="few">Будут удалены все %1$d записанных местоположения. Это действие нельзя отменить.</item>
+		<item quantity="many">Будут удалены все %1$d записанных местоположений. Это действие нельзя отменить.</item>
+		<item quantity="other">Будут удалены все %1$d записанного местоположения. Это действие нельзя отменить.</item>
+	</plurals>
+	<string name="locations_delete_older">Удалить старые местоположения</string>
+	<string name="locations_older_than_week">Старше 1 недели</string>
+	<string name="locations_older_than_month">Старше 1 месяца</string>
+	<string name="locations_older_than_three_months">Старше 3 месяцев</string>
+	<string name="locations_older_than_six_months">Старше 6 месяцев</string>
+	<string name="locations_older_than_year">Старше 1 года</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Удалить %1$d местоположение</item>
+		<item quantity="few">Удалить %1$d местоположения</item>
+		<item quantity="many">Удалить %1$d местоположений</item>
+		<item quantity="other">Удалить %1$d местоположения</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Выберите домашний часовой пояс</string>
+	<string name="timezones_select_world">Выберите часовой пояс мирового времени</string>
+	<string name="clock_home_time">Домашнее время</string>
+	<string name="clock_world_time">Мировое время</string>
+	<string name="clock_dst">Летнее время</string>
+	<string name="clock_pin">Закрепить</string>
+	<string name="timezone_picker_title">Выберите часовой пояс</string>
+	<string name="timezone_picker_search">Часовой пояс</string>
+	<string name="timezone_picker_clear_search">Очистить поиск</string>
+	<string name="timezone_picker_dst">Летнее</string>
+	<string name="timezone_picker_no_results">Подходящих часовых поясов нет</string>
+	<string name="dst_auto">Авто</string>
+	<string name="dst_on">Вкл.</string>
+	<string name="dst_off">Выкл.</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Будильники</string>
+	<string name="alarms_alarm">Будильник %1$d</string>
+	<string name="alarms_snooze_alarm">Будильник с повтором</string>
+	<string name="alarms_hourly_signal">Ежечасный сигнал</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Таймер</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Название</string>
+	<string name="reminder_recurrence">Повторение</string>
+	<string name="reminder_date_on">Дата</string>
+	<string name="reminder_from">С</string>
+	<string name="reminder_to">По</string>
+	<string name="reminder_days_on">Дни</string>
+	<string name="reminder_every_day">Каждый день</string>
+	<string name="reminder_never">Никогда</string>
+	<string name="reminder_starts_on">Начало</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Дисплей</string>
+	<string name="settings_24_hour_format">24-часовой формат</string>
+	<string name="settings_date_format">Формат даты</string>
+	<string name="settings_weekday_language">Язык дня недели</string>
+	<string name="settings_font_style">Шрифт</string>
+	<string name="settings_backlight">Подсветка</string>
+	<string name="settings_auto_backlight">Автоподсветка</string>
+	<string name="settings_backlight_duration">Длительность подсветки</string>
+	<string name="settings_time_adjustment">Корректировка времени</string>
+	<string name="settings_auto_time_adjustment">Автокорректировка времени</string>
+	<string name="settings_minutes_past_hour">Минута часа</string>
+	<string name="settings_auto_time_adjustment_schedule">Часы корректируют время в 00:%1$s, 06:%1$s, 12:%1$s и 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Часы не будут корректировать время автоматически</string>
+	<string name="settings_watch_name">Имя часов</string>
+	<string name="settings_power_saving_mode">Энергосбережение</string>
+	<string name="settings_mute_button_tone">Отключить звук кнопок</string>
+	<string name="settings_connection_timeout">Время ожидания подключения</string>
+	<string name="settings_adjust_hands">Настройка стрелок</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Настройка стрелок</string>
+	<string name="hand_adjust_moving">Стрелки движутся…</string>
+	<string name="hand_adjust_moving_to_position">Стрелки движутся в положение настройки…</string>
+	<string name="hand_adjust_steps">Шаги</string>
+	<string name="hand_adjust_anticlockwise">Против часовой</string>
+	<string name="hand_adjust_clockwise">По часовой</string>
+	<string name="hand_adjust_set">Установить</string>
+	<string name="hand_adjust_finish">Готово</string>
+	<string name="hand_adjust_clock_step_hint">3 шага — 1 минута</string>
+	<string name="hand_adjust_mode_step_hint">90 шагов — пол-оборота</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Ошибка часов</string>
+	<string name="watch_error_clocks">Часы не смогли передать свои часовые пояса. Они передают их только один раз после подключения, поэтому повторный запрос, например после изменения функций часов, возвращает эту ошибку до переподключения. Её же возвращает запрос большего числа поясов, чем есть у часов.</string>
+	<string name="watch_error_clocks_check_features">Проверьте число часовых поясов в функциях часов, при сохранении часы отключатся. Если число уже верное, отключите часы. Затем подключите их снова с часов.</string>
+	<string name="watch_error_clocks_reconnect">Отключите часы, затем подключите их снова с часов.</string>
+	<string name="watch_error_request">Часы не смогли выполнить запрос, всё, что не загрузилось, останется недоступным.</string>
+	<string name="watch_error_keeps_happening">Если ошибка повторяется, отключите часы и подключите их снова с часов.</string>
+	<string name="watch_error_adjust_features">Изменить функции</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Отключить часы?</string>
+	<string name="disconnect_unsaved_changes">Несохранённые изменения на вкладках %1$s будут потеряны. Сохраните их, чтобы не потерять.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Функции %1$s</string>
+	<string name="custom_model_clocks">Часовые пояса</string>
+	<string name="custom_model_clocks_hint">Домашнее время плюс мировое время, которое показывают часы.</string>
+	<string name="custom_model_reminders">Напоминания</string>
+	<string name="custom_model_reminders_hint">0, если на часах их нет, любое большее число добавляет вкладку «Напоминания».</string>
+	<string name="custom_model_font_style">Шрифт</string>
+	<string name="custom_model_font_style_hint">На часах есть настройка шрифта дисплея.</string>
+	<string name="custom_model_short_city_names">Короткие названия городов</string>
+	<string name="custom_model_short_city_names_hint">Часы показывают трёхбуквенные коды городов, например TYO.</string>
+	<string name="custom_model_weekday_language">Язык дня недели</string>
+	<string name="custom_model_weekday_language_hint">День недели можно показывать на других языках.</string>
+	<string name="custom_model_snooze_alarm">Будильник с повтором</string>
+	<string name="custom_model_snooze_alarm_hint">Пятый будильник часов — будильник с повтором; выключите, если это обычный будильник.</string>
+	<string name="custom_model_time_zone_location">Координаты часового пояса</string>
+	<string name="custom_model_time_zone_location_hint">Вместе с часовым поясом передаёт координаты каждого города и его радиостанцию.</string>
+	<string name="custom_model_hand_adjustment">Настройка стрелок</string>
+	<string name="custom_model_hand_adjustment_hint">У часов есть стрелки для настройки: часовые стрелки и стрелка режима, как у GA-B2100.</string>
+	<string name="custom_model_warning">Если включить функцию, которой у часов нет, синхронизация может перестать работать. В этом случае выключите её снова.</string>
+	<string name="custom_model_disconnects_on_save">Часы вернули ошибку, поэтому при сохранении они отключатся, чтобы восстановиться. Затем подключите их снова с часов.</string>
+	<string name="custom_model_unsaved_other_tabs">Несохранённые изменения на других вкладках будут потеряны.</string>
+	<string name="custom_model_intro_title">%1$s пока поддерживаются не полностью</string>
+	<string name="custom_model_intro_text">Включены только основные функции: домашнее время и одно мировое время. Выберите «Функции часов» в меню заголовка, чтобы включить функции, которые есть у ваших часов.</string>
+	<string name="custom_model_intro_adjust">Настроить</string>
+	<string name="custom_model_intro_later">Позже</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Не запущен</string>
+	<string name="timer_status_active">Идёт</string>
+	<string name="timer_status_suspended">На паузе</string>
+	<string name="hand_group_clock">Часовые стрелки</string>
+	<string name="hand_group_mode">Стрелка режима</string>
+	<string name="font_style_standard">Стандартный</string>
+	<string name="font_style_classic">Классический</string>
+	<string name="backlight_duration_short">Короткая</string>
+	<string name="backlight_duration_long">Длинная</string>
+	<string name="reminder_recurrence_once">Однократно</string>
+	<string name="reminder_recurrence_daily">Ежедневно</string>
+	<string name="reminder_recurrence_weekly">Еженедельно</string>
+	<string name="reminder_recurrence_monthly">Ежемесячно</string>
+	<string name="reminder_recurrence_yearly">Ежегодно</string>
+	<string name="weekday_language_english">Английский</string>
+	<string name="weekday_language_spanish">Испанский</string>
+	<string name="weekday_language_french">Французский</string>
+	<string name="weekday_language_german">Немецкий</string>
+	<string name="weekday_language_italian">Итальянский</string>
+	<string name="weekday_language_russian">Русский</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Не более %1$d символа</item>
+		<item quantity="few">Не более %1$d символов</item>
+		<item quantity="many">Не более %1$d символов</item>
+		<item quantity="other">Не более %1$d символа</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Должно быть меньше %1$d часа</item>
+		<item quantity="few">Должно быть меньше %1$d часов</item>
+		<item quantity="many">Должно быть меньше %1$d часов</item>
+		<item quantity="other">Должно быть меньше %1$d часа</item>
+	</plurals>
+	<string name="error_value_out_of_range">Должно быть от %1$d до %2$d</string>
+	<string name="error_watch_replied">Часы вернули ошибку: %1$s</string>
+	<string name="error_watch_timeout">Часы не ответили вовремя</string>
+	<string name="error_connection_lost">Соединение с часами потеряно</string>
+	<string name="error_unexpected">Что-то пошло не так: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d минута</item>
+		<item quantity="few">%1$d минуты</item>
+		<item quantity="many">%1$d минут</item>
+		<item quantity="other">%1$d минуты</item>
+	</plurals>
+</resources>
