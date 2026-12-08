@@ -8,6 +8,7 @@ the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), v
 the following license:
 
 - Japanese: `values-ja/`
+- Korean: `values-ko/`
 - Simplified Chinese: `values-zh-rCN/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 
