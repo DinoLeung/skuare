@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.helper.runSuspendCatching
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,7 +35,7 @@ suspend fun Watch.requestWatchCondition() = request(OpCode.WATCH_CONDITION)
  * @return A [Result] that fails if the transfer times out or the watch status could not be parsed.
  */
 suspend fun Watch.requestWatchStatus() =
-	runCatching {
+	runSuspendCatching {
 		val packet = requestData(WatchStatus.requestPacket, WatchStatus.endPacket)
 		_info.update { it.parseWatchStatusPacket(packet) }
 	}.onSuccess {
@@ -90,7 +91,7 @@ suspend fun Watch.requestClocks() {
  *         request with an error, or doesn't reply within [timeout].
  */
 suspend fun Watch.readClocks(timeout: Duration = 5.seconds): Result<ClocksSettings> =
-	runCatching {
+	runSuspendCatching {
 		val replies = (model.clockCount + 1) / 2
 		withTimeout(timeout) {
 			coroutineScope {
@@ -198,8 +199,14 @@ suspend fun Watch.requestReminderTitles() {
 	}
 }
 
-suspend fun Watch.writeReminderTitles(remindersSettings: RemindersSettings) =
-	remindersSettings.reminderTitlePackets.forEach { write(it) }.also { requestReminderTitles() }
+/**
+ * Writes the titles at [indexes], every title by default, then reads all of them back. Each title
+ * is a packet of its own, see [RemindersSettings.reminderTitlePackets].
+ */
+suspend fun Watch.writeReminderTitles(
+	remindersSettings: RemindersSettings,
+	indexes: List<Int> = remindersSettings.reminderTitles.indices.toList(),
+) = remindersSettings.reminderTitlePackets.slice(indexes).forEach { write(it) }.also { requestReminderTitles() }
 
 suspend fun Watch.requestReminderConfigs() {
 	for (i in 1..model.reminderCount) {
@@ -207,8 +214,14 @@ suspend fun Watch.requestReminderConfigs() {
 	}
 }
 
-suspend fun Watch.writeReminderConfigs(remindersSettings: RemindersSettings) =
-	remindersSettings.reminderConfigPackets.forEach { write(it) }.also { requestReminderConfigs() }
+/**
+ * Writes the configs at [indexes], every config by default, then reads all of them back. Each
+ * config is a packet of its own, see [RemindersSettings.reminderConfigPackets].
+ */
+suspend fun Watch.writeReminderConfigs(
+	remindersSettings: RemindersSettings,
+	indexes: List<Int> = remindersSettings.reminderConfigs.indices.toList(),
+) = remindersSettings.reminderConfigPackets.slice(indexes).forEach { write(it) }.also { requestReminderConfigs() }
 
 /**
  * Writes the clocks, then their time zone configs, names, coordinates and radio IDs. Coordinates
@@ -266,7 +279,7 @@ private suspend fun Watch.writeClocksAndTimeZoneData(clocksSettings: ClocksSetti
  *         or written, or if reading the clocks back fails.
  */
 suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<ClocksSettings> =
-	runCatching {
+	runSuspendCatching {
 		startClockUpdateSession()
 		writeClocksAndTimeZoneData(clocksSettings)
 		endClockUpdateSession()
@@ -291,7 +304,7 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
  * @param delay Optional delay to apply to the current time before syncing (default is 0).
  */
 suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
-	runCatching {
+	runSuspendCatching {
 		if (clocks.value.isInitialized == false) {
 			requestClocks()
 			withTimeoutOrNull(10.seconds) {
@@ -344,7 +357,6 @@ suspend fun Watch.endClockUpdateSession() = writeOrThrow(ClocksSettings.clocksUp
  *
  * If an error occurs during parsing, the function logs an appropriate error message.
  *
- * TODO: setup proper logging
  * TODO: now all top level properties are MutableStateFlow, should make all underlying properties val
  *
  * @param packet A [ByteArray] containing the raw BLE packet data received from the peripheral.
