@@ -158,34 +158,39 @@ class PairingScreenViewModel(
 		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
 	}
 
-	private suspend fun requestScanPermission() = runCatching {
-		if (state.value.scanPermissionState != PermissionState.DeniedAlways)
-			permissionsController.providePermission(Permission.BLUETOOTH_SCAN)
-	}.onSuccess {
-		_state.value = _state.value.copy(scanPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
-		}
-		_state.value = _state.value.copy(scanPermissionState = newPermissionState)
-	}
+	private suspend fun requestScanPermission() = requestBluetoothPermission(
+		permission = Permission.BLUETOOTH_SCAN,
+		currentState = { scanPermissionState },
+		updateState = { copy(scanPermissionState = it) },
+	)
 
-	private suspend fun requestConnectionPermission() = runCatching {
-		if (state.value.connectPermissionState != PermissionState.DeniedAlways)
-			permissionsController.providePermission(Permission.BLUETOOTH_CONNECT)
-	}.onSuccess {
-		_state.value = _state.value.copy(connectPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
+	private suspend fun requestConnectionPermission() = requestBluetoothPermission(
+		permission = Permission.BLUETOOTH_CONNECT,
+		currentState = { connectPermissionState },
+		updateState = { copy(connectPermissionState = it) },
+	)
+
+	private suspend fun requestBluetoothPermission(
+		permission: Permission,
+		currentState: PairingUiState.() -> PermissionState,
+		updateState: PairingUiState.(PermissionState) -> PairingUiState,
+	) {
+		// The system won't prompt again, so the permission stays denied until it's allowed in the
+		// settings. Without a request there's no result to read it as granted from.
+		if (state.value.currentState() == PermissionState.DeniedAlways) return
+		runCatching {
+			permissionsController.providePermission(permission)
+		}.onSuccess {
+			_state.value = _state.value.updateState(PermissionState.Granted)
+		}.onFailure {
+			val newPermissionState = when (it) {
+				is DeniedAlwaysException -> PermissionState.DeniedAlways
+				is DeniedException -> PermissionState.Denied
+				is RequestCanceledException -> PermissionState.NotDetermined
+				else -> PermissionState.NotDetermined
+			}
+			_state.value = _state.value.updateState(newPermissionState)
 		}
-		_state.value = _state.value.copy(connectPermissionState = newPermissionState)
 	}
 
 	/**
