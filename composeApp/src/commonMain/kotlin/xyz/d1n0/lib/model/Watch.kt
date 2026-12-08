@@ -34,6 +34,7 @@ import org.koin.core.component.inject
 import xyz.d1n0.Log
 import xyz.d1n0.lib.constant.BleUuid
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.helper.runSuspendCatching
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -331,15 +332,16 @@ class Watch private constructor(
 	 *
 	 * @param opCode The command to be sent to the peripheral.
 	 * @return A [Unit] that completes when the command and position are written successfully.
+	 *         A failed write is logged, not thrown.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class)
 	suspend fun request(opCode: OpCode) {
 		log.d { "Requesting: ${opCode.byte.toHexString(HexFormat.UpperCase)}" }
 		demo?.let { demo ->
 			demo.reply(opCode, position = null, clockCount = model.clockCount)?.let { receive(it) }
 			return
 		}
-		runCatching {
+		runSuspendCatching {
 			peripheral.write(
 				requestCharacteristic,
 				byteArrayOf(opCode.byte)
@@ -354,15 +356,16 @@ class Watch private constructor(
 	 * @param opCode The command to be sent to the peripheral.
 	 * @param position The position value accompanying the command.
 	 * @return A [Unit] that completes when the command and position are written successfully.
+	 *         A failed write is logged, not thrown.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class)
 	suspend fun request(opCode: OpCode, position: Int) {
 		log.d { "Requesting: ${opCode.byte.toHexString(HexFormat.UpperCase)} position: $position" }
 		demo?.let { demo ->
 			demo.reply(opCode, position = position, clockCount = model.clockCount)?.let { receive(it) }
 			return
 		}
-		runCatching {
+		runSuspendCatching {
 			peripheral.write(
 				requestCharacteristic, byteArrayOf(opCode.byte, position.toByte())
 			)
@@ -400,11 +403,12 @@ class Watch private constructor(
 	 *
 	 * @return A [Unit] that completes when the data is written successfully.
 	 *
-	 * Usage of this function requires an established connection to the peripheral.
+	 * Usage of this function requires an established connection to the peripheral. A failed write is
+	 * logged, not thrown, use [writeOrThrow] to handle it.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class)
 	suspend fun write(data: ByteArray) {
-		runCatching { writeOrThrow(data) }
+		runSuspendCatching { writeOrThrow(data) }
 	}
 
 	/**
@@ -456,7 +460,7 @@ class Watch private constructor(
 	suspend fun requestBatch(
 		requests: List<Pair<OpCode, Int>>,
 		timeout: Duration = 5.seconds,
-	): Result<List<ByteArray>> = runCatching {
+	): Result<List<ByteArray>> = runSuspendCatching {
 		check(!isDemo) { "The demo watch has no batch characteristics" }
 		val request = BatchPacket.request(requests)
 		val opCodes = requests.map { it.first }.toSet()
@@ -482,9 +486,9 @@ class Watch private constructor(
 	 *
 	 * @param records The packets to write, e.g. [ClocksSettings.clocksPackets].
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class)
 	suspend fun writeBatch(records: List<ByteArray>) {
-		runCatching { writeBatchOrThrow(records) }
+		runSuspendCatching { writeBatchOrThrow(records) }
 	}
 
 	/** Like [writeBatch], but throws what the write threw after logging it, see [writeOrThrow]. */

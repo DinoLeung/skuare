@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.helper.runSuspendCatching
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,7 +35,7 @@ suspend fun Watch.requestWatchCondition() = request(OpCode.WATCH_CONDITION)
  * @return A [Result] that fails if the transfer times out or the watch status could not be parsed.
  */
 suspend fun Watch.requestWatchStatus() =
-	runCatching {
+	runSuspendCatching {
 		val packet = requestData(WatchStatus.requestPacket, WatchStatus.endPacket)
 		_info.update { it.parseWatchStatusPacket(packet) }
 	}.onSuccess {
@@ -90,7 +91,7 @@ suspend fun Watch.requestClocks() {
  *         request with an error, or doesn't reply within [timeout].
  */
 suspend fun Watch.readClocks(timeout: Duration = 5.seconds): Result<ClocksSettings> =
-	runCatching {
+	runSuspendCatching {
 		val replies = (model.clockCount + 1) / 2
 		withTimeout(timeout) {
 			coroutineScope {
@@ -278,7 +279,7 @@ private suspend fun Watch.writeClocksAndTimeZoneData(clocksSettings: ClocksSetti
  *         or written, or if reading the clocks back fails.
  */
 suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<ClocksSettings> =
-	runCatching {
+	runSuspendCatching {
 		startClockUpdateSession()
 		writeClocksAndTimeZoneData(clocksSettings)
 		endClockUpdateSession()
@@ -303,7 +304,7 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
  * @param delay Optional delay to apply to the current time before syncing (default is 0).
  */
 suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
-	runCatching {
+	runSuspendCatching {
 		if (clocks.value.isInitialized == false) {
 			requestClocks()
 			withTimeoutOrNull(10.seconds) {

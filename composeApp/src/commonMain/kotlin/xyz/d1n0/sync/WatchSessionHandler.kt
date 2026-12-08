@@ -28,6 +28,7 @@ import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.constant.ConnectReason
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.AppInfo
 import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.TimeWriteUnansweredException
@@ -136,7 +137,7 @@ class WatchSessionHandler(
 	 * Gives up on [pendingForegroundWatch] and disconnects it.
 	 */
 	suspend fun dropPendingForegroundWatch() {
-		takePendingForegroundWatch()?.let { runCatching { it.disconnect() } }
+		takePendingForegroundWatch()?.let { runSuspendCatching { it.disconnect() } }
 	}
 
 	/**
@@ -164,7 +165,7 @@ class WatchSessionHandler(
 	suspend fun runForeground(watch: Watch): Result<Unit> = runForeground(KableConnectedWatch(watch))
 
 	internal suspend fun runForeground(watch: ConnectedWatch): Result<Unit> {
-		val result = runCatching<Unit> {
+		val result = runSuspendCatching<Unit> {
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
 			watch.query(OpCode.CONNECT_REASON)
 			watch.queryName()
@@ -346,7 +347,7 @@ class WatchSessionHandler(
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
 		connectedWatch
 			?.takeIf { it.info.value.address == address }
-			?.let { runCatching { it.disconnect() } }
+			?.let { runSuspendCatching { it.disconnect() } }
 	}
 
 	private suspend fun backgroundSession(
@@ -622,7 +623,7 @@ class WatchSessionHandler(
 	 * Reads the watch name into [Watch.info], a failed read is logged and leaves the name unknown.
 	 */
 	private suspend fun ConnectedWatch.queryName() {
-		runCatching { query(OpCode.WATCH_NAME) }
+		runSuspendCatching { query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read watch name: ${it.message}" } }
 		connectionNotifier.connectionNameUpdated(watchConnectionName(this, info.value.address))
 	}

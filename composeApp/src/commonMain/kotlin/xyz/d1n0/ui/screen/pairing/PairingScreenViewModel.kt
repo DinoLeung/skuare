@@ -27,6 +27,7 @@ import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
@@ -178,7 +179,7 @@ class PairingScreenViewModel(
 		// The system won't prompt again, so the permission stays denied until it's allowed in the
 		// settings. Without a request there's no result to read it as granted from.
 		if (state.value.currentState() == PermissionState.DeniedAlways) return
-		runCatching {
+		runSuspendCatching {
 			permissionsController.providePermission(permission)
 		}.onSuccess {
 			_state.value = _state.value.updateState(PermissionState.Granted)
@@ -200,7 +201,7 @@ class PairingScreenViewModel(
 		hasRequestedNotificationPermission = true
 		val permissionState = permissionsController.getPermissionState(Permission.REMOTE_NOTIFICATION)
 		if (permissionState == PermissionState.Granted || permissionState == PermissionState.DeniedAlways) return
-		runCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
+		runSuspendCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
 			.onFailure { log.i { "Notification permission not granted: ${it.message}" } }
 	}
 }
