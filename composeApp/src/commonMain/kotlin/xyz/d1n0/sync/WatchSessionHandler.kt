@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -145,12 +146,18 @@ class WatchSessionHandler(
 	 * This function:
 	 * 1. Reads the app info, the connect reason (for the watch address) and the watch name.
 	 * 2. Pairs the watch, see [pair].
-	 * 3. Switches an unrecognised watch to its stored custom model, so the time is adjusted with
-	 *    the right clock count.
-	 * 4. Requests the watch status and adjusts the time.
+	 * 3. Gives a watch that connected without its advertised name the name and model of the row
+	 *    for the address it reported, also when pairing failed, see
+	 *    [ConnectedWatch.useStoredAdvertisedName].
+	 * 4. Switches an unrecognised watch to the custom model of that row, also when pairing failed,
+	 *    so the time is adjusted with the right clock count. It keeps its model if the address is
+	 *    unknown or the row has no custom model.
+	 *    If looking up that row fails, steps 3 and 4 are skipped and the watch keeps the name and
+	 *    model it connected with.
+	 * 5. Requests the watch status and adjusts the time.
 	 *
-	 * Only pairing errors fail the result, a failed watch name, watch status or time adjustment is
-	 * logged. Every time adjustment is stored in [PairedWatch], like a background sync.
+	 * Only pairing errors fail the result, a failed watch name, row lookup, watch status or time
+	 * adjustment is logged. Every time adjustment is stored in [PairedWatch], like a background sync.
 	 *
 	 * @param watch A connected watch.
 	 * @return A [Result] that fails if the watch could not be paired.
@@ -158,21 +165,46 @@ class WatchSessionHandler(
 	suspend fun runForeground(watch: Watch): Result<Unit> = runForeground(KableConnectedWatch(watch))
 
 	internal suspend fun runForeground(watch: ConnectedWatch): Result<Unit> {
-		val result = runSuspendCatching {
+		val result = runSuspendCatching<Unit> {
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
 			watch.query(OpCode.CONNECT_REASON)
 			watch.queryName()
 			val address = checkNotNull(watch.info.value.address) { "Watch address unknown" }
-			val customModel = pair(watch, address, appInfo).customModel
-			// a known watch has no custom model, its features are fixed
-			if (customModel != null && watch.model is CustomWatchModel) watch.useCustomModel(customModel)
+			pair(watch, address, appInfo)
 		}.onFailure { error ->
 			log.e { "Failed to pair watch: ${error.message}" }
+		}
+		// the row found before connecting may be another watch's, and only pair replaces its name
+		// and model. Also when pairing failed, the time is adjusted with the model of the row for
+		// the address the watch reported, the default one if the address is unknown. Nothing
+		// changes after pair succeeded. If the lookup failed, nothing tells whether the name and
+		// model the watch connected with are right, it keeps them rather than the default model
+		findReportedRow(watch).onSuccess { confirmed ->
+			watch.useStoredAdvertisedName(confirmed?.knownAdvertisedName, confirmed?.customModel)
+			// a watch the platform gave its name keeps the custom model it connected with, which may
+			// be another watch's too, so it takes the row's, the one pair stored if it succeeded. A
+			// known watch has no custom model, its features are fixed
+			confirmed?.customModel?.let { if (watch.model is CustomWatchModel) watch.useCustomModel(it) }
 		}
 		watch.requestWatchStatus()
 		adjustTimeAndRecord(watch, watch.info.value.address)
 		return result
 	}
+
+	/**
+	 * The stored row for the address the watch reported, null if the address is unknown or has no
+	 * row. Never throws, except for cancellation: a failed lookup is logged and returned, so
+	 * [runForeground] still adjusts the time.
+	 */
+	private suspend fun findReportedRow(watch: ConnectedWatch): Result<PairedWatch?> =
+		try {
+			Result.success(watch.info.value.address?.let { pairedWatchRepository.find(it) })
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			log.e { "Failed to look up the stored watch: ${e.message}" }
+			Result.failure(e)
+		}
 
 	/**
 	 * Runs when the OS woke the app because a paired watch wants to connect.
@@ -182,6 +214,9 @@ class WatchSessionHandler(
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
+	 *    Stores the peripheral id of a paired watch stored without it or with an older one. A watch
+	 *    that connected without its advertised name gets the stored one, see
+	 *    [ConnectedWatch.useStoredAdvertisedName].
 	 * 4. Acts on the connect reason:
 	 *    - auto sync: adjusts the time and stores the result in [PairedWatch].
 	 *    - manual sync (lower-right short press): the same, and if the user turned on location
@@ -199,28 +234,40 @@ class WatchSessionHandler(
 	 * 6. Waits for the location read, if one started, so the watch isn't kept connected for it: up to
 	 *    10 s from the disconnect, then a recent last known location, see [finishLocationRead].
 	 *
-	 * @param peripheral The watch that wants to connect.
-	 * @param address BLE address of the watch, used to look up its stored row, for its name in case
-	 *        the platform doesn't know the peripheral's name, and its custom model.
+	 * @param peripheral The watch that wants to connect. Its identifier is used to look up its
+	 *        stored row before connecting, for its name in case the platform doesn't know the
+	 *        peripheral's name, and its custom model, see [PairedWatchRepository.findByPeripheralId].
 	 * @param timeout How long the session with the watch may take, the location read after it has
 	 *        its own limit.
 	 */
 	suspend fun runBackground(
 		peripheral: Peripheral,
-		address: String,
 		timeout: Duration = 60.seconds,
-	): BackgroundSessionResult = runBackground(address, timeout) { stored ->
-		connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
+	): BackgroundSessionResult {
+		var handedOver = false
+		try {
+			return runBackground(Watch.idOf(peripheral), timeout) { stored ->
+				handedOver = true
+				connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
+			}
+		} finally {
+			// connectIfIdle closes it from there on. Before, e.g. the session timed out or was
+			// cancelled while its row was looked up, nothing else would
+			if (!handedOver) peripheral.close()
+		}
 	}
 
+	/**
+	 * @param peripheralId See [Watch.id], the watch's stored row is looked up by it.
+	 */
 	internal suspend fun runBackground(
-		address: String,
+		peripheralId: String,
 		timeout: Duration = 60.seconds,
 		connectIfIdle: suspend (stored: PairedWatch?) -> ConnectedWatch?,
 	): BackgroundSessionResult = coroutineScope {
 		// started in this scope rather than inside the timeout, so it outlives the watch session
 		var locationRead: LocationRead? = null
-		val result = runWatchSession(address, timeout, connectIfIdle) { request ->
+		val result = runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
 			locationRead = LocationRead(request, async { readCurrentLocation() })
 		}
 		val read = locationRead ?: return@coroutineScope result
@@ -239,7 +286,7 @@ class WatchSessionHandler(
 	 * @param startLocationRead Starts reading the phone's location without waiting for it.
 	 */
 	private suspend fun runWatchSession(
-		address: String,
+		peripheralId: String,
 		timeout: Duration,
 		connectIfIdle: suspend (stored: PairedWatch?) -> ConnectedWatch?,
 		startLocationRead: (LocationRequest) -> Unit,
@@ -248,7 +295,7 @@ class WatchSessionHandler(
 		var keepConnected = false
 		try {
 			val result = withTimeoutOrNull(timeout) {
-				val connected = connectIfIdle(pairedWatchRepository.find(address))
+				val connected = connectIfIdle(pairedWatchRepository.findByPeripheralId(peripheralId))
 					?: return@withTimeoutOrNull BackgroundSessionResult.Busy
 				watch = connected
 				backgroundSession(connected, startLocationRead)
@@ -317,11 +364,21 @@ class WatchSessionHandler(
 		if (appInfo != installationRepository.appInfo())
 			return BackgroundSessionResult.Skipped("$address is paired with another app")
 		val stored = pairedWatchRepository.find(address)
+			?.let { storePeripheralIdIfChanged(watch, it) }
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
 
+		// the row for the address the watch reported decides, the one found before connecting may
+		// be missing, e.g. without a peripheral id on iOS, or another watch's: a watch the platform
+		// gave no name has its model from this row's name, so a known watch isn't taken for an
+		// unrecognised one below
+		watch.useStoredAdvertisedName(stored.knownAdvertisedName, stored.customModel)
+
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
-		if (watch.model is CustomWatchModel) storeDefaultCustomModelIfMissing(stored)
-		else clearStoredCustomModel(watch, stored)
+		if (watch.model is CustomWatchModel) {
+			storeDefaultCustomModelIfMissing(stored)
+			// the time is adjusted with this row's custom model, not one it connected with
+			watch.useCustomModel(stored.customModel ?: CustomWatchModel())
+		} else clearStoredCustomModel(watch, stored)
 
 		// the user may have renamed the watch since it was paired
 		watch.queryName()
@@ -462,10 +519,13 @@ class WatchSessionHandler(
 	/**
 	 * Pairs the watch with this install:
 	 * 1. Writes our app info if the watch holds another one, then checks the watch stored it.
-	 * 2. Stores the watch with its display name, keeping the settings of an existing entry, its
-	 *    custom model and intro flag included. An unrecognised watch without a custom model gets
-	 *    the default [CustomWatchModel]. A known watch has none, one stored while it wasn't
-	 *    recognised, e.g. before skuare supported it, is cleared with its intro flag.
+	 * 2. Stores the watch with its display name and [ConnectedWatch.id], keeping the settings of an
+	 *    existing entry, its custom model and intro flag included. A watch that connected without
+	 *    its advertised name gets the stored one, see [ConnectedWatch.useStoredAdvertisedName], a
+	 *    watch whose name was never known is stored with its address instead. An unrecognised
+	 *    watch without a custom model gets the default [CustomWatchModel]. A known watch has none,
+	 *    one stored while it wasn't recognised, e.g. before skuare supported it, is cleared with
+	 *    its intro flag.
 	 * 3. Registers the watch with [WatchPresenceMonitor] for background sync.
 	 *
 	 * @return The stored watch.
@@ -480,8 +540,13 @@ class WatchSessionHandler(
 			}
 		}
 
-		val advertisedName = watch.advertisedName ?: address
 		val existing = pairedWatchRepository.find(address)
+		// a watch the platform gave no name, e.g. on iOS, has its model from this row's name, so a
+		// known watch paired again isn't stored as an unrecognised one. It replaces a name taken
+		// from a row found before connecting, which may be another watch's, a new watch has none
+		watch.useStoredAdvertisedName(existing?.knownAdvertisedName, existing?.customModel)
+		// the address only stands in for a watch whose name was never known
+		val advertisedName = watch.advertisedName ?: address
 		val displayName = watchDisplayName(watch) ?: existing?.displayName ?: advertisedName
 		val customModel = if (watch.model is CustomWatchModel) {
 			existing?.customModel ?: CustomWatchModel()
@@ -492,6 +557,7 @@ class WatchSessionHandler(
 		val pairedWatch = existing?.copy(
 			advertisedName = advertisedName,
 			displayName = displayName,
+			peripheralId = watch.id,
 			customModel = customModel,
 			// the intro is about the custom model, a known watch never shows it
 			customModelIntroShown = customModel != null && existing.customModelIntroShown,
@@ -501,20 +567,41 @@ class WatchSessionHandler(
 			displayName = displayName,
 			pairedAt = Clock.System.now(),
 			customModel = customModel,
+			peripheralId = watch.id,
 		)
-		return presenceMonitor.register(pairedWatch).also { pairedWatchRepository.upsert(it) }
+		return presenceMonitor.register(pairedWatch).also {
+			// first, so no two rows hold the id even if storing the watch fails
+			pairedWatchRepository.clearPeripheralIdOfOtherWatches(address, watch.id)
+			pairedWatchRepository.upsert(it)
+		}
+	}
+
+	/**
+	 * Stores the watch's [PairedWatch.peripheralId] if it differs, e.g. a watch paired before the
+	 * column was added, or one iOS gave a new UUID, so it can be found before connecting next time.
+	 * Only that column is written, an upsert of [stored] would bring back a row forgotten meanwhile.
+	 * [pair] stores it when connecting from the app.
+	 *
+	 * @return [stored] with the watch's peripheral id, so a later upsert of it keeps the id.
+	 */
+	private suspend fun storePeripheralIdIfChanged(watch: ConnectedWatch, stored: PairedWatch): PairedWatch {
+		if (stored.peripheralId == watch.id) return stored
+		log.i { "Storing the peripheral id of ${stored.address}" }
+		pairedWatchRepository.updatePeripheralId(stored.address, watch.id)
+		return stored.copy(peripheralId = watch.id)
 	}
 
 	/**
 	 * Stores the default [CustomWatchModel] for an unrecognised watch stored without one, e.g. one
 	 * paired while its model was known. The watch already uses it, see [xyz.d1n0.lib.model.resolveWatchModel], and
-	 * the Adjust button and intro only show once it is stored. [pair] does the same when
-	 * connecting from the app.
+	 * the Adjust button and intro only show once it is stored. Only the custom model columns are
+	 * written, an upsert of [stored] would bring back a row forgotten meanwhile. [pair] does the
+	 * same when connecting from the app.
 	 */
 	private suspend fun storeDefaultCustomModelIfMissing(stored: PairedWatch) {
 		if (stored.customModel != null) return
 		log.i { "Storing the default custom model of ${stored.address}, it isn't recognised now" }
-		pairedWatchRepository.upsert(stored.copy(customModel = CustomWatchModel(), customModelIntroShown = false))
+		pairedWatchRepository.storeCustomModelIfMissing(stored.address, CustomWatchModel())
 	}
 
 	/**

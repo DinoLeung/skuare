@@ -199,8 +199,14 @@ suspend fun Watch.requestReminderTitles() {
 	}
 }
 
-suspend fun Watch.writeReminderTitles(remindersSettings: RemindersSettings) =
-	remindersSettings.reminderTitlePackets.forEach { write(it) }.also { requestReminderTitles() }
+/**
+ * Writes the titles at [indexes], every title by default, then reads all of them back. Each title
+ * is a packet of its own, see [RemindersSettings.reminderTitlePackets].
+ */
+suspend fun Watch.writeReminderTitles(
+	remindersSettings: RemindersSettings,
+	indexes: List<Int> = remindersSettings.reminderTitles.indices.toList(),
+) = remindersSettings.reminderTitlePackets.slice(indexes).forEach { write(it) }.also { requestReminderTitles() }
 
 suspend fun Watch.requestReminderConfigs() {
 	for (i in 1..model.reminderCount) {
@@ -208,8 +214,14 @@ suspend fun Watch.requestReminderConfigs() {
 	}
 }
 
-suspend fun Watch.writeReminderConfigs(remindersSettings: RemindersSettings) =
-	remindersSettings.reminderConfigPackets.forEach { write(it) }.also { requestReminderConfigs() }
+/**
+ * Writes the configs at [indexes], every config by default, then reads all of them back. Each
+ * config is a packet of its own, see [RemindersSettings.reminderConfigPackets].
+ */
+suspend fun Watch.writeReminderConfigs(
+	remindersSettings: RemindersSettings,
+	indexes: List<Int> = remindersSettings.reminderConfigs.indices.toList(),
+) = remindersSettings.reminderConfigPackets.slice(indexes).forEach { write(it) }.also { requestReminderConfigs() }
 
 /**
  * Writes the clocks, then their time zone configs, names, coordinates and radio IDs. Coordinates
@@ -345,7 +357,6 @@ suspend fun Watch.endClockUpdateSession() = writeOrThrow(ClocksSettings.clocksUp
  *
  * If an error occurs during parsing, the function logs an appropriate error message.
  *
- * TODO: setup proper logging
  * TODO: now all top level properties are MutableStateFlow, should make all underlying properties val
  *
  * @param packet A [ByteArray] containing the raw BLE packet data received from the peripheral.

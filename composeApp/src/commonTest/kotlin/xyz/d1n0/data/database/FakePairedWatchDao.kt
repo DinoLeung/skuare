@@ -15,18 +15,53 @@ internal class FakePairedWatchDao : PairedWatchDao {
 
 	override fun observeAll(): Flow<List<PairedWatch>> = watches
 
-	override suspend fun find(address: String): PairedWatch? =
-		watches.value.firstOrNull { it.address == address }
+	/** Thrown by the next [find] instead of looking up, e.g. a failing query. */
+	var findFailure: Throwable? = null
+
+	override suspend fun find(address: String): PairedWatch? {
+		findFailure?.let { findFailure = null; throw it }
+		return watches.value.firstOrNull { it.address == address }
+	}
+
+	override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? =
+		watches.value
+			.filter { it.peripheralId == peripheralId || it.address == peripheralId.uppercase() }
+			.sortedByDescending { it.peripheralId == peripheralId }
+			.firstOrNull()
 
 	override fun observe(address: String): Flow<PairedWatch?> =
 		watches.map { current -> current.firstOrNull { it.address == address } }
 
+	/** Thrown by the next [upsert] instead of storing, e.g. to cancel a pairing halfway. */
+	var upsertFailure: Throwable? = null
+
 	override suspend fun upsert(watch: PairedWatch) {
+		upsertFailure?.let { upsertFailure = null; throw it }
 		watches.update { current -> current.filterNot { it.address == watch.address } + watch }
+	}
+
+	override suspend fun clearPeripheralIdOfOtherWatches(address: String, peripheralId: String) {
+		watches.update { current ->
+			current.map { if (it.address != address && it.peripheralId == peripheralId) it.copy(peripheralId = null) else it }
+		}
 	}
 
 	override suspend fun updateLastSync(address: String, at: Instant, failure: SyncFailure?, errorDetail: String?) =
 		updateWhere(address) { it.copy(lastSyncAt = at, lastSyncFailure = failure, lastSyncErrorDetail = errorDetail) }
+
+	override suspend fun updatePeripheralId(address: String, peripheralId: String) {
+		// like the query, any other row holding the id loses it, unless the watch isn't stored
+		if (find(address) == null) return
+		watches.update { current ->
+			current.map {
+				when {
+					it.address == address -> it.copy(peripheralId = peripheralId)
+					it.peripheralId == peripheralId -> it.copy(peripheralId = null)
+					else -> it
+				}
+			}
+		}
+	}
 
 	override suspend fun updateDisplayName(address: String, displayName: String) =
 		updateWhere(address) { it.copy(displayName = displayName) }
@@ -58,6 +93,38 @@ internal class FakePairedWatchDao : PairedWatchDao {
 				)
 			)
 		)
+		return 1
+	}
+
+	override suspend fun storeCustomModelIfMissing(
+		address: String,
+		clockCount: Int,
+		reminderCount: Int,
+		hasFontStyle: Boolean,
+		hasShortCityNames: Boolean,
+		hasWeekdayLanguage: Boolean,
+		hasSnoozeAlarm: Boolean,
+		hasTimeZoneLocation: Boolean,
+		canAdjustHands: Boolean,
+	): Int {
+		// like the query, only a stored watch without a custom model is updated
+		find(address)?.takeIf { it.customModel == null } ?: return 0
+		// a targeted update, not an upsert, so upsertFailure doesn't apply
+		updateWhere(address) {
+			it.copy(
+				customModel = CustomWatchModel(
+					clockCount = clockCount,
+					reminderCount = reminderCount,
+					hasFontStyle = hasFontStyle,
+					hasShortCityNames = hasShortCityNames,
+					hasWeekdayLanguage = hasWeekdayLanguage,
+					hasSnoozeAlarm = hasSnoozeAlarm,
+					hasTimeZoneLocation = hasTimeZoneLocation,
+					canAdjustHands = canAdjustHands,
+				),
+				customModelIntroShown = false,
+			)
+		}
 		return 1
 	}
 

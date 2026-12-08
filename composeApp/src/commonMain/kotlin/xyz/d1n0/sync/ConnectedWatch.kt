@@ -20,12 +20,17 @@ import xyz.d1n0.lib.model.writeAppInfo
  * background-sync decisions testable in common code.
  */
 interface ConnectedWatch {
+	/** See [Watch.id]. */
+	val id: String
 	val advertisedName: String?
 	val info: StateFlow<WatchInfo>
 	val model: WatchFeatures
 
 	/** See [Watch.useCustomModel]. */
 	fun useCustomModel(customModel: CustomWatchModel)
+
+	/** See [Watch.useStoredAdvertisedName]. */
+	fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?)
 
 	suspend fun query(opCode: OpCode): ByteArray
 	suspend fun writeAppInfo(appInfo: AppInfo)
@@ -36,11 +41,14 @@ interface ConnectedWatch {
 }
 
 internal class KableConnectedWatch(private val watch: Watch) : ConnectedWatch {
+	override val id: String get() = watch.id
 	override val advertisedName: String? get() = watch.advertisedName
 	override val info: StateFlow<WatchInfo> get() = watch.info
 	override val model: WatchFeatures get() = watch.model
 
 	override fun useCustomModel(customModel: CustomWatchModel) = watch.useCustomModel(customModel)
+	override fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) =
+		watch.useStoredAdvertisedName(advertisedName, customModel)
 
 	override suspend fun query(opCode: OpCode): ByteArray = watch.query(opCode)
 	override suspend fun writeAppInfo(appInfo: AppInfo) = watch.writeAppInfo(appInfo)

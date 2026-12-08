@@ -49,25 +49,35 @@ import kotlin.uuid.ExperimentalUuidApi
  */
 class Watch private constructor(
 	private val blePeripheral: Peripheral?,
-	val advertisedName: String?,
+	advertisedName: String?,
+	storedAdvertisedName: String?,
 	customModel: CustomWatchModel?,
 	private val demo: DemoWatch?,
 ) : KoinComponent {
 
 	/**
 	 * @param peripheral The watch to talk to.
-	 * @param advertisedName Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown. It
-	 *        decides [model], so it is fixed when the watch is created. Not the same as the watch
-	 *        name from [OpCode.WATCH_NAME], which the user can set to anything.
+	 * @param advertisedName Name the watch advertises, e.g. CASIO GMW-B5000#, as the platform or a
+	 *        scan gave it, null if unknown, see [Watch.advertisedName].
 	 * @param customModel The custom model stored for the watch, null if none or not known yet, see
 	 *        [resolveWatchModel]. Ignored for watches with a known [advertisedName].
+	 * @param storedAdvertisedName The advertised name stored for the watch found before connecting,
+	 *        used while [advertisedName] is null. Until the connected watch says its address, that
+	 *        row may not be this watch's, so [useStoredAdvertisedName] can replace it.
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	constructor(
 		peripheral: Peripheral,
 		advertisedName: String? = peripheral.name,
 		customModel: CustomWatchModel? = null,
-	) : this(blePeripheral = peripheral, advertisedName = advertisedName, customModel = customModel, demo = null)
+		storedAdvertisedName: String? = null,
+	) : this(
+		blePeripheral = peripheral,
+		advertisedName = advertisedName,
+		storedAdvertisedName = storedAdvertisedName,
+		customModel = customModel,
+		demo = null,
+	)
 
 	@OptIn(ExperimentalUuidApi::class)
 	companion object {
@@ -76,7 +86,21 @@ class Watch private constructor(
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
-		fun demo(): Watch = Watch(blePeripheral = null, advertisedName = null, customModel = DemoWatch.model, demo = DemoWatch())
+		fun demo(): Watch = Watch(
+			blePeripheral = null,
+			advertisedName = null,
+			storedAdvertisedName = null,
+			customModel = DemoWatch.model,
+			demo = DemoWatch(),
+		)
+
+		/** [id] of the demo watch, never a real peripheral's identifier. */
+		const val DEMO_ID = "demo"
+
+		/** The [id] a watch connected to [peripheral] gets, known before connecting. */
+		@OptIn(ExperimentalKableApi::class)
+		@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
+		fun idOf(peripheral: Peripheral): String = peripheral.identifier.toString()
 
 		private val requestCharacteristic = characteristicOf(
 			service = BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID,
@@ -122,19 +146,46 @@ class Watch private constructor(
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
 
+	/**
+	 * How the platform identifies the watch, known before connecting: the BLE address on Android,
+	 * a UUID iOS assigns per phone. Not the same as [WatchInfo.address], which iOS only learns from
+	 * the watch after connecting. [DEMO_ID] for the demo watch.
+	 */
+	val id: String = blePeripheral?.let { idOf(it) } ?: DEMO_ID
+
 	/** Only used once [demo] has been ruled out. */
 	private val peripheral: Peripheral
 		get() = checkNotNull(blePeripheral) { "The demo watch has no peripheral" }
 
-	private val _model = MutableStateFlow(
-		resolveWatchModel(advertisedName, customModel).also { log.i { "Watch $advertisedName is $it" } }
+	/** Whether the platform or a scan gave the advertised name, rather than a stored row. */
+	private val hasAdvertisedNameFromPlatform = advertisedName != null
+
+	private val _identity = MutableStateFlow(
+		(advertisedName ?: storedAdvertisedName).let { name ->
+			WatchIdentity(name, resolveWatchModel(name, customModel)).also { log.i { "Watch $name is ${it.model}" } }
+		}
 	)
 
 	/**
-	 * What this watch has, see [resolveWatchModel]. A known [WatchModel] is fixed, a
-	 * [CustomWatchModel] can be replaced with [useCustomModel].
+	 * The watch's advertised name and the model it decided, changed together. Collect it to follow
+	 * [useStoredAdvertisedName] and [useCustomModel].
 	 */
-	val model: WatchFeatures get() = _model.value
+	val identity: StateFlow<WatchIdentity> = _identity.asStateFlow()
+
+	/**
+	 * Name the watch advertises, e.g. CASIO GMW-B5000#, null if unknown. It decides [model]. One the
+	 * platform gave is fixed, one stored for the watch can be replaced, see
+	 * [useStoredAdvertisedName]. Not the same as the watch name from [OpCode.WATCH_NAME], which the
+	 * user can set to anything.
+	 */
+	val advertisedName: String? get() = _identity.value.advertisedName
+
+	/**
+	 * What this watch has, see [resolveWatchModel]. A known [WatchModel] is fixed, a
+	 * [CustomWatchModel] can be replaced with [useCustomModel], or with a known model by
+	 * [useStoredAdvertisedName].
+	 */
+	val model: WatchFeatures get() = _identity.value.model
 
 	internal val _info = MutableStateFlow(WatchInfo())
 	val info: StateFlow<WatchInfo> = _info.asStateFlow()
@@ -164,16 +215,40 @@ class Watch private constructor(
 	 * @throws IllegalStateException if the watch is a known [WatchModel], its features are fixed.
 	 */
 	internal fun useCustomModel(customModel: CustomWatchModel) {
+		if (!shouldSwitchToCustomModel(model, customModel)) return
+		switchIdentity(WatchIdentity(advertisedName, customModel))
+	}
+
+	/**
+	 * Gives a watch the platform gave no advertised name the one stored for it, once its row is
+	 * found by the address it reported, e.g. one iOS reconnected to without its name before its
+	 * row could be looked up. It replaces a name taken from a row found before connecting, which
+	 * may be another watch's. Resolves [model] again from it, see [resolveWatchModel], clocks and
+	 * reminders are resized like in [useCustomModel]. Does nothing if the platform gave the watch
+	 * its advertised name, which decided its model, or for the demo watch.
+	 *
+	 * @param advertisedName The stored advertised name, null if the watch was paired without one.
+	 * @param customModel The custom model stored for the watch, used if [advertisedName] isn't a
+	 *        known [WatchModel].
+	 */
+	internal fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
+		if (hasAdvertisedNameFromPlatform || isDemo) return
+		val next = WatchIdentity(advertisedName, resolveWatchModel(advertisedName, customModel))
+		if (next != _identity.value) switchIdentity(next)
+	}
+
+	/** Sets the name and model in one step, so nobody sees one without the other. */
+	private fun switchIdentity(identity: WatchIdentity) {
 		val current = model
-		if (!shouldSwitchToCustomModel(current, customModel)) return
-		log.i { "Watch $advertisedName now uses $customModel" }
-		_model.value = customModel
-		if (customModel.clockCount != current.clockCount) {
-			_clocks.update { it.resizedTo(customModel.clockCount) }
+		val next = identity.model
+		log.i { "Watch ${identity.advertisedName} now uses $next" }
+		_identity.value = identity
+		if (next.clockCount != current.clockCount) {
+			_clocks.update { it.resizedTo(next.clockCount) }
 			_clocksError.value = null
 		}
-		if (customModel.reminderCount != current.reminderCount) {
-			_reminders.update { it.resizedTo(customModel.reminderCount) }
+		if (next.reminderCount != current.reminderCount) {
+			_reminders.update { it.resizedTo(next.reminderCount) }
 		}
 	}
 
