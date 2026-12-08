@@ -13,6 +13,8 @@
 	<string name="common_selected">選択済み</string>
 	<string name="common_unknown_error">不明なエラー</string>
 	<string name="common_list_join">%1$s、%2$s</string>
+	<string name="common_change_time">時刻を変更</string>
+	<string name="common_change_date">日付を変更</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">タイムゾーン</string>
