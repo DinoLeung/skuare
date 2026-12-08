@@ -103,9 +103,10 @@ internal class FakePairedWatchDao : PairedWatchDao {
 		canAdjustHands: Boolean,
 	): Int {
 		// like the query, only a stored watch without a custom model is updated
-		val target = find(address)?.takeIf { it.customModel == null } ?: return 0
-		upsert(
-			target.copy(
+		find(address)?.takeIf { it.customModel == null } ?: return 0
+		// a targeted update, not an upsert, so upsertFailure doesn't apply
+		updateWhere(address) {
+			it.copy(
 				customModel = CustomWatchModel(
 					clockCount = clockCount,
 					reminderCount = reminderCount,
@@ -118,7 +119,7 @@ internal class FakePairedWatchDao : PairedWatchDao {
 				),
 				customModelIntroShown = false,
 			)
-		)
+		}
 		return 1
 	}
 
