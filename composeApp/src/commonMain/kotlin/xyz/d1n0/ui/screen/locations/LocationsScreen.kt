@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AutoDelete
@@ -24,11 +25,13 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -131,6 +134,16 @@ private fun LocationsScreenContent(
 	onDeleteAll: () -> Unit,
 ) {
 	val locations = state.locations
+	val listState = rememberLazyListState()
+	// the list stays on the item it showed first, so a location recorded from the watch while the
+	// screen is open (or an undone delete of the newest) would land just above it, out of sight.
+	// Whether the list was at the top is read here, before the new list is laid out, and without
+	// recomposing on every scroll
+	val newestId = locations?.firstOrNull()?.location?.id
+	val wasAtTop = Snapshot.withoutReadObservation { listState.firstVisibleItemIndex == 0 }
+	LaunchedEffect(newestId) {
+		if (newestId != null && wasAtTop) listState.animateScrollToItem(0)
+	}
 	// taken when the dialog opens: the counts don't change under the user's eyes, and confirming
 	// deletes with the cutoff they were counted with
 	var olderThanChoices by remember { mutableStateOf<Map<LocationAge, OlderThan>?>(null) }
@@ -194,6 +207,7 @@ private fun LocationsScreenContent(
 				modifier = Modifier
 					.fillMaxSize()
 					.padding(scaffoldPadding),
+				state = listState,
 				contentPadding = PaddingValues(8.dp),
 				verticalArrangement = Arrangement.spacedBy(8.dp),
 			) {
