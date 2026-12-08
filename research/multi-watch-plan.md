@@ -20,9 +20,10 @@ column could go in first. Its design is what branch 2 below describes.
 - `WatchSyncService` has one `session` job, `AndroidWatchConnectionNotifier` one
   `connectionActive` flag and one notification.
 - `RootNavGraph` pops the pairing screen when the watch screens open, so back exits the app.
-- Common code assumes the peripheral identifier is the watch's BLE address:
+- Common code on main assumes the peripheral identifier is the watch's BLE address:
   `resolveInitialNotificationName` looks the paired watch up by it, and
-  `runBackground(peripheral, address)` needs the address before connecting.
+  `runBackground(peripheral, address)` needs the address before connecting. Branch 1 replaces
+  both, see below.
 
 `Watch` has no shared state, several instances can run side by side.
 
@@ -82,8 +83,12 @@ Branch 1, `feat/peripheral-id-column` (PR #56):
       an old id) still gives the watch its custom model before the time is adjusted, and a watch
       the platform connected without its advertised name gets the stored one, so a known watch
       keeps its model
-- [x] `resolveInitialNotificationName` and `runBackground` look the stored watch up by
-      peripheral id, `runBackground` drops its `address` parameter
+- [x] The stored watch is looked up by peripheral id (`Watch.idOf`) before connecting:
+      `WatchConnectionManager.connect()` for a connect from the app, `runBackground` for a
+      background session, which passes it to `connectIfIdle`. The top-level
+      `initialNotificationName(stored, advertisedName)` replaces
+      `resolveInitialNotificationName` and names the notification from that row.
+      `runBackground` drops its `address` parameter
 - [x] Tests: migration, repository (a row with and without `peripheralId`), session handler
 - [ ] Device check (user): a background sync of a watch paired on 0.2.0 (upgrade, row with no
       id) shows its stored name in the notification and fills the id in, pairing a new watch
