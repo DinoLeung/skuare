@@ -13,6 +13,8 @@
 	<string name="common_selected">เลือกแล้ว</string>
 	<string name="common_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
 	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">เปลี่ยนเวลา</string>
+	<string name="common_change_date">เปลี่ยนวันที่</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">เขตเวลา</string>
