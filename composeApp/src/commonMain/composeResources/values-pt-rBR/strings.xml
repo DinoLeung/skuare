@@ -13,6 +13,8 @@
 	<string name="common_selected">Selecionado</string>
 	<string name="common_unknown_error">Erro desconhecido</string>
 	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Alterar hora</string>
+	<string name="common_change_date">Alterar data</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">Fusos</string>
