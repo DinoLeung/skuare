@@ -128,7 +128,7 @@ class WatchSyncService : Service(), KoinComponent {
 	}
 
 	private suspend fun runSession(address: String) {
-		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)), address)
+		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
 		if (result is BackgroundSessionResult.OpenAppRequested) {
 			// Keep the connection available if the user opens the app themselves. The ongoing
 			// connection notification remains; no separate open-app prompt is posted.
