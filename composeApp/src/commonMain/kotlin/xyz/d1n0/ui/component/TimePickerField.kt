@@ -24,16 +24,20 @@ import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
 
+/**
+ * A read-only time field that opens a time picker when tapped.
+ *
+ * @param contentDescription Read out by screen readers before the time, e.g. the alarm's name.
+ *        Without it the time alone names the field.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimePickerField(
 	value: LocalTime,
 	onValueChange: (LocalTime) -> Unit,
-//	label: String,
 	leadingIcon: @Composable() (() -> Unit)? = null,
 	enabled: Boolean = true,
 	modifier: Modifier = Modifier,
-	// read out by screen readers before the time, e.g. the alarm's name
 	contentDescription: String? = null,
 ) {
 	var expanded by remember { mutableStateOf(false) }
@@ -46,7 +50,6 @@ fun TimePickerField(
 			value = time,
 			onValueChange = { /* no-op */ },
 //			textStyle = TextStyle(fontSize = TextUnit(value = 3.5f, type = TextUnitType.Em)),
-//			label = { Text(label) },
 			readOnly = true,
 			enabled = enabled,
 			leadingIcon = leadingIcon,
