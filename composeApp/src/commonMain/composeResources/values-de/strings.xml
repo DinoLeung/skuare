@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Abbrechen</string>
+	<string name="common_close">Schließen</string>
+	<string name="common_confirm">Bestätigen</string>
+	<string name="common_delete">Löschen</string>
+	<string name="common_disconnect">Trennen</string>
+	<string name="common_more_options">Weitere Optionen</string>
+	<string name="common_others">Sonstige</string>
+	<string name="common_save">Speichern</string>
+	<string name="common_selected">Ausgewählt</string>
+	<string name="common_unknown_error">Unbekannter Fehler</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Uhrzeit ändern</string>
+	<string name="common_change_date">Datum ändern</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Zeitzonen</string>
+	<string name="nav_alarms">Alarme</string>
+	<string name="nav_timer">Timer</string>
+	<string name="nav_reminders">Erinnerungen</string>
+	<string name="nav_settings">Einstellungen</string>
+	<string name="nav_adjust_watch_features">Uhrfunktionen anpassen</string>
+	<string name="nav_this_watch">Diese Uhr</string>
+	<string name="nav_demo_watch">Demo-Uhr</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Suche beenden</string>
+	<string name="pairing_pair_new_watch">Neue Uhr koppeln</string>
+	<string name="pairing_connect_demo_watch">Mit einer Demo-Uhr verbinden</string>
+	<string name="pairing_grant_permissions">Berechtigungen in den App-Einstellungen erteilen</string>
+	<string name="pairing_no_watches">Keine gekoppelten Uhren</string>
+	<string name="pairing_no_watches_hint">Halte die MODE-Taste (unten links) an deiner Uhr gedrückt und tippe dann auf +, um sie zu koppeln.</string>
+	<string name="paired_watch_forget_button">Uhr entfernen</string>
+	<string name="paired_watch_forget_title">%1$s entfernen?</string>
+	<string name="paired_watch_forget_text">Ihre Uhrzeit wird im Hintergrund nicht mehr gestellt, bis du sie erneut koppelst.</string>
+	<string name="paired_watch_forget_confirm">Entfernen</string>
+	<string name="paired_watch_never_synced">Noch nie synchronisiert</string>
+	<string name="paired_watch_last_synced">Zuletzt synchronisiert: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Letzte Synchronisierung fehlgeschlagen: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Auch ihren gespeicherten Standort löschen</item>
+		<item quantity="other">Auch ihre %1$d gespeicherten Standorte löschen</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">App-Einstellungen</string>
+	<string name="app_settings_back">Zurück</string>
+	<string name="app_settings_location_title">Standort speichern</string>
+	<string name="app_settings_location_switch">Standort des Telefons speichern, wenn die Taste unten rechts kurz gedrückt wird</string>
+	<string name="app_settings_location_description">Die Uhr synchronisiert ihre Uhrzeit wie gewohnt, und Skuare speichert, wo sich dein Telefon befindet. Benötigt den genauen Standort, immer erlaubt.</string>
+	<string name="app_settings_location_disclosure_title">Standort im Hintergrund erlauben?</string>
+	<string name="app_settings_location_disclosure_text">Skuare erhebt Standortdaten, um zu speichern, wo sich dein Telefon befindet, wenn du kurz die Taste unten rechts an deiner Uhr drückst, auch wenn Skuare geschlossen ist oder nicht verwendet wird. Die Standorte bleiben auf diesem Telefon, Skuare sendet sie nirgendwohin. Erlaube als Nächstes den genauen Standort und danach den Zugriff auf den Standort immer.</string>
+	<string name="app_settings_location_disclosure_continue">Weiter</string>
+	<string name="app_settings_location_permission_missing">Der Standort ist nicht immer erlaubt, daher werden keine Standorte gespeichert.</string>
+	<string name="app_settings_location_permission_denied">Der Standort wurde nicht erlaubt. Erlaube in den Systemeinstellungen immer den genauen Standort.</string>
+	<string name="app_settings_open_system_settings">Systemeinstellungen öffnen</string>
+	<string name="app_settings_location_unsupported">Auf diesem Gerät noch nicht verfügbar, dafür ist die Hintergrundsynchronisierung nötig.</string>
+	<string name="app_settings_find_phone_title">Telefonsuche</string>
+	<string name="app_settings_find_phone_switch">Telefon klingeln lassen, wenn die Taste unten rechts gedrückt gehalten wird</string>
+	<string name="app_settings_find_phone_description">Halte die Taste unten rechts an deiner Uhr gedrückt, und das Telefon klingelt wie ein Wecker, auch im Lautlos-Modus. Beende es über die Benachrichtigung oder in Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Mit voller Weckerlautstärke klingeln</string>
+	<string name="app_settings_find_phone_until_stopped">Klingeln bis zum Beenden</string>
+	<string name="app_settings_find_phone_ring_for">Klingeldauer</string>
+	<string name="app_settings_find_phone_ring_length_error">Mindestens 1 Sekunde</string>
+	<string name="app_settings_find_phone_volume_note">Klingelt mit der aktuellen Lautstärke des Telefons, Apps können sie auf diesem System nicht erhöhen.</string>
+	<string name="app_settings_find_phone_notifications_missing">Benachrichtigungen sind aus, daher gibt es keine Beenden-Taste in einer Benachrichtigung.</string>
+	<string name="app_settings_find_phone_notifications_denied">Benachrichtigungen wurden nicht erlaubt. Erlaube sie in den Systemeinstellungen für die Beenden-Taste.</string>
+	<string name="app_settings_find_phone_unsupported">Auf diesem Gerät noch nicht verfügbar, dafür ist die Hintergrundsynchronisierung nötig.</string>
+	<string name="app_settings_find_phone_sound">Ton: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Integrierter Ton</string>
+	<string name="app_settings_find_phone_sound_choose">Auswählen</string>
+	<string name="app_settings_find_phone_sound_reset">Integrierten Ton verwenden</string>
+	<string name="app_settings_find_phone_sound_play">Ton abspielen</string>
+	<string name="app_settings_find_phone_sound_missing">Die Kopie deines Tons fehlt, stattdessen klingelt der integrierte Ton. Wähle ihn erneut aus.</string>
+	<string name="app_settings_find_phone_sound_too_large">Diese Datei ist größer als %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Dieses Telefon kann diese Datei nicht abspielen.</string>
+	<string name="app_settings_find_phone_sound_failed">Diese Datei konnte nicht gelesen werden.</string>
+
+	<!-- Find phone ringing -->
+	<string name="find_phone_ringing_title">Dein Telefon klingelt</string>
+	<string name="find_phone_ringing_text">Deine Uhr sucht dieses Telefon.</string>
+	<string name="find_phone_stop">Beenden</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Gespeicherte Standorte</string>
+	<string name="locations_empty">Noch keine Standorte gespeichert</string>
+	<string name="locations_empty_hint_off">Schalte „Standort speichern“ in den App-Einstellungen ein und drücke dann kurz die Taste unten rechts an deiner Uhr.</string>
+	<string name="locations_empty_hint_on">Drücke kurz die Taste unten rechts an deiner Uhr, um zu speichern, wo sich dein Telefon befindet.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Keine App kann diesen Standort anzeigen</string>
+	<string name="locations_deleted">Standort gelöscht</string>
+	<string name="locations_undo">Rückgängig</string>
+	<string name="locations_rename">Umbenennen</string>
+	<string name="locations_rename_title">Standort umbenennen</string>
+	<string name="locations_name">Name</string>
+	<string name="locations_name_hint">Leer lassen, um Datum und Uhrzeit zu verwenden</string>
+	<string name="locations_delete_all">Alle Standorte löschen</string>
+	<string name="locations_delete_all_title">Alle Standorte löschen?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Der gespeicherte Standort wird gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
+		<item quantity="other">Alle %1$d gespeicherten Standorte werden gelöscht. Dies kann nicht rückgängig gemacht werden.</item>
+	</plurals>
+	<string name="locations_delete_older">Ältere Standorte löschen</string>
+	<string name="locations_older_than_week">Älter als 1 Woche</string>
+	<string name="locations_older_than_month">Älter als 1 Monat</string>
+	<string name="locations_older_than_three_months">Älter als 3 Monate</string>
+	<string name="locations_older_than_six_months">Älter als 6 Monate</string>
+	<string name="locations_older_than_year">Älter als 1 Jahr</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">%1$d Standort löschen</item>
+		<item quantity="other">%1$d Standorte löschen</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Heimatzeitzone auswählen</string>
+	<string name="timezones_select_world">Weltzeitzone auswählen</string>
+	<string name="clock_home_time">Heimatzeit</string>
+	<string name="clock_world_time">Weltzeit</string>
+	<string name="clock_dst">Sommerzeit</string>
+	<string name="clock_pin">Anheften</string>
+	<string name="timezone_picker_title">Zeitzone auswählen</string>
+	<string name="timezone_picker_search">Zeitzone</string>
+	<string name="timezone_picker_clear_search">Suche löschen</string>
+	<string name="timezone_picker_dst">Sommerzeit</string>
+	<string name="timezone_picker_no_results">Keine passenden Zeitzonen</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Ein</string>
+	<string name="dst_off">Aus</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarme</string>
+	<string name="alarms_alarm">Alarm %1$d</string>
+	<string name="alarms_snooze_alarm">Snooze-Alarm</string>
+	<string name="alarms_hourly_signal">Stundensignal</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Timer</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Titel</string>
+	<string name="reminder_recurrence">Wiederholung</string>
+	<string name="reminder_date_on">Am</string>
+	<string name="reminder_from">Von</string>
+	<string name="reminder_to">Bis</string>
+	<string name="reminder_days_on">An</string>
+	<string name="reminder_every_day">Jeden Tag</string>
+	<string name="reminder_never">Nie</string>
+	<string name="reminder_starts_on">Beginnt am</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Anzeige</string>
+	<string name="settings_24_hour_format">24-Stunden-Format</string>
+	<string name="settings_date_format">Datumsformat</string>
+	<string name="settings_weekday_language">Wochentagssprache</string>
+	<string name="settings_font_style">Schriftart</string>
+	<string name="settings_backlight">Beleuchtung</string>
+	<string name="settings_auto_backlight">Automatische Beleuchtung</string>
+	<string name="settings_backlight_duration">Beleuchtungsdauer</string>
+	<string name="settings_time_adjustment">Zeitabgleich</string>
+	<string name="settings_auto_time_adjustment">Automatischer Zeitabgleich</string>
+	<string name="settings_minutes_past_hour">Minuten nach der vollen Stunde</string>
+	<string name="settings_auto_time_adjustment_schedule">Die Uhr gleicht ihre Uhrzeit um 00:%1$s, 06:%1$s, 12:%1$s und 18:%1$s ab</string>
+	<string name="settings_auto_time_adjustment_off">Die Uhr gleicht ihre Uhrzeit nicht automatisch ab</string>
+	<string name="settings_watch_name">Name der Uhr</string>
+	<string name="settings_power_saving_mode">Stromsparmodus</string>
+	<string name="settings_mute_button_tone">Tastenton stumm</string>
+	<string name="settings_connection_timeout">Verbindungs-Timeout</string>
+	<string name="settings_adjust_hands">Zeiger justieren</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Zeiger justieren</string>
+	<string name="hand_adjust_moving">Zeiger werden bewegt…</string>
+	<string name="hand_adjust_moving_to_position">Zeiger werden in die Justierposition bewegt…</string>
+	<string name="hand_adjust_steps">Schritte</string>
+	<string name="hand_adjust_anticlockwise">Gegen den Uhrzeigersinn</string>
+	<string name="hand_adjust_clockwise">Im Uhrzeigersinn</string>
+	<string name="hand_adjust_set">Setzen</string>
+	<string name="hand_adjust_finish">Fertig</string>
+	<string name="hand_adjust_clock_step_hint">3 Schritte sind 1 Minute</string>
+	<string name="hand_adjust_mode_step_hint">90 Schritte sind eine halbe Umdrehung</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Fehler der Uhr</string>
+	<string name="watch_error_clocks">Die Uhr konnte ihre Uhren nicht senden. Sie sendet sie nur einmal nach dem Verbinden. Eine erneute Anfrage, z. B. nach dem Ändern der Uhrfunktionen, liefert diesen Fehler, bis sie sich neu verbindet. Auch eine Anfrage nach mehr Uhren, als sie hat, liefert ihn.</string>
+	<string name="watch_error_clocks_check_features">Prüfe die Anzahl der Uhren deiner Uhr in ihren Funktionen, beim Speichern wird die Uhr getrennt. Wenn sie schon stimmt, trenne die Verbindung. Verbinde sie dann von der Uhr aus erneut.</string>
+	<string name="watch_error_clocks_reconnect">Trenne die Verbindung und verbinde sie dann von der Uhr aus erneut.</string>
+	<string name="watch_error_request">Die Uhr konnte die Anfrage nicht abschließen, alles, was nicht geladen wurde, bleibt deaktiviert.</string>
+	<string name="watch_error_keeps_happening">Wenn das wiederholt passiert, trenne die Verbindung und verbinde sie von der Uhr aus erneut.</string>
+	<string name="watch_error_adjust_features">Funktionen anpassen</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Uhr trennen?</string>
+	<string name="disconnect_unsaved_changes">Nicht gespeicherte Änderungen in %1$s werden verworfen. Speichere sie zuerst, um sie zu behalten.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Funktionen der %1$s</string>
+	<string name="custom_model_clocks">Uhren</string>
+	<string name="custom_model_clocks_hint">Heimatzeit plus die Weltzeiten, die deine Uhr anzeigt.</string>
+	<string name="custom_model_reminders">Erinnerungen</string>
+	<string name="custom_model_reminders_hint">0, wenn deine Uhr keine hat, jeder höhere Wert fügt den Tab „Erinnerungen“ hinzu.</string>
+	<string name="custom_model_font_style">Schriftart</string>
+	<string name="custom_model_font_style_hint">Deine Uhr hat eine Einstellung für die Anzeigeschrift.</string>
+	<string name="custom_model_short_city_names">Kurze Städtenamen</string>
+	<string name="custom_model_short_city_names_hint">Deine Uhr zeigt dreistellige Städtecodes, z. B. TYO.</string>
+	<string name="custom_model_weekday_language">Wochentagssprache</string>
+	<string name="custom_model_weekday_language_hint">Der Wochentag kann in anderen Sprachen angezeigt werden.</string>
+	<string name="custom_model_snooze_alarm">Snooze-Alarm</string>
+	<string name="custom_model_snooze_alarm_hint">Der fünfte Alarm deiner Uhr ist ein Snooze-Alarm, aus, wenn er ein normaler Alarm ist.</string>
+	<string name="custom_model_time_zone_location">Standort der Zeitzone</string>
+	<string name="custom_model_time_zone_location_hint">Sendet mit der Zeitzone auch den Standort und den Funksender jeder Stadt.</string>
+	<string name="custom_model_hand_adjustment">Zeigerjustierung</string>
+	<string name="custom_model_hand_adjustment_hint">Deine Uhr hat Zeiger zum Justieren, Uhrzeiger und einen Moduszeiger wie die GA-B2100.</string>
+	<string name="custom_model_warning">Wenn du etwas einschaltest, das deine Uhr nicht hat, kann die Synchronisierung fehlschlagen. Wenn die Zeitsynchronisierung fehlschlägt, schalte es wieder aus.</string>
+	<string name="custom_model_disconnects_on_save">Die Uhr hat einen Fehler gemeldet, beim Speichern wird sie getrennt, damit sie sich erholen kann. Verbinde sie danach von der Uhr aus erneut.</string>
+	<string name="custom_model_unsaved_other_tabs">Nicht gespeicherte Änderungen in anderen Tabs werden verworfen.</string>
+	<string name="custom_model_intro_title">%1$s wird noch nicht vollständig unterstützt</string>
+	<string name="custom_model_intro_text">Nur die Grundfunktionen sind eingeschaltet: eine Heimatzeit und eine Weltzeit. Wähle im Menü der Titelleiste „Uhrfunktionen anpassen“, um die Funktionen deiner Uhr einzuschalten.</string>
+	<string name="custom_model_intro_adjust">Anpassen</string>
+	<string name="custom_model_intro_later">Später</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Nicht gestartet</string>
+	<string name="timer_status_active">Aktiv</string>
+	<string name="timer_status_suspended">Angehalten</string>
+	<string name="hand_group_clock">Uhrzeiger</string>
+	<string name="hand_group_mode">Moduszeiger</string>
+	<string name="font_style_standard">Standard</string>
+	<string name="font_style_classic">Klassisch</string>
+	<string name="backlight_duration_short">Kurz</string>
+	<string name="backlight_duration_long">Lang</string>
+	<string name="reminder_recurrence_once">Einmalig</string>
+	<string name="reminder_recurrence_daily">Täglich</string>
+	<string name="reminder_recurrence_weekly">Wöchentlich</string>
+	<string name="reminder_recurrence_monthly">Monatlich</string>
+	<string name="reminder_recurrence_yearly">Jährlich</string>
+	<string name="weekday_language_english">Englisch</string>
+	<string name="weekday_language_spanish">Spanisch</string>
+	<string name="weekday_language_french">Französisch</string>
+	<string name="weekday_language_german">Deutsch</string>
+	<string name="weekday_language_italian">Italienisch</string>
+	<string name="weekday_language_russian">Russisch</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Höchstens %1$d Zeichen</item>
+		<item quantity="other">Höchstens %1$d Zeichen</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Muss kürzer als %1$d Stunde sein</item>
+		<item quantity="other">Muss kürzer als %1$d Stunden sein</item>
+	</plurals>
+	<string name="error_value_out_of_range">Muss zwischen %1$d und %2$d liegen</string>
+	<string name="error_watch_replied">Die Uhr hat einen Fehler gemeldet: %1$s</string>
+	<string name="error_watch_timeout">Die Uhr hat nicht rechtzeitig geantwortet</string>
+	<string name="error_connection_lost">Die Verbindung zur Uhr wurde unterbrochen</string>
+	<string name="error_unexpected">Etwas ist schiefgelaufen: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d Minute</item>
+		<item quantity="other">%1$d Minuten</item>
+	</plurals>
+</resources>
