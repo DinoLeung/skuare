@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.HandAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * One hand adjust session, from picking a [group] to [finish]. Commands run on [scope], e.g. the
@@ -86,7 +86,7 @@ class HandAdjustSession(
 		val pending = job
 		return scope.launch {
 			pending?.cancelAndJoin()
-			runCatching { adjuster.finish() }
+			runSuspendCatching { adjuster.finish() }
 				.onFailure { log.e { "Failed to finish hand adjustment: ${it.message}" } }
 		}
 	}
@@ -96,11 +96,10 @@ class HandAdjustSession(
 		block: suspend () -> Unit,
 	) {
 		job = scope.launch {
-			val result = runCatching { block() }
-			result.exceptionOrNull()?.let {
-				if (it is CancellationException) throw it
-				log.e { "Hand adjustment failed: ${it.message}" }
-			}
+			// a cancellation that isn't this job's, e.g. from the BLE stack, is a failure like any
+			// other, so the hands don't stay moving
+			val result = runSuspendCatching { block() }
+				.onFailure { log.e { "Hand adjustment failed: ${it.message}" } }
 			_state.update { current ->
 				result.fold(
 					onSuccess = { current.onSuccess().copy(isMoving = false) },

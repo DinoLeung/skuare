@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.constant.WorldTimezoneData
 import xyz.d1n0.lib.model.Clock
@@ -33,7 +33,7 @@ import xyz.d1n0.resources.*
 
 @Composable
 fun TimezonesScreen(viewModel: TimezonesScreenViewModel) {
-	val state by viewModel.uiState.collectAsState()
+	val state by viewModel.uiState.collectAsStateWithLifecycle()
 
 	LaunchedEffect(Unit) {
 		if (state.isInitialized == false) viewModel.onEvent(TimezonesUiEvent.RequestClocks)

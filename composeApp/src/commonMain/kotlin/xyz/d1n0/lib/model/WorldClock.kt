@@ -16,5 +16,16 @@ data class WorldClock(
 			val timeZone = requireNotNull(WorldTimezoneData[timeZoneId.toInt()]) { "Time Zone ID $timeZoneId not found" }
 			return WorldClock(timeZone, dstSettings)
 		}
+
+		/**
+		 * The world clock read for a clock whose time zone ID is in neither table, e.g. a corrupted
+		 * reply from the watch: UTC, with DST set to auto, see [DstSettings.autoFor].
+		 */
+		fun fallback(dstSettings: DstSettings): WorldClock {
+			val timeZone = WorldTimezoneData.values.first { it.timeZone == UTC }
+			return WorldClock(timeZone, dstSettings.autoFor(timeZone))
+		}
+
+		private const val UTC = "Etc/UTC"
 	}
 }
