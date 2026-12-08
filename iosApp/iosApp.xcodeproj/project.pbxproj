@@ -133,7 +133,16 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
+				fr,
+				it,
+				ja,
+				ko,
+				"pt-BR",
+				ru,
 				th,
+				"zh-CN",
 				"zh-HK",
 				"zh-TW",
 			);

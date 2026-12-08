@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian. See values/strings.xml for what each string is. Android escaping: write \' -->
+<resources>
+    <string name="notification_channel_watch_connection">Connessione dell\'orologio</string>
+    <string name="notification_connected">Connesso a %1$s</string>
+    <string name="notification_connected_unnamed">Connesso all\'orologio</string>
+    <string name="notification_syncing">Sincronizzazione dell\'ora</string>
+    <string name="notification_saving_location">Salvataggio della posizione</string>
+
+    <string name="notification_channel_find_phone">Trova telefono</string>
+    <string name="notification_find_phone_title">L\'orologio sta cercando questo telefono</string>
+    <string name="notification_find_phone_stop">Ferma</string>
+</resources>

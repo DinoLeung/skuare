@@ -8,6 +8,15 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| French | `fr` | `values-fr` |
+| German | `de` | `values-de` |
+| Italian | `it` | `values-it` |
+| Japanese | `ja` | `values-ja` |
+| Korean | `ko` | `values-ko` |
+| Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
+| Russian | `ru` | `values-ru` |
+| Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
+| Spanish | `es` | `values-es` |
 | Thai | `th` | `values-th` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
