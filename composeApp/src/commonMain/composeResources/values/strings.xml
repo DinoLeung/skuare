@@ -20,6 +20,10 @@
 	<string name="common_unknown_error">Unknown error</string>
 	<!-- Joins two items of a list, applied repeatedly for longer ones: "Alarms, Timer, Settings" -->
 	<string name="common_list_join">%1$s, %2$s</string>
+	<!-- Screen readers only: what a tap on a time field does, it opens the time picker -->
+	<string name="common_change_time">Change time</string>
+	<!-- Screen readers only: what a tap on a date field does, it opens the date picker -->
+	<string name="common_change_date">Change date</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">Timezones</string>

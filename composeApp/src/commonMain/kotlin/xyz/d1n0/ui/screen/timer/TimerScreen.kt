@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.d1n0.lib.constant.TimerStatus
 import xyz.d1n0.lib.model.Timer
 import xyz.d1n0.ui.component.TimerCard
@@ -22,7 +22,7 @@ import xyz.d1n0.resources.*
 
 @Composable
 fun TimerScreen(viewModel: TimerScreenViewModel) {
-	val state by viewModel.uiState.collectAsState()
+	val state by viewModel.uiState.collectAsStateWithLifecycle()
 
 	LaunchedEffect(Unit) {
 		if (state.isInitialized == false)

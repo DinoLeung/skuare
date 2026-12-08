@@ -2,6 +2,8 @@ package xyz.d1n0.lib.connection
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -132,6 +134,65 @@ class SingleConnectionSlotTest {
 		slot.disconnect()
 
 		assertEquals(1, connection.disconnectCalls)
+	}
+
+	@Test
+	fun failedDisconnectStillReplacesPreviousValue() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val slot = SingleConnectionSlot<FakeConnection>(
+			scope = backgroundScope,
+			disconnect = { error("disconnect failed") },
+			awaitDisconnected = { it.disconnected.await() },
+			close = { it.closeCalls++ },
+		)
+		slot.replace { first }
+
+		slot.replace { second }
+
+		assertEquals(1, first.closeCalls)
+		assertTrue(slot.value.value === second)
+	}
+
+	@Test
+	fun replaceCancelledWhileDisconnectingReleasesPreviousWithoutConnecting() = runTest {
+		val first = FakeConnection()
+		val disconnecting = CompletableDeferred<Unit>()
+		var observed = 0
+		val slot = SingleConnectionSlot<FakeConnection>(
+			scope = backgroundScope,
+			disconnect = {
+				disconnecting.complete(Unit)
+				awaitCancellation()
+			},
+			awaitDisconnected = { it.disconnected.await() },
+			close = { it.closeCalls++ },
+			// nothing replaces it, so its end is reported, e.g. to end its notification
+			onDisconnected = { observed++ },
+		)
+		slot.replace { first }
+		var connectCalls = 0
+
+		val job = launch {
+			slot.replace {
+				connectCalls++
+				FakeConnection()
+			}
+		}
+		disconnecting.await()
+		job.cancel()
+		runCurrent()
+
+		assertTrue(job.isCompleted)
+		assertEquals(0, connectCalls)
+		assertEquals(1, first.closeCalls)
+		assertEquals(1, observed)
+		assertNull(slot.value.value)
+
+		// its disconnect showing up later doesn't report it again
+		first.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(1, observed)
 	}
 
 	@Test

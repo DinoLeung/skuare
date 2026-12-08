@@ -23,6 +23,7 @@ import xyz.d1n0.lib.constant.FontStyle
 import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.ConnectionSettings
 import xyz.d1n0.lib.model.handAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
@@ -255,9 +256,12 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
-		val isNameUpdated = _uiState.value.isNameUpdated
-		val isWatchSettingsUpdated = _uiState.value.isWatchSettingsUpdated
-		val isConnectionSettingsUpdated = _uiState.value.isConnectionSettingsUpdated
+		// each write reads its section back, the collector then resets the other pending values to the
+		// saved ones, so take them all before the first write
+		val state = _uiState.value
+		val isNameUpdated = state.isNameUpdated
+		val isWatchSettingsUpdated = state.isWatchSettingsUpdated
+		val isConnectionSettingsUpdated = state.isConnectionSettingsUpdated
 
 		_uiState.update {
 			it.copy(
@@ -267,9 +271,9 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			)
 		}
 
-		if (isNameUpdated) saveName(_uiState.value.pendingName)
-		if (isWatchSettingsUpdated) watch.writeWatchSettings(_uiState.value.pendingWatchSettings)
-		if (isConnectionSettingsUpdated) watch.writeConnectionSettings(_uiState.value.pendingConnectionSettings)
+		if (isNameUpdated) saveName(state.pendingName)
+		if (isWatchSettingsUpdated) watch.writeWatchSettings(state.pendingWatchSettings)
+		if (isConnectionSettingsUpdated) watch.writeConnectionSettings(state.pendingConnectionSettings)
 	}
 
 	/**
@@ -279,7 +283,7 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	private suspend fun saveName(name: WatchName) {
 		watch.writeName(name)
 		// a failed read-back leaves the name the watch last reported, the other writes still go ahead
-		runCatching { watch.query(OpCode.WATCH_NAME) }
+		runSuspendCatching { watch.query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read back watch name: ${it.message}" } }
 		val address = watch.info.value.address ?: return
 		val displayName = watch.info.value.name?.value?.takeIf { it.isNotBlank() }
