@@ -128,11 +128,7 @@ class WatchConnectionManager(
 			customModel = stored?.customModel,
 			storedAdvertisedName = stored?.knownAdvertisedName,
 		)
-		val notificationName = resolveInitialNotificationName(
-			peripheralId = watch.id,
-			peripheralName = peripheral.name,
-		)
-		connectionNotifier.connectionStarted(notificationName)
+		connectionNotifier.connectionStarted(initialNotificationName(stored, advertisedName))
 		runCatching { watch.connect() }
 			.onFailure {
 				connectionNotifier.connectionEnded()
@@ -142,14 +138,6 @@ class WatchConnectionManager(
 		return watch
 	}
 
-	/** The stored name of the watch about to connect, found by [Watch.id], else [peripheralName]. */
-	internal suspend fun resolveInitialNotificationName(peripheralId: String, peripheralName: String?): String? =
-		pairedWatchRepository
-			?.findByPeripheralId(peripheralId)
-			?.displayName
-			?.takeIf { it.isNotBlank() }
-			?: peripheralName
-
 	/**
 	 * Disconnects the current watch, if there is one. It is dropped from [watch] once disconnected.
 	 */
@@ -157,3 +145,11 @@ class WatchConnectionManager(
 		slot.disconnect()
 	}
 }
+
+/**
+ * The name the connecting notification shows for a watch about to connect: the display name of
+ * its stored row, found by [Watch.id] before connecting, else [advertisedName], the one the
+ * platform or a scan gave. Null if neither is known.
+ */
+internal fun initialNotificationName(stored: PairedWatch?, advertisedName: String?): String? =
+	stored?.displayName?.takeIf { it.isNotBlank() } ?: advertisedName

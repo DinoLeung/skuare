@@ -573,34 +573,6 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
-	fun initialNotificationUsesStoredDisplayNameFoundByPeripheralIdentifier() = runTest {
-		val fixture = Fixture()
-		fixture.pair(displayName = "Stored watch")
-		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
-
-		val name = manager.resolveInitialNotificationName(
-			peripheralId = ADDRESS.lowercase(),
-			peripheralName = "CASIO GMW-B5000#",
-		)
-
-		assertEquals("Stored watch", name)
-	}
-
-	@Test
-	fun initialNotificationFindsStoredDisplayNameByIosPeripheralId() = runTest {
-		val fixture = Fixture()
-		fixture.pair(displayName = "Stored watch", peripheralId = IOS_PERIPHERAL_ID)
-		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
-
-		val name = manager.resolveInitialNotificationName(
-			peripheralId = IOS_PERIPHERAL_ID,
-			peripheralName = "CASIO GMW-B5000#",
-		)
-
-		assertEquals("Stored watch", name)
-	}
-
-	@Test
 	fun foregroundStoresPeripheralIdWhenPairing() = runTest {
 		val fixture = Fixture()
 		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
@@ -845,19 +817,6 @@ class WatchSessionHandlerTest {
 
 		assertTrue(called)
 		assertNull(storedBeforeConnecting)
-	}
-
-	@Test
-	fun initialNotificationFallsBackToPeripheralNameForUnknownWatch() = runTest {
-		val fixture = Fixture()
-		val manager = WatchConnectionManager(pairedWatchRepository = fixture.repository)
-
-		val name = manager.resolveInitialNotificationName(
-			peripheralId = ADDRESS,
-			peripheralName = "CASIO GMW-B5000#",
-		)
-
-		assertEquals("CASIO GMW-B5000#", name)
 	}
 
 	@Test

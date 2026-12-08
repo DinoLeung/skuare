@@ -6,12 +6,15 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class WatchConnectionManagerTest {
 	private class RecordingNotifier : WatchConnectionNotifier {
@@ -58,5 +61,29 @@ class WatchConnectionManagerTest {
 		assertTrue(second.isDemo)
 		assertEquals(second, manager.watch.value)
 		assertTrue(first != second)
+	}
+
+	private fun stored(displayName: String) = PairedWatch(
+		address = "ED:A1:AF:D5:A2:40",
+		advertisedName = "CASIO GMW-B5000#",
+		displayName = displayName,
+		pairedAt = Instant.parse("2026-01-01T00:00:00Z"),
+	)
+
+	@Test
+	fun initialNotificationUsesStoredDisplayName() {
+		assertEquals("Stored watch", initialNotificationName(stored("Stored watch"), advertisedName = "CASIO GMW-B5000#"))
+	}
+
+	@Test
+	fun initialNotificationFallsBackToAdvertisedName() {
+		// a watch not paired yet, the name from the scan that found it
+		assertEquals("CASIO GW-B5600", initialNotificationName(stored = null, advertisedName = "CASIO GW-B5600"))
+		assertEquals("CASIO GW-B5600", initialNotificationName(stored(""), advertisedName = "CASIO GW-B5600"))
+	}
+
+	@Test
+	fun initialNotificationHasNoNameWhenNoneIsKnown() {
+		assertNull(initialNotificationName(stored = null, advertisedName = null))
 	}
 }
