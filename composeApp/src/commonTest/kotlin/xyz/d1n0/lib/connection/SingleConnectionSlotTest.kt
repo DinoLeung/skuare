@@ -158,6 +158,7 @@ class SingleConnectionSlotTest {
 	fun replaceCancelledWhileDisconnectingReleasesPreviousWithoutConnecting() = runTest {
 		val first = FakeConnection()
 		val disconnecting = CompletableDeferred<Unit>()
+		var observed = 0
 		val slot = SingleConnectionSlot<FakeConnection>(
 			scope = backgroundScope,
 			disconnect = {
@@ -166,6 +167,8 @@ class SingleConnectionSlotTest {
 			},
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
+			// nothing replaces it, so its end is reported, e.g. to end its notification
+			onDisconnected = { observed++ },
 		)
 		slot.replace { first }
 		var connectCalls = 0
@@ -183,7 +186,13 @@ class SingleConnectionSlotTest {
 		assertTrue(job.isCompleted)
 		assertEquals(0, connectCalls)
 		assertEquals(1, first.closeCalls)
+		assertEquals(1, observed)
 		assertNull(slot.value.value)
+
+		// its disconnect showing up later doesn't report it again
+		first.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(1, observed)
 	}
 
 	@Test

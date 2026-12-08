@@ -28,12 +28,15 @@ internal class SingleConnectionSlot<T>(
 
 	suspend fun replace(connect: suspend () -> T): T = mutex.withLock {
 		_value.value?.let { previous ->
-			// a failed disconnect still replaces it, a cancelled one stops before connecting
+			// a failed disconnect still replaces it, a cancelled one stops before connecting. Then
+			// nothing replaces it, so its end is reported like an observed disconnect
 			try {
 				runSuspendCatching { disconnect(previous) }
-			} finally {
-				release(previous)
+			} catch (e: Throwable) {
+				if (release(previous)) onDisconnected()
+				throw e
 			}
+			release(previous)
 		}
 		connect().also(::hold)
 	}
