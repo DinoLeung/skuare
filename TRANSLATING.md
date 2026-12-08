@@ -8,6 +8,7 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| German | `de` | `values-de` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |

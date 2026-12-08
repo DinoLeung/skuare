@@ -11,6 +11,7 @@
 	<!-- The languages iOS offers in the app's language setting, the same as res/xml/locales_config.xml on Android -->
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>de</string>
 		<string>en</string>
 		<string>es</string>
 		<string>ja</string>
