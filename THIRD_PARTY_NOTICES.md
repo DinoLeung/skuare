@@ -7,6 +7,7 @@ The city names in these folders of `composeApp/src/commonMain/composeResources/`
 the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), version 49, under
 the following license:
 
+- Japanese: `values-ja/`
 - Simplified Chinese: `values-zh-rCN/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 
