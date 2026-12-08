@@ -145,11 +145,12 @@ class WatchSessionHandler(
 	 * This function:
 	 * 1. Reads the app info, the connect reason (for the watch address) and the watch name.
 	 * 2. Pairs the watch, see [pair].
-	 * 3. Switches an unrecognised watch to its stored custom model, so the time is adjusted with
-	 *    the right clock count.
-	 * 4. Gives a watch that connected without its advertised name the name and model of the row
+	 * 3. Gives a watch that connected without its advertised name the name and model of the row
 	 *    for the address it reported, also when pairing failed, see
 	 *    [ConnectedWatch.useStoredAdvertisedName].
+	 * 4. Switches an unrecognised watch to the custom model of that row, also when pairing failed,
+	 *    so the time is adjusted with the right clock count. It keeps its model if the address is
+	 *    unknown or the row has no custom model.
 	 * 5. Requests the watch status and adjusts the time.
 	 *
 	 * Only pairing errors fail the result, a failed watch name, watch status or time adjustment is
@@ -161,14 +162,12 @@ class WatchSessionHandler(
 	suspend fun runForeground(watch: Watch): Result<Unit> = runForeground(KableConnectedWatch(watch))
 
 	internal suspend fun runForeground(watch: ConnectedWatch): Result<Unit> {
-		val result = runCatching {
+		val result = runCatching<Unit> {
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
 			watch.query(OpCode.CONNECT_REASON)
 			watch.queryName()
 			val address = checkNotNull(watch.info.value.address) { "Watch address unknown" }
-			val customModel = pair(watch, address, appInfo).customModel
-			// a known watch has no custom model, its features are fixed
-			if (customModel != null && watch.model is CustomWatchModel) watch.useCustomModel(customModel)
+			pair(watch, address, appInfo)
 		}.onFailure { error ->
 			log.e { "Failed to pair watch: ${error.message}" }
 		}
@@ -178,6 +177,10 @@ class WatchSessionHandler(
 		// changes after pair succeeded
 		val confirmed = watch.info.value.address?.let { pairedWatchRepository.find(it) }
 		watch.useStoredAdvertisedName(confirmed?.knownAdvertisedName, confirmed?.customModel)
+		// a watch the platform gave its name keeps the custom model it connected with, which may be
+		// another watch's too, so it takes the row's, the one pair stored if it succeeded. A known
+		// watch has no custom model, its features are fixed
+		confirmed?.customModel?.let { if (watch.model is CustomWatchModel) watch.useCustomModel(it) }
 		watch.requestWatchStatus()
 		adjustTimeAndRecord(watch, watch.info.value.address)
 		return result
