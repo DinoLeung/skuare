@@ -50,6 +50,7 @@ fun AlarmField(
 		check = alarm.enable,
 		onCheckedChange = onToggle,
 		enabled = enabled,
+		switchLabel = label,
 		modifier = modifier.fillMaxWidth()
 	)
 }

@@ -4,10 +4,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -21,7 +21,7 @@ import xyz.d1n0.ui.theme.SkuareTheme
  */
 @Composable
 fun FindPhoneRingingDialog(phoneFinder: PhoneFinder = koinInject()) {
-	val ringing by phoneFinder.ringing.collectAsState()
+	val ringing by phoneFinder.ringing.collectAsStateWithLifecycle()
 	val scope = rememberCoroutineScope()
 	if (ringing) FindPhoneRingingDialogContent(onStop = { scope.launch { phoneFinder.stop() } })
 }
