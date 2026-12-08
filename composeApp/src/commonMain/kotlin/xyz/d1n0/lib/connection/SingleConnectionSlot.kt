@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import xyz.d1n0.lib.helper.runSuspendCatching
 
 /**
  * Owns at most one connected resource and releases it when disconnection is observed.
@@ -27,8 +28,12 @@ internal class SingleConnectionSlot<T>(
 
 	suspend fun replace(connect: suspend () -> T): T = mutex.withLock {
 		_value.value?.let { previous ->
-			runCatching { disconnect(previous) }
-			release(previous)
+			// a failed disconnect still replaces it, a cancelled one stops before connecting
+			try {
+				runSuspendCatching { disconnect(previous) }
+			} finally {
+				release(previous)
+			}
 		}
 		connect().also(::hold)
 	}
