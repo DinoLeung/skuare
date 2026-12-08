@@ -81,6 +81,9 @@ class WatchConnectionManager(
 		// failed or cancelled before connectPeripheral closed it, e.g. while the current watch was
 		// let go or the stored row was looked up. Closing it again does nothing
 		peripheral.close()
+		// replace doesn't report the end of the watch it let go, like in connectDemo, and no new
+		// connection started, so the notification would still show it. Does nothing if it doesn't
+		connectionNotifier.connectionEnded()
 		throw e
 	}
 
