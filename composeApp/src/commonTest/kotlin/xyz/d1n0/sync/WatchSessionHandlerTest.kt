@@ -47,9 +47,11 @@ import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.lib.model.shouldSwitchToCustomModel
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -452,6 +454,42 @@ class WatchSessionHandlerTest {
 		assertTrue(result.isFailure)
 		assertEquals(1, watch.adjustCount)
 		assertEquals(ADJUSTED_MODEL, watch.modelAtAdjust)
+	}
+
+	/** Pairing fails before it looks up the row, so the failing lookup is the one after it. */
+	private fun watchFailingToPairBeforeItsLookup() = FakeConnectedWatch(
+		id = IOS_PERIPHERAL_ID,
+		advertisedName = null,
+		storedAdvertisedName = "CASIO GW-BX5600",
+		appInfo = OTHER_APP_INFO,
+	).also { it.ignoreAppInfoWrites = true }
+
+	@Test
+	fun foregroundStillAdjustsTimeWhenLookingUpTheStoredWatchFails() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL)
+		val watch = watchFailingToPairBeforeItsLookup()
+		fixture.dao.findFailure = IllegalStateException("Database closed")
+
+		val result = fixture.handler.runForeground(watch)
+
+		assertTrue(result.isFailure)
+		assertEquals(1, watch.statusRequestCount)
+		assertEquals(1, watch.adjustCount)
+		// without the row nothing tells which name is right, the watch keeps the one it connected
+		// with rather than falling back to the default model
+		assertEquals("CASIO GW-BX5600", watch.advertisedName)
+		assertEquals(WatchModel.MIP_SQUARE, watch.modelAtAdjust)
+	}
+
+	@Test
+	fun foregroundIsCancelledWhileLookingUpTheStoredWatch() = runTest {
+		val fixture = Fixture()
+		val watch = watchFailingToPairBeforeItsLookup()
+		fixture.dao.findFailure = CancellationException("Left the pairing screen")
+
+		assertFailsWith<CancellationException> { fixture.handler.runForeground(watch) }
+		assertEquals(0, watch.adjustCount)
 	}
 
 	@Test

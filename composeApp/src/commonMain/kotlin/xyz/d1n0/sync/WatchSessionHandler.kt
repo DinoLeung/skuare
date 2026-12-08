@@ -151,10 +151,12 @@ class WatchSessionHandler(
 	 * 4. Switches an unrecognised watch to the custom model of that row, also when pairing failed,
 	 *    so the time is adjusted with the right clock count. It keeps its model if the address is
 	 *    unknown or the row has no custom model.
+	 *    If looking up that row fails, steps 3 and 4 are skipped and the watch keeps the name and
+	 *    model it connected with.
 	 * 5. Requests the watch status and adjusts the time.
 	 *
-	 * Only pairing errors fail the result, a failed watch name, watch status or time adjustment is
-	 * logged. Every time adjustment is stored in [PairedWatch], like a background sync.
+	 * Only pairing errors fail the result, a failed watch name, row lookup, watch status or time
+	 * adjustment is logged. Every time adjustment is stored in [PairedWatch], like a background sync.
 	 *
 	 * @param watch A connected watch.
 	 * @return A [Result] that fails if the watch could not be paired.
@@ -174,17 +176,34 @@ class WatchSessionHandler(
 		// the row found before connecting may be another watch's, and only pair replaces its name
 		// and model. Also when pairing failed, the time is adjusted with the model of the row for
 		// the address the watch reported, the default one if the address is unknown. Nothing
-		// changes after pair succeeded
-		val confirmed = watch.info.value.address?.let { pairedWatchRepository.find(it) }
-		watch.useStoredAdvertisedName(confirmed?.knownAdvertisedName, confirmed?.customModel)
-		// a watch the platform gave its name keeps the custom model it connected with, which may be
-		// another watch's too, so it takes the row's, the one pair stored if it succeeded. A known
-		// watch has no custom model, its features are fixed
-		confirmed?.customModel?.let { if (watch.model is CustomWatchModel) watch.useCustomModel(it) }
+		// changes after pair succeeded. If the lookup failed, nothing tells whether the name and
+		// model the watch connected with are right, it keeps them rather than the default model
+		findReportedRow(watch).onSuccess { confirmed ->
+			watch.useStoredAdvertisedName(confirmed?.knownAdvertisedName, confirmed?.customModel)
+			// a watch the platform gave its name keeps the custom model it connected with, which may
+			// be another watch's too, so it takes the row's, the one pair stored if it succeeded. A
+			// known watch has no custom model, its features are fixed
+			confirmed?.customModel?.let { if (watch.model is CustomWatchModel) watch.useCustomModel(it) }
+		}
 		watch.requestWatchStatus()
 		adjustTimeAndRecord(watch, watch.info.value.address)
 		return result
 	}
+
+	/**
+	 * The stored row for the address the watch reported, null if the address is unknown or has no
+	 * row. Never throws, except for cancellation: a failed lookup is logged and returned, so
+	 * [runForeground] still adjusts the time.
+	 */
+	private suspend fun findReportedRow(watch: ConnectedWatch): Result<PairedWatch?> =
+		try {
+			Result.success(watch.info.value.address?.let { pairedWatchRepository.find(it) })
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			log.e { "Failed to look up the stored watch: ${e.message}" }
+			Result.failure(e)
+		}
 
 	/**
 	 * Runs when the OS woke the app because a paired watch wants to connect.

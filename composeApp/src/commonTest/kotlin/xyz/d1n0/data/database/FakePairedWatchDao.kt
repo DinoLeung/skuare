@@ -15,8 +15,13 @@ internal class FakePairedWatchDao : PairedWatchDao {
 
 	override fun observeAll(): Flow<List<PairedWatch>> = watches
 
-	override suspend fun find(address: String): PairedWatch? =
-		watches.value.firstOrNull { it.address == address }
+	/** Thrown by the next [find] instead of looking up, e.g. a failing query. */
+	var findFailure: Throwable? = null
+
+	override suspend fun find(address: String): PairedWatch? {
+		findFailure?.let { findFailure = null; throw it }
+		return watches.value.firstOrNull { it.address == address }
+	}
 
 	override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? =
 		watches.value
