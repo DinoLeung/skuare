@@ -18,7 +18,8 @@ import xyz.d1n0.ui.theme.SkuareTheme
 /**
  * One alarm: its time and an on/off switch.
  *
- * @param label Read out for the icon, e.g. Alarm 3 or Snooze Alarm.
+ * @param label Names the alarm for screen readers, on its time field and its switch, e.g. Alarm 3
+ *        or Snooze Alarm.
  * @param isSnooze Shows the snooze icon, for the snooze alarm of watches with one, see
  *        [xyz.d1n0.lib.model.WatchFeatures.hasSnoozeAlarm].
  */
@@ -40,7 +41,8 @@ fun AlarmField(
 				leadingIcon = {
 					Icon(
 						imageVector = if (isSnooze) Icons.Outlined.Snooze else Icons.Outlined.Alarm,
-						contentDescription = label,
+						// the time field reads the label, so the icon stays silent
+						contentDescription = null,
 					)
 				},
 				enabled = enabled,

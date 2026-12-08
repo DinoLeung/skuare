@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -54,8 +55,11 @@ fun TimePickerField(
 			enabled = enabled,
 			leadingIcon = leadingIcon,
 			colors = ExposedDropdownMenuDefaults.textFieldColors(),
-			// the overlay below takes the taps, so screen readers read the field there as one control
-			modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}
+			// the overlay below takes the taps, so screen readers and keyboard focus reach the field
+			// there as one control
+			modifier = Modifier.fillMaxWidth()
+				.focusProperties { canFocus = false }
+				.clearAndSetSemantics {}
 		)
 		Surface(
 			modifier = Modifier
@@ -105,7 +109,6 @@ private fun TimePickerFieldPreview() {
 			TimePickerField(
 				value = time,
 				onValueChange = { time = it },
-	//			label = "",
 				leadingIcon = {
 					Icon(
 						imageVector = Icons.Outlined.Alarm,
@@ -118,7 +121,6 @@ private fun TimePickerFieldPreview() {
 			TimePickerField(
 				value = time,
 				onValueChange = { time = it },
-	//			label = "",
 				leadingIcon = {
 					Icon(
 						imageVector = Icons.Outlined.Snooze,

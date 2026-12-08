@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.d1n0.ui.text.LocalLocaleFormatter
+import xyz.d1n0.ui.text.formatFullDate
 import xyz.d1n0.ui.text.formatShortDate
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
@@ -36,7 +38,8 @@ fun SingleDatePickerField(
 	modifier: Modifier = Modifier,
 ) {
 	var expanded by remember { mutableStateOf(false) }
-	val date = LocalLocaleFormatter.current.formatShortDate(value)
+	val formatter = LocalLocaleFormatter.current
+	val date = formatter.formatShortDate(value)
 
 	Box(
 		modifier = modifier.height(IntrinsicSize.Min).width(IntrinsicSize.Min)
@@ -51,8 +54,11 @@ fun SingleDatePickerField(
 			label = { Text(label) },
 			leadingIcon = leadingIcon,
 			colors = ExposedDropdownMenuDefaults.textFieldColors(),
-			// the overlay below takes the taps, so screen readers read the field there as one control
-			modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}
+			// the overlay below takes the taps, so screen readers and keyboard focus reach the field
+			// there as one control
+			modifier = Modifier.fillMaxWidth()
+				.focusProperties { canFocus = false }
+				.clearAndSetSemantics {}
 		)
 		Surface(
 			modifier = Modifier
@@ -66,7 +72,8 @@ fun SingleDatePickerField(
 				) { expanded = true }
 				.semantics {
 					contentDescription = label
-					stateDescription = date
+					// in full, the short form shown has a two-digit year
+					stateDescription = formatter.formatFullDate(value)
 				},
 			color = Color.Transparent,
 		) {}
