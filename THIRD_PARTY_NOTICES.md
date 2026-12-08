@@ -9,6 +9,7 @@ the following license:
 
 - French: `values-fr/`
 - German: `values-de/`
+- Italian: `values-it/`
 - Japanese: `values-ja/`
 - Korean: `values-ko/`
 - Portuguese (Brazil): `values-pt-rBR/`

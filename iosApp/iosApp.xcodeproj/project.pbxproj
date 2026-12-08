@@ -136,6 +136,7 @@
 				de,
 				es,
 				fr,
+				it,
 				ja,
 				ko,
 				"pt-BR",
