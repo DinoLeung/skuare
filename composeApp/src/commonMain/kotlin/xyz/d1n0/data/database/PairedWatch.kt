@@ -22,6 +22,10 @@ import kotlin.time.Instant
  *           known [xyz.d1n0.lib.model.WatchModel]. Only a watch paired as custom has one, see
  *           [PairedWatchDao.updateCustomModel].
  * @property customModelIntroShown Whether the dialog explaining [customModel] was shown.
+ * @property peripheralId How the platform identifies the watch before connecting, see
+ *           [xyz.d1n0.lib.model.Watch.id]: the BLE address on Android, a UUID iOS assigns per
+ *           phone. Null for a watch stored before it was recorded, filled in on its next connect,
+ *           and updated then if the platform changed it.
  */
 @Entity(tableName = "paired_watch")
 data class PairedWatch(
@@ -35,4 +39,11 @@ data class PairedWatch(
 	val platformAssociationId: Int? = null,
 	@Embedded(prefix = "model_") val customModel: CustomWatchModel? = null,
 	@ColumnInfo(defaultValue = "0") val customModelIntroShown: Boolean = false,
+	val peripheralId: String? = null,
 )
+
+/**
+ * [PairedWatch.advertisedName], null for a watch paired without one, which has its address stored
+ * in its place. It decides the watch's model, see [xyz.d1n0.lib.model.resolveWatchModel].
+ */
+val PairedWatch.knownAdvertisedName: String? get() = advertisedName.takeIf { it != address }

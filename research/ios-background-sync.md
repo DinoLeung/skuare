@@ -59,10 +59,10 @@ iOS needs its own `WatchPresenceMonitor` and background trigger.
 
 Found while making the UI translatable (research/i18n-plan.md, step 6), 2026-11-18.
 
-- `Info.plist` has no `NSBluetoothAlwaysUsageDescription`, nor do the project's build settings
-  (no `INFOPLIST_KEY_*`). iOS terminates an app that uses CoreBluetooth without it, so it is
-  needed before any BLE works, in the foreground too. Put its text in an `InfoPlist.xcstrings`
-  string catalog so it can be translated like the rest of the UI.
+- `Info.plist` has `NSBluetoothAlwaysUsageDescription` (added 2026-12-06), iOS terminates an app
+  that uses CoreBluetooth without it, in the foreground too. Its text is English only, like the
+  location ones. Moving them to an `InfoPlist.xcstrings` string catalog would let them be
+  translated like the rest of the UI.
 - `CFBundleLocalizations` in `Info.plist` lists the app's languages, only `en` so far. Keep it
   the same as `composeApp/src/androidMain/res/xml/locales_config.xml` and the
   `composeResources/values-<lang>` folders:

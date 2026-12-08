@@ -1,0 +1,31 @@
+name: Translation
+description: Add a language or fix an existing translation.
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See [TRANSLATING.md](https://github.com/DinoLeung/skuare/blob/main/TRANSLATING.md) for the
+        files to change. For a new language or a larger change, open this issue first, then a pull
+        request that says `Closes #<issue>`. A typo or a one-line fix can go straight to a pull request.
+  - type: input
+    id: language
+    attributes:
+      label: Language and code
+      placeholder: e.g. German (de), Brazilian Portuguese (pt-BR)
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change
+      options:
+        - New language
+        - Fix or complete an existing translation
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What the change covers (app text, city names) and anything a reviewer should know, e.g. whether a native speaker checked it.

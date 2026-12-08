@@ -20,7 +20,7 @@ const val DATABASE_NAME = "skuare.db"
  */
 @Database(
 	entities = [PairedWatch::class, AppConfig::class, AppSettings::class, PressedLocation::class],
-	version = 9,
+	version = 10,
 	autoMigrations = [
 		AutoMigration(from = 1, to = 2, spec = CustomWatchModelMigration::class),
 		AutoMigration(from = 2, to = 3, spec = AlarmAndLocationFeaturesMigration::class),
@@ -34,6 +34,8 @@ const val DATABASE_NAME = "skuare.db"
 		AutoMigration(from = 7, to = 8),
 		// adds the user's name for a recorded location, null, the watch's name shows until they rename it
 		AutoMigration(from = 8, to = 9),
+		// adds the peripheral id of paired watches, null, filled in on each watch's next connect
+		AutoMigration(from = 9, to = 10),
 	],
 )
 @TypeConverters(Converters::class)

@@ -56,6 +56,14 @@ data class ReminderUiState(
 
 	val isReminderConfigsUpdated: Boolean
 		get() = savedConfigs != pendingConfigs
+
+	/** Indexes of the titles that differ from the ones read from the watch. */
+	val updatedTitleIndexes: List<Int>
+		get() = pendingTitles.indices.filter { pendingTitles[it] != savedTitles.getOrNull(it) }
+
+	/** Indexes of the configs that differ from the ones read from the watch. */
+	val updatedConfigIndexes: List<Int>
+		get() = pendingConfigs.indices.filter { pendingConfigs[it] != savedConfigs.getOrNull(it) }
 }
 
 sealed interface RemindersUiEvent {
@@ -168,22 +176,28 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		watch.requestReminderConfigs()
 	}
 
-	//	TODO: try writing only updated items
+	/**
+	 * Writes only the reminders that changed, each one is a packet of its own, then reads every
+	 * reminder back.
+	 */
 	override suspend fun save() {
+		val state = _uiState.value
+		val titleIndexes = state.updatedTitleIndexes
+		val configIndexes = state.updatedConfigIndexes
 		_uiState.update {
 			it.copy(
-				isTitlesLoading = _uiState.value.isReminderTitlesUpdated,
-				isConfigsLoading = _uiState.value.isReminderConfigsUpdated,
+				isTitlesLoading = titleIndexes.isNotEmpty(),
+				isConfigsLoading = configIndexes.isNotEmpty(),
 			)
 		}
 		RemindersSettings(
-			reminderTitles = _uiState.value.pendingTitles,
-			reminderConfigs = _uiState.value.pendingConfigs,
+			reminderTitles = state.pendingTitles,
+			reminderConfigs = state.pendingConfigs,
 		).let {
-			if (_uiState.value.isReminderTitlesUpdated)
-				watch.writeReminderTitles(it)
-			if (_uiState.value.isReminderConfigsUpdated)
-				watch.writeReminderConfigs(it)
+			if (titleIndexes.isNotEmpty())
+				watch.writeReminderTitles(it, titleIndexes)
+			if (configIndexes.isNotEmpty())
+				watch.writeReminderConfigs(it, configIndexes)
 		}
 	}
 
