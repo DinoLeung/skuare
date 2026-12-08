@@ -211,8 +211,18 @@ class WatchSessionHandler(
 	suspend fun runBackground(
 		peripheral: Peripheral,
 		timeout: Duration = 60.seconds,
-	): BackgroundSessionResult = runBackground(Watch.idOf(peripheral), timeout) { stored ->
-		connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
+	): BackgroundSessionResult {
+		var handedOver = false
+		try {
+			return runBackground(Watch.idOf(peripheral), timeout) { stored ->
+				handedOver = true
+				connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
+			}
+		} finally {
+			// connectIfIdle closes it from there on. Before, e.g. the session timed out or was
+			// cancelled while its row was looked up, nothing else would
+			if (!handedOver) peripheral.close()
+		}
 	}
 
 	/**

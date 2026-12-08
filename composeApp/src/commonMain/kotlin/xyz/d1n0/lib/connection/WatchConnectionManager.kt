@@ -105,7 +105,8 @@ class WatchConnectionManager(
 	 * Like [connect], but leaves the current watch alone. Used by background sync, so it never
 	 * takes over a watch the UI is connected to.
 	 *
-	 * @param peripheral The peripheral to connect to, closed if another watch is connected.
+	 * @param peripheral The peripheral to connect to, closed if another watch is connected, or if
+	 *        connecting fails or is cancelled.
 	 * @param stored The watch's stored row, null if it isn't paired. Its advertised name is used
 	 *        when the platform doesn't know the peripheral's name, which can happen when the
 	 *        peripheral is made from an address, see [Watch.useStoredAdvertisedName], and its
@@ -114,7 +115,7 @@ class WatchConnectionManager(
 	 * @return The connected watch, or null if another watch is already connected.
 	 */
 	@OptIn(ExperimentalKableApi::class)
-	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? =
+	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? = try {
 		slot.connectIfIdle(
 			onBusy = peripheral::close,
 			connect = {
@@ -125,6 +126,12 @@ class WatchConnectionManager(
 				)
 			},
 		)
+	} catch (e: Throwable) {
+		// failed or cancelled before connectPeripheral closed it, e.g. a background session timing
+		// out while the app's connection holds the slot. Closing it again does nothing
+		peripheral.close()
+		throw e
+	}
 
 	@OptIn(ExperimentalKableApi::class)
 	private suspend fun connectPeripheral(
