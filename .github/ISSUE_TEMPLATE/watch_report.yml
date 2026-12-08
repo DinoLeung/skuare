@@ -1,0 +1,53 @@
+name: Watch test report
+description: Tell us how Skuare works with your watch, listed or not.
+labels: ["watch report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. The [compatibility table](https://github.com/DinoLeung/skuare#compatibility)
+        is updated from these reports. A report that something doesn't work is just as useful.
+  - type: input
+    id: model
+    attributes:
+      label: Watch model
+      placeholder: e.g. DW-B5600, GBM-2100
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: Module number
+      description: The four digits on the case back, e.g. 3509.
+  - type: input
+    id: name
+    attributes:
+      label: Name shown when pairing
+      description: The Bluetooth name the app lists while scanning, e.g. CASIO GW-B5600.
+  - type: input
+    id: app
+    attributes:
+      label: App version and phone
+      placeholder: e.g. 0.2.0 on Pixel 8, Android 16
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked
+      description: Tick what you tried and saw working on the watch.
+      options:
+        - label: Pairing and connecting
+        - label: Time sync
+        - label: Home and world time zones
+        - label: Alarms and hourly signal
+        - label: Timer
+        - label: Reminders
+        - label: Watch settings (backlight, power saving, connection timeout)
+        - label: Hand adjustment (analog watches)
+        - label: Background sync (Android)
+  - type: textarea
+    id: problems
+    attributes:
+      label: What didn't work
+      description: Anything wrong or missing, and what the watch showed.
