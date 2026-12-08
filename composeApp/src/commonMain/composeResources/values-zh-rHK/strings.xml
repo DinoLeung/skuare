@@ -13,6 +13,8 @@
 	<string name="common_selected">已選取</string>
 	<string name="common_unknown_error">未知錯誤</string>
 	<string name="common_list_join">%1$s、%2$s</string>
+	<string name="common_change_time">更改時間</string>
+	<string name="common_change_date">更改日期</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">時區</string>
