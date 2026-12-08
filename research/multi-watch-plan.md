@@ -90,8 +90,25 @@ Branch 1, `feat/peripheral-id-column` (PR #56):
       `resolveInitialNotificationName` and names the notification from that row.
       `runBackground` drops its `address` parameter
 - [x] Tests: migration, repository (a row with and without `peripheralId`), session handler
-- [ ] Device check (user): a background sync of a watch paired on 0.2.0 (upgrade, row with no
-      id) shows its stored name in the notification and fills the id in, pairing a new watch
+- Device checks (user), on Android unless noted:
+  - [ ] A background sync of a watch paired on 0.2.0 (upgrade, row with no id) shows its stored
+        name in the connecting notification and fills the id in. Pairing a new watch stores its
+        id
+  - [ ] Pairing a known watch again from the app keeps its stored name and model, and an
+        unrecognised watch keeps its adjusted custom model
+  - [ ] Forgetting a watch while its background sync runs: it stays forgotten, no row comes back
+  - [ ] Two paired watches: each background sync finds its own row, no two rows hold the same
+        peripheral id
+  - [ ] Stopping a search while a watch connects releases the connection and clears the
+        notification
+  - [ ] Starting a connect from the app while a background sync is connecting, then stopping it:
+        the sync's notification stays and ends normally
+  - [ ] A background sync that times out while the app's connection holds the watch leaves no
+        connection open
+  - [ ] Saving a custom model still rebuilds the watch screens, saving an unchanged one doesn't
+        discard unsaved changes
+  - [ ] iOS, once background sync has a caller: a watch reconnected without its name gets its
+        stored name and model
 
 Branch 2, `refactor/connection-registry` (no behaviour change):
 
