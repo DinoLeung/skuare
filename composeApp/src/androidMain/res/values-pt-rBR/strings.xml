@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil). See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Conexão do relógio</string>
+    <string name="notification_connected">Conectado a %1$s</string>
+    <string name="notification_connected_unnamed">Conectado ao relógio</string>
+    <string name="notification_syncing">Sincronizando a hora</string>
+    <string name="notification_saving_location">Salvando a localização</string>
+    <string name="notification_channel_find_phone">Localizador de celular</string>
+    <string name="notification_find_phone_title">Seu relógio está procurando este celular</string>
+    <string name="notification_find_phone_stop">Parar</string>
+</resources>

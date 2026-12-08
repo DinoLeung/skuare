@@ -9,6 +9,11 @@ Languages so far:
 | --- | --- | --- |
 | English (base) | `en` | `values` |
 | German | `de` | `values-de` |
+| Japanese | `ja` | `values-ja` |
+| Korean | `ko` | `values-ko` |
+| Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
+| Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
+| Spanish | `es` | `values-es` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
 

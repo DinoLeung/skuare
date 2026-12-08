@@ -134,6 +134,11 @@
 				en,
 				Base,
 				de,
+				es,
+				ja,
+				ko,
+				"pt-BR",
+				"zh-CN",
 				"zh-HK",
 				"zh-TW",
 			);
