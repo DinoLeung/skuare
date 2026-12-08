@@ -86,12 +86,15 @@ class Watch private constructor(
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
-		fun demo(): Watch = Watch(
+		fun demo(): Watch = demo(DemoWatch())
+
+		/** The demo watch on [demo], for tests that set it up first, e.g. [DemoWatch.ignoredWrites]. */
+		internal fun demo(demo: DemoWatch): Watch = Watch(
 			blePeripheral = null,
 			advertisedName = null,
 			storedAdvertisedName = null,
 			customModel = DemoWatch.model,
-			demo = DemoWatch(),
+			demo = demo,
 		)
 
 		/** [id] of the demo watch, never a real peripheral's identifier. */

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -15,12 +16,16 @@ import xyz.d1n0.Log
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.TextTooLongException
 import xyz.d1n0.lib.model.ValueOutOfRangeException
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.lib.model.WatchName
 import xyz.d1n0.lib.model.requestConnectionSettings
 import xyz.d1n0.lib.model.requestName
 import xyz.d1n0.lib.model.requestWatchSettings
+import xyz.d1n0.lib.model.writeName
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -168,5 +173,59 @@ class SettingsScreenViewModelTest {
 		assertEquals("MY WATCH", watch.info.value.name?.value)
 		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
 		assertEquals(15, watch.info.value.connectionSettings?.autoSyncDelay?.minutes)
+	}
+
+	@Test
+	fun savingTwoSectionsNeverShowsTheOldValues() = runTest {
+		val viewModel = loadedViewModel()
+		val is24Hour = viewModel.uiState.value.savedWatchSettings.preferences.is24HourTime
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
+		val states = mutableListOf<SettingsUiState>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { states += it } }
+
+		viewModel.save()
+
+		// the name's reply used to reset the 24h toggle and end its loading until its own reply came
+		states.forEach { state ->
+			assertEquals(!is24Hour, state.pendingWatchSettings.preferences.is24HourTime)
+			assertEquals("MY WATCH", state.pendingName.value)
+			assertTrue(state.isLoading || !state.hasUpdates || state == states.first())
+		}
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aRejectedWriteShowsWhatTheWatchHas() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.WATCH_SETTINGS) })
+		val viewModel = loadedViewModel()
+		val is24Hour = viewModel.uiState.value.savedWatchSettings.preferences.is24HourTime
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
+		viewModel.save()
+
+		val state = viewModel.uiState.value
+		assertEquals(is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
+		assertEquals(is24Hour, state.pendingWatchSettings.preferences.is24HourTime)
+		assertEquals("MY WATCH", state.savedName.value)
+		assertFalse(state.isLoading)
+		assertFalse(state.hasUpdates)
+	}
+
+	@Test
+	fun anotherSectionsReplyKeepsAnUnsavedEdit() = runTest {
+		val viewModel = loadedViewModel()
+		val is24Hour = viewModel.uiState.value.savedWatchSettings.preferences.is24HourTime
+
+		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
+		watch.writeName(WatchName("OTHER WATCH"))
+
+		val state = viewModel.uiState.value
+		assertEquals("OTHER WATCH", state.pendingName.value)
+		assertEquals(!is24Hour, state.pendingWatchSettings.preferences.is24HourTime)
+		assertTrue(state.hasUpdates)
 	}
 }
