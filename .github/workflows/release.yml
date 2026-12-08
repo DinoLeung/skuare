@@ -78,7 +78,7 @@ jobs:
           # Looks up the pull request behind each commit to credit other contributors
           GH_TOKEN: ${{ github.token }}
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body_path: ${{ runner.temp }}/release-notes.md
           prerelease: ${{ steps.channel.outputs.prerelease }}
