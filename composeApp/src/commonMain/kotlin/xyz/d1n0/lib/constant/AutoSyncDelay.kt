@@ -1,6 +1,7 @@
 package xyz.d1n0.lib.constant
 
 import kotlinx.datetime.LocalTime
+import xyz.d1n0.Log
 import xyz.d1n0.lib.model.ValueOutOfRangeException
 import kotlin.jvm.JvmInline
 
@@ -29,8 +30,20 @@ value class AutoSyncDelay(val minutes: Int) {
 		/** The watch runs the auto time adjustment four times a day, at these hours. */
 		val ADJUSTMENT_HOURS = listOf(0, 6, 12, 18)
 
+		/**
+		 * Read for a byte outside [RANGE], e.g. a corrupted reply. No factory value is known, a
+		 * GA-B2100 reported 38 after going flat, and the app sets the delay when pairing.
+		 */
+		val FALLBACK = AutoSyncDelay(0)
+
 		fun fromByte(byte: Byte): AutoSyncDelay =
-			AutoSyncDelay(byte.toInt())
+			if (byte.toInt() in RANGE) {
+				AutoSyncDelay(byte.toInt())
+			} else {
+				FALLBACK.also {
+					Log.w { "Auto sync delay out of range: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" }
+				}
+			}
 	}
 
 	override fun toString(): String {

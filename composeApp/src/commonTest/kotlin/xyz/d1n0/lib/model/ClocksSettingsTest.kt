@@ -212,10 +212,44 @@ class ClocksSettingsTest {
 	}
 
 	@Test
-	fun rejectsIdInNeitherTable() {
-		assertFailsWith<IllegalArgumentException> {
-			ClocksSettings().parseClocksPacket(unknownIdPacket)
+	fun pinnedIdInNeitherTableFallsBackToThePhonesTimeZone() {
+		val clocks = ClocksSettings().parseClocksPacket(unknownIdPacket, fallbackTimeZone = "Asia/Hong_Kong")
+
+		val pinned = assertIs<HomeClock>(clocks.pinnedClock)
+		assertEquals("Asia/Hong_Kong", pinned.timeZone.timeZone)
+		assertEquals(30261, pinned.timeZone.identifier.toInt())
+		assertTrue(pinned.dstSettings.auto)
+		// clock 1 was valid and is read as it was
+		assertEquals(0, assertIs<WorldClock>(clocks.clocks[0]).timeZone.identifier.toInt())
+	}
+
+	@Test
+	fun pinnedIdInNeitherTableFallsBackToUtcForAnUnknownPhoneTimeZone() {
+		val clocks = ClocksSettings().parseClocksPacket(unknownIdPacket, fallbackTimeZone = "Nowhere/Unknown")
+
+		val pinned = assertIs<HomeClock>(clocks.pinnedClock)
+		assertEquals("Etc/UTC", pinned.timeZone.timeZone)
+		assertEquals(30412, pinned.timeZone.identifier.toInt())
+	}
+
+	// world_time_nyc_2100.pcapng: GA-B2100 home clock Adelaide, world clock 1 New York (0x00CA)
+	private val casioakPacket = "1D000103027F76CA00FFFFFFFFFFFF".hexToByteArray()
+
+	@Test
+	fun otherIdInNeitherTableFallsBackToUtc() {
+		// world clock 1 corrupted to 0xFFFF
+		val corrupted = casioakPacket.copyOf().also {
+			it[7] = 0xFF.toByte()
+			it[8] = 0xFF.toByte()
 		}
+		val clocks = ClocksSettings.empty(2).parseClocksPacket(corrupted, fallbackTimeZone = "Asia/Hong_Kong")
+
+		assertEquals(30335, assertIs<HomeClock>(clocks.pinnedClock).timeZone.identifier.toInt())
+		val world = assertIs<WorldClock>(clocks.clocks[0])
+		assertEquals("Etc/UTC", world.timeZone.timeZone)
+		assertEquals(0, world.timeZone.identifier.toInt())
+		assertTrue(world.dstSettings.auto)
+		assertTrue(clocks.isInitialized)
 	}
 
 	private val home = HomeClock.fromTimeZoneId(timeZoneId = 30335, dstSettings = DstSettings(enable = false, auto = true))
