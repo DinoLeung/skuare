@@ -68,30 +68,31 @@ class WatchConnectionManager(
 	 * @return The connected watch.
 	 */
 	@OptIn(ExperimentalKableApi::class)
-	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch {
-		// set once this call holds the slot, after the previous watch was let go
-		var holdsSlot = false
-		return try {
-			slot.replace {
-				holdsSlot = true
-				val stored = pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
-				connectPeripheral(
-					peripheral = peripheral,
-					advertisedName = advertisedName ?: peripheral.name,
-					stored = stored,
-				)
+	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
+		slot.replace {
+			val stored = try {
+				pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
+			} catch (e: Throwable) {
+				// replace doesn't report the end of the watch it let go, like in connectDemo, and no
+				// new connection started, so the notification would still show it. Ended here, while
+				// this call holds the slot: once it is let go, the notification may be another
+				// connection's, e.g. a background sync's. connectPeripheral ends it itself if
+				// connecting fails
+				connectionNotifier.connectionEnded()
+				throw e
 			}
-		} catch (e: Throwable) {
-			// failed or cancelled before connectPeripheral closed it, e.g. while waiting for the slot
-			// or looking up the stored row. Closing it again does nothing
-			peripheral.close()
-			// replace doesn't report the end of the watch it let go, like in connectDemo, and no new
-			// connection started, so the notification would still show it. Only once this call held
-			// the slot: while it waited, the notification is another connection's, e.g. a background
-			// sync's, which reports its own end
-			if (holdsSlot) connectionNotifier.connectionEnded()
-			throw e
+			connectPeripheral(
+				peripheral = peripheral,
+				advertisedName = advertisedName ?: peripheral.name,
+				stored = stored,
+			)
 		}
+	} catch (e: Throwable) {
+		// failed or cancelled before connectPeripheral closed it, e.g. while waiting for the slot
+		// or looking up the stored row. Closing it again does nothing. The notification is left
+		// alone, the slot may already be another connection's
+		peripheral.close()
+		throw e
 	}
 
 	/**
