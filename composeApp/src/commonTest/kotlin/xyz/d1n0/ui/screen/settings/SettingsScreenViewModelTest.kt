@@ -154,4 +154,19 @@ class SettingsScreenViewModelTest {
 		viewModel.onEvent(SettingsUiEvent.HandAdjustFinish)
 		assertNull(viewModel.uiState.value.handAdjust)
 	}
+
+	@Test
+	fun savingTwoSectionsAtOnceKeepsBoth() = runTest {
+		val viewModel = loadedViewModel()
+		val is24Hour = viewModel.uiState.value.savedWatchSettings.preferences.is24HourTime
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
+		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 15))
+		viewModel.save()
+
+		assertEquals("MY WATCH", watch.info.value.name?.value)
+		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
+		assertEquals(15, watch.info.value.connectionSettings?.autoSyncDelay?.minutes)
+	}
 }

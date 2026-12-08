@@ -256,9 +256,12 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
-		val isNameUpdated = _uiState.value.isNameUpdated
-		val isWatchSettingsUpdated = _uiState.value.isWatchSettingsUpdated
-		val isConnectionSettingsUpdated = _uiState.value.isConnectionSettingsUpdated
+		// each write reads its section back, the collector then resets the other pending values to the
+		// saved ones, so take them all before the first write
+		val state = _uiState.value
+		val isNameUpdated = state.isNameUpdated
+		val isWatchSettingsUpdated = state.isWatchSettingsUpdated
+		val isConnectionSettingsUpdated = state.isConnectionSettingsUpdated
 
 		_uiState.update {
 			it.copy(
@@ -268,9 +271,9 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			)
 		}
 
-		if (isNameUpdated) saveName(_uiState.value.pendingName)
-		if (isWatchSettingsUpdated) watch.writeWatchSettings(_uiState.value.pendingWatchSettings)
-		if (isConnectionSettingsUpdated) watch.writeConnectionSettings(_uiState.value.pendingConnectionSettings)
+		if (isNameUpdated) saveName(state.pendingName)
+		if (isWatchSettingsUpdated) watch.writeWatchSettings(state.pendingWatchSettings)
+		if (isConnectionSettingsUpdated) watch.writeConnectionSettings(state.pendingConnectionSettings)
 	}
 
 	/**
