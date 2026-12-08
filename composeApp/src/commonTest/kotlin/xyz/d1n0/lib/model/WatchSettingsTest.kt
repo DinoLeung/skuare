@@ -1,6 +1,9 @@
 package xyz.d1n0.lib.model
 
+import xyz.d1n0.lib.constant.BacklightDuration
+import xyz.d1n0.lib.constant.DateFormat
 import xyz.d1n0.lib.constant.FontStyle
+import xyz.d1n0.lib.constant.WeekdayLanguage
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -27,5 +30,32 @@ class WatchSettingsTest {
 	@Test
 	fun roundTripKeepsFontStyle() {
 		assertContentEquals(bxClassic, WatchSettings.fromPacket(bxClassic).packet)
+	}
+
+	// GA-B2100 after going flat, settings_2100.pcapng, see research/casioak-research.md
+	private val casioak = "130300000100000000000000".hexToByteArray()
+
+	@Test
+	fun readsCasioakFactorySettings() {
+		val settings = WatchSettings.fromPacket(casioak)
+
+		assertEquals(BacklightDuration.SHORT, settings.backlightDuration)
+		assertEquals(DateFormat.DDMM, settings.dateFormat)
+		assertEquals(WeekdayLanguage.EN, settings.weekdayLanguage)
+	}
+
+	@Test
+	fun unknownValuesFallBackToFactorySettings() {
+		val corrupted = casioak.copyOf().also {
+			it[2] = 0x02
+			it[4] = 0x7F
+			it[5] = 0xFF.toByte()
+		}
+		val settings = WatchSettings.fromPacket(corrupted)
+
+		assertEquals(WatchSettings.fromPacket(casioak), settings)
+		assertEquals(BacklightDuration.FALLBACK, settings.backlightDuration)
+		assertEquals(DateFormat.FALLBACK, settings.dateFormat)
+		assertEquals(WeekdayLanguage.FALLBACK, settings.weekdayLanguage)
 	}
 }

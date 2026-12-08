@@ -14,6 +14,18 @@ interface PairedWatchDao {
 	@Query("SELECT * FROM paired_watch WHERE address = :address")
 	suspend fun find(address: String): PairedWatch?
 
+	/**
+	 * Finds a watch by [PairedWatch.peripheralId], before connecting to it. A watch stored before
+	 * that column was added has none, so its address is matched too, ignoring case as the address
+	 * lookup always did: on Android the identifier is the address. An iOS UUID never equals an
+	 * address. A row matched by its peripheral id comes first.
+	 */
+	@Query(
+		"SELECT * FROM paired_watch WHERE peripheralId = :peripheralId OR address = UPPER(:peripheralId) " +
+			"ORDER BY peripheralId = :peripheralId DESC LIMIT 1"
+	)
+	suspend fun findByPeripheralId(peripheralId: String): PairedWatch?
+
 	@Query("SELECT * FROM paired_watch WHERE address = :address")
 	fun observe(address: String): Flow<PairedWatch?>
 
@@ -25,6 +37,25 @@ interface PairedWatchDao {
 			"WHERE address = :address"
 	)
 	suspend fun updateLastSync(address: String, at: Instant, failure: SyncFailure?, errorDetail: String?)
+
+	/**
+	 * Stores [peripheralId] for the watch at [address] and clears it from any other row, so
+	 * [findByPeripheralId] never finds another watch by it, e.g. one that held it before. A watch
+	 * forgotten meanwhile isn't stored again, and then no other row loses the id either.
+	 */
+	@Query(
+		"UPDATE paired_watch SET peripheralId = CASE WHEN address = :address THEN :peripheralId END " +
+			"WHERE (address = :address OR peripheralId = :peripheralId) " +
+			"AND EXISTS (SELECT 1 FROM paired_watch WHERE address = :address)"
+	)
+	suspend fun updatePeripheralId(address: String, peripheralId: String)
+
+	/**
+	 * Clears [peripheralId] from every row but the one at [address], before that row is stored with
+	 * it, so no two rows ever hold it, even if storing it fails.
+	 */
+	@Query("UPDATE paired_watch SET peripheralId = NULL WHERE peripheralId = :peripheralId AND address != :address")
+	suspend fun clearPeripheralIdOfOtherWatches(address: String, peripheralId: String)
 
 	@Query("UPDATE paired_watch SET displayName = :displayName WHERE address = :address")
 	suspend fun updateDisplayName(address: String, displayName: String)
@@ -47,6 +78,36 @@ interface PairedWatchDao {
 		"""
 	)
 	suspend fun updateCustomModel(
+		address: String,
+		clockCount: Int,
+		reminderCount: Int,
+		hasFontStyle: Boolean,
+		hasShortCityNames: Boolean,
+		hasWeekdayLanguage: Boolean,
+		hasSnoozeAlarm: Boolean,
+		hasTimeZoneLocation: Boolean,
+		canAdjustHands: Boolean,
+	): Int
+
+	/**
+	 * Stores a custom model for a watch stored without one, e.g. paired while its model was known,
+	 * and resets its intro. A watch that has one is left alone, and a watch forgotten meanwhile
+	 * isn't stored again, unlike an upsert of the row read earlier.
+	 *
+	 * @return Rows updated, 0 if the watch isn't paired or already has a custom model.
+	 */
+	@Query(
+		"""
+		UPDATE paired_watch SET
+			model_clockCount = :clockCount, model_reminderCount = :reminderCount,
+			model_hasFontStyle = :hasFontStyle, model_hasShortCityNames = :hasShortCityNames,
+			model_hasWeekdayLanguage = :hasWeekdayLanguage, model_hasSnoozeAlarm = :hasSnoozeAlarm,
+			model_hasTimeZoneLocation = :hasTimeZoneLocation, model_canAdjustHands = :canAdjustHands,
+			customModelIntroShown = 0
+		WHERE address = :address AND model_clockCount IS NULL
+		"""
+	)
+	suspend fun storeCustomModelIfMissing(
 		address: String,
 		clockCount: Int,
 		reminderCount: Int,

@@ -82,8 +82,13 @@ class TimerTest {
 			Timer.fromPacket(classicPacket.copyOf().also { it[0] = 0 })
 		}
 		assertFailsWith<IllegalArgumentException> { Timer.fromPacket(classicPacket.copyOf(7)) }
-		assertFailsWith<IllegalStateException> {
-			Timer.fromPacket(classicPacket.copyOf().also { it[7] = 3 })
-		}
+	}
+
+	@Test
+	fun unknownStatusFallsBackToNotStarted() {
+		val timer = Timer.fromPacket(classicPacket.copyOf().also { it[7] = 3 })
+
+		assertEquals(23.hours + 15.minutes + 30.seconds, timer.duration)
+		assertEquals(TimerStatus.NOT_STARTED, timer.status)
 	}
 }
