@@ -67,9 +67,10 @@ fun NavBarScaffold(
 	val settingsViewModel = koinViewModel<SettingsScreenViewModel>()
 
 	val navBarItems = viewModel.navBarItems
+	val advertisedName by viewModel.watchName.collectAsState()
 	val watchName = when {
 		viewModel.isDemo -> stringResource(Res.string.nav_demo_watch)
-		else -> viewModel.watchName ?: stringResource(Res.string.nav_this_watch)
+		else -> advertisedName ?: stringResource(Res.string.nav_this_watch)
 	}
 	// only screens with a tab, so a hidden screen is never saved
 	val saveableScreens: Map<NavBarRoute, SaveableScreen> = mapOf(

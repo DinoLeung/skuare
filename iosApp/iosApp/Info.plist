@@ -25,6 +25,9 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<!-- Talking to the watch over Bluetooth. iOS terminates an app that uses CoreBluetooth without it -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Skuare uses Bluetooth to connect to your watch, to sync its time and settings.</string>
 	<!-- Location recording on a short press of the watch's lower-right button, asked for only when the user turns it on -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Skuare saves where your phone is when you briefly press the lower-right button on your watch.</string>

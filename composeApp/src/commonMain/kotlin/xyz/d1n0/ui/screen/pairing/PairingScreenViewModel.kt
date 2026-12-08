@@ -113,14 +113,15 @@ class PairingScreenViewModel(
 			_state.update { it.copy(isSearching = true) }
 			// TODO: what if there are more than 1 peripheral found
 			Watch.scanner.advertisements.firstOrNull()?.let {
-				connect(Peripheral(it))
+				connect(Peripheral(it), advertisedName = it.name)
 				stopSearching()
 			}
 		}
 	}
 
-	private suspend fun connect(peripheral: Peripheral) {
-		val watch = watchConnectionManager.connect(peripheral)
+	/** @param advertisedName See [WatchConnectionManager.connect]. */
+	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
+		val watch = watchConnectionManager.connect(peripheral, advertisedName)
 		watchSessionHandler.runForeground(watch)
 		onConnect()
 	}

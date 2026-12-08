@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.model
 
+import kotlinx.datetime.TimeZone
+import xyz.d1n0.Log
 import xyz.d1n0.lib.constant.ClocksUpdateSession
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.fromLittleEndianByteArray
@@ -54,13 +56,28 @@ data class ClocksSettings(
 	 * @param position The position of the clock, where 0 is pinnedClock and 1 and up are clocks.
 	 * @param timeZoneId The ID of the time zone to assign to the specified clock position.
 	 * @param dstSettings The daylight saving time status applicable to the time zone.
+	 * @param fallbackTimeZone The IANA time zone of the clock read for a pinned clock whose time
+	 *        zone ID is in neither table, see [HomeClock.fallback]. Other clocks read UTC, see
+	 *        [WorldClock.fallback].
 	 *
 	 * @throws IllegalArgumentException if the position is not within the range 0..5.
 	 */
-	private fun setClock(position: Byte, timeZoneId: Short, dstSettings: DstSettings): ClocksSettings {
+	private fun setClock(
+		position: Byte,
+		timeZoneId: Short,
+		dstSettings: DstSettings,
+		fallbackTimeZone: String,
+	): ClocksSettings {
 		val index = position.toInt().requireIn(0..5) { "TimeZones position must be in 0..5" }
 		if (index >= clockCount) return this
-		val clock = Clock.fromTimeZoneId(timeZoneId, dstSettings)
+		val clock = Clock.fromTimeZoneIdOrNull(timeZoneId, dstSettings) ?: when (index) {
+			0 -> HomeClock.fallback(dstSettings, fallbackTimeZone)
+			else -> WorldClock.fallback(dstSettings)
+		}.also {
+			Log.w {
+				"Unknown time zone ID $timeZoneId at clock position $index, read as ${it.timeZone.timeZone} (${it.timeZone.identifier})"
+			}
+		}
 		return when (index) {
 			0 -> this.copy(pinnedClock = clock)
 			else -> this.copy(clocks = clocks.replaceAt(index - 1, clock))
@@ -125,12 +142,20 @@ data class ClocksSettings(
 	 * Extracts clock positions, DST statuses, and time zone IDs from the packet.
 	 * Updates the clocks using the extracted positions and identifiers.
 	 *
+	 * A time zone ID in neither table, e.g. a corrupted reply, reads as a fallback clock instead
+	 * of failing: the phone's time zone for the pinned clock, UTC for the others.
+	 *
 	 * @param clocksPacket The byte array containing the clocks packet to be parsed and processed.
+	 * @param fallbackTimeZone The IANA time zone a pinned clock with an unknown time zone ID falls
+	 *        back to, the phone's by default, see [HomeClock.fallback].
 	 *
 	 * @throws IllegalArgumentException if the packet does not start with the expected command code
 	 * or if its length is not exactly 15 bytes as required by the protocol.
 	 */
-	fun parseClocksPacket(clocksPacket: ByteArray): ClocksSettings {
+	fun parseClocksPacket(
+		clocksPacket: ByteArray,
+		fallbackTimeZone: String = TimeZone.currentSystemDefault().id,
+	): ClocksSettings {
 		clocksPacket.requireOpCode(OpCode.CLOCK, "Clocks")
 		require(clocksPacket.size == 15) {
 			"Clocks packet must be exactly 15 bytes long, e.g. 1D 00 01 03 02 7F 76 00 00 FF FF FF FF FF FF"
@@ -141,8 +166,8 @@ data class ClocksSettings(
 		val dstStatusB = DstSettings.fromByte(clocksPacket[4])
 		val timeZoneIdA = Short.fromLittleEndianByteArray(clocksPacket.sliceArray(5..6))
 		val timeZoneIdB = Short.fromLittleEndianByteArray(clocksPacket.sliceArray(7..8))
-		return setClock(positionA, timeZoneIdA, dstStatusA)
-			.setClock(positionB, timeZoneIdB, dstStatusB)
+		return setClock(positionA, timeZoneIdA, dstStatusA, fallbackTimeZone)
+			.setClock(positionB, timeZoneIdB, dstStatusB, fallbackTimeZone)
 	}
 
 	/**
