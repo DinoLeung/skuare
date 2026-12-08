@@ -602,6 +602,20 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun pairingClearsPeripheralIdFromAnotherWatchBeforeStoringTheWatch() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS, peripheralId = IOS_PERIPHERAL_ID)
+		// e.g. the pairing is cancelled while the watch is stored
+		fixture.dao.upsertFailure = IllegalStateException("Cancelled while storing")
+
+		val result = fixture.handler.runForeground(FakeConnectedWatch(id = IOS_PERIPHERAL_ID))
+
+		assertTrue(result.isFailure)
+		// cleared first, so the id was never on two rows
+		assertNull(assertNotNull(fixture.repository.find(OTHER_ADDRESS)).peripheralId)
+	}
+
+	@Test
 	fun backgroundClearsPeripheralIdFromAnotherWatch() = runTest {
 		val fixture = Fixture()
 		fixture.pair()

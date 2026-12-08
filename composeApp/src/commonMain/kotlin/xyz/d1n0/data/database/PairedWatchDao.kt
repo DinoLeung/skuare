@@ -50,6 +50,13 @@ interface PairedWatchDao {
 	)
 	suspend fun updatePeripheralId(address: String, peripheralId: String)
 
+	/**
+	 * Clears [peripheralId] from every row but the one at [address], before that row is stored with
+	 * it, so no two rows ever hold it, even if storing it fails.
+	 */
+	@Query("UPDATE paired_watch SET peripheralId = NULL WHERE peripheralId = :peripheralId AND address != :address")
+	suspend fun clearPeripheralIdOfOtherWatches(address: String, peripheralId: String)
+
 	@Query("UPDATE paired_watch SET displayName = :displayName WHERE address = :address")
 	suspend fun updateDisplayName(address: String, displayName: String)
 

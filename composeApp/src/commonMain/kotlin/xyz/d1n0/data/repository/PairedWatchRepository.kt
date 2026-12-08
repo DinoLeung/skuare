@@ -39,6 +39,10 @@ class PairedWatchRepository(private val dao: PairedWatchDao) {
 	suspend fun updatePeripheralId(address: String, peripheralId: String) =
 		dao.updatePeripheralId(address = address, peripheralId = peripheralId)
 
+	/** See [PairedWatchDao.clearPeripheralIdOfOtherWatches]. */
+	suspend fun clearPeripheralIdOfOtherWatches(address: String, peripheralId: String) =
+		dao.clearPeripheralIdOfOtherWatches(address = address, peripheralId = peripheralId)
+
 	suspend fun updateDisplayName(address: String, displayName: String) =
 		dao.updateDisplayName(address = address, displayName = displayName)
 

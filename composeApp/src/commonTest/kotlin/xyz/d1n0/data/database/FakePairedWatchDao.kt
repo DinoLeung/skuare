@@ -27,8 +27,18 @@ internal class FakePairedWatchDao : PairedWatchDao {
 	override fun observe(address: String): Flow<PairedWatch?> =
 		watches.map { current -> current.firstOrNull { it.address == address } }
 
+	/** Thrown by the next [upsert] instead of storing, e.g. to cancel a pairing halfway. */
+	var upsertFailure: Throwable? = null
+
 	override suspend fun upsert(watch: PairedWatch) {
+		upsertFailure?.let { upsertFailure = null; throw it }
 		watches.update { current -> current.filterNot { it.address == watch.address } + watch }
+	}
+
+	override suspend fun clearPeripheralIdOfOtherWatches(address: String, peripheralId: String) {
+		watches.update { current ->
+			current.map { if (it.address != address && it.peripheralId == peripheralId) it.copy(peripheralId = null) else it }
+		}
 	}
 
 	override suspend fun updateLastSync(address: String, at: Instant, failure: SyncFailure?, errorDetail: String?) =

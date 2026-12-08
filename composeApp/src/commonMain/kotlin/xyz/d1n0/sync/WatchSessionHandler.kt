@@ -527,9 +527,9 @@ class WatchSessionHandler(
 			peripheralId = watch.id,
 		)
 		return presenceMonitor.register(pairedWatch).also {
+			// first, so no two rows hold the id even if storing the watch fails
+			pairedWatchRepository.clearPeripheralIdOfOtherWatches(address, watch.id)
 			pairedWatchRepository.upsert(it)
-			// clears the id from another row holding it, see PairedWatchDao.updatePeripheralId
-			pairedWatchRepository.updatePeripheralId(address, watch.id)
 		}
 	}
 
