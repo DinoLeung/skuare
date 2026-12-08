@@ -1,12 +1,19 @@
 package xyz.d1n0.lib.constant
 
+import xyz.d1n0.Log
+
 enum class BacklightDuration(val byte: Byte) {
 	SHORT(0),
 	LONG(1);
 
 	companion object {
-		fun fromByte(byte: Byte) =
-			BacklightDuration.entries.firstOrNull { it.byte == byte }
-				?: error("Unknown backlight duration value: ${byte.toHexString(HexFormat.UpperCase)}")
+		/**
+		 * Read for a byte the watch isn't known to send, e.g. a corrupted reply. The factory
+		 * value, what a GA-B2100 reported after going flat, see research/casioak-research.md.
+		 */
+		val FALLBACK = SHORT
+
+		fun fromByte(byte: Byte) = BacklightDuration.entries.firstOrNull { it.byte == byte }
+			?: FALLBACK.also { Log.w { "Unknown backlight duration value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

@@ -32,11 +32,15 @@ class LocationsScreenViewModel(
 	private val clock: Clock = Clock.System,
 	private val timeZone: () -> TimeZone = TimeZone::currentSystemDefault,
 ) : ViewModel() {
+	/**
+	 * Kept current while the screen doesn't collect it (the app in the background), so when the app
+	 * comes back, the delete all dialog doesn't count fewer locations than it deletes.
+	 */
 	val state: StateFlow<LocationsUiState> = combine(
 		pressedLocationRepository.observeAll(),
 		appSettingsRepository.observeLocationRecordingEnabled(),
 	) { locations, enabled -> LocationsUiState(locations, enabled) }
-		.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LocationsUiState())
+		.stateIn(viewModelScope, SharingStarted.Eagerly, LocationsUiState())
 
 	/**
 	 * The last single delete, until it's undone or a later delete supersedes it. Only it can be

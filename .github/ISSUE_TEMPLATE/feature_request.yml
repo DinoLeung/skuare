@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest something new for Skuare.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skuare is offline by design: features that need a server, an account or an internet
+        connection are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do
+      description: The problem or the watch feature you'd like the app to support.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: Optional. Your idea, and whether the official app or GShockAPI already does it.
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model
+      description: If the feature is for a particular watch.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "No"
+        - "Yes, I'd like to open a pull request"

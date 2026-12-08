@@ -24,13 +24,23 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 
 	val watchState: StateFlow<PeripheralState> get() = watch.state
 
-	/**
-	 * Tabs for the connected watch, without the ones for features it doesn't have.
-	 */
-	val navBarItems: List<NavBarItem> = navBarItemsFor(watch.model)
+	// the model these screens are built for, a different one rebuilds them, see reloadEvents
+	private val builtForModel = watch.model
 
-	/** Name to show for the watch's model, e.g. CASIO GA-B2100, null if it didn't advertise one. */
-	val watchName: String? = watch.advertisedName
+	/**
+	 * Tabs for the connected watch, without the ones for features it doesn't have. Fixed for these
+	 * screens, a change of model rebuilds them, see [reloadEvents].
+	 */
+	val navBarItems: List<NavBarItem> = navBarItemsFor(builtForModel)
+
+	/**
+	 * Name to show for the watch's model, e.g. CASIO GA-B2100, null if it didn't advertise one. It
+	 * can change while the watch is connected, see [Watch.useStoredAdvertisedName], without
+	 * changing the model, which rebuilds the screens instead.
+	 */
+	val watchName: StateFlow<String?> = watch.identity
+		.map { it.advertisedName }
+		.stateIn(viewModelScope, SharingStarted.Eagerly, watch.advertisedName)
 
 	/** Whether this is the demo watch, see [Watch.demo]. */
 	val isDemo: Boolean = watch.isDemo
@@ -46,7 +56,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 
 	// a known watch's features are fixed, it never has a custom model to show
 	private val pairedWatch: StateFlow<PairedWatch?> =
-		(address?.takeIf { watch.model is CustomWatchModel }?.let(pairedWatchRepository::observe) ?: flowOf(null))
+		(address?.takeIf { builtForModel is CustomWatchModel }?.let(pairedWatchRepository::observe) ?: flowOf(null))
 			.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
 	/**
@@ -54,7 +64,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 	 * The demo watch isn't stored, its custom model is the one it uses.
 	 */
 	val customModel: StateFlow<CustomWatchModel?> =
-		if (isDemo) MutableStateFlow(watch.model as? CustomWatchModel).asStateFlow()
+		if (isDemo) MutableStateFlow(builtForModel as? CustomWatchModel).asStateFlow()
 		else pairedWatch
 			.map { it?.customModel }
 			.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -71,8 +81,10 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 	private val _reloadEvents = Channel<Unit>(Channel.CONFLATED)
 
 	/**
-	 * Emitted after a custom model was saved, the watch screens must be rebuilt for its features.
-	 * Kept until collected, e.g. once the watch screens are shown again, and delivered once.
+	 * Emitted when the watch's model changes, e.g. after a custom model was saved, or a stored
+	 * advertised name decided it, see [Watch.identity]: the watch screens must be rebuilt for its
+	 * features. Kept until collected, e.g. once the watch screens are shown again, and delivered
+	 * once.
 	 */
 	val reloadEvents: Flow<Unit> = _reloadEvents.receiveAsFlow()
 
@@ -92,6 +104,13 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 
 		watch.errors
 			.onEach { error -> _watchError.update { it ?: error } }
+			.launchIn(viewModelScope)
+
+		watch.identity
+			.map { it.model }
+			.distinctUntilChanged()
+			.filter { it != builtForModel }
+			.onEach { _reloadEvents.send(Unit) }
 			.launchIn(viewModelScope)
 	}
 
@@ -129,8 +148,8 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 	}
 
 	/**
-	 * Stores [model], switches the watch to it, then asks for the watch screens to be rebuilt,
-	 * which discards their unsaved changes. Does nothing while the screens are saving.
+	 * Stores [model] and switches the watch to it, which rebuilds the watch screens, see
+	 * [reloadEvents], discarding their unsaved changes. Does nothing while the screens are saving.
 	 *
 	 * @param disconnect Disconnect instead of rebuilding the screens, [model] is then used once
 	 *        the watch reconnects. For when the user came from a [watchError], the watch can
@@ -141,10 +160,8 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 	fun saveCustomModel(model: CustomWatchModel, disconnect: Boolean = false) {
 		if (_isSaving.value) return
 		if (isDemo) {
-			viewModelScope.launch {
-				watch.useCustomModel(model)
-				_reloadEvents.send(Unit)
-			}
+			// the change of model rebuilds the screens
+			watch.useCustomModel(model)
 			return
 		}
 		val address = address ?: return
@@ -158,9 +175,8 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 				connectionManager.disconnect()
 				return@launch
 			}
+			// last, the change of model rebuilds the screens, which clears this view model
 			watch.useCustomModel(model)
-			// last, rebuilding the screens clears this view model
-			_reloadEvents.send(Unit)
 		}
 	}
 }

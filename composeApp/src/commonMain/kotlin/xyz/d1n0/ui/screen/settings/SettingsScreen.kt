@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.d1n0.lib.constant.BacklightDuration
 import xyz.d1n0.lib.constant.ConnectionTimeout
 import xyz.d1n0.lib.constant.DateFormat
@@ -25,7 +26,7 @@ import xyz.d1n0.resources.*
 
 @Composable
 fun SettingsScreen(viewModel: SettingsScreenViewModel) {
-	val state by viewModel.uiState.collectAsState()
+	val state by viewModel.uiState.collectAsStateWithLifecycle()
 
 	LaunchedEffect(Unit) {
 		if (state.isNameInitialized == false) viewModel.onEvent(SettingsUiEvent.RequestName)

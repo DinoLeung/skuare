@@ -1,17 +1,18 @@
 package xyz.d1n0.ui.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import xyz.d1n0.lib.model.HomeTimezone
 import xyz.d1n0.lib.model.Timezone
@@ -32,13 +33,14 @@ internal fun TimeZoneResultRow(
 		modifier = Modifier
 			.fillMaxWidth()
 			.heightIn(min = 64.dp)
-			.clickable(onClick = onClick)
+			// one stop for screen readers, read as a radio button with the city
+			.selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
 			.padding(horizontal = 12.dp, vertical = 8.dp),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		RadioButton(
 			selected = selected,
-			onClick = onClick,
+			onClick = null,
 		)
 		Column(
 			modifier = Modifier

@@ -1,6 +1,7 @@
 package xyz.d1n0.ui.screen.settings
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -9,7 +10,9 @@ import kotlinx.coroutines.test.runTest
 import xyz.d1n0.Log
 import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.model.FakeHandAdjustWatch
+import xyz.d1n0.lib.model.HandAdjuster
 import xyz.d1n0.lib.model.WatchErrorPacket
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -108,6 +111,20 @@ class HandAdjustSessionTest {
 		assertIs<WatchErrorPacket>(session.state.value.error)
 		assertFalse(session.state.value.isMoving)
 		assertFalse(session.state.value.isReady)
+	}
+
+	@Test
+	fun aCancellationFromTheWatchIsAnErrorAndStopsMoving() = runTest {
+		val failure = CancellationException("not the session's")
+		val adjuster = HandAdjuster(write = { throw failure }, packets = MutableSharedFlow())
+		val session = HandAdjustSession(group = HandGroup.CLOCK, adjuster = adjuster, scope = this, log = Log)
+
+		session.start()
+		advanceUntilIdle()
+
+		// not the same instance, coroutines copy it to recover the stack trace
+		assertEquals(failure.message, assertIs<CancellationException>(session.state.value.error).message)
+		assertFalse(session.state.value.isMoving)
 	}
 
 	@Test
