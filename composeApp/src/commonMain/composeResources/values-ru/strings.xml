@@ -13,6 +13,8 @@
 	<string name="common_selected">Выбрано</string>
 	<string name="common_unknown_error">Неизвестная ошибка</string>
 	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Изменить время</string>
+	<string name="common_change_date">Изменить дату</string>
 
 	<!-- Tabs and title bar -->
 	<string name="nav_timezones">Пояса</string>
