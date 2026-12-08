@@ -135,6 +135,7 @@
 				Base,
 				de,
 				es,
+				fr,
 				ja,
 				ko,
 				"pt-BR",
