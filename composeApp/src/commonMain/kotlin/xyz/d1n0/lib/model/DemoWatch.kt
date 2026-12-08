@@ -28,6 +28,12 @@ internal class DemoWatch {
 	private val records: MutableMap<Record, ByteArray> = initialRecords.associateBy(::recordOf).toMutableMap()
 	private var nextClockPair = 0
 
+	/**
+	 * Writes with these opcodes are dropped, so the next request reads back the old value, like a
+	 * watch that rejected the write. For tests, empty in the app.
+	 */
+	var ignoredWrites: Set<OpCode> = emptySet()
+
 	fun connect() {
 		state.value = State.Connected(scope)
 	}
@@ -50,6 +56,7 @@ internal class DemoWatch {
 	 */
 	suspend fun write(packet: ByteArray): ByteArray? {
 		if (packet.first() == OpCode.HAND_ADJUST.byte) return HandAdjust.ACK
+		if (ignoredWrites.any { it.byte == packet.first() }) return null
 		mutex.withLock { records[recordOf(packet)] = packet.copyOf() }
 		return null
 	}

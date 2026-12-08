@@ -35,9 +35,6 @@ import xyz.d1n0.lib.model.WatchSettings
 import xyz.d1n0.lib.model.requestConnectionSettings
 import xyz.d1n0.lib.model.requestName
 import xyz.d1n0.lib.model.requestWatchSettings
-import xyz.d1n0.lib.model.writeConnectionSettings
-import xyz.d1n0.lib.model.writeName
-import xyz.d1n0.lib.model.writeWatchSettings
 import xyz.d1n0.ui.boilerplate.updateCatching
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -152,7 +149,17 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			}
 		}
 		viewModelScope.launch {
+			// a section follows the watch only when its own value changes, so the reply to one section
+			// doesn't reset another's edits, or end its loading, while several are being saved
+			var last: WatchInfo? = null
 			watchInfo.collect { info ->
+				val previous = last
+				last = info
+				val nameChanged = info.name != null && (previous == null || info.name != previous.name)
+				val watchSettingsChanged = info.watchSettings != null &&
+					(previous == null || info.watchSettings != previous.watchSettings)
+				val connectionSettingsChanged = info.connectionSettings != null &&
+					(previous == null || info.connectionSettings != previous.connectionSettings)
 				_uiState.updateCatching(
 					transform = {
 						it.copy(
@@ -161,10 +168,11 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 							savedConnectionSettings = info.connectionSettings
 								?: defaultConnectionSettings,
 
-							pendingName = info.name ?: it.pendingName,
-							pendingWatchSettings = info.watchSettings ?: it.pendingWatchSettings,
-							pendingConnectionSettings = info.connectionSettings
-								?: it.pendingConnectionSettings
+							pendingName = info.name?.takeIf { nameChanged } ?: it.pendingName,
+							pendingWatchSettings = info.watchSettings?.takeIf { watchSettingsChanged }
+								?: it.pendingWatchSettings,
+							pendingConnectionSettings = info.connectionSettings?.takeIf { connectionSettingsChanged }
+								?: it.pendingConnectionSettings,
 						)
 					},
 					onSuccess = {
@@ -172,9 +180,9 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 							isNameInitialized = info.name != null,
 							isWatchSettingsInitialized = info.watchSettings != null,
 							isConnectionSettingsInitialized = info.connectionSettings != null,
-							isNameLoading = it.isNameLoading && info.name != it.pendingName,
-							isWatchSettingsLoading = it.isWatchSettingsLoading && info.watchSettings != it.pendingWatchSettings,
-							isConnectionSettingsLoading = it.isConnectionSettingsLoading && info.connectionSettings != it.pendingConnectionSettings,
+							isNameLoading = it.isNameLoading && !nameChanged,
+							isWatchSettingsLoading = it.isWatchSettingsLoading && !watchSettingsChanged,
+							isConnectionSettingsLoading = it.isConnectionSettingsLoading && !connectionSettingsChanged,
 						)
 					},
 					// It should not be any errors, data is coming from the watch
@@ -256,8 +264,7 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
-		// each write reads its section back, the collector then resets the other pending values to the
-		// saved ones, so take them all before the first write
+		// what to write is taken before the first write, edits made while saving wait for the next save
 		val state = _uiState.value
 		val isNameUpdated = state.isNameUpdated
 		val isWatchSettingsUpdated = state.isWatchSettingsUpdated
@@ -271,20 +278,57 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			)
 		}
 
-		if (isNameUpdated) saveName(state.pendingName)
-		if (isWatchSettingsUpdated) watch.writeWatchSettings(state.pendingWatchSettings)
-		if (isConnectionSettingsUpdated) watch.writeConnectionSettings(state.pendingConnectionSettings)
+		if (isNameUpdated) {
+			writeAndReadBack(state.pendingName.packet, OpCode.WATCH_NAME) { info ->
+				copy(isNameLoading = false, pendingName = info?.name ?: pendingName)
+			}
+			updateDisplayName()
+		}
+		if (isWatchSettingsUpdated) {
+			writeAndReadBack(state.pendingWatchSettings.packet, OpCode.WATCH_SETTINGS) { info ->
+				copy(
+					isWatchSettingsLoading = false,
+					pendingWatchSettings = info?.watchSettings ?: pendingWatchSettings,
+				)
+			}
+		}
+		if (isConnectionSettingsUpdated) {
+			writeAndReadBack(state.pendingConnectionSettings.packet, OpCode.CONNECTION_SETTINGS) { info ->
+				copy(
+					isConnectionSettingsLoading = false,
+					pendingConnectionSettings = info?.connectionSettings ?: pendingConnectionSettings,
+				)
+			}
+		}
 	}
 
 	/**
-	 * Writes the name, then stores the name the watch reports as its [PairedWatch.displayName], so the
-	 * pairing screen shows it. Writes can fail silently, so the stored name is what the watch confirms.
+	 * Writes [packet], waits for the watch to send its section back, then ends the section's save with
+	 * [onReadBack]. It gets what the watch reported, null without a reply.
+	 *
+	 * The section then shows what the watch reported, even when it's the old value because the watch
+	 * rejected the write. Without a reply the edit stays, so it can be saved again. The collector
+	 * can't end the save when the value didn't change, [watchInfo] doesn't emit then.
 	 */
-	private suspend fun saveName(name: WatchName) {
-		watch.writeName(name)
-		// a failed read-back leaves the name the watch last reported, the other writes still go ahead
-		runSuspendCatching { watch.query(OpCode.WATCH_NAME) }
-			.onFailure { log.w { "Failed to read back watch name: ${it.message}" } }
+	private suspend fun writeAndReadBack(
+		packet: ByteArray,
+		opCode: OpCode,
+		onReadBack: SettingsUiState.(info: WatchInfo?) -> SettingsUiState,
+	) {
+		watch.write(packet)
+		// a failed read-back doesn't stop the other sections being written
+		val replied = runSuspendCatching { watch.query(opCode) }
+			.onFailure { log.w { "Failed to read back ${opCode.name}: ${it.message}" } }
+			.isSuccess
+		val info = watch.info.value.takeIf { replied }
+		_uiState.update { it.onReadBack(info) }
+	}
+
+	/**
+	 * Stores the name the watch reports as its [PairedWatch.displayName], so the pairing screen shows
+	 * it. Writes can fail silently, so the stored name is what the watch confirms.
+	 */
+	private suspend fun updateDisplayName() {
 		val address = watch.info.value.address ?: return
 		val displayName = watch.info.value.name?.value?.takeIf { it.isNotBlank() }
 			?: watch.advertisedName ?: address
