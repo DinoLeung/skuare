@@ -102,6 +102,26 @@ class DemoWatchTest {
 	}
 
 	@Test
+	fun switchingModelUpdatesTheIdentity() = runTest {
+		val watch = connectedDemo()
+		val adjusted = DemoWatch.model.copy(clockCount = 3)
+
+		watch.useCustomModel(adjusted)
+
+		assertEquals(WatchIdentity(advertisedName = null, model = adjusted), watch.identity.value)
+		assertEquals(adjusted, watch.model)
+	}
+
+	@Test
+	fun demoWatchKeepsItsIdentityWhenGivenAStoredName() = runTest {
+		val watch = connectedDemo()
+
+		watch.useStoredAdvertisedName("CASIO GW-BX5600", customModel = null)
+
+		assertEquals(WatchIdentity(advertisedName = null, model = DemoWatch.model), watch.identity.value)
+	}
+
+	@Test
 	fun fewerClocksAreReadAfterSwitchingModel() = runTest {
 		val watch = connectedDemo()
 		watch.useCustomModel(DemoWatch.model.copy(clockCount = 3))

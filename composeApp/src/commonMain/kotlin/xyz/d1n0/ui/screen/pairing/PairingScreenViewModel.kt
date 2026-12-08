@@ -27,6 +27,7 @@ import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
@@ -113,14 +114,15 @@ class PairingScreenViewModel(
 			_state.update { it.copy(isSearching = true) }
 			// TODO: what if there are more than 1 peripheral found
 			Watch.scanner.advertisements.firstOrNull()?.let {
-				connect(Peripheral(it))
+				connect(Peripheral(it), advertisedName = it.name)
 				stopSearching()
 			}
 		}
 	}
 
-	private suspend fun connect(peripheral: Peripheral) {
-		val watch = watchConnectionManager.connect(peripheral)
+	/** @param advertisedName See [WatchConnectionManager.connect]. */
+	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
+		val watch = watchConnectionManager.connect(peripheral, advertisedName)
 		watchSessionHandler.runForeground(watch)
 		onConnect()
 	}
@@ -157,34 +159,39 @@ class PairingScreenViewModel(
 		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
 	}
 
-	private suspend fun requestScanPermission() = runCatching {
-		if (state.value.scanPermissionState != PermissionState.DeniedAlways)
-			permissionsController.providePermission(Permission.BLUETOOTH_SCAN)
-	}.onSuccess {
-		_state.value = _state.value.copy(scanPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
-		}
-		_state.value = _state.value.copy(scanPermissionState = newPermissionState)
-	}
+	private suspend fun requestScanPermission() = requestBluetoothPermission(
+		permission = Permission.BLUETOOTH_SCAN,
+		currentState = { scanPermissionState },
+		updateState = { copy(scanPermissionState = it) },
+	)
 
-	private suspend fun requestConnectionPermission() = runCatching {
-		if (state.value.connectPermissionState != PermissionState.DeniedAlways)
-			permissionsController.providePermission(Permission.BLUETOOTH_CONNECT)
-	}.onSuccess {
-		_state.value = _state.value.copy(connectPermissionState = PermissionState.Granted)
-	}.onFailure {
-		val newPermissionState = when (it) {
-			is DeniedAlwaysException -> PermissionState.DeniedAlways
-			is DeniedException -> PermissionState.Denied
-			is RequestCanceledException -> PermissionState.NotDetermined
-			else -> PermissionState.NotDetermined
+	private suspend fun requestConnectionPermission() = requestBluetoothPermission(
+		permission = Permission.BLUETOOTH_CONNECT,
+		currentState = { connectPermissionState },
+		updateState = { copy(connectPermissionState = it) },
+	)
+
+	private suspend fun requestBluetoothPermission(
+		permission: Permission,
+		currentState: PairingUiState.() -> PermissionState,
+		updateState: PairingUiState.(PermissionState) -> PairingUiState,
+	) {
+		// The system won't prompt again, so the permission stays denied until it's allowed in the
+		// settings. Without a request there's no result to read it as granted from.
+		if (state.value.currentState() == PermissionState.DeniedAlways) return
+		runSuspendCatching {
+			permissionsController.providePermission(permission)
+		}.onSuccess {
+			_state.value = _state.value.updateState(PermissionState.Granted)
+		}.onFailure {
+			val newPermissionState = when (it) {
+				is DeniedAlwaysException -> PermissionState.DeniedAlways
+				is DeniedException -> PermissionState.Denied
+				is RequestCanceledException -> PermissionState.NotDetermined
+				else -> PermissionState.NotDetermined
+			}
+			_state.value = _state.value.updateState(newPermissionState)
 		}
-		_state.value = _state.value.copy(connectPermissionState = newPermissionState)
 	}
 
 	/**
@@ -194,7 +201,7 @@ class PairingScreenViewModel(
 		hasRequestedNotificationPermission = true
 		val permissionState = permissionsController.getPermissionState(Permission.REMOTE_NOTIFICATION)
 		if (permissionState == PermissionState.Granted || permissionState == PermissionState.DeniedAlways) return
-		runCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
+		runSuspendCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
 			.onFailure { log.i { "Notification permission not granted: ${it.message}" } }
 	}
 }
