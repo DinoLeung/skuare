@@ -9,6 +9,7 @@ the following license:
 
 - Japanese: `values-ja/`
 - Korean: `values-ko/`
+- Portuguese (Brazil): `values-pt-rBR/`
 - Simplified Chinese: `values-zh-rCN/`
 - Spanish: `values-es/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
