@@ -2,8 +2,6 @@ package xyz.d1n0.ui.screen.locations
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -45,8 +43,8 @@ class LocationsScreenViewModelTest {
 		Dispatchers.resetMain()
 	}
 
-	/** The view model, with its state collected like the screen does, so it holds the locations. */
-	private fun TestScope.viewModel(): LocationsScreenViewModel =
+	/** The view model, with nothing collecting its state, like while the app is in the background. */
+	private fun viewModel(): LocationsScreenViewModel =
 		LocationsScreenViewModel(
 			pressedLocationRepository = repository,
 			appSettingsRepository = AppSettingsRepository(FakeAppSettingsDao()),
@@ -54,12 +52,19 @@ class LocationsScreenViewModelTest {
 				override fun now() = this@LocationsScreenViewModelTest.now
 			},
 			timeZone = { TimeZone.UTC },
-		).also { viewModel -> backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} } }
+		)
 
 	private suspend fun recordAt(isoTime: String) =
 		repository.record(ADDRESS, watchName = "Watch", pressedAt = Instant.parse(isoTime), point = GeoPoint(1.0, 2.0))
 
 	private val storedTimes get() = dao.all.map { it.pressedAt.toString() }.sorted()
+
+	@Test
+	fun aLocationRecordedWhileNothingCollectsIsCountedForDeleteAll() = runTest {
+		val viewModel = viewModel()
+		recordAt("2026-11-21T08:00:00Z")
+		assertEquals(1, viewModel.state.value.locations!!.size)
+	}
 
 	@Test
 	fun deletingOneAndUndoingPutsItBack() = runTest {
