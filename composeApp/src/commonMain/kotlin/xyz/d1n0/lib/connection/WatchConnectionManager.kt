@@ -57,7 +57,7 @@ class WatchConnectionManager(
 	 * 1. Disconnects and closes the current watch, if there is one.
 	 * 2. Looks up the stored row of a paired watch by [Watch.idOf], for its name in case it isn't
 	 *    known, and its custom model, like [connectIfIdle].
-	 * 3. Connects to [peripheral], closing it if the connection fails.
+	 * 3. Connects to [peripheral]. It is closed if anything here fails or is cancelled.
 	 * 4. Stores the watch in [watch].
 	 * 5. Drops the watch from [watch] and closes it once it disconnects.
 	 *
@@ -68,13 +68,20 @@ class WatchConnectionManager(
 	 * @return The connected watch.
 	 */
 	@OptIn(ExperimentalKableApi::class)
-	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = slot.replace {
-		val stored = pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
-		connectPeripheral(
-			peripheral = peripheral,
-			advertisedName = advertisedName ?: peripheral.name,
-			stored = stored,
-		)
+	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
+		slot.replace {
+			val stored = pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
+			connectPeripheral(
+				peripheral = peripheral,
+				advertisedName = advertisedName ?: peripheral.name,
+				stored = stored,
+			)
+		}
+	} catch (e: Throwable) {
+		// failed or cancelled before connectPeripheral closed it, e.g. while the current watch was
+		// let go or the stored row was looked up. Closing it again does nothing
+		peripheral.close()
+		throw e
 	}
 
 	/**
