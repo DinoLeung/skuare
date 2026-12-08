@@ -7,7 +7,14 @@ The city names in these folders of `composeApp/src/commonMain/composeResources/`
 the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), version 49, under
 the following license:
 
+- French: `values-fr/`
+- German: `values-de/`
 - Italian: `values-it/`
+- Japanese: `values-ja/`
+- Korean: `values-ko/`
+- Portuguese (Brazil): `values-pt-rBR/`
+- Simplified Chinese: `values-zh-rCN/`
+- Spanish: `values-es/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 
 ```

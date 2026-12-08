@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">キャンセル</string>
+	<string name="common_close">閉じる</string>
+	<string name="common_confirm">確認</string>
+	<string name="common_delete">削除</string>
+	<string name="common_disconnect">接続解除</string>
+	<string name="common_more_options">その他のオプション</string>
+	<string name="common_others">その他</string>
+	<string name="common_save">保存</string>
+	<string name="common_selected">選択済み</string>
+	<string name="common_unknown_error">不明なエラー</string>
+	<string name="common_list_join">%1$s、%2$s</string>
+	<string name="common_change_time">時刻を変更</string>
+	<string name="common_change_date">日付を変更</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">タイムゾーン</string>
+	<string name="nav_alarms">アラーム</string>
+	<string name="nav_timer">タイマー</string>
+	<string name="nav_reminders">リマインダー</string>
+	<string name="nav_settings">設定</string>
+	<string name="nav_adjust_watch_features">ウォッチの機能を調整</string>
+	<string name="nav_this_watch">このウォッチ</string>
+	<string name="nav_demo_watch">デモウォッチ</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">検索を停止</string>
+	<string name="pairing_pair_new_watch">新しいウォッチをペアリング</string>
+	<string name="pairing_connect_demo_watch">デモウォッチに接続</string>
+	<string name="pairing_grant_permissions">アプリの設定から権限を許可</string>
+	<string name="pairing_no_watches">ペアリング済みのウォッチはありません</string>
+	<string name="pairing_no_watches_hint">ウォッチの左下の MODE ボタンを長押ししてから、+ をタップしてペアリングします。</string>
+	<string name="paired_watch_forget_button">ウォッチの登録を解除</string>
+	<string name="paired_watch_forget_title">%1$s の登録を解除しますか？</string>
+	<string name="paired_watch_forget_text">再度ペアリングするまで、バックグラウンドで時刻が修正されなくなります。</string>
+	<string name="paired_watch_forget_confirm">登録を解除</string>
+	<string name="paired_watch_never_synced">未同期</string>
+	<string name="paired_watch_last_synced">最終同期: %1$s</string>
+	<string name="paired_watch_last_sync_failed">前回の同期に失敗: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="other">記録された %1$d 件の位置情報も削除する</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">アプリの設定</string>
+	<string name="app_settings_back">戻る</string>
+	<string name="app_settings_location_title">位置情報の記録</string>
+	<string name="app_settings_location_switch">右下のボタンを短く押したときにスマートフォンの位置を保存</string>
+	<string name="app_settings_location_description">ウォッチはいつもどおり時刻を同期し、Skuare はスマートフォンの位置を保存します。正確な位置情報を「常に許可」にする必要があります。</string>
+	<string name="app_settings_location_disclosure_title">バックグラウンドでの位置情報を許可しますか？</string>
+	<string name="app_settings_location_disclosure_text">Skuare は、ウォッチの右下のボタンを短く押したときにスマートフォンの位置を保存するため、Skuare が閉じているときや使用していないときでも位置情報を収集します。位置情報はこのスマートフォンにのみ保存され、Skuare がどこかへ送信することはありません。次に、正確な位置情報を許可し、さらに「常に許可」を選んでください。</string>
+	<string name="app_settings_location_disclosure_continue">続行</string>
+	<string name="app_settings_location_permission_missing">位置情報が「常に許可」になっていないため、位置情報は保存されません。</string>
+	<string name="app_settings_location_permission_denied">位置情報が許可されませんでした。システムの設定で、正確な位置情報を「常に許可」にしてください。</string>
+	<string name="app_settings_open_system_settings">システムの設定を開く</string>
+	<string name="app_settings_location_unsupported">この端末ではまだ利用できません。バックグラウンド同期が必要です。</string>
+	<string name="app_settings_find_phone_title">電話を探す</string>
+	<string name="app_settings_find_phone_switch">右下のボタンを長押ししたときにスマートフォンを鳴らす</string>
+	<string name="app_settings_find_phone_description">ウォッチの右下のボタンを長押しすると、マナーモードでもスマートフォンがアラームのように鳴ります。通知または Skuare で止められます。</string>
+	<string name="app_settings_find_phone_max_volume">アラームの最大音量で鳴らす</string>
+	<string name="app_settings_find_phone_until_stopped">止めるまで鳴らす</string>
+	<string name="app_settings_find_phone_ring_for">鳴らす時間</string>
+	<string name="app_settings_find_phone_ring_length_error">1 秒以上にしてください</string>
+	<string name="app_settings_find_phone_volume_note">スマートフォンの現在の音量で鳴ります。このシステムではアプリが音量を上げることはできません。</string>
+	<string name="app_settings_find_phone_notifications_missing">通知がオフのため、通知に停止ボタンが表示されません。</string>
+	<string name="app_settings_find_phone_notifications_denied">通知が許可されませんでした。停止ボタンを使うには、システムの設定で通知を許可してください。</string>
+	<string name="app_settings_find_phone_unsupported">この端末ではまだ利用できません。バックグラウンド同期が必要です。</string>
+	<string name="app_settings_find_phone_sound">サウンド: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">内蔵の着信音</string>
+	<string name="app_settings_find_phone_sound_choose">選択</string>
+	<string name="app_settings_find_phone_sound_reset">内蔵の着信音を使う</string>
+	<string name="app_settings_find_phone_sound_play">サウンドを再生</string>
+	<string name="app_settings_find_phone_sound_missing">選択したサウンドのコピーが見つからないため、代わりに内蔵の着信音が鳴ります。もう一度選択してください。</string>
+	<string name="app_settings_find_phone_sound_too_large">このファイルは %1$d MB を超えています。</string>
+	<string name="app_settings_find_phone_sound_unplayable">このスマートフォンではこのファイルを再生できません。</string>
+	<string name="app_settings_find_phone_sound_failed">このファイルを読み込めませんでした。</string>
+
+	<!-- Find phone ringing -->
+	<string name="find_phone_ringing_title">スマートフォンが鳴っています</string>
+	<string name="find_phone_ringing_text">ウォッチがこのスマートフォンを探しています。</string>
+	<string name="find_phone_stop">停止</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">記録された位置情報</string>
+	<string name="locations_empty">記録された位置情報はまだありません</string>
+	<string name="locations_empty_hint_off">アプリの設定で「位置情報の記録」をオンにしてから、ウォッチの右下のボタンを短く押してください。</string>
+	<string name="locations_empty_hint_on">ウォッチの右下のボタンを短く押すと、スマートフォンの位置が記録されます。</string>
+	<string name="locations_accuracy">誤差 ±%1$d m</string>
+	<string name="locations_no_map_app">この位置を表示できるアプリがありません</string>
+	<string name="locations_deleted">位置情報を削除しました</string>
+	<string name="locations_undo">元に戻す</string>
+	<string name="locations_rename">名前を変更</string>
+	<string name="locations_rename_title">位置情報の名前を変更</string>
+	<string name="locations_name">名前</string>
+	<string name="locations_name_hint">空欄にすると日時が使われます</string>
+	<string name="locations_delete_all">すべての位置情報を削除</string>
+	<string name="locations_delete_all_title">すべての位置情報を削除しますか？</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="other">記録された %1$d 件の位置情報がすべて削除されます。この操作は元に戻せません。</item>
+	</plurals>
+	<string name="locations_delete_older">古い位置情報を削除</string>
+	<string name="locations_older_than_week">1 週間より前</string>
+	<string name="locations_older_than_month">1 か月より前</string>
+	<string name="locations_older_than_three_months">3 か月より前</string>
+	<string name="locations_older_than_six_months">6 か月より前</string>
+	<string name="locations_older_than_year">1 年より前</string>
+	<plurals name="locations_delete_count">
+		<item quantity="other">%1$d 件の位置情報を削除</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">ホームタイムのタイムゾーンを選択</string>
+	<string name="timezones_select_world">ワールドタイムのタイムゾーンを選択</string>
+	<string name="clock_home_time">ホームタイム</string>
+	<string name="clock_world_time">ワールドタイム</string>
+	<string name="clock_dst">サマータイム</string>
+	<string name="clock_pin">固定</string>
+	<string name="timezone_picker_title">タイムゾーンを選択</string>
+	<string name="timezone_picker_search">タイムゾーン</string>
+	<string name="timezone_picker_clear_search">検索をクリア</string>
+	<string name="timezone_picker_dst">夏時間</string>
+	<string name="timezone_picker_no_results">一致するタイムゾーンはありません</string>
+	<string name="dst_auto">自動</string>
+	<string name="dst_on">オン</string>
+	<string name="dst_off">オフ</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">アラーム</string>
+	<string name="alarms_alarm">アラーム %1$d</string>
+	<string name="alarms_snooze_alarm">スヌーズアラーム</string>
+	<string name="alarms_hourly_signal">時報</string>
+
+	<!-- Timer -->
+	<string name="timer_title">タイマー</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">タイトル</string>
+	<string name="reminder_recurrence">繰り返し</string>
+	<string name="reminder_date_on">日付</string>
+	<string name="reminder_from">開始</string>
+	<string name="reminder_to">終了</string>
+	<string name="reminder_days_on">曜日</string>
+	<string name="reminder_every_day">毎日</string>
+	<string name="reminder_never">なし</string>
+	<string name="reminder_starts_on">開始日</string>
+
+	<!-- Settings -->
+	<string name="settings_display">表示</string>
+	<string name="settings_24_hour_format">24 時間制</string>
+	<string name="settings_date_format">日付の表示形式</string>
+	<string name="settings_weekday_language">曜日の表示言語</string>
+	<string name="settings_font_style">フォント</string>
+	<string name="settings_backlight">ライト</string>
+	<string name="settings_auto_backlight">オートライト</string>
+	<string name="settings_backlight_duration">照明時間</string>
+	<string name="settings_time_adjustment">時刻修正</string>
+	<string name="settings_auto_time_adjustment">自動時刻修正</string>
+	<string name="settings_minutes_past_hour">毎時の分</string>
+	<string name="settings_auto_time_adjustment_schedule">ウォッチは 00:%1$s、06:%1$s、12:%1$s、18:%1$s に時刻を修正します</string>
+	<string name="settings_auto_time_adjustment_off">ウォッチは自動で時刻を修正しません</string>
+	<string name="settings_watch_name">ウォッチの名前</string>
+	<string name="settings_power_saving_mode">パワーセービング</string>
+	<string name="settings_mute_button_tone">操作音を消す</string>
+	<string name="settings_connection_timeout">接続のタイムアウト</string>
+	<string name="settings_adjust_hands">針位置補正</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">針位置補正</string>
+	<string name="hand_adjust_moving">針を動かしています…</string>
+	<string name="hand_adjust_moving_to_position">針を補正位置に動かしています…</string>
+	<string name="hand_adjust_steps">ステップ数</string>
+	<string name="hand_adjust_anticlockwise">反時計回り</string>
+	<string name="hand_adjust_clockwise">時計回り</string>
+	<string name="hand_adjust_set">設定</string>
+	<string name="hand_adjust_finish">完了</string>
+	<string name="hand_adjust_clock_step_hint">3 ステップで 1 分</string>
+	<string name="hand_adjust_mode_step_hint">90 ステップで半周</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">ウォッチのエラー</string>
+	<string name="watch_error_clocks">ウォッチが時計の情報を送信できませんでした。ウォッチは接続後に一度だけ送信するため、ウォッチの機能を変更した後などに再度要求すると、再接続するまでこのエラーになります。ウォッチにある数より多くの時計を要求した場合もこのエラーになります。</string>
+	<string name="watch_error_clocks_check_features">ウォッチの機能で時計の数を確認してください。保存するとウォッチの接続が解除されます。すでに正しい場合は接続を解除してください。その後、ウォッチから再接続してください。</string>
+	<string name="watch_error_clocks_reconnect">接続を解除してから、ウォッチから再接続してください。</string>
+	<string name="watch_error_request">ウォッチが要求を完了できませんでした。読み込めなかった項目は無効のままになります。</string>
+	<string name="watch_error_keeps_happening">繰り返し発生する場合は、接続を解除してウォッチから再接続してください。</string>
+	<string name="watch_error_adjust_features">機能を調整</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">ウォッチの接続を解除しますか？</string>
+	<string name="disconnect_unsaved_changes">%1$s の未保存の変更は破棄されます。残す場合は先に保存してください。</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">%1$s の機能</string>
+	<string name="custom_model_clocks">時計</string>
+	<string name="custom_model_clocks_hint">ホームタイムと、ウォッチに表示されるワールドタイムの合計です。</string>
+	<string name="custom_model_reminders">リマインダー</string>
+	<string name="custom_model_reminders_hint">ウォッチにない場合は 0。1 以上にするとリマインダーのタブが追加されます。</string>
+	<string name="custom_model_font_style">フォント</string>
+	<string name="custom_model_font_style_hint">ウォッチに表示フォントの設定があります。</string>
+	<string name="custom_model_short_city_names">都市名の略称</string>
+	<string name="custom_model_short_city_names_hint">ウォッチに TYO などの 3 文字の都市コードが表示されます。</string>
+	<string name="custom_model_weekday_language">曜日の表示言語</string>
+	<string name="custom_model_weekday_language_hint">曜日をほかの言語で表示できます。</string>
+	<string name="custom_model_snooze_alarm">スヌーズアラーム</string>
+	<string name="custom_model_snooze_alarm_hint">ウォッチの 5 番目のアラームがスヌーズアラームです。通常のアラームの場合はオフにします。</string>
+	<string name="custom_model_time_zone_location">タイムゾーンの位置</string>
+	<string name="custom_model_time_zone_location_hint">タイムゾーンと一緒に、各都市の位置と電波局も送信します。</string>
+	<string name="custom_model_hand_adjustment">針位置補正</string>
+	<string name="custom_model_hand_adjustment_hint">ウォッチに補正する針があります。GA-B2100 のような時刻の針とモード針です。</string>
+	<string name="custom_model_warning">ウォッチにない機能をオンにすると、同期に失敗することがあります。時刻の同期に失敗するようになったら、オフに戻してください。</string>
+	<string name="custom_model_disconnects_on_save">ウォッチがエラーを返しました。回復できるよう、保存するとウォッチの接続が解除されます。その後、ウォッチから再接続してください。</string>
+	<string name="custom_model_unsaved_other_tabs">ほかのタブの未保存の変更は破棄されます。</string>
+	<string name="custom_model_intro_title">%1$s はまだ完全にはサポートされていません</string>
+	<string name="custom_model_intro_text">ホームタイムとワールドタイム 1 つの基本機能だけがオンになっています。タイトルバーのメニューから「ウォッチの機能を調整」を選び、ウォッチにある機能をオンにしてください。</string>
+	<string name="custom_model_intro_adjust">調整</string>
+	<string name="custom_model_intro_later">後で</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">未開始</string>
+	<string name="timer_status_active">作動中</string>
+	<string name="timer_status_suspended">一時停止中</string>
+	<string name="hand_group_clock">時刻の針</string>
+	<string name="hand_group_mode">モード針</string>
+	<string name="font_style_standard">スタンダード</string>
+	<string name="font_style_classic">クラシック</string>
+	<string name="backlight_duration_short">短い</string>
+	<string name="backlight_duration_long">長い</string>
+	<string name="reminder_recurrence_once">1 回</string>
+	<string name="reminder_recurrence_daily">毎日</string>
+	<string name="reminder_recurrence_weekly">毎週</string>
+	<string name="reminder_recurrence_monthly">毎月</string>
+	<string name="reminder_recurrence_yearly">毎年</string>
+	<string name="weekday_language_english">英語</string>
+	<string name="weekday_language_spanish">スペイン語</string>
+	<string name="weekday_language_french">フランス語</string>
+	<string name="weekday_language_german">ドイツ語</string>
+	<string name="weekday_language_italian">イタリア語</string>
+	<string name="weekday_language_russian">ロシア語</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="other">%1$d 文字以内にしてください</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="other">%1$d 時間未満にしてください</item>
+	</plurals>
+	<string name="error_value_out_of_range">%1$d から %2$d の範囲で指定してください</string>
+	<string name="error_watch_replied">ウォッチがエラーを返しました: %1$s</string>
+	<string name="error_watch_timeout">ウォッチが時間内に応答しませんでした</string>
+	<string name="error_connection_lost">ウォッチとの接続が切れました</string>
+	<string name="error_unexpected">問題が発生しました: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="other">%1$d 分</item>
+	</plurals>
+</resources>
