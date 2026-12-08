@@ -130,17 +130,19 @@ class WatchSessionHandlerTest {
 		var adjustResult: Result<Unit> = Result.success(Unit),
 		customModel: CustomWatchModel? = null,
 		override val id: String = ADDRESS,
+		/** Like the Watch constructor's, the name of the row found before connecting. */
+		storedAdvertisedName: String? = null,
 	) : ConnectedWatch {
 		private val mutableInfo = MutableStateFlow(
 			WatchInfo(address = address, connectReason = connectReason),
 		)
 		override val info: StateFlow<WatchInfo> = mutableInfo
 
-		override var advertisedName: String? = advertisedName
-			private set
-
 		// like the Watch constructor
-		override var model: WatchFeatures = resolveWatchModel(advertisedName, customModel)
+		override var advertisedName: String? = advertisedName ?: storedAdvertisedName
+			private set
+		private val hasAdvertisedNameFromPlatform = advertisedName != null
+		override var model: WatchFeatures = resolveWatchModel(this.advertisedName, customModel)
 			private set
 
 		/** The model when [adjustTime] was last called, null if it wasn't. */
@@ -155,8 +157,8 @@ class WatchSessionHandlerTest {
 		}
 
 		// like Watch.useStoredAdvertisedName
-		override fun useStoredAdvertisedName(advertisedName: String, customModel: CustomWatchModel?) {
-			if (this.advertisedName != null) return
+		override fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
+			if (hasAdvertisedNameFromPlatform) return
 			this.advertisedName = advertisedName
 			model = resolveWatchModel(advertisedName, customModel)
 		}
@@ -371,6 +373,36 @@ class WatchSessionHandlerTest {
 	fun foregroundStoresAddressForNewWatchWithoutName() = runTest {
 		val fixture = Fixture()
 		val watch = FakeConnectedWatch(advertisedName = null, reportedName = null)
+
+		fixture.handler.runForeground(watch)
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(ADDRESS, stored.advertisedName)
+		assertEquals(CustomWatchModel(), stored.customModel)
+		assertNull(watch.advertisedName)
+	}
+
+	@Test
+	fun foregroundReplacesAnotherWatchsStoredNameTheWatchConnectedWith() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL, customModelIntroShown = true)
+		// connected without a name, with the name of another watch's row found by a stale id
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = null, storedAdvertisedName = "CASIO GW-BX5600")
+
+		fixture.handler.runForeground(watch)
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(UNKNOWN_NAME, stored.advertisedName)
+		assertEquals(ADJUSTED_MODEL, stored.customModel)
+		assertTrue(stored.customModelIntroShown)
+		assertEquals(UNKNOWN_NAME, watch.advertisedName)
+		assertEquals(ADJUSTED_MODEL, watch.modelAtAdjust)
+	}
+
+	@Test
+	fun foregroundDoesNotStoreAnotherWatchsNameForANewWatch() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(advertisedName = null, reportedName = null, storedAdvertisedName = "CASIO GW-BX5600")
 
 		fixture.handler.runForeground(watch)
 
@@ -734,6 +766,41 @@ class WatchSessionHandlerTest {
 		assertNull(watch?.advertisedName)
 		// its custom model is still used
 		assertEquals(ADJUSTED_MODEL, watch?.modelAtAdjust)
+	}
+
+	@Test
+	fun backgroundReplacesAnotherWatchsStoredNameTheWatchConnectedWith() = runTest {
+		val fixture = Fixture()
+		fixture.pair(advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL)
+		var watch: FakeConnectedWatch? = null
+
+		val result = fixture.handler.runBackground(IOS_PERIPHERAL_ID) {
+			// connected without a name, with the name of another watch's row found by a stale id
+			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = null, storedAdvertisedName = "CASIO GW-BX5600")
+				.also { watch = it }
+		}
+
+		assertIs<BackgroundSessionResult.Synced>(result)
+		assertEquals(UNKNOWN_NAME, watch?.advertisedName)
+		assertEquals(ADJUSTED_MODEL, watch?.modelAtAdjust)
+		assertEquals(ADJUSTED_MODEL, assertNotNull(fixture.repository.find(ADDRESS)).customModel)
+	}
+
+	@Test
+	fun backgroundAdjustsWithThisWatchsCustomModelNotTheOneItConnectedWith() = runTest {
+		val fixture = Fixture()
+		// stored while known, without a custom model
+		fixture.pair(advertisedName = "CASIO GW-BX5600")
+		var watch: FakeConnectedWatch? = null
+
+		fixture.handler.runBackground(IOS_PERIPHERAL_ID) {
+			// connected with another watch's custom model, found by a stale id
+			FakeConnectedWatch(id = IOS_PERIPHERAL_ID, advertisedName = UNKNOWN_NAME, customModel = ADJUSTED_MODEL)
+				.also { watch = it }
+		}
+
+		assertEquals(CustomWatchModel(), watch?.modelAtAdjust)
+		assertEquals(CustomWatchModel(), assertNotNull(fixture.repository.find(ADDRESS)).customModel)
 	}
 
 	@Test

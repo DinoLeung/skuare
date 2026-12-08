@@ -325,17 +325,17 @@ class WatchSessionHandler(
 			?.let { storePeripheralIdIfChanged(watch, it) }
 			?: return BackgroundSessionResult.Skipped("$address is not paired")
 
-		// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't there
-		// to connect with: a watch the platform gave no name has its model from the stored one, so a
-		// known watch isn't taken for an unrecognised one below
-		stored.knownAdvertisedName?.let { watch.useStoredAdvertisedName(it, stored.customModel) }
+		// the row for the address the watch reported decides, the one found before connecting may
+		// be missing, e.g. without a peripheral id on iOS, or another watch's: a watch the platform
+		// gave no name has its model from this row's name, so a known watch isn't taken for an
+		// unrecognised one below
+		watch.useStoredAdvertisedName(stored.knownAdvertisedName, stored.customModel)
 
 		// the watch may have become known or unrecognised since it was stored, e.g. after an update
 		if (watch.model is CustomWatchModel) {
 			storeDefaultCustomModelIfMissing(stored)
-			// a row only found by its address now, e.g. one without a peripheral id on iOS, wasn't
-			// there to connect with its custom model, the time is adjusted with it all the same
-			stored.customModel?.let(watch::useCustomModel)
+			// the time is adjusted with this row's custom model, not one it connected with
+			watch.useCustomModel(stored.customModel ?: CustomWatchModel())
 		} else clearStoredCustomModel(watch, stored)
 
 		// the user may have renamed the watch since it was paired
@@ -499,9 +499,10 @@ class WatchSessionHandler(
 		}
 
 		val existing = pairedWatchRepository.find(address)
-		// a watch the platform gave no name, e.g. on iOS, has its model from the stored one, so a
-		// known watch paired again isn't stored as an unrecognised one
-		existing?.knownAdvertisedName?.let { watch.useStoredAdvertisedName(it, existing.customModel) }
+		// a watch the platform gave no name, e.g. on iOS, has its model from this row's name, so a
+		// known watch paired again isn't stored as an unrecognised one. It replaces a name taken
+		// from a row found before connecting, which may be another watch's, a new watch has none
+		watch.useStoredAdvertisedName(existing?.knownAdvertisedName, existing?.customModel)
 		// the address only stands in for a watch whose name was never known
 		val advertisedName = watch.advertisedName ?: address
 		val displayName = watchDisplayName(watch) ?: existing?.displayName ?: advertisedName

@@ -12,7 +12,6 @@ import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 
@@ -65,7 +64,7 @@ class WatchConnectionManager(
 	 * @param peripheral The peripheral to connect to.
 	 * @param advertisedName The name the watch advertised, e.g. in the scan that found it, null if
 	 *        not known. The platform's name for the peripheral is used without it, then the stored
-	 *        one, see [advertisedNameToConnectWith].
+	 *        one, see [Watch.useStoredAdvertisedName].
 	 * @return The connected watch.
 	 */
 	@OptIn(ExperimentalKableApi::class)
@@ -73,8 +72,8 @@ class WatchConnectionManager(
 		val stored = pairedWatchRepository?.findByPeripheralId(Watch.idOf(peripheral))
 		connectPeripheral(
 			peripheral = peripheral,
-			advertisedName = advertisedNameToConnectWith(advertisedName ?: peripheral.name, stored),
-			customModel = stored?.customModel,
+			advertisedName = advertisedName ?: peripheral.name,
+			stored = stored,
 		)
 	}
 
@@ -99,7 +98,7 @@ class WatchConnectionManager(
 	 * @param peripheral The peripheral to connect to, closed if another watch is connected.
 	 * @param stored The watch's stored row, null if it isn't paired. Its advertised name is used
 	 *        when the platform doesn't know the peripheral's name, which can happen when the
-	 *        peripheral is made from an address, see [advertisedNameToConnectWith], and its
+	 *        peripheral is made from an address, see [Watch.useStoredAdvertisedName], and its
 	 *        [PairedWatch.customModel] is used for an unrecognised watch, so the watch gets the
 	 *        right model either way.
 	 * @return The connected watch, or null if another watch is already connected.
@@ -111,8 +110,8 @@ class WatchConnectionManager(
 			connect = {
 				connectPeripheral(
 					peripheral = peripheral,
-					advertisedName = advertisedNameToConnectWith(peripheral.name, stored),
-					customModel = stored?.customModel,
+					advertisedName = peripheral.name,
+					stored = stored,
 				)
 			},
 		)
@@ -121,9 +120,14 @@ class WatchConnectionManager(
 	private suspend fun connectPeripheral(
 		peripheral: Peripheral,
 		advertisedName: String? = peripheral.name,
-		customModel: CustomWatchModel? = null,
+		stored: PairedWatch? = null,
 	): Watch {
-		val watch = Watch(peripheral, advertisedName, customModel)
+		val watch = Watch(
+			peripheral = peripheral,
+			advertisedName = advertisedName,
+			customModel = stored?.customModel,
+			storedAdvertisedName = stored?.knownAdvertisedName,
+		)
 		val notificationName = resolveInitialNotificationName(
 			peripheralId = watch.id,
 			peripheralName = peripheral.name,
@@ -153,11 +157,3 @@ class WatchConnectionManager(
 		slot.disconnect()
 	}
 }
-
-/**
- * The advertised name a watch connects with, which decides its model: [platformName], the one the
- * platform or a scan gave, else the one stored when it was paired, see
- * [xyz.d1n0.data.database.knownAdvertisedName]. Null if neither is known.
- */
-internal fun advertisedNameToConnectWith(platformName: String?, stored: PairedWatch?): String? =
-	platformName ?: stored?.knownAdvertisedName
