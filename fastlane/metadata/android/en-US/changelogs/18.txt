@@ -1,0 +1,11 @@
+- Add Brazilian Portuguese
+- Add German
+- Add French
+- Add Russian
+- Add Thai
+- Add Spanish
+- Add Japanese
+- Add Korean
+- Add Simplified Chinese
+- Add Italian
+- Bug fixes
