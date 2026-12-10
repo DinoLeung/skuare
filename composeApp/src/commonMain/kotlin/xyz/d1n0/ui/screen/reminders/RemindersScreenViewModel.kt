@@ -32,6 +32,8 @@ data class ReminderUiState(
 
 	val isConfigsInitialized: Boolean = false,
 	val isConfigsLoading: Boolean = false,
+	/** Whether the save is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val savedConfigs: List<ReminderConfig> = defaultReminderConfigs,
 	val pendingConfigs: List<ReminderConfig> = defaultReminderConfigs,
 	val pendingConfigErrors: List<Throwable?> = List(5) { null },
@@ -47,8 +49,9 @@ data class ReminderUiState(
 	val isInitialized: Boolean
 		get() = isTitlesInitialized && isConfigsInitialized
 
+	/** Locks editing. A watch error ends the sections' loading, a save stays locked until it ends. */
 	val isLoading: Boolean
-		get() = isTitlesLoading || isConfigsLoading
+		get() = isTitlesLoading || isConfigsLoading || isSaving
 
 	val hasErrors: Boolean
 		get() = pendingTitleErrors.all { it != null } || pendingConfigErrors.all { it != null }
@@ -192,6 +195,7 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		val configIndexes = state.updatedConfigIndexes
 		_uiState.update {
 			it.copy(
+				isSaving = true,
 				isTitlesLoading = titleIndexes.isNotEmpty(),
 				isConfigsLoading = configIndexes.isNotEmpty(),
 			)
@@ -200,21 +204,26 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			reminderTitles = state.pendingTitles,
 			reminderConfigs = state.pendingConfigs,
 		)
-		if (titleIndexes.isNotEmpty()) {
-			_uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
-				copy(
-					isTitlesLoading = false,
-					pendingTitles = reported?.zip(pendingTitles) { new, old -> new ?: old } ?: pendingTitles,
-				)
+		// editing stays locked until both stages end, a watch error ends the loading of both
+		try {
+			if (titleIndexes.isNotEmpty()) {
+				_uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
+					copy(
+						isTitlesLoading = false,
+						pendingTitles = reported?.zip(pendingTitles) { new, old -> new ?: old } ?: pendingTitles,
+					)
+				}
 			}
-		}
-		if (configIndexes.isNotEmpty()) {
-			_uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
-				copy(
-					isConfigsLoading = false,
-					pendingConfigs = reported?.zip(pendingConfigs) { new, old -> new ?: old } ?: pendingConfigs,
-				)
+			if (configIndexes.isNotEmpty()) {
+				_uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
+					copy(
+						isConfigsLoading = false,
+						pendingConfigs = reported?.zip(pendingConfigs) { new, old -> new ?: old } ?: pendingConfigs,
+					)
+				}
 			}
+		} finally {
+			_uiState.update { it.copy(isSaving = false) }
 		}
 	}
 

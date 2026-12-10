@@ -66,7 +66,7 @@ private fun TimerScreenPreview() {
 		TimerScreenContent(
 			state = TimerUiState(
 				isInitialized = true,
-				isLoading = false,
+				isTimerLoading = false,
 				savedTimer = timer,
 				pendingTimer = timer,
 			),

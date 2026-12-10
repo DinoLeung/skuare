@@ -65,6 +65,8 @@ data class SettingsUiState(
 
 	val isConnectionSettingsInitialized: Boolean = false,
 	val isConnectionSettingsLoading: Boolean = false,
+	/** Whether the save is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val savedConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettingsError: Throwable? = null,
@@ -72,8 +74,9 @@ data class SettingsUiState(
 	val isInitialized: Boolean
 		get() = isNameInitialized && isWatchSettingsInitialized && isConnectionSettingsInitialized
 
+	/** Locks editing. A watch error ends the sections' loading, a save stays locked until it ends. */
 	val isLoading: Boolean
-		get() = isNameLoading || isWatchSettingsLoading || isConnectionSettingsLoading
+		get() = isNameLoading || isWatchSettingsLoading || isConnectionSettingsLoading || isSaving
 
 	val hasUpdates: Boolean
 		get() = isNameUpdated || isWatchSettingsUpdated || isConnectionSettingsUpdated
@@ -270,7 +273,7 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
-		// what to write is taken before the first write, edits made while saving wait for the next save
+		// what to write is taken before the first write, editing is locked until the save ends
 		val state = _uiState.value
 		val isNameUpdated = state.isNameUpdated
 		val isWatchSettingsUpdated = state.isWatchSettingsUpdated
@@ -278,32 +281,38 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 
 		_uiState.update {
 			it.copy(
+				isSaving = true,
 				isNameLoading = isNameUpdated,
 				isWatchSettingsLoading = isWatchSettingsUpdated,
 				isConnectionSettingsLoading = isConnectionSettingsUpdated,
 			)
 		}
 
-		if (isNameUpdated) {
-			_uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
-				copy(isNameLoading = false, pendingName = reported ?: pendingName)
+		// editing stays locked until every section ends, a watch error ends the loading of all of them
+		try {
+			if (isNameUpdated) {
+				_uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
+					copy(isNameLoading = false, pendingName = reported ?: pendingName)
+				}
+				updateDisplayName()
 			}
-			updateDisplayName()
-		}
-		if (isWatchSettingsUpdated) {
-			_uiState.writeAndReadBack(write = { watch.writeWatchSettings(state.pendingWatchSettings) }) { reported ->
-				copy(isWatchSettingsLoading = false, pendingWatchSettings = reported ?: pendingWatchSettings)
+			if (isWatchSettingsUpdated) {
+				_uiState.writeAndReadBack(write = { watch.writeWatchSettings(state.pendingWatchSettings) }) { reported ->
+					copy(isWatchSettingsLoading = false, pendingWatchSettings = reported ?: pendingWatchSettings)
+				}
 			}
-		}
-		if (isConnectionSettingsUpdated) {
-			_uiState.writeAndReadBack(
-				write = { watch.writeConnectionSettings(state.pendingConnectionSettings) },
-			) { reported ->
-				copy(
-					isConnectionSettingsLoading = false,
-					pendingConnectionSettings = reported ?: pendingConnectionSettings,
-				)
+			if (isConnectionSettingsUpdated) {
+				_uiState.writeAndReadBack(
+					write = { watch.writeConnectionSettings(state.pendingConnectionSettings) },
+				) { reported ->
+					copy(
+						isConnectionSettingsLoading = false,
+						pendingConnectionSettings = reported ?: pendingConnectionSettings,
+					)
+				}
 			}
+		} finally {
+			_uiState.update { it.copy(isSaving = false) }
 		}
 	}
 

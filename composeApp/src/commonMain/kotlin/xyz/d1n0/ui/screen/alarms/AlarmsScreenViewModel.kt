@@ -45,14 +45,17 @@ data class AlarmsUiState(
 	val isSnoozeAlarmInitialized: Boolean = false,
 	val savedSnoozeAlarm: Alarm = defaultSnoozeAlarm,
 	val isSnoozeAlarmLoading: Boolean = false,
+	/** Whether the save is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val pendingSnoozeAlarm: Alarm = defaultSnoozeAlarm,
 	val pendingSnoozeAlarmError: Throwable? = null,
 ) {
 	val isInitialized: Boolean
 		get() = isHourlySignalInitialized && isAlarmsInitialized && isSnoozeAlarmInitialized
 
+	/** Locks editing. A watch error ends the sections' loading, a save stays locked until it ends. */
 	val isLoading: Boolean
-		get() = isHourlySignalLoading || isAlarmsLoading || isSnoozeAlarmLoading
+		get() = isHourlySignalLoading || isAlarmsLoading || isSnoozeAlarmLoading || isSaving
 
 	val hasUpdates: Boolean
 		get() = isHourlySignalUpdated || isAlarmsUpdated || isSnoozeAlarmUpdated
@@ -179,6 +182,7 @@ class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		val state = _uiState.value
 		_uiState.update {
 			it.copy(
+				isSaving = true,
 				isHourlySignalLoading = state.isHourlySignalUpdated,
 				isAlarmsLoading = state.isAlarmsUpdated,
 				isSnoozeAlarmLoading = state.isSnoozeAlarmUpdated,
@@ -191,6 +195,7 @@ class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		)
 		_uiState.writeAndReadBack(write = { watch.writeAlarms(settings) }) { reported ->
 			copy(
+				isSaving = false,
 				isHourlySignalLoading = false,
 				isAlarmsLoading = false,
 				isSnoozeAlarmLoading = false,

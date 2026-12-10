@@ -25,14 +25,21 @@ import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
 data class TimezonesUiState(
-	val isLoading: Boolean = false,
-	/** Whether [TimezonesScreenViewModel.save] is writing the clocks, they don't follow the watch meanwhile. */
+	val isClocksLoading: Boolean = false,
+	/**
+	 * Whether [TimezonesScreenViewModel.save] is running. Editing is locked meanwhile, see
+	 * [isLoading], and the clocks don't follow the watch.
+	 */
 	val isSaving: Boolean = false,
 	val savedClocks: ClocksSettings = ClocksSettings(),
 	val pendingClocks: ClocksSettings = ClocksSettings(),
 	val pendingPinnedClockError: Throwable? = null,
 	val pendingClockErrors: List<Throwable?> = List(5) { null },
 ) {
+	/** Locks editing. A watch error ends the clocks' loading, a save stays locked until it ends. */
+	val isLoading: Boolean
+		get() = isClocksLoading || isSaving
+
 	val isInitialized: Boolean
 		get() = savedClocks.isInitialized
 
@@ -71,7 +78,7 @@ class TimezonesScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		// a request the watch errors on gets no reply, stop waiting for it,
 		// clocks that weren't read stay uninitialized and disabled
 		viewModelScope.launch {
-			watch.errors.collect { _uiState.update { it.copy(isLoading = false) } }
+			watch.errors.collect { _uiState.update { it.copy(isClocksLoading = false) } }
 		}
 		viewModelScope.launch {
 			// the clocks follow the watch when the watch's clocks change, all of them, as pinning a clock
@@ -93,7 +100,7 @@ class TimezonesScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 					},
 					onSuccess = {
 						it.copy(
-							isLoading = it.isLoading && (
+							isClocksLoading = it.isClocksLoading && (
 								fetchedClocks.isInitialized == false ||
 									fetchedClocks != it.pendingClocks
 							),
@@ -116,18 +123,18 @@ class TimezonesScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	private fun requestClocks() = watch.scope.launch {
-		_uiState.update { it.copy(isLoading = true) }
+		_uiState.update { it.copy(isClocksLoading = true) }
 		watch.requestClocks()
 	}
 
 	override suspend fun save() {
 		val clocks = _uiState.value.pendingClocks
-		_uiState.update { it.copy(isLoading = true, isSaving = true) }
+		_uiState.update { it.copy(isClocksLoading = true, isSaving = true) }
 		// show what the watch kept, it ignores clocks it doesn't have, e.g. a 4th clock on a watch
 		// with 3, so waiting for the read back to match the pending clocks never ends
 		_uiState.writeAndReadBack(write = { watch.writeClocksTimezones(clocks) }) { reported ->
 			copy(
-				isLoading = false,
+				isClocksLoading = false,
 				isSaving = false,
 				savedClocks = reported ?: savedClocks,
 				pendingClocks = reported ?: pendingClocks,

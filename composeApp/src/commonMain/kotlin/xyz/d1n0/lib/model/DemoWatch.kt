@@ -34,6 +34,13 @@ internal class DemoWatch {
 	 */
 	var ignoredWrites: Set<OpCode> = emptySet()
 
+	/**
+	 * Requests with these opcodes get an error instead of a reply, like FF 81 1D for a clocks request
+	 * past the last clock, see [WatchErrorPacket]. Byte 1 is copied from that capture. For tests,
+	 * empty in the app.
+	 */
+	var erroredRequests: Set<OpCode> = emptySet()
+
 	fun connect() {
 		state.value = State.Connected(scope)
 	}
@@ -65,9 +72,10 @@ internal class DemoWatch {
 	 * @param position The position sent with the request, null if none.
 	 * @param clockCount The watch's clock count. Clocks are sent a pair per request, walking the
 	 *        pairs like the watch does, see [requestClocks].
-	 * @return The record's latest packet, null if there is none.
+	 * @return The record's latest packet, null if there is none, an error for [erroredRequests].
 	 */
 	suspend fun reply(opCode: OpCode, position: Int?, clockCount: Int): ByteArray? = mutex.withLock {
+		if (opCode in erroredRequests) return@withLock byteArrayOf(OpCode.ERROR.byte, 0x81.toByte(), opCode.byte)
 		val record = if (opCode == OpCode.CLOCK) {
 			val pairs = (clockCount + 1) / 2
 			val pair = nextClockPair % pairs

@@ -184,4 +184,28 @@ class RemindersScreenViewModelTest {
 		assertFalse(state.isLoading)
 		assertFalse(state.hasUpdates)
 	}
+
+	@Test
+	fun editingStaysLockedWhenTheWatchErrorsDuringASave() = runTest {
+		val demo = DemoWatch()
+		watch.close()
+		watch = Watch.demo(demo)
+		val viewModel = loadedViewModel()
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
+		val enable = !viewModel.uiState.value.savedConfigs[0].enable
+		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = enable))
+		// the titles are written, then their read-back gets an error, which ends every section's loading
+		demo.erroredRequests = setOf(OpCode.REMINDER_TITLE)
+		val states = mutableListOf<ReminderUiState>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { states += it } }
+
+		viewModel.save()
+
+		assertTrue(states.any { it.isSaving && !it.isTitlesLoading && !it.isConfigsLoading })
+		// the fields are enabled only when nothing is loading, so the configs couldn't be edited before
+		// their own stage wrote the values taken when the save started
+		states.drop(1).dropLast(1).forEach { assertTrue(it.isLoading) }
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
+	}
 }
