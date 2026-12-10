@@ -44,22 +44,66 @@ suspend fun Watch.requestWatchStatus() =
 		log.e { "Error requesting watch status: ${error.message}" }
 	}
 
+/**
+ * Runs [write], then [read], so the result is what the watch kept, e.g. the old value when it
+ * rejected the write. A failed write is logged, not thrown, see [Watch.write], so the result is
+ * still what the watch has.
+ *
+ * @param what What is written, for the log.
+ * @return What [read] returned. Fails if the read-back does, e.g. no reply within its timeout.
+ */
+private suspend fun <T> Watch.writeThenRead(
+	what: String,
+	write: suspend Watch.() -> Unit,
+	read: suspend Watch.() -> Result<T>,
+): Result<T> =
+	runSuspendCatching {
+		write()
+		read().getOrThrow()
+	}.onFailure { error ->
+		log.e { "Error reading back $what: ${error.message}" }
+	}
+
+/**
+ * Requests [opCode], waits for the reply, see [Watch.query], then returns what [value] reads from
+ * the watch's state, which the reply updated.
+ */
+private suspend fun <T : Any> Watch.read(opCode: OpCode, value: Watch.() -> T?): Result<T> =
+	runSuspendCatching {
+		query(opCode)
+		checkNotNull(value()) { "No ${opCode.name} after its reply" }
+	}
+
 suspend fun Watch.requestConnectionSettings() = request(OpCode.CONNECTION_SETTINGS)
+suspend fun Watch.readConnectionSettings() = read(OpCode.CONNECTION_SETTINGS) { info.value.connectionSettings }
+
+/** Writes [connectionSettings], then reads them back. */
 suspend fun Watch.writeConnectionSettings(connectionSettings: ConnectionSettings) =
-	write(connectionSettings.packet).also { requestConnectionSettings() }
+	writeThenRead("connection settings", { write(connectionSettings.packet) }) { readConnectionSettings() }
 
 suspend fun Watch.requestWatchSettings() = request(OpCode.WATCH_SETTINGS)
+suspend fun Watch.readWatchSettings() = read(OpCode.WATCH_SETTINGS) { info.value.watchSettings }
+
+/** Writes [watchSettings], then reads them back. */
 suspend fun Watch.writeWatchSettings(watchSettings: WatchSettings) =
-	write(watchSettings.packet).also { requestWatchSettings() }
+	writeThenRead("watch settings", { write(watchSettings.packet) }) { readWatchSettings() }
 
 suspend fun Watch.requestName() = request(OpCode.WATCH_NAME)
-suspend fun Watch.writeName(watchName: WatchName) = write(watchName.packet).also { requestName() }
+suspend fun Watch.readName() = read(OpCode.WATCH_NAME) { info.value.name }
+
+/** Writes [watchName], then reads it back. */
+suspend fun Watch.writeName(watchName: WatchName) =
+	writeThenRead("watch name", { write(watchName.packet) }) { readName() }
 
 suspend fun Watch.requestTimer() = request(OpCode.TIMER)
+suspend fun Watch.readTimer() = read(OpCode.TIMER) { timer.value.timer }
 
-/** Writes [timer] with the size of the watch's last timer reply, see [TimerSettings.packetSize]. */
+/**
+ * Writes [timer] with the size of the watch's last timer reply, see [TimerSettings.packetSize],
+ * then reads it back.
+ */
 suspend fun Watch.writeTimer(timer: Timer) =
-	write(timer.packet(size = this.timer.value.packetSize)).also { requestTimer() }
+	writeThenRead("timer", { write(timer.packet(size = this.timer.value.packetSize)) }) { readTimer() }
 
 /**
  * Requests the clocks, one request per pair of clocks. The watch walks the pairs itself, a
@@ -143,11 +187,23 @@ suspend fun Watch.requestAlarms() {
 	request(OpCode.ALARM_B)
 }
 
-suspend fun Watch.writeAlarms(alarmSettings: AlarmsSettings) {
-	write(alarmSettings.alarmAPacket)
-	write(alarmSettings.alarmBPacket)
-	requestAlarms()
-}
+/** Requests both alarm packets like [requestAlarms] and waits for the replies. */
+suspend fun Watch.readAlarms(): Result<AlarmsSettings> =
+	runSuspendCatching {
+		query(OpCode.ALARM_A)
+		query(OpCode.ALARM_B)
+		alarms.value
+	}
+
+/** Writes both alarm packets, they hold every alarm and the hourly signal, then reads them back. */
+suspend fun Watch.writeAlarms(alarmSettings: AlarmsSettings) =
+	writeThenRead(
+		what = "alarms",
+		write = {
+			write(alarmSettings.alarmAPacket)
+			write(alarmSettings.alarmBPacket)
+		},
+	) { readAlarms() }
 
 suspend fun Watch.requestTimeZoneConfigs() {
 	for (i in 0 until model.clockCount) {
@@ -206,7 +262,10 @@ suspend fun Watch.requestReminderTitles() {
 suspend fun Watch.writeReminderTitles(
 	remindersSettings: RemindersSettings,
 	indexes: List<Int> = remindersSettings.reminderTitles.indices.toList(),
-) = remindersSettings.reminderTitlePackets.slice(indexes).forEach { write(it) }.also { requestReminderTitles() }
+) = writeThenRead(
+	what = "reminder titles",
+	write = { remindersSettings.reminderTitlePackets.slice(indexes).forEach { write(it) } },
+) { readReminderTitles() }
 
 suspend fun Watch.requestReminderConfigs() {
 	for (i in 1..model.reminderCount) {
@@ -221,7 +280,56 @@ suspend fun Watch.requestReminderConfigs() {
 suspend fun Watch.writeReminderConfigs(
 	remindersSettings: RemindersSettings,
 	indexes: List<Int> = remindersSettings.reminderConfigs.indices.toList(),
-) = remindersSettings.reminderConfigPackets.slice(indexes).forEach { write(it) }.also { requestReminderConfigs() }
+) = writeThenRead(
+	what = "reminder configs",
+	write = { remindersSettings.reminderConfigPackets.slice(indexes).forEach { write(it) } },
+) { readReminderConfigs() }
+
+/**
+ * Requests the reminder titles like [requestReminderTitles] and waits for the watch to send each one.
+ *
+ * @return The titles the watch sent, see [Watch.reminders]. Fails if a title doesn't arrive within
+ *         [timeout], e.g. the watch replied to its request with an error.
+ */
+suspend fun Watch.readReminderTitles(timeout: Duration = 5.seconds): Result<List<ReminderTitle?>> =
+	runSuspendCatching {
+		awaitReplies(OpCode.REMINDER_TITLE, count = model.reminderCount, timeout) { requestReminderTitles() }
+		reminders.value.reminderTitles
+	}
+
+/**
+ * Requests the reminder configs like [requestReminderConfigs] and waits for the watch to send each
+ * one.
+ *
+ * @return The configs the watch sent, see [Watch.reminders]. Fails if a config doesn't arrive
+ *         within [timeout], e.g. the watch replied to its request with an error.
+ */
+suspend fun Watch.readReminderConfigs(timeout: Duration = 5.seconds): Result<List<ReminderConfig?>> =
+	runSuspendCatching {
+		awaitReplies(OpCode.REMINDER_CONFIG, count = model.reminderCount, timeout) { requestReminderConfigs() }
+		reminders.value.reminderConfigs
+	}
+
+/**
+ * Sends the requests in [request] and waits for [count] packets with [opCode], like [Watch.query]
+ * for several records. The replies are processed as usual first, so the watch's state holds them
+ * when this returns.
+ */
+private suspend fun Watch.awaitReplies(
+	opCode: OpCode,
+	count: Int,
+	timeout: Duration,
+	request: suspend Watch.() -> Unit,
+) = withTimeout(timeout) {
+	coroutineScope {
+		// subscribe before requesting, so no reply arrives before we listen
+		val received = async(start = CoroutineStart.UNDISPATCHED) {
+			packets.filter { it.firstOrNull() == opCode.byte }.take(count).collect()
+		}
+		request()
+		received.await()
+	}
+}
 
 /**
  * Writes the clocks, then their time zone configs, names, coordinates and radio IDs. Coordinates

@@ -7,7 +7,9 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.TimerStatus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -87,18 +89,58 @@ class DemoWatchTest {
 		val watch = connectedDemo()
 		watch.requestTimer()
 
-		watch.writeTimer(Timer(duration = 3.minutes, status = TimerStatus.NOT_STARTED))
+		val saved = watch.writeTimer(Timer(duration = 3.minutes, status = TimerStatus.NOT_STARTED)).getOrThrow()
 
-		assertEquals(3.minutes, watch.timer.value.timer?.duration)
+		assertEquals(3.minutes, saved.duration)
+		assertEquals(saved, watch.timer.value.timer)
 	}
 
 	@Test
 	fun savedNameIsReadBack() = runTest {
 		val watch = connectedDemo()
 
-		watch.writeName(WatchName("MY WATCH"))
+		val saved = watch.writeName(WatchName("MY WATCH")).getOrThrow()
 
-		assertEquals("MY WATCH", watch.info.value.name?.value)
+		assertEquals("MY WATCH", saved.value)
+		assertEquals(saved, watch.info.value.name)
+	}
+
+	@Test
+	fun savedAlarmsAreReadBack() = runTest {
+		val watch = connectedDemo()
+		val read = watch.readAlarms().getOrThrow()
+		val changed = read.copy(snoozeAlarm = read.snoozeAlarm?.let { it.copy(enable = !it.enable) })
+
+		val saved = watch.writeAlarms(changed).getOrThrow()
+
+		assertEquals(changed, saved)
+		assertEquals(changed, watch.alarms.value)
+	}
+
+	@Test
+	fun savedRemindersAreReadBack() = runTest {
+		val watch = connectedDemo()
+		val read = RemindersSettings(
+			reminderTitles = watch.readReminderTitles().getOrThrow(),
+			reminderConfigs = watch.readReminderConfigs().getOrThrow(),
+		)
+		val changed = read.copy(reminderTitles = read.reminderTitles.replaceAt(1, ReminderTitle("LUNCH")))
+
+		val saved = watch.writeReminderTitles(changed, indexes = listOf(1)).getOrThrow()
+
+		assertEquals(changed.reminderTitles, saved)
+		assertEquals(read.reminderConfigs, watch.readReminderConfigs().getOrThrow())
+	}
+
+	@Test
+	fun aRejectedWriteReadsBackWhatTheWatchHas() = runTest {
+		val watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.WATCH_NAME) })
+		watch.connect()
+		val read = watch.readName().getOrThrow()
+
+		val saved = watch.writeName(WatchName("MY WATCH")).getOrThrow()
+
+		assertEquals(read, saved)
 	}
 
 	@Test
