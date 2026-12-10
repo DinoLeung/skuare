@@ -254,8 +254,9 @@ findings:
   `read` = at most `maxBytes` through `NSFileHandle.readDataUpToLength` on `Dispatchers.IO`, not
   `NSData(contentsOfURL)`, which reads the whole file. Not `MPMediaPickerController`, songs that
   are DRM protected or only in iCloud have no readable file.
-- Issue #45 asks whether compile-only code for the ringer, sound store and picker can go in before
-  anyone has a device.
+- Compile-only code for the ringer, sound store and picker can go in before anyone has a device,
+  with `PhoneRinger.isSupported` left false until it has run on a phone (decided 2026-12-10, issue
+  #45).
 
 ## Pairing and the rest
 
@@ -353,7 +354,9 @@ result is a write-up in Device findings.
   ring length; another long press restarts the timer; Stop from the notification; Play sound in App
   settings
 
-Issue #45 asks whether the ringer can go in compile-only before anyone has a device.
+The ringer, the notification, the sound store and the picker may land compile-only first, with
+`isSupported` still false (issue #45). This branch and branch 6 then test them on a device and set
+`isSupported = true`.
 
 ### Branch 6: custom find phone sound, `feat/ios-custom-sound`, #94
 
