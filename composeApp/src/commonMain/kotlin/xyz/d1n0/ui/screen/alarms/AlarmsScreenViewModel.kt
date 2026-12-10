@@ -20,7 +20,9 @@ import xyz.d1n0.lib.model.HourlySignal
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.requestAlarms
 import xyz.d1n0.lib.model.writeAlarms
+import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
@@ -43,14 +45,17 @@ data class AlarmsUiState(
 	val isSnoozeAlarmInitialized: Boolean = false,
 	val savedSnoozeAlarm: Alarm = defaultSnoozeAlarm,
 	val isSnoozeAlarmLoading: Boolean = false,
+	/** Whether the save is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val pendingSnoozeAlarm: Alarm = defaultSnoozeAlarm,
 	val pendingSnoozeAlarmError: Throwable? = null,
 ) {
 	val isInitialized: Boolean
 		get() = isHourlySignalInitialized && isAlarmsInitialized && isSnoozeAlarmInitialized
 
+	/** Locks editing. A watch error ends the sections' loading, a save stays locked until it ends. */
 	val isLoading: Boolean
-		get() = isHourlySignalLoading || isAlarmsLoading || isSnoozeAlarmLoading
+		get() = isHourlySignalLoading || isAlarmsLoading || isSnoozeAlarmLoading || isSaving
 
 	val hasUpdates: Boolean
 		get() = isHourlySignalUpdated || isAlarmsUpdated || isSnoozeAlarmUpdated
@@ -106,6 +111,8 @@ class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			}
 		}
 		viewModelScope.launch {
+			// a value follows the watch when the watch's own value changes, so alarm A's reply doesn't
+			// reset the edits in alarm B, or end their loading, while both are being saved
 			alarmsSettings.collect { settings ->
 				_uiState.updateCatching(
 					transform = {
@@ -115,11 +122,20 @@ class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 								new ?: default
 							},
 							savedSnoozeAlarm = settings.snoozeAlarm ?: defaultSnoozeAlarm,
-							pendingHourlySignal = settings.hourlySignal ?: it.pendingHourlySignal,
-							pendingAlarms = settings.alarms.zip(it.pendingAlarms) { new, old ->
-								new ?: old
-							},
-							pendingSnoozeAlarm = settings.snoozeAlarm ?: it.pendingSnoozeAlarm,
+							pendingHourlySignal = followWatch(
+								pending = it.pendingHourlySignal,
+								saved = it.savedHourlySignal,
+								reported = settings.hourlySignal,
+							),
+							pendingAlarms = it.pendingAlarms.followWatch(
+								saved = it.savedAlarms,
+								reported = settings.alarms,
+							),
+							pendingSnoozeAlarm = followWatch(
+								pending = it.pendingSnoozeAlarm,
+								saved = it.savedSnoozeAlarm,
+								reported = settings.snoozeAlarm,
+							),
 						)
 					},
 					onSuccess = {
@@ -163,20 +179,31 @@ class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
+		val state = _uiState.value
 		_uiState.update {
 			it.copy(
-				isHourlySignalLoading = _uiState.value.isHourlySignalUpdated,
-				isAlarmsLoading = _uiState.value.isAlarmsUpdated,
-				isSnoozeAlarmLoading = _uiState.value.isSnoozeAlarmUpdated
+				isSaving = true,
+				isHourlySignalLoading = state.isHourlySignalUpdated,
+				isAlarmsLoading = state.isAlarmsUpdated,
+				isSnoozeAlarmLoading = state.isSnoozeAlarmUpdated,
 			)
 		}
-		watch.writeAlarms(
-			alarmSettings = AlarmsSettings(
-				hourlySignal = _uiState.value.pendingHourlySignal,
-				alarms = _uiState.value.pendingAlarms,
-				snoozeAlarm = _uiState.value.pendingSnoozeAlarm
-			)
+		val settings = AlarmsSettings(
+			hourlySignal = state.pendingHourlySignal,
+			alarms = state.pendingAlarms,
+			snoozeAlarm = state.pendingSnoozeAlarm,
 		)
+		_uiState.writeAndReadBack(write = { watch.writeAlarms(settings) }) { reported ->
+			copy(
+				isSaving = false,
+				isHourlySignalLoading = false,
+				isAlarmsLoading = false,
+				isSnoozeAlarmLoading = false,
+				pendingHourlySignal = reported?.hourlySignal ?: pendingHourlySignal,
+				pendingAlarms = reported?.alarms?.zip(pendingAlarms) { new, old -> new ?: old } ?: pendingAlarms,
+				pendingSnoozeAlarm = reported?.snoozeAlarm ?: pendingSnoozeAlarm,
+			)
+		}
 	}
 
 	private fun onHourlySignalToggle(enable: Boolean) = _uiState.updateCatching(

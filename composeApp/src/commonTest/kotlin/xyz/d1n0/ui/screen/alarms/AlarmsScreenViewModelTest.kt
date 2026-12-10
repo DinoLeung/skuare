@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -13,6 +14,9 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.model.DemoWatch
+import xyz.d1n0.lib.model.HourlySignal
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.requestAlarms
 import kotlin.test.AfterTest
@@ -94,5 +98,65 @@ class AlarmsScreenViewModelTest {
 		assertEquals(LocalTime(6, 45), alarms.snoozeAlarm?.time)
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun savingBothAlarmPacketsNeverShowsTheOldValues() = runTest {
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value
+		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
+		viewModel.onEvent(AlarmsUiEvent.AlarmToggle(index = 2, enable = !saved.savedAlarms[2].enable))
+		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
+		val edited = viewModel.uiState.value
+		val states = mutableListOf<AlarmsUiState>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { states += it } }
+
+		viewModel.save()
+
+		// alarm A's reply used to reset the edits in alarm B, and end their loading, until B's reply came
+		states.forEach { state ->
+			assertEquals(edited.pendingHourlySignal, state.pendingHourlySignal)
+			assertEquals(edited.pendingAlarms, state.pendingAlarms)
+			assertEquals(edited.pendingSnoozeAlarm, state.pendingSnoozeAlarm)
+			assertTrue(state.isLoading || !state.hasUpdates || state == states.first())
+		}
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aRejectedWriteShowsWhatTheWatchHas() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.ALARM_A, OpCode.ALARM_B) })
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value
+
+		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
+		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
+		viewModel.save()
+
+		// the read-back equals what the watch had, so the alarms never changed and only save can end it
+		val state = viewModel.uiState.value
+		assertEquals(saved.savedHourlySignal, state.pendingHourlySignal)
+		assertEquals(saved.savedSnoozeAlarm, state.pendingSnoozeAlarm)
+		assertFalse(state.isLoading)
+		assertFalse(state.hasUpdates)
+	}
+
+	@Test
+	fun aReplyToAlarmAKeepsAnUnsavedEditInAlarmB() = runTest {
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value
+
+		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
+		// toggle the hourly signal on the watch, then read it
+		val hourlySignal = HourlySignal(enable = !saved.savedHourlySignal.enable)
+		watch.write(watch.alarms.value.copy(hourlySignal = hourlySignal).alarmAPacket)
+		watch.requestAlarms()
+
+		val state = viewModel.uiState.value
+		assertEquals(hourlySignal, state.pendingHourlySignal)
+		assertEquals(!saved.savedSnoozeAlarm.enable, state.pendingSnoozeAlarm.enable)
+		assertTrue(state.hasUpdates)
 	}
 }

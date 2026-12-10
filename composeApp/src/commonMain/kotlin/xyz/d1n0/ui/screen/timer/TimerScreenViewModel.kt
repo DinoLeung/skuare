@@ -18,7 +18,9 @@ import xyz.d1n0.lib.model.TimerSettings
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.requestTimer
 import xyz.d1n0.lib.model.writeTimer
+import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 import kotlin.time.Duration
@@ -26,11 +28,17 @@ import kotlin.time.Duration.Companion.seconds
 
 data class TimerUiState(
 	val isInitialized: Boolean = false,
-	val isLoading: Boolean = false,
+	val isTimerLoading: Boolean = false,
+	/** Whether [TimerScreenViewModel.save] is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val savedTimer: Timer = defaultTimer,
 	val pendingTimer: Timer = defaultTimer,
 	val pendingTimerError: Throwable? = null,
 ) {
+	/** Locks editing. A watch error ends the timer's loading, a save stays locked until it ends. */
+	val isLoading: Boolean
+		get() = isTimerLoading || isSaving
+
 	val hasUpdates: Boolean
 		get() = pendingTimer != savedTimer
 
@@ -58,7 +66,7 @@ class TimerScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 		// a request the watch errors on gets no reply, stop waiting for it,
 		// a timer that wasn't read stays uninitialized and disabled
 		viewModelScope.launch {
-			watch.errors.collect { _uiState.update { it.copy(isLoading = false) } }
+			watch.errors.collect { _uiState.update { it.copy(isTimerLoading = false) } }
 		}
 		viewModelScope.launch {
 			timerSettings.collect { settings ->
@@ -66,14 +74,17 @@ class TimerScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 					transform = {
 						it.copy(
 							savedTimer = settings.timer ?: defaultTimer,
-							pendingTimer = if (it.hasUpdates) it.pendingTimer
-								else settings.timer ?: defaultTimer,
+							pendingTimer = followWatch(
+								pending = it.pendingTimer,
+								saved = it.savedTimer,
+								reported = settings.timer,
+							),
 						)
 					},
 					onSuccess = {
 						it.copy(
 							isInitialized = settings.timer != null,
-							isLoading = it.isLoading && settings.timer != it.pendingTimer,
+							isTimerLoading = it.isTimerLoading && settings.timer != it.pendingTimer,
 						)
 					},
 					onFailure = { copy() }
@@ -88,13 +99,16 @@ class TimerScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	private fun requestTimer() = watch.scope.launch {
-		_uiState.update { it.copy(isLoading = true) }
+		_uiState.update { it.copy(isTimerLoading = true) }
 		watch.requestTimer()
 	}
 
 	override suspend fun save() {
-		_uiState.update { it.copy(isLoading = true) }
-		watch.writeTimer(timer = _uiState.value.pendingTimer)
+		val timer = _uiState.value.pendingTimer
+		_uiState.update { it.copy(isTimerLoading = true, isSaving = true) }
+		_uiState.writeAndReadBack(write = { watch.writeTimer(timer) }) { reported ->
+			copy(isTimerLoading = false, isSaving = false, pendingTimer = reported ?: pendingTimer)
+		}
 	}
 
 	private fun onTimerInputChange(duration: Duration) = _uiState.updateCatching(

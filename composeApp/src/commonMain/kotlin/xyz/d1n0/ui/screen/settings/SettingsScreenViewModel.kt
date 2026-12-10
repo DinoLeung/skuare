@@ -21,9 +21,7 @@ import xyz.d1n0.Log
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.constant.FontStyle
 import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.WeekdayLanguage
-import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.ConnectionSettings
 import xyz.d1n0.lib.model.handAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
@@ -35,7 +33,12 @@ import xyz.d1n0.lib.model.WatchSettings
 import xyz.d1n0.lib.model.requestConnectionSettings
 import xyz.d1n0.lib.model.requestName
 import xyz.d1n0.lib.model.requestWatchSettings
+import xyz.d1n0.lib.model.writeConnectionSettings
+import xyz.d1n0.lib.model.writeName
+import xyz.d1n0.lib.model.writeWatchSettings
+import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
@@ -62,6 +65,8 @@ data class SettingsUiState(
 
 	val isConnectionSettingsInitialized: Boolean = false,
 	val isConnectionSettingsLoading: Boolean = false,
+	/** Whether the save is running, editing is locked meanwhile, see [isLoading]. */
+	val isSaving: Boolean = false,
 	val savedConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettingsError: Throwable? = null,
@@ -69,8 +74,9 @@ data class SettingsUiState(
 	val isInitialized: Boolean
 		get() = isNameInitialized && isWatchSettingsInitialized && isConnectionSettingsInitialized
 
+	/** Locks editing. A watch error ends the sections' loading, a save stays locked until it ends. */
 	val isLoading: Boolean
-		get() = isNameLoading || isWatchSettingsLoading || isConnectionSettingsLoading
+		get() = isNameLoading || isWatchSettingsLoading || isConnectionSettingsLoading || isSaving
 
 	val hasUpdates: Boolean
 		get() = isNameUpdated || isWatchSettingsUpdated || isConnectionSettingsUpdated
@@ -149,17 +155,9 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			}
 		}
 		viewModelScope.launch {
-			// a section follows the watch only when its own value changes, so the reply to one section
+			// a section follows the watch when the watch's own value changes, so the reply to one section
 			// doesn't reset another's edits, or end its loading, while several are being saved
-			var last: WatchInfo? = null
 			watchInfo.collect { info ->
-				val previous = last
-				last = info
-				val nameChanged = info.name != null && (previous == null || info.name != previous.name)
-				val watchSettingsChanged = info.watchSettings != null &&
-					(previous == null || info.watchSettings != previous.watchSettings)
-				val connectionSettingsChanged = info.connectionSettings != null &&
-					(previous == null || info.connectionSettings != previous.connectionSettings)
 				_uiState.updateCatching(
 					transform = {
 						it.copy(
@@ -168,11 +166,21 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 							savedConnectionSettings = info.connectionSettings
 								?: defaultConnectionSettings,
 
-							pendingName = info.name?.takeIf { nameChanged } ?: it.pendingName,
-							pendingWatchSettings = info.watchSettings?.takeIf { watchSettingsChanged }
-								?: it.pendingWatchSettings,
-							pendingConnectionSettings = info.connectionSettings?.takeIf { connectionSettingsChanged }
-								?: it.pendingConnectionSettings,
+							pendingName = followWatch(
+								pending = it.pendingName,
+								saved = it.savedName,
+								reported = info.name,
+							),
+							pendingWatchSettings = followWatch(
+								pending = it.pendingWatchSettings,
+								saved = it.savedWatchSettings,
+								reported = info.watchSettings,
+							),
+							pendingConnectionSettings = followWatch(
+								pending = it.pendingConnectionSettings,
+								saved = it.savedConnectionSettings,
+								reported = info.connectionSettings,
+							),
 						)
 					},
 					onSuccess = {
@@ -180,9 +188,10 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 							isNameInitialized = info.name != null,
 							isWatchSettingsInitialized = info.watchSettings != null,
 							isConnectionSettingsInitialized = info.connectionSettings != null,
-							isNameLoading = it.isNameLoading && !nameChanged,
-							isWatchSettingsLoading = it.isWatchSettingsLoading && !watchSettingsChanged,
-							isConnectionSettingsLoading = it.isConnectionSettingsLoading && !connectionSettingsChanged,
+							isNameLoading = it.isNameLoading && info.name != it.pendingName,
+							isWatchSettingsLoading = it.isWatchSettingsLoading && info.watchSettings != it.pendingWatchSettings,
+							isConnectionSettingsLoading = it.isConnectionSettingsLoading &&
+								info.connectionSettings != it.pendingConnectionSettings,
 						)
 					},
 					// It should not be any errors, data is coming from the watch
@@ -264,7 +273,7 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
-		// what to write is taken before the first write, edits made while saving wait for the next save
+		// what to write is taken before the first write, editing is locked until the save ends
 		val state = _uiState.value
 		val isNameUpdated = state.isNameUpdated
 		val isWatchSettingsUpdated = state.isWatchSettingsUpdated
@@ -272,56 +281,39 @@ class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 
 		_uiState.update {
 			it.copy(
+				isSaving = true,
 				isNameLoading = isNameUpdated,
 				isWatchSettingsLoading = isWatchSettingsUpdated,
 				isConnectionSettingsLoading = isConnectionSettingsUpdated,
 			)
 		}
 
-		if (isNameUpdated) {
-			writeAndReadBack(state.pendingName.packet, OpCode.WATCH_NAME) { info ->
-				copy(isNameLoading = false, pendingName = info?.name ?: pendingName)
+		// editing stays locked until every section ends, a watch error ends the loading of all of them
+		try {
+			if (isNameUpdated) {
+				_uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
+					copy(isNameLoading = false, pendingName = reported ?: pendingName)
+				}
+				updateDisplayName()
 			}
-			updateDisplayName()
-		}
-		if (isWatchSettingsUpdated) {
-			writeAndReadBack(state.pendingWatchSettings.packet, OpCode.WATCH_SETTINGS) { info ->
-				copy(
-					isWatchSettingsLoading = false,
-					pendingWatchSettings = info?.watchSettings ?: pendingWatchSettings,
-				)
+			if (isWatchSettingsUpdated) {
+				_uiState.writeAndReadBack(write = { watch.writeWatchSettings(state.pendingWatchSettings) }) { reported ->
+					copy(isWatchSettingsLoading = false, pendingWatchSettings = reported ?: pendingWatchSettings)
+				}
 			}
-		}
-		if (isConnectionSettingsUpdated) {
-			writeAndReadBack(state.pendingConnectionSettings.packet, OpCode.CONNECTION_SETTINGS) { info ->
-				copy(
-					isConnectionSettingsLoading = false,
-					pendingConnectionSettings = info?.connectionSettings ?: pendingConnectionSettings,
-				)
+			if (isConnectionSettingsUpdated) {
+				_uiState.writeAndReadBack(
+					write = { watch.writeConnectionSettings(state.pendingConnectionSettings) },
+				) { reported ->
+					copy(
+						isConnectionSettingsLoading = false,
+						pendingConnectionSettings = reported ?: pendingConnectionSettings,
+					)
+				}
 			}
+		} finally {
+			_uiState.update { it.copy(isSaving = false) }
 		}
-	}
-
-	/**
-	 * Writes [packet], waits for the watch to send its section back, then ends the section's save with
-	 * [onReadBack]. It gets what the watch reported, null without a reply.
-	 *
-	 * The section then shows what the watch reported, even when it's the old value because the watch
-	 * rejected the write. Without a reply the edit stays, so it can be saved again. The collector
-	 * can't end the save when the value didn't change, [watchInfo] doesn't emit then.
-	 */
-	private suspend fun writeAndReadBack(
-		packet: ByteArray,
-		opCode: OpCode,
-		onReadBack: SettingsUiState.(info: WatchInfo?) -> SettingsUiState,
-	) {
-		watch.write(packet)
-		// a failed read-back doesn't stop the other sections being written
-		val replied = runSuspendCatching { watch.query(opCode) }
-			.onFailure { log.w { "Failed to read back ${opCode.name}: ${it.message}" } }
-			.isSuccess
-		val info = watch.info.value.takeIf { replied }
-		_uiState.update { it.onReadBack(info) }
 	}
 
 	/**

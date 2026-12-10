@@ -171,7 +171,7 @@ private fun TimezonesScreenPreview() {
 	SkuareTheme {
 		TimezonesScreenContent(
 			state = TimezonesUiState(
-				isLoading = false,
+				isClocksLoading = false,
 				savedClocks = clocks,
 				pendingClocks = clocks,
 			),
@@ -202,7 +202,7 @@ private fun TimezonesScreenSwappedPreview() {
 	SkuareTheme {
 		TimezonesScreenContent(
 			state = TimezonesUiState(
-				isLoading = false,
+				isClocksLoading = false,
 				savedClocks = clocks,
 				pendingClocks = clocks,
 			),

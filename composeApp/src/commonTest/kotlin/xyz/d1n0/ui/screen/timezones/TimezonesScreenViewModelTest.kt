@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -78,7 +79,7 @@ class TimezonesScreenViewModelTest {
 	}
 
 	@Test
-	fun clocksReadAgainKeepTheUnsavedChange() = runTest {
+	fun clocksChangedOnTheWatchReplaceTheUnsavedChange() = runTest {
 		val viewModel = loadedViewModel()
 		val read = viewModel.uiState.value.savedClocks
 
@@ -86,9 +87,27 @@ class TimezonesScreenViewModelTest {
 		watch.writeClocks(read.pin(2))
 		watch.requestClocks()
 
+		// the watch's clocks win, all of them, so no clock is in two places
 		assertEquals(read.pin(2), viewModel.uiState.value.savedClocks)
-		assertEquals(read.pin(1), viewModel.uiState.value.pendingClocks)
-		assertTrue(viewModel.uiState.value.hasUpdates)
+		assertEquals(read.pin(2), viewModel.uiState.value.pendingClocks)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun savingClocksInSeveralPairsNeverShowsTheOldValues() = runTest {
+		val viewModel = loadedViewModel()
+		// swaps the pinned clock, in the first pair, with clock 3, in the second
+		viewModel.onEvent(TimezonesUiEvent.PinClock(index = 2))
+		val edited = viewModel.uiState.value.pendingClocks
+		val states = mutableListOf<TimezonesUiState>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { states += it } }
+
+		viewModel.save()
+
+		states.forEach { assertEquals(edited, it.pendingClocks) }
+		assertEquals(edited, viewModel.uiState.value.savedClocks)
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
 	}
 
 	@Test
