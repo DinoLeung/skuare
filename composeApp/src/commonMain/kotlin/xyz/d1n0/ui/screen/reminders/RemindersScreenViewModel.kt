@@ -17,7 +17,9 @@ import xyz.d1n0.lib.constant.ReminderDayOfWeek
 import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.model.*
+import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
@@ -100,6 +102,8 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 			}
 		}
 		viewModelScope.launch {
+			// a title or config follows the watch when the watch's own value changes, so the reply to one
+			// reminder doesn't reset the others' edits, or end their loading, while several are being saved
 			remindersSettings.collect { settings ->
 				_uiState.updateCatching(
 					transform = {
@@ -110,12 +114,14 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 							savedConfigs = settings.reminderConfigs.zip(
 								defaultReminderConfigs
 							) { new, old -> new ?: old },
-							pendingTitles = settings.reminderTitles.zip(
-								it.pendingTitles
-							) { new, old -> new ?: old },
-							pendingConfigs = settings.reminderConfigs.zip(
-								it.pendingConfigs
-							) { new, old -> new ?: old },
+							pendingTitles = it.pendingTitles.followWatch(
+								saved = it.savedTitles,
+								reported = settings.reminderTitles,
+							),
+							pendingConfigs = it.pendingConfigs.followWatch(
+								saved = it.savedConfigs,
+								reported = settings.reminderConfigs,
+							),
 						)
 					},
 					onSuccess = {
@@ -178,7 +184,7 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 
 	/**
 	 * Writes only the reminders that changed, each one is a packet of its own, then reads every
-	 * reminder back.
+	 * title, or every config, back.
 	 */
 	override suspend fun save() {
 		val state = _uiState.value
@@ -190,14 +196,25 @@ class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 				isConfigsLoading = configIndexes.isNotEmpty(),
 			)
 		}
-		RemindersSettings(
+		val settings = RemindersSettings(
 			reminderTitles = state.pendingTitles,
 			reminderConfigs = state.pendingConfigs,
-		).let {
-			if (titleIndexes.isNotEmpty())
-				watch.writeReminderTitles(it, titleIndexes)
-			if (configIndexes.isNotEmpty())
-				watch.writeReminderConfigs(it, configIndexes)
+		)
+		if (titleIndexes.isNotEmpty()) {
+			_uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
+				copy(
+					isTitlesLoading = false,
+					pendingTitles = reported?.zip(pendingTitles) { new, old -> new ?: old } ?: pendingTitles,
+				)
+			}
+		}
+		if (configIndexes.isNotEmpty()) {
+			_uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
+				copy(
+					isConfigsLoading = false,
+					pendingConfigs = reported?.zip(pendingConfigs) { new, old -> new ?: old } ?: pendingConfigs,
+				)
+			}
 		}
 	}
 

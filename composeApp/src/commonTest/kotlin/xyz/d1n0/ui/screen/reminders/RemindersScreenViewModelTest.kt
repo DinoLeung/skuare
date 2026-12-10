@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -13,6 +14,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.ReminderTitle
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.requestReminderConfigs
@@ -113,7 +115,7 @@ class RemindersScreenViewModelTest {
 		assertEquals(second, configs[1])
 	}
 
-	/** Reading the titles back resets the pending configs, save must still write the config. */
+	/** The titles are read back before the configs are written. */
 	@Test
 	fun savingATitleAndAConfigWritesBoth() = runTest {
 		val viewModel = loadedViewModel()
@@ -139,5 +141,47 @@ class RemindersScreenViewModelTest {
 
 		assertEquals(ReminderTitle("LUNCH"), watch.reminders.value.reminderTitles[1])
 		assertFalse(viewModel.uiState.value.isLoading)
+	}
+
+	@Test
+	fun savingSeveralRemindersNeverShowsTheOldValues() = runTest {
+		val viewModel = loadedViewModel()
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 2, title = "LUNCH"))
+		val enable = !viewModel.uiState.value.savedConfigs[1].enable
+		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 1, enable = enable))
+		val edited = viewModel.uiState.value
+		val states = mutableListOf<ReminderUiState>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { states += it } }
+
+		viewModel.save()
+
+		// the first title's reply used to reset the other edits, and end their loading, until their own
+		// replies came
+		states.forEach { state ->
+			assertEquals(edited.pendingTitles, state.pendingTitles)
+			assertEquals(edited.pendingConfigs, state.pendingConfigs)
+			assertTrue(state.isLoading || !state.hasUpdates || state == states.first())
+		}
+		assertFalse(viewModel.uiState.value.isLoading)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aRejectedWriteShowsWhatTheWatchHas() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.REMINDER_CONFIG) })
+		val viewModel = loadedViewModel()
+		val config = viewModel.uiState.value.savedConfigs[0]
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
+		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = !config.enable))
+		viewModel.save()
+
+		val state = viewModel.uiState.value
+		assertEquals(ReminderTitle("STANDUP"), state.savedTitles[0])
+		assertEquals(config, state.pendingConfigs[0])
+		assertFalse(state.isLoading)
+		assertFalse(state.hasUpdates)
 	}
 }
