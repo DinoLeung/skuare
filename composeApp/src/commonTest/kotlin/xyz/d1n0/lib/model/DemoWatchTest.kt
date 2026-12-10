@@ -133,6 +133,28 @@ class DemoWatchTest {
 	}
 
 	@Test
+	fun aReplyThatDoesntParseFailsTheRead() = runTest {
+		val watch = connectedDemo()
+		val timer = watch.readTimer().getOrThrow()
+
+		// the demo watch replies with what was last written, a timer packet with nothing after the opcode
+		watch.write(byteArrayOf(OpCode.TIMER.byte))
+
+		assertTrue(watch.readTimer().isFailure)
+		// the watch's state keeps the old timer, the read doesn't pass it off as the reply
+		assertEquals(timer, watch.timer.value.timer)
+	}
+
+	@Test
+	fun aReminderReplyThatDoesntParseFailsTheRead() = runTest {
+		val watch = connectedDemo()
+
+		watch.write(byteArrayOf(OpCode.REMINDER_CONFIG.byte, 3))
+
+		assertTrue(watch.readReminderConfigs().isFailure)
+	}
+
+	@Test
 	fun aRejectedWriteReadsBackWhatTheWatchHas() = runTest {
 		val watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.WATCH_NAME) })
 		watch.connect()
