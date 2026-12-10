@@ -42,7 +42,7 @@ column could go in first. Its design is what branch 2 below describes.
 iOS never exposes the MAC address and can't reach a peripheral by one. A peripheral has a UUID
 that iOS assigns per phone, and reconnecting or waking the app for a watch is done with that
 UUID. The address is only known after connecting, from the watch's 0x10 reply. See
-`ios-background-sync.md`.
+`ios-app-plan.md`.
 
 Rules for every branch:
 

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import xyz.d1n0.phone.PickedAudio
 
 /**
- * None on iOS yet, so the Sound row of the Find phone card stays hidden. See step 7 of
- * research/button-actions-plan.md, to do once there's a Mac and an iOS device to try it on.
+ * None on iOS yet, so the Sound row of the Find phone card stays hidden. See "Find phone" in
+ * research/ios-app-plan.md, to do once there's a Mac and an iOS device to try it on.
  */
 @Composable
 actual fun rememberAudioFilePicker(onPicked: (load: suspend () -> PickedAudio) -> Unit): (() -> Unit)? {

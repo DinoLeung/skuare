@@ -2,7 +2,7 @@ package xyz.d1n0.phone
 
 /**
  * Plays the find phone sound, implemented per platform. [PhoneFinder] decides when it starts and
- * stops, see research/button-actions-plan.md.
+ * stops, see research/ios-app-plan.md for iOS.
  */
 interface PhoneRinger {
 	/** False where the phone can't ring from a background session, the feature is hidden then. */

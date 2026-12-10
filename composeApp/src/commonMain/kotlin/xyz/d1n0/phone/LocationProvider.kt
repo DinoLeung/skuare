@@ -35,7 +35,7 @@ sealed interface LocationResult {
 
 /**
  * Reads the phone's location, for recording where the watch's lower-right button was pressed.
- * Implemented per platform, see research/button-actions-plan.md.
+ * Implemented per platform, see research/ios-app-plan.md for iOS.
  */
 interface LocationProvider {
 	/** False where location can't be read in a background session, the feature is hidden then. */

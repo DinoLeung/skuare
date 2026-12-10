@@ -23,9 +23,9 @@ actual val platformModule: Module = module {
 	single<WatchConnectionNotifier> { WatchConnectionNotifier.None }
 	single<LocaleFormatter> { IosLocaleFormatter() }
 	single<LocationProvider> { IosLocationProvider() }
-	// Find phone, step 7 of research/button-actions-plan.md, to do with a Mac and an iOS device.
+	// Find phone, see "Find phone" in research/ios-app-plan.md, to do with a Mac and an iOS device.
 	// Unsupported until then, the Find phone card says it isn't available yet. It only becomes
-	// useful with iOS background sync (research/ios-background-sync.md), a long press needs it.
+	// useful with iOS background sync (same file), a long press needs it.
 	// TODO: IosPhoneRinger. AVAudioSession category .playback (plays in silent mode),
 	//  AVAudioPlayer(data:) with numberOfLoops = -1 and volume = 1, until cancelled.
 	//  canForceMaxVolume = false, iOS has no public API to raise the system volume. forceMaxVolume

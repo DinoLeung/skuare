@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.seconds
  * "While Using" only works with the app open.
  *
  * Only type-checked so far (no Mac). It only runs once iOS has background sync, see
- * research/ios-background-sync.md, the App settings switch stays hidden until then.
+ * research/ios-app-plan.md, the App settings switch stays hidden until then.
  */
 @OptIn(ExperimentalForeignApi::class)
 class IosLocationProvider : LocationProvider {
