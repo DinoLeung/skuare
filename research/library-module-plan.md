@@ -187,11 +187,137 @@ Deferred until Skuare has an iOS release ready to ship. Notes for that time:
   covers Skuare's own iOS release if GPL stays. Any change needs Kit Yeung's agreement, so ask
   once for both kasio and the app.
 
-## Order
+## To do
 
-1. **Untangle inside `composeApp`, no build changes:** the kasio logger, Koin out of `Watch`,
-   `WatchConnectionManager` to the app, the internals above made public, the opt-in annotation,
-   Kable wrapped. Small `refactor:` PRs, each proven by the existing tests.
-2. **Create the module:** rename the package to `xyz.d1n0.kasio`, `git mv` to `kasio/`, split
-   the tests, the `release-range.sh` and `store-changelog.sh` changes, update the docs.
-3. **First release:** kasio README and changelog, ABI validation dump, tag `kasio-0.1.0`.
+One branch each, milestone "kasio library" on GitHub. Each branch below gives the issue title, the
+labels, and what it waits for.
+
+- Branch 0 doesn't depend on anything and can go in at any time.
+- Branches 1–4 are refactors inside `composeApp`, no build changes, each proven by the existing
+  tests. They don't depend on each other, but all of them touch `Watch.kt`, so one at a time.
+  While `lib` is still in the app module, `internal` and Kable leaks don't fail the build, so
+  their checks are greps. Branch 5 is where the compiler proves them.
+- Branch 5 waits for 1–4, branch 6 for 5.
+
+Other plans touching the same code:
+
+- Multiple connected watches, branch 2 (#89), rewrites `WatchConnectionManager` and
+  `SingleConnectionSlot`. Branch 2 here only moves them, so whichever lands second has a
+  mechanical rebase. Moving them first puts #89's diff in app code, where it belongs.
+- iOS app, branches 2 and 3 (#95, #93), hand the watch to `Watch` as a Kable `Peripheral` built
+  from an accessory's UUID. Branch 4 here adds an iOS entry point from that identifier, and
+  converts their code if they land first.
+
+### Branch 0: release scripts, `build/release-scripts-kasio`
+
+"Keep kasio tags and features out of the app's release notes". Labels: `area: build`. Waits for
+nothing.
+
+- [ ] `scripts/release-range.sh`: `git describe --tags --match '[0-9]*'`, so a `kasio-x.y.z` tag
+  is never the previous app release
+- [ ] `scripts/store-changelog.sh`: skip `feat(kasio):` subjects. `fix(kasio):` still counts
+  towards the "Bug fixes" line
+- [ ] Check: with a throwaway `kasio-0.0.0` tag on a recent commit and a `feat(kasio):` commit on
+  a scratch branch, both scripts print what they print without them
+
+### Branch 1: logger, `refactor/kasio-logger`
+
+"Give the protocol library its own logger and drop Koin from Watch". Labels: `area: protocol`.
+Waits for nothing.
+
+- [ ] A public Kermit `Logger` in `lib` with the tag `kasio`, which library users can replace or
+  configure (writers, minimum severity)
+- [ ] The 11 `lib` files that use `xyz.d1n0.Log` use it instead
+- [ ] `Watch` is no longer a `KoinComponent`; `Watch.log` is the `lib` logger
+- [ ] The app configures the `lib` logger at startup, so its lines still reach the same writers.
+  `single { Log }` in `KoinApp.kt` stays only if app code still injects `Log`
+- [ ] Tests: `DemoWatchTest`, `WatchConnectionManagerTest` and the view model tests start Koin
+  with `single { Log }` only for `Watch`. Drop it where nothing else needs it, and Koin entirely
+  where it was only there for that
+- [ ] Grep: no `org.koin` and no `xyz.d1n0.Log` left under `lib/`
+
+### Branch 2: connection manager, `refactor/move-watch-connection-manager`
+
+"Move WatchConnectionManager out of the protocol library". Labels: `area: connection`. Waits for
+nothing, see #89 above.
+
+- [ ] `git mv` `WatchConnectionManager.kt` (with `initialNotificationName`) and
+  `SingleConnectionSlot.kt` to an app package, e.g. `xyz.d1n0.connection`
+- [ ] `WatchConnectionManagerTest` and `SingleConnectionSlotTest` move with them
+- [ ] Grep: no `xyz.d1n0.data`, `xyz.d1n0.sync` or `xyz.d1n0.ui` import under `lib/` or its
+  tests
+
+### Branch 3: public API, `refactor/kasio-public-api`
+
+"Make the library API the app needs public". Labels: `area: protocol`. Waits for nothing.
+
+- [ ] A `@RequiresOptIn` annotation in `lib`, proposed name `@DelicateKasioApi`, with KDoc on
+  when library users need it
+- [ ] `useCustomModel`, `useStoredAdvertisedName` and `shouldSwitchToCustomModel` are public and
+  carry it
+- [ ] `DemoWatch`, `Watch.demo(DemoWatch)` and `DemoWatch.ignoredWrites` are public, with KDoc
+  written for library users
+- [ ] The app opts in once, in `composeApp/build.gradle.kts` (`languageSettings.optIn`), not at
+  each call
+- [ ] Grep: nothing outside `lib/` uses a symbol `lib` declares `internal`, see
+  [`internal` across modules](#internal-across-modules)
+
+### Branch 4: Kable, `refactor/kasio-wrap-kable`
+
+"Keep Kable types out of the protocol library's API". Labels: `area: connection`. Waits for
+nothing, see #95 and #93 above. Can be split into state and errors first, then scanning and entry
+points, if the diff gets large.
+
+- [ ] A `lib` type for the connection state behind `Watch.state`, instead of Kable's `State`
+- [ ] A `lib` exception for a watch that isn't connected, instead of Kable's
+  `NotConnectedException` (imported by 8 app files and tests)
+- [ ] Scanning: `Watch.scanner` gives `lib` advertisements, with the advertised name and a way
+  to connect
+- [ ] Entry points that create a `Watch` without Kable types: from a scan result (common), from a
+  `BluetoothDevice` (androidMain, for `WatchSyncService` and the Companion Device Manager picker),
+  from a peripheral identifier (iosMain, for #95 and #93)
+- [ ] `Watch.idOf` takes the `lib` type
+- [ ] The 13 app files that import Kable use the `lib` types. List in the PR what still needs
+  Kable directly, e.g. Bluetooth availability (`com.juul.kable.Bluetooth`)
+- [ ] Grep: no Kable type in a public or protected signature under `lib/`
+
+### Branch 5: module, `build/kasio-module`
+
+"Move the protocol library into its own kasio module". Labels: `area: build`. Waits for branches
+1–4.
+
+- [ ] Commit 1, nothing else in it: rename the package `xyz.d1n0.lib` to `xyz.d1n0.kasio`
+- [ ] Commit 2, nothing else in it: `git mv` the sources and tests to
+  `kasio/src/{commonMain,androidMain,commonTest}`, so `git log --follow` keeps their history
+- [ ] `kasio/build.gradle.kts`: `kotlinMultiplatform` and `com.android.kotlin.multiplatform.library`
+  (a new alias in `libs.versions.toml`, `apply false` in the root build), targets `android`,
+  `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `group = "xyz.d1n0"`. `api` for the libraries
+  in kasio's public API (coroutines, kotlinx-datetime, Kermit), `implementation` for Kable
+- [ ] `settings.gradle.kts` includes `:kasio`, `composeApp` has `implementation(projects.kasio)`
+  and drops the libraries it no longer uses itself
+- [ ] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
+- [ ] `CLAUDE.md`: layout, and the protocol and translation rules point at kasio.
+  `CONTRIBUTING.md` likewise
+- [ ] Check: `./gradlew check allTests` on Linux; iOS and macOS compile and tests on a Mac; the
+  minified release APK connects to the demo watch and a real watch; the iOS app still builds
+
+### Branch 6: first release, `docs/kasio-0.1.0`
+
+"First kasio release, 0.1.0". Labels: `area: build`. Waits for branch 5.
+
+- [ ] `kasio/README.md`: what it is, supported watches (link to the app's compatibility list),
+  GPL-3.0-only, using it as a composite build or git submodule, a short connect-and-read example,
+  logger setup, the demo watch for tests, `@DelicateKasioApi`
+- [ ] `kasio/CHANGELOG.md`
+- [ ] Kotlin ABI validation on kasio, API dump committed, run by `./gradlew check`
+- [ ] The root README links to kasio
+- [ ] After merging: tag `kasio-0.1.0` on main
+
+## Later
+
+Not in the milestone:
+
+- License, before Skuare's first iOS release, see [License](#license)
+- Maven Central, once someone asks for a published artifact
+- JVM, JS and wasmJs targets, see [Platforms](#platforms)
+- `skuare-x.y.z` app tags, if a third released thing comes
