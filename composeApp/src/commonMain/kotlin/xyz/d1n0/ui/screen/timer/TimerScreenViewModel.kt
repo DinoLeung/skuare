@@ -18,7 +18,9 @@ import xyz.d1n0.lib.model.TimerSettings
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.requestTimer
 import xyz.d1n0.lib.model.writeTimer
+import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 import kotlin.time.Duration
@@ -66,8 +68,11 @@ class TimerScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 					transform = {
 						it.copy(
 							savedTimer = settings.timer ?: defaultTimer,
-							pendingTimer = if (it.hasUpdates) it.pendingTimer
-								else settings.timer ?: defaultTimer,
+							pendingTimer = followWatch(
+								pending = it.pendingTimer,
+								saved = it.savedTimer,
+								reported = settings.timer,
+							),
 						)
 					},
 					onSuccess = {
@@ -93,8 +98,11 @@ class TimerScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
 	}
 
 	override suspend fun save() {
+		val timer = _uiState.value.pendingTimer
 		_uiState.update { it.copy(isLoading = true) }
-		watch.writeTimer(timer = _uiState.value.pendingTimer)
+		_uiState.writeAndReadBack(write = { watch.writeTimer(timer) }) { reported ->
+			copy(isLoading = false, pendingTimer = reported ?: pendingTimer)
+		}
 	}
 
 	private fun onTimerInputChange(duration: Duration) = _uiState.updateCatching(

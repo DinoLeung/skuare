@@ -12,7 +12,9 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.TimerStatus
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.DurationTooLongException
 import xyz.d1n0.lib.model.Timer
 import xyz.d1n0.lib.model.Watch
@@ -101,14 +103,32 @@ class TimerScreenViewModelTest {
 	}
 
 	@Test
-	fun aTimerReadAgainKeepsTheUnsavedChange() = runTest {
+	fun aTimerChangedOnTheWatchReplacesTheUnsavedChange() = runTest {
 		val viewModel = loadedViewModel()
 
 		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
 		watch.writeTimer(Timer(5.minutes, TimerStatus.NOT_STARTED))
 
+		// the watch's value wins
 		assertEquals(5.minutes, viewModel.uiState.value.savedTimer.duration)
-		assertEquals(3.minutes, viewModel.uiState.value.pendingTimer.duration)
-		assertTrue(viewModel.uiState.value.hasUpdates)
+		assertEquals(5.minutes, viewModel.uiState.value.pendingTimer.duration)
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aRejectedWriteShowsWhatTheWatchHas() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.TIMER) })
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value.savedTimer
+
+		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
+		viewModel.save()
+
+		// the read-back equals what the watch had, so the timer never changed and only save can end it
+		val state = viewModel.uiState.value
+		assertEquals(saved, state.pendingTimer)
+		assertFalse(state.isLoading)
+		assertFalse(state.hasUpdates)
 	}
 }
