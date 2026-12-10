@@ -279,21 +279,99 @@ findings:
 - An app delegate in `iOSApp.swift` (see App lifecycle).
 - `InfoPlist.xcstrings` to translate the Bluetooth and location usage texts (below).
 
-## Order of work
+## To do
 
-One branch each, every step needs the Mac and the phone:
+One branch each, milestone "iOS app" on GitHub. Every branch needs a Mac, an iPhone on iOS 18 or
+later and a watch, except where a step says it's compile-only. Branches 4 and 5 both follow
+branch 3 and don't depend on each other.
 
-1. Spike: AccessorySetupKit picker and start-up order, then Kable only vs own central manager for
-   the hand-off, state restoration, force quit. Write the results here before building on them.
-2. App delegate, Koin and Kable start-up, `IosWatchPresenceMonitor`, the iOS background session
-   runner, `bluetooth-central`, the AccessorySetupKit picker behind `rememberWatchPicker`.
-   Background time adjustment and the lower-left long press work, the pairing screen asks for
-   notifications.
-3. Location recording: try `IosLocationProvider` and fix what the device shows, switch the map
-   link.
-4. `IosPhoneRinger` with the tested audio session, the ringing notification with Stop.
-5. `IosCustomSoundStore` and the audio file picker.
-6. The device pass over the rest, Info.plist clean-up, translated usage texts.
+### Branch 1: spike, `spike/ios-background-connection`, #92
+
+Answers what the device findings leave open for skuare's stack. The code may be thrown away, the
+result is a write-up in Device findings.
+
+- [ ] Activate an `ASAccessorySession` before Kable creates its central manager, show the picker
+  with service `1804` and a `CASIO` name substring. Check that every model in `WatchModel` shows
+  up, and a Casio watch skuare doesn't know
+- [ ] Hand-off to Kable: try option 1 (Kable only) and option 2 (own central manager), see
+  Background time adjustment, and pick one
+- [ ] State restoration: the app terminated by the system (not force quit), a watch button press
+  relaunches it and the session runs
+- [ ] Force quit: a button press, then the watch's own auto sync, each after a force quit
+- [ ] Re-arm straight after a disconnect with Kable in the loop, no immediate reconnect
+- [ ] Whether `NSBluetoothAlwaysUsageDescription` and the Bluetooth prompt are still needed when
+  every watch comes through AccessorySetupKit
+- [ ] Write the results in this plan, and correct branches 2 and 3 if they change the approach
+
+### Branch 2: watch picker, `feat/ios-watch-picker`, #95
+
+- [ ] App delegate in `iOSApp.swift` (`@UIApplicationDelegateAdaptor`), calling one iosMain entry
+  function in the order from App lifecycle: Kable `stateRestoration`, `ASAccessorySession`, Koin
+- [ ] `rememberWatchPicker` on iOS shows the AccessorySetupKit picker and calls `onPicked` with a
+  Kable `Peripheral` for the accessory's UUID. Fixes issue #36
+- [ ] Info.plist: `NSAccessorySetupKitSupports`, `NSAccessorySetupBluetoothServices`,
+  `NSAccessorySetupBluetoothNames`
+- [ ] Device check: two watches advertising, the picker lists both and pairs the one chosen. A
+  second watch is paired through the picker as well
+
+### Branch 3: background time adjustment, `feat/ios-background-sync`, #93
+
+- [ ] `IosWatchPresenceMonitor`: `register` arms a pending connect to `PairedWatch.peripheralId`,
+  `unregister` cancels it and removes the accessory (`removeAccessory`), `isSupported = true`
+- [ ] The entry function arms every paired watch the session lists as authorized, at each launch
+- [ ] The iOS session runner (the `WatchSyncService` counterpart): runs `runBackground` on a
+  connected watch inside `beginBackgroundTask` / `endBackgroundTask`, and re-arms after every
+  session, background or foreground
+- [ ] `bluetooth-central` in `UIBackgroundModes`
+- [ ] A watch connecting while another is connected (`Busy`) is re-armed
+- [ ] Device check: lower-left short press and the watch's auto sync with the app in the background,
+  suspended, terminated by the system and force quit; lower-left long press with the app closed,
+  then opening the app takes the held watch; a watch connecting after a reboot, before the first
+  unlock, fails cleanly and keeps the install token; forget a watch, it no longer wakes the app
+
+### Branch 4: location recording, `feat/ios-location-recording`, #96
+
+- [ ] Run `IosLocationProvider` from a Bluetooth wake and fix what the device shows: a fix within
+  the time left, the `lastKnownLocation` fallback
+- [ ] "Always" granted in two steps, the switch follows each step
+- [ ] Decide how a fix from approximate location is shown
+- [ ] `AppleMapsLinks`: `https://maps.apple.com/?ll=…&q=…` instead of `maps://`, with its test
+- [ ] `location` in `UIBackgroundModes` only if the fix never arrives without it
+- [ ] Device check: lower-right short press with the app in the background and terminated, precise
+  and approximate location, the map link opens Maps
+
+### Branch 5: find phone, `feat/ios-find-phone`, #97
+
+- [ ] `IosPhoneRinger` with the audio session from Device findings, vibration on a timer,
+  `canForceMaxVolume = false`, `isSupported = true`
+- [ ] `audio` in `UIBackgroundModes`
+- [ ] The ringing notification: `interruptionLevel = .active`, a category with Stop and
+  `customDismissAction`, both calling `PhoneFinder.stop()`, removed when ringing stops
+- [ ] Note for App Review on why the app uses `audio`
+- [ ] Device check: lower-right long press with the app in the background, terminated and force
+  quit, locked, silent switch on; ringing carries on after the watch is let go and lasts the set
+  ring length; another long press restarts the timer; Stop from the notification; Play sound in App
+  settings
+
+Issue #45 asks whether the ringer can go in compile-only before anyone has a device.
+
+### Branch 6: custom find phone sound, `feat/ios-custom-sound`, #94
+
+- [ ] `IosCustomSoundStore`: the copy in `Application Support/find_phone/custom.<ext>`, written to a
+  temporary file and moved over the old one, excluded from backup
+- [ ] `rememberAudioFilePicker`: `UIDocumentPickerViewController` for `UTTypeAudio` with
+  `asCopy = true`, `PickedAudio` read up to `maxBytes`
+- [ ] Device check: pick a sound from Files, it rings with it, delete the original and it still
+  rings, an oversized or unreadable file is refused
+
+### Branch 7: device pass and release prep, `chore/ios-release-prep`, #98
+
+- [ ] Run the whole app once: pairing, every watch screen, date fields and picker, last sync time
+  and reminder weekdays in a 12 and a 24 hour setting, the language setting
+- [ ] `UIRequiredDeviceCapabilities`: `arm64` instead of `armv7`, or drop it
+- [ ] `CFBundleShortVersionString` and `CFBundleVersion` taken from the Gradle version
+- [ ] `InfoPlist.xcstrings` with the Bluetooth and location usage texts translated into all 13
+  languages
 
 ## Deferred
 
