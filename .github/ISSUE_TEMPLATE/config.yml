@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Questions and ideas
+    url: https://github.com/DinoLeung/skuare/discussions
+    about: Ask a question, check whether your watch works, or float an idea before opening an issue.
   - name: Contributing guide
     url: https://github.com/DinoLeung/skuare/blob/main/CONTRIBUTING.md
     about: How to set up the project, test, and open a pull request.
