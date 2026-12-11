@@ -63,6 +63,11 @@ Rules for every branch:
 
 ## To do
 
+Branches 2–4 come after the kasio library plan (`research/library-module-plan.md`), which lands
+first. By then `WatchConnectionManager` and `SingleConnectionSlot` are app code, and
+`Watch.state` is kasio's connection state rather than Kable's `State`. See "Order against other
+plans" there.
+
 The list and its navigation come before several connections: they work with one watch, and
 several connections need them (a status to know when a watch can be opened, a way back to the
 list, more than one held watch).

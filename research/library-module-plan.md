@@ -23,15 +23,17 @@ yet.
 | Name             | kasio, Maven coordinates `xyz.d1n0:kasio`, package `xyz.d1n0.kasio` (renamed from `xyz.d1n0.lib`). The name's closeness to Casio is not a concern, GShockAPI has used Casio's names for years. |
 | License          | GPL-3.0-only for now. Revisit before Skuare's first iOS release, see [License](#license). |
 | Demo watch       | `DemoWatch` and `Watch.demo` stay in kasio and become public. Moving them to the app would need a transport interface under `Watch`, which isn't worth the work. |
-| Custom models    | `useCustomModel` and `useStoredAdvertisedName` become public behind an opt-in annotation. |
+| Custom models    | `useStoredAdvertisedName` becomes public behind `@DelicateKasioApi`: it overrides the advertised name the model comes from, and a wrong name fails silently. `useCustomModel` becomes plain public, describing an unknown watch is its normal use and misuse throws. `shouldSwitchToCustomModel` stays internal. |
 | Kable            | Not exposed in kasio's public API, see [Wrapping Kable](#wrapping-kable). |
-| Logging          | kasio has its own Kermit `Logger`, users configure its writers and severity. |
+| Logging          | A singleton like today's `object Log`, holding `var logger: Logger` (Kermit, tag `kasio`). Users assign their own `Logger`, or change its writers and severity. Kable's own logs are routed into it. |
 | Platforms        | `android`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`. JVM, JS and wasmJs once someone asks, see [Platforms](#platforms). |
 | API checks       | No explicit API mode. Kotlin's ABI validation from `kasio-0.1.0` on, with the API dump committed, so every API change shows in the pull request diff. |
 | Distribution     | Source only for now: users include the repository as a Gradle composite build or a git submodule. No Maven Central or JitPack yet. |
 | Versions, tags   | kasio has its own semantic version, tagged `kasio-x.y.z`. App tags stay as they are (`x.y.z`, `x.y.z-rcN`). |
 | Commit subjects  | Library commits use the `kasio` scope: `feat(kasio):`, `fix(kasio):`, `refactor(kasio):`. The store changelog skips `feat(kasio):`, see [Tags and changelogs](#tags-and-changelogs). |
 | Docs             | A kasio README, and `CLAUDE.md` and `CONTRIBUTING.md` updated for the two modules. |
+| App release      | 0.2.1 doesn't ship before kasio. The app's next release is probably 0.3.0, as the project structure changes. |
+| Who does what    | Kit Yeung's agent takes branches 0–4 and 6, with a Mac for the iOS and macOS builds and tests. Dino Leung does branch 5. |
 
 ## What `lib` depends on
 
@@ -78,9 +80,9 @@ After the split the app can't see kasio's `internal` declarations. These are use
 
 | Symbol                                         | Used from                                    | Change |
 |------------------------------------------------|----------------------------------------------|--------|
-| `Watch.useCustomModel`                         | `ui/navigation/NavBarViewModel`, `sync/ConnectedWatch`, `sync/WatchSessionHandler` | Public, opt-in annotation |
-| `Watch.useStoredAdvertisedName`                | `sync/ConnectedWatch`, `sync/WatchSessionHandler` | Public, opt-in annotation |
-| `shouldSwitchToCustomModel`                    | `sync/WatchSessionHandlerTest`               | Public, same opt-in annotation |
+| `Watch.useCustomModel`                         | `ui/navigation/NavBarViewModel`, `sync/ConnectedWatch`, `sync/WatchSessionHandler` | Public |
+| `Watch.useStoredAdvertisedName`                | `sync/ConnectedWatch`, `sync/WatchSessionHandler` | Public, `@DelicateKasioApi` |
+| `shouldSwitchToCustomModel`                    | `sync/WatchSessionHandlerTest`               | Stays internal, the test's fake repeats the check |
 | `DemoWatch`, `Watch.demo(DemoWatch)`           | the alarms, reminders, settings, timer and nav bar view model tests | Public. A fake watch for testing without hardware is useful to library users too. |
 
 `initialNotificationName` moves to the app with the manager. The other internals (`_info`,
@@ -125,7 +127,8 @@ skuare/
   project.
 - `./gradlew check` and `allTests` already run across modules, so CI needs no change. The i18n
   checks stay applied to `composeApp`.
-- Move files with `git mv` in a commit of their own, so `git log --follow` keeps their history.
+- Move files with `git mv` in a commit of their own that leaves their contents unchanged, so
+  `git log --follow` keeps their history, see branch 5.
 - The iOS framework only needs `export(project(":kasio"))` if Swift code uses kasio types.
   `iosApp` only hosts the Compose view today.
 
@@ -198,15 +201,27 @@ labels, and what it waits for.
   While `lib` is still in the app module, `internal` and Kable leaks don't fail the build, so
   their checks are greps. Branch 5 is where the compiler proves them.
 - Branch 5 waits for 1–4, branch 6 for 5.
+- Branch 5 is Dino Leung's, the others are for Kit Yeung's agent, which has a Mac for the iOS and
+  macOS builds and tests.
 
-Other plans touching the same code:
+### Order against other plans
 
-- Multiple connected watches, branch 2 (#89), rewrites `WatchConnectionManager` and
-  `SingleConnectionSlot`. Branch 2 here only moves them, so whichever lands second has a
-  mechanical rebase. Moving them first puts #89's diff in app code, where it belongs.
-- iOS app, branches 2 and 3 (#95, #93), hand the watch to `Watch` as a Kable `Peripheral` built
-  from an accessory's UUID. Branch 4 here adds an iOS entry point from that identifier, and
-  converts their code if they land first.
+All of kasio lands on main before anything else (decided 2026-12-11), including the multiple
+connected watches plan (#89–#91), the iOS app plan (#92–#98), and issues #39, #40 and #41. Work
+on kasio is expected to start 2026-12-14 or 2026-12-15. The later work is written against kasio:
+
+| Later work | What it finds once kasio is in |
+|------------|--------------------------------|
+| Multiple connected watches, branch 2 (#89) | `WatchConnectionManager` and `SingleConnectionSlot` are app code (branch 2 here), so `ConnectionRegistry` is app code too. The view model test setups no longer have `single { Log }` (branch 1). Its switch to `parametersOf(watch)` and `koin-test` is unaffected |
+| Multiple connected watches, branch 3 (#90) | The `Connecting` / `Syncing` / `Ready` status is built from kasio's connection state (branch 4), not Kable's `State` |
+| Multiple connected watches, branch 4 (#91) | The `WatchConnectionNotifier` calls and the busy rule are app code |
+| iOS app, branch 1 (#92, the spike) | The app still depends on Kable itself for `CentralManager.configure { stateRestoration = true }`, and kasio creates nothing in Kable before the first scan or watch, so the start-up order holds. Both hand-off options create the watch through kasio's iOS entry point from a peripheral identifier. If the spike needs something that entry point can't do, it changes in a kasio 0.x release |
+| iOS app, branches 2 and 3 (#95, #93) | The picker and the pending connect create the watch from the accessory's UUID through kasio's iOS entry point, not as a Kable `Peripheral` |
+| #39, #41 | Changes to `ReminderConfig`'s public API go into kasio's changelog. Fine while kasio is 0.x |
+| #40 | `ConnectReason` is in `kasio/`, so the commit uses the `kasio` scope |
+
+Branches 1–6 here make these changes inside kasio, so the later issues need their wording
+updated only where they name a moved file or a Kable type.
 
 ### Branch 0: release scripts, `build/release-scripts-kasio`
 
@@ -225,8 +240,9 @@ nothing.
 "Give the protocol library its own logger and drop Koin from Watch". Labels: `area: protocol`.
 Waits for nothing.
 
-- [ ] A public Kermit `Logger` in `lib` with the tag `kasio`, which library users can replace or
-  configure (writers, minimum severity)
+- [ ] A public singleton in `lib`, shaped like today's `object Log`, holding
+  `var logger: Logger`: Kermit, tag `kasio`, the platform log writer by default. Library users
+  assign their own `Logger`, or change its writers and minimum severity
 - [ ] The 11 `lib` files that use `xyz.d1n0.Log` use it instead
 - [ ] `Watch` is no longer a `KoinComponent`; `Watch.log` is the `lib` logger
 - [ ] The app configures the `lib` logger at startup, so its lines still reach the same writers.
@@ -239,10 +255,11 @@ Waits for nothing.
 ### Branch 2: connection manager, `refactor/move-watch-connection-manager`
 
 "Move WatchConnectionManager out of the protocol library". Labels: `area: connection`. Waits for
-nothing, see #89 above.
+nothing.
 
 - [ ] `git mv` `WatchConnectionManager.kt` (with `initialNotificationName`) and
-  `SingleConnectionSlot.kt` to an app package, e.g. `xyz.d1n0.connection`
+  `SingleConnectionSlot.kt` to an app package, e.g. `xyz.d1n0.connection`. In the move commit
+  only their `package` and `import` lines change, so git still sees them as renames
 - [ ] `WatchConnectionManagerTest` and `SingleConnectionSlotTest` move with them
 - [ ] Grep: no `xyz.d1n0.data`, `xyz.d1n0.sync` or `xyz.d1n0.ui` import under `lib/` or its
   tests
@@ -251,10 +268,15 @@ nothing, see #89 above.
 
 "Make the library API the app needs public". Labels: `area: protocol`. Waits for nothing.
 
-- [ ] A `@RequiresOptIn` annotation in `lib`, proposed name `@DelicateKasioApi`, with KDoc on
-  when library users need it
-- [ ] `useCustomModel`, `useStoredAdvertisedName` and `shouldSwitchToCustomModel` are public and
-  carry it
+- [ ] A `@RequiresOptIn` annotation in `lib`, `@DelicateKasioApi`, with KDoc on when library users
+  need it: APIs that can leave kasio assuming the wrong watch without anything failing
+- [ ] `useStoredAdvertisedName` is public and carries it. Its KDoc says that it overrides the
+  advertised name the model is decided by, and that another watch's name gives the wrong model
+  without an error
+- [ ] `useCustomModel` is public, no opt-in. Its KDoc covers the `IllegalStateException` on a
+  known model, and that clocks and reminders added by a resize must be requested again
+- [ ] `shouldSwitchToCustomModel` stays internal. The fake in `WatchSessionHandlerTest` repeats
+  its check instead of importing it
 - [ ] `DemoWatch`, `Watch.demo(DemoWatch)` and `DemoWatch.ignoredWrites` are public, with KDoc
   written for library users
 - [ ] The app opts in once, in `composeApp/build.gradle.kts` (`languageSettings.optIn`), not at
@@ -265,18 +287,25 @@ nothing, see #89 above.
 ### Branch 4: Kable, `refactor/kasio-wrap-kable`
 
 "Keep Kable types out of the protocol library's API". Labels: `area: connection`. Waits for
-nothing, see #95 and #93 above. Can be split into state and errors first, then scanning and entry
-points, if the diff gets large.
+nothing. Can be split into state and errors first, then scanning and entry points, if the diff
+gets large. The iOS parts only compile on a Mac, and nothing calls the iOS entry point until #95
+and #93, see [Order against other plans](#order-against-other-plans).
 
 - [ ] A `lib` type for the connection state behind `Watch.state`, instead of Kable's `State`
 - [ ] A `lib` exception for a watch that isn't connected, instead of Kable's
   `NotConnectedException` (imported by 8 app files and tests)
 - [ ] Scanning: `Watch.scanner` gives `lib` advertisements, with the advertised name and a way
   to connect
+- [ ] Kable's own logs go to kasio's logger from branch 1: a Kable log engine
+  (`logging { engine = … }`) on the scanner and on every peripheral kasio creates, so library
+  users configure one logger
 - [ ] Entry points that create a `Watch` without Kable types: from a scan result (common), from a
   `BluetoothDevice` (androidMain, for `WatchSyncService` and the Companion Device Manager picker),
   from a peripheral identifier (iosMain, for #95 and #93)
 - [ ] `Watch.idOf` takes the `lib` type
+- [ ] Nothing in `lib` creates anything in Kable before the first scan or the first `Watch`, so
+  the iOS start-up can configure Kable's central manager first (iOS app plan, App lifecycle).
+  `Watch.scanner` is already lazy, keep it that way
 - [ ] The 13 app files that import Kable use the `lib` types. List in the PR what still needs
   Kable directly, e.g. Bluetooth availability (`com.juul.kable.Bluetooth`)
 - [ ] Grep: no Kable type in a public or protected signature under `lib/`
@@ -284,17 +313,36 @@ points, if the diff gets large.
 ### Branch 5: module, `build/kasio-module`
 
 "Move the protocol library into its own kasio module". Labels: `area: build`. Waits for branches
-1–4.
+1–4. Dino Leung's, not for an agent.
 
-- [ ] Commit 1, nothing else in it: rename the package `xyz.d1n0.lib` to `xyz.d1n0.kasio`
-- [ ] Commit 2, nothing else in it: `git mv` the sources and tests to
-  `kasio/src/{commonMain,androidMain,commonTest}`, so `git log --follow` keeps their history
-- [ ] `kasio/build.gradle.kts`: `kotlinMultiplatform` and `com.android.kotlin.multiplatform.library`
-  (a new alias in `libs.versions.toml`, `apply false` in the root build), targets `android`,
-  `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `group = "xyz.d1n0"`. `api` for the libraries
-  in kasio's public API (coroutines, kotlinx-datetime, Kermit), `implementation` for Kable
-- [ ] `settings.gradle.kts` includes `:kasio`, `composeApp` has `implementation(projects.kasio)`
-  and drops the libraries it no longer uses itself
+Git doesn't record a move, not even with `git mv`. It finds renames afterwards by comparing
+contents, so the history follows a file only through a commit in which it moved unchanged. The
+first two commits are kept apart for that. If commit 2 doesn't build because of something
+branches 1–4 missed, the fix goes in a later commit, never in commit 2.
+
+- [ ] Commit 1, the package rename: only the `package` and `import` lines change, from
+  `xyz.d1n0.lib` to `xyz.d1n0.kasio`, in `lib/`, its tests and every app file that imports it.
+  The files stay where they are, Kotlin allows the directory not to match the package for one
+  commit
+- [ ] Commit 2, the move: `git mv` the sources and tests to
+  `kasio/src/{commonMain,androidMain,commonTest}/kotlin/xyz/d1n0/kasio/`, with no change to the
+  moved files. The new build files go in the same commit, so the commit has a working build;
+  new files don't affect how git matches renames:
+  - `kasio/build.gradle.kts`: `kotlinMultiplatform` and
+    `com.android.kotlin.multiplatform.library` (a new alias in `libs.versions.toml`,
+    `apply false` in the root build), targets `android`, `iosArm64`, `iosSimulatorArm64`,
+    `macosArm64`, `group = "xyz.d1n0"`. `api` for the libraries in kasio's public API
+    (coroutines, kotlinx-datetime, Kermit), `implementation` for Kable
+  - `settings.gradle.kts` includes `:kasio`, `composeApp` has `implementation(projects.kasio)`
+- [ ] Later commits: whatever the compiler finds now that kasio is its own module (an `internal`
+  or Kable leak the greps in branches 1–4 missed), and `composeApp` drops the libraries it no
+  longer uses itself. It keeps Kable for what branch 4 listed, and for the iOS start-up's
+  `CentralManager.configure`
+- [ ] History check: `git show -M --name-status` on commit 2 lists every moved file as `R100`
+  (renamed, unchanged), and `git log --follow --oneline` on `kasio/.../model/Watch.kt` lists as
+  many commits as it did on `lib/model/Watch.kt` before the move
+- [ ] Merged with a merge commit, never squashed. A squash folds the rename, the move and the
+  fixes into one commit, and the history no longer follows the files
 - [ ] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
 - [ ] `CLAUDE.md`: layout, and the protocol and translation rules point at kasio.
   `CONTRIBUTING.md` likewise

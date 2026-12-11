@@ -286,6 +286,12 @@ One branch each, milestone "iOS app" on GitHub. Every branch needs a Mac, an iPh
 later and a watch, except where a step says it's compile-only. Branches 4 and 5 both follow
 branch 3 and don't depend on each other.
 
+These branches come after the kasio library plan (`research/library-module-plan.md`), which lands
+first. Where a step below hands the watch to skuare as a Kable `Peripheral` built from the
+accessory's UUID, it uses kasio's iOS entry point from a peripheral identifier instead. The app
+keeps its own Kable dependency for `CentralManager.configure`. See "Order against other plans"
+there.
+
 ### Branch 1: spike, `spike/ios-background-connection`, #92
 
 Answers what the device findings leave open for skuare's stack. The code may be thrown away, the
