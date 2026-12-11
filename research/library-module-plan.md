@@ -33,7 +33,7 @@ yet.
 | Commit subjects  | Library commits use the `kasio` scope: `feat(kasio):`, `fix(kasio):`, `refactor(kasio):`. The store changelog skips `feat(kasio):`, see [Tags and changelogs](#tags-and-changelogs). |
 | Docs             | A kasio README, and `CLAUDE.md` and `CONTRIBUTING.md` updated for the two modules. |
 | App release      | 0.2.1 doesn't ship before kasio. The app's next release is probably 0.3.0, as the project structure changes. |
-| Who does what    | Kit Yeung's agent takes branches 0–4 and 6, with a Mac for the iOS and macOS builds and tests. Dino Leung does branch 5. |
+| Who does what    | Kit Yeung's agent takes every branch, with a Mac for the iOS and macOS builds and tests. Dino Leung runs the device check in branch 5: the minified release APK with the demo watch and a real watch. |
 
 ## What `lib` depends on
 
@@ -201,8 +201,8 @@ labels, and what it waits for.
   While `lib` is still in the app module, `internal` and Kable leaks don't fail the build, so
   their checks are greps. Branch 5 is where the compiler proves them.
 - Branch 5 waits for 1–4, branch 6 for 5.
-- Branch 5 is Dino Leung's, the others are for Kit Yeung's agent, which has a Mac for the iOS and
-  macOS builds and tests.
+- Every branch is for Kit Yeung's agent, which has a Mac for the iOS and macOS builds and tests.
+  Dino Leung runs the release APK device check in branch 5.
 
 ### Order against other plans
 
@@ -313,7 +313,7 @@ and #93, see [Order against other plans](#order-against-other-plans).
 ### Branch 5: module, `build/kasio-module`
 
 "Move the protocol library into its own kasio module". Labels: `area: build`. Waits for branches
-1–4. Dino Leung's, not for an agent.
+1–4. Kit Yeung's agent, except the release APK device check, which is Dino Leung's.
 
 Git doesn't record a move, not even with `git mv`. It finds renames afterwards by comparing
 contents, so the history follows a file only through a commit in which it moved unchanged. The
@@ -347,7 +347,9 @@ branches 1–4 missed, the fix goes in a later commit, never in commit 2.
 - [ ] `CLAUDE.md`: layout, and the protocol and translation rules point at kasio.
   `CONTRIBUTING.md` likewise
 - [ ] Check: `./gradlew check allTests` on Linux; iOS and macOS compile and tests on a Mac; the
-  minified release APK connects to the demo watch and a real watch; the iOS app still builds
+  iOS app still builds
+- [ ] Device check (Dino Leung): the minified release APK connects to the demo watch and a real
+  watch
 
 ### Branch 6: first release, `docs/kasio-0.1.0`
 
