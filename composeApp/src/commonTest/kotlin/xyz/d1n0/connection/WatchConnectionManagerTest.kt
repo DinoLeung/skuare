@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.connection
 
 import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi

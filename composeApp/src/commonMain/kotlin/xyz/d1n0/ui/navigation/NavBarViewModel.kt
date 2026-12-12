@@ -8,9 +8,9 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchErrorPacket

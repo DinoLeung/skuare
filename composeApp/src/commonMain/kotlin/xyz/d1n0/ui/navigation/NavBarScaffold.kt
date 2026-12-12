@@ -32,7 +32,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
 import xyz.d1n0.ui.component.CustomWatchModelIntroDialog
