@@ -28,7 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
 import xyz.d1n0.ui.component.CustomWatchModelIntroDialog
@@ -43,6 +45,8 @@ import xyz.d1n0.ui.screen.timer.TimerScreenViewModel
 import com.juul.kable.State as PeripheralState
 
 /**
+ * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onDisconnect] is called
+ *        instead if it isn't connected.
  * @param startRoute Route of the tab to open on, e.g. the one the user was on before a reload.
  *        Timezones if null or the watch has no such tab.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
@@ -50,12 +54,22 @@ import com.juul.kable.State as PeripheralState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavBarScaffold(
+	watchId: String?,
 	startRoute: String?,
 	onDisconnect: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
+	val connectionManager = koinInject<WatchConnectionManager>()
+	// gone e.g. when it disconnected while App settings covered these screens, or when the app is
+	// restored after its process was stopped, which drops every connection
+	val watch = remember(watchId) { watchId?.let(connectionManager::find) }
+	if (watch == null) {
+		LaunchedEffect(Unit) { onDisconnect() }
+		return
+	}
+
 	val viewModel = koinViewModel<NavBarViewModel>()
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
