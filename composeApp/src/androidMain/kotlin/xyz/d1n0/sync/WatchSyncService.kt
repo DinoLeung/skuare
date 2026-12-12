@@ -103,7 +103,16 @@ class WatchSyncService : Service(), KoinComponent {
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 		when (intent?.action) {
 			ACTION_RUN_BACKGROUND_SYNC -> {
-				showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
+				// started in the foreground every time, so the notification is shown again. With a
+				// session running or a watch connecting or connected, e.g. Ready on the list, this
+				// watch is ignored or answered Busy, the notification keeps that watch's name
+				val busy = session?.isActive == true ||
+					watchConnectionManager.watches.value.isNotEmpty() ||
+					watchConnectionManager.connecting.value.isNotEmpty()
+				showConnected(
+					if (busy) WatchNotifications.lastConnectedName
+					else intent.getStringExtra(EXTRA_ADVERTISED_NAME)
+				)
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
 			ACTION_SHOW_CONNECTED -> showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
