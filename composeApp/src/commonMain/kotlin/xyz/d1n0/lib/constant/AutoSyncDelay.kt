@@ -1,7 +1,7 @@
 package xyz.d1n0.lib.constant
 
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.model.ValueOutOfRangeException
 import kotlin.jvm.JvmInline
 
@@ -41,7 +41,7 @@ value class AutoSyncDelay(val minutes: Int) {
 				AutoSyncDelay(byte.toInt())
 			} else {
 				FALLBACK.also {
-					Log.w { "Auto sync delay out of range: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" }
+					KasioLog.w { "Auto sync delay out of range: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" }
 				}
 			}
 	}

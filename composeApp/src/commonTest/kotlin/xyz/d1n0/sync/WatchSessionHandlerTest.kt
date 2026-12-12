@@ -46,7 +46,6 @@ import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
 import xyz.d1n0.lib.model.resolveWatchModel
-import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -155,7 +154,9 @@ class WatchSessionHandlerTest {
 
 		override fun useCustomModel(customModel: CustomWatchModel) {
 			customModelsUsed += customModel
-			if (shouldSwitchToCustomModel(model, customModel)) model = customModel
+			// like shouldSwitchToCustomModel
+			check(model is CustomWatchModel) { "$model is a known model, its features can't be changed" }
+			if (model != customModel) model = customModel
 		}
 
 		// like Watch.useStoredAdvertisedName

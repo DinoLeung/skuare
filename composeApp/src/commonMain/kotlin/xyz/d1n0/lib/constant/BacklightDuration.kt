@@ -1,6 +1,6 @@
 package xyz.d1n0.lib.constant
 
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 
 enum class BacklightDuration(val byte: Byte) {
 	SHORT(0),
@@ -14,6 +14,6 @@ enum class BacklightDuration(val byte: Byte) {
 		val FALLBACK = SHORT
 
 		fun fromByte(byte: Byte) = BacklightDuration.entries.firstOrNull { it.byte == byte }
-			?: FALLBACK.also { Log.w { "Unknown backlight duration value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
+			?: FALLBACK.also { KasioLog.w { "Unknown backlight duration value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }

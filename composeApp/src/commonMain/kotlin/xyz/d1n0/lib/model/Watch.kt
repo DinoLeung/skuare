@@ -29,9 +29,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
-import xyz.d1n0.Log
+import xyz.d1n0.lib.DelicateKasioApi
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.constant.BleUuid
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.runSuspendCatching
@@ -53,7 +52,7 @@ class Watch private constructor(
 	storedAdvertisedName: String?,
 	customModel: CustomWatchModel?,
 	private val demo: DemoWatch?,
-) : KoinComponent {
+) {
 
 	/**
 	 * @param peripheral The watch to talk to.
@@ -82,14 +81,17 @@ class Watch private constructor(
 	@OptIn(ExperimentalUuidApi::class)
 	companion object {
 		/**
-		 * A watch to try the app without one. It uses no Bluetooth: writes are kept in memory and
+		 * A watch to try an app, or to test one, without a real watch. It uses no Bluetooth: writes are kept in memory and
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
 		fun demo(): Watch = demo(DemoWatch())
 
-		/** The demo watch on [demo], for tests that set it up first, e.g. [DemoWatch.ignoredWrites]. */
-		internal fun demo(demo: DemoWatch): Watch = Watch(
+		/**
+		 * The demo watch on [demo], for tests that set it up first, e.g. [DemoWatch.ignoredWrites].
+		 * Each [DemoWatch] belongs to one watch.
+		 */
+		fun demo(demo: DemoWatch): Watch = Watch(
 			blePeripheral = null,
 			advertisedName = null,
 			storedAdvertisedName = null,
@@ -144,7 +146,7 @@ class Watch private constructor(
 		}
 	}
 
-	val log: Log by inject()
+	val log: KasioLog = KasioLog
 
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
@@ -217,7 +219,7 @@ class Watch private constructor(
 	 *
 	 * @throws IllegalStateException if the watch is a known [WatchModel], its features are fixed.
 	 */
-	internal fun useCustomModel(customModel: CustomWatchModel) {
+	fun useCustomModel(customModel: CustomWatchModel) {
 		if (!shouldSwitchToCustomModel(model, customModel)) return
 		switchIdentity(WatchIdentity(advertisedName, customModel))
 	}
@@ -230,11 +232,15 @@ class Watch private constructor(
 	 * reminders are resized like in [useCustomModel]. Does nothing if the platform gave the watch
 	 * its advertised name, which decided its model, or for the demo watch.
 	 *
+	 * This overrides the advertised name that the model is decided by. A name from another watch
+	 * gives the wrong model, and nothing fails. Use it only with a name stored for this watch.
+	 *
 	 * @param advertisedName The stored advertised name, null if the watch was paired without one.
 	 * @param customModel The custom model stored for the watch, used if [advertisedName] isn't a
 	 *        known [WatchModel].
 	 */
-	internal fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
+	@DelicateKasioApi
+	fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
 		if (hasAdvertisedNameFromPlatform || isDemo) return
 		val next = WatchIdentity(advertisedName, resolveWatchModel(advertisedName, customModel))
 		if (next != _identity.value) switchIdentity(next)
