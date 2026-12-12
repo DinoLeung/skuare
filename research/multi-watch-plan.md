@@ -144,6 +144,10 @@ Branch 2, `refactor/connection-registry` (#89, no behaviour change):
 - [x] `pendingForegroundWatch` and the automatic opening stay as they are
 - [ ] Device check (user): connect, save, disconnect, background sync, lower-left long press
       with the app closed, the watch screens after the process was stopped
+- [ ] Once #108 is merged: update kasio issue #103 (branch 2 of `library-module-plan.md`) to
+      move `ConnectionRegistry.kt` and `ConnectionRegistryTest` instead of
+      `SingleConnectionSlot.kt` and `SingleConnectionSlotTest`. If kasio branch 2 lands first,
+      rebase #108 onto its app package instead
 
 Branch 3, `feat/select-connected-watch` (still one watch at a time):
 
