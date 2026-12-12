@@ -4,9 +4,10 @@ Several watches connected at once. The pairing screen shows which paired watches
 and the watch screens open for the one the user picks, instead of opening as soon as a watch
 connects. Needed before the GBD-H2000, which is expected to keep its connection open.
 
-Branch 1 is written (PR #56), waiting for its device check. Branch 2 was written once (2026-11-16,
-compiled and passed the unit tests, never run on a device) and discarded, so the peripheral id
-column could go in first. Its design is what branch 2 below describes.
+Branch 1 is merged (PR #56), its device checks are still open. Branch 2 was written once
+(2026-11-16, never run on a device) and discarded, so the peripheral id column could go in first.
+It was written again on 2026-12-12 (`refactor/connection-registry`, #89), ahead of kasio, and
+waits for its device check.
 
 ## What blocks it today
 
@@ -63,10 +64,11 @@ Rules for every branch:
 
 ## To do
 
-Branches 2–4 come after the kasio library plan (`research/library-module-plan.md`), which lands
-first. By then `WatchConnectionManager` and `SingleConnectionSlot` are app code, and
+Branches 3 and 4 come after the kasio library plan (`research/library-module-plan.md`), which
+lands first. By then `WatchConnectionManager` and `ConnectionRegistry` are app code, and
 `Watch.state` is kasio's connection state rather than Kable's `State`. See "Order against other
-plans" there.
+plans" there. Branch 2 went before kasio, the user's call on 2026-12-12, so kasio's branch 2
+moves `ConnectionRegistry` instead of `SingleConnectionSlot`.
 
 The list and its navigation come before several connections: they work with one watch, and
 several connections need them (a status to know when a watch can be opened, a way back to the
@@ -115,27 +117,33 @@ Branch 1, `feat/peripheral-id-column` (PR #56):
   - [ ] iOS, once background sync has a caller: a watch reconnected without its name gets its
         stored name and model
 
-Branch 2, `refactor/connection-registry` (no behaviour change):
+Branch 2, `refactor/connection-registry` (#89, no behaviour change):
 
-- [ ] `ConnectionRegistry` replaces `SingleConnectionSlot`: one connection per id, connecting
+- [x] `ConnectionRegistry` replaces `SingleConnectionSlot`: one connection per id, connecting
       serialized per id so different watches can connect at the same time, released when the
       disconnection is observed. `connect(id)` replaces only the same id,
       `connectIfAbsent(id)`, `disconnect(id)`, `values` as a `StateFlow` of a map. Tests
-      replace `SingleConnectionSlotTest`
-- [ ] `WatchConnectionManager`: `watches`, `find(id)`, `findByAddress(address)`,
+      replace `SingleConnectionSlotTest`. Also `evict(id)`, which lets a watch go without
+      reporting its end: the app's connect lets the other watches go with it, a disconnect
+      observed later would end the new watch's notification
+- [x] `WatchConnectionManager`: `watches`, `find(id)`, `findByAddress(address)`,
       `disconnect(id)` instead of `watch` and `requireWatch()`. It still connects one watch at
       a time (a mutex around both connects, the app's connect releases the others, the
       background one returns null if any watch is connected) until branch 4
-- [ ] `WatchSessionHandler.forget` disconnects the watch by address
-- [ ] Watch screens open for a watch id: `RootNavGraph` keeps the id like `watchStartRoute`,
-      `NavBarScaffold` finds the watch and goes back to the pairing screen if it is gone
-- [ ] The six view models take their `Watch` as a constructor parameter, passed with
+- [x] `WatchSessionHandler.forget` disconnects the watch by address
+- [x] Watch screens open for a watch id: `RootNavGraph` keeps the id like `watchStartRoute`,
+      `NavBarScaffold` finds the watch and goes back to the pairing screen if it is gone. That
+      also covers the app restored after its process was stopped, where `requireWatch()` would
+      have thrown (not checked on a device)
+- [x] The six view models take their `Watch` as a constructor parameter, passed with
       `parametersOf(watch)`. Remove the Koin `factory { requireWatch() }`
-- [ ] A test that builds the view models through Koin's module verification, so a wiring
-      mistake fails in CI rather than on a device. Adds `koin-test`
-- [ ] `pendingForegroundWatch` and the automatic opening stay as they are
+- [x] A test that builds the view models through Koin's module verification, so a wiring
+      mistake fails in CI rather than on a device. Adds `koin-test`. `verify()` is JVM only, so
+      `KoinModulesVerifyTest` is in `androidUnitTest`, and `UiModuleTest` in `commonTest`
+      builds the six view models through `uiModule`
+- [x] `pendingForegroundWatch` and the automatic opening stay as they are
 - [ ] Device check (user): connect, save, disconnect, background sync, lower-left long press
-      with the app closed
+      with the app closed, the watch screens after the process was stopped
 
 Branch 3, `feat/select-connected-watch` (still one watch at a time):
 

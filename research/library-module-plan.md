@@ -70,7 +70,7 @@ platform file in `lib`. It is useful to library users and goes to kasio's `andro
    Use the logger directly and drop Koin from kasio.
 3. **`WatchConnectionManager`.** It is app policy: one connection shared by the UI and background
    sync, the stored paired watch lookup, the connection notification. Move it to the app with
-   `SingleConnectionSlot` and `initialNotificationName`, and move `WatchConnectionManagerTest`
+   `ConnectionRegistry` and `initialNotificationName`, and move `WatchConnectionManagerTest`
    with it.
 
 ## `internal` across modules
@@ -208,11 +208,15 @@ labels, and what it waits for.
 
 All of kasio lands on main before anything else (decided 2026-12-11), including the multiple
 connected watches plan (#89–#91), the iOS app plan (#92–#98), and issues #39, #40 and #41. Work
-on kasio is expected to start 2026-12-14 or 2026-12-15. The later work is written against kasio:
+on kasio is expected to start 2026-12-14 or 2026-12-15. The later work is written against kasio.
+
+One exception, the user's call on 2026-12-12: the multiple connected watches branch 2 (#89) goes
+in first. It replaces `SingleConnectionSlot` with `ConnectionRegistry` in `lib/connection`, so
+branch 2 here moves `ConnectionRegistry.kt` and `ConnectionRegistryTest` instead, and branch 1
+finds `single { Log }` in `UiModuleTest`'s setup too.
 
 | Later work | What it finds once kasio is in |
 |------------|--------------------------------|
-| Multiple connected watches, branch 2 (#89) | `WatchConnectionManager` and `SingleConnectionSlot` are app code (branch 2 here), so `ConnectionRegistry` is app code too. The view model test setups no longer have `single { Log }` (branch 1). Its switch to `parametersOf(watch)` and `koin-test` is unaffected |
 | Multiple connected watches, branch 3 (#90) | The `Connecting` / `Syncing` / `Ready` status is built from kasio's connection state (branch 4), not Kable's `State` |
 | Multiple connected watches, branch 4 (#91) | The `WatchConnectionNotifier` calls and the busy rule are app code |
 | iOS app, branch 1 (#92, the spike) | The app still depends on Kable itself for `CentralManager.configure { stateRestoration = true }`, and kasio creates nothing in Kable before the first scan or watch, so the start-up order holds. Both hand-off options create the watch through kasio's iOS entry point from a peripheral identifier. If the spike needs something that entry point can't do, it changes in a kasio 0.x release |
@@ -258,9 +262,9 @@ Waits for nothing.
 nothing.
 
 - [ ] `git mv` `WatchConnectionManager.kt` (with `initialNotificationName`) and
-  `SingleConnectionSlot.kt` to an app package, e.g. `xyz.d1n0.connection`. In the move commit
+  `ConnectionRegistry.kt` to an app package, e.g. `xyz.d1n0.connection`. In the move commit
   only their `package` and `import` lines change, so git still sees them as renames
-- [ ] `WatchConnectionManagerTest` and `SingleConnectionSlotTest` move with them
+- [ ] `WatchConnectionManagerTest` and `ConnectionRegistryTest` move with them
 - [ ] Grep: no `xyz.d1n0.data`, `xyz.d1n0.sync` or `xyz.d1n0.ui` import under `lib/` or its
   tests
 
