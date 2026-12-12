@@ -1,10 +1,10 @@
 package xyz.d1n0.connection
 
-import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.Test
@@ -102,7 +102,7 @@ class WatchConnectionManagerTest {
 		runCurrent()
 
 		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
-		assertTrue(second.state.value is State.Connected)
+		assertTrue(second.state.value is ConnectionState.Connected)
 	}
 
 	private fun stored(displayName: String) = PairedWatch(

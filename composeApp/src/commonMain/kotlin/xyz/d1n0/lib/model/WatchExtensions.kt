@@ -1,7 +1,5 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.NotConnectedException
-import com.juul.kable.State
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -14,6 +12,8 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import xyz.d1n0.lib.connection.ConnectionState
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.runSuspendCatching
 import kotlin.coroutines.cancellation.CancellationException
@@ -181,7 +181,7 @@ suspend fun Watch.writeTime(delay: Duration = 0.seconds) {
 	} catch (e: CancellationException) {
 		throw e
 	} catch (e: Exception) {
-		throw timeWriteFailure(e) { state.first { it is State.Disconnecting || it is State.Disconnected } }
+		throw timeWriteFailure(e) { state.first { it is ConnectionState.Disconnecting || it is ConnectionState.Disconnected } }
 	}
 }
 
@@ -364,7 +364,7 @@ private suspend fun Watch.awaitReminderReplies(
  * clocks, configs, coordinates and radio IDs, then names. Otherwise each packet is written to the
  * IO characteristic.
  *
- * Unlike most writes, a failed one throws, e.g. [com.juul.kable.NotConnectedException], so a sync
+ * Unlike most writes, a failed one throws, e.g. [WatchNotConnectedException], so a sync
  * or save that didn't reach the watch fails.
  *
  * @throws IllegalArgumentException if a clock isn't initialized.
@@ -457,12 +457,12 @@ suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
 	}
 
 /**
- * Throws [NotConnectedException] if the watch is no longer connected. [Watch.request] logs a
+ * Throws [WatchNotConnectedException] if the watch is no longer connected. [Watch.request] logs a
  * failure instead of throwing, so a wait for its reply checks the connection, e.g. to report a
  * lost connection rather than a timeout.
  */
 private fun Watch.requireConnected() {
-	if (state.value !is State.Connected) throw NotConnectedException("Watch disconnected")
+	if (state.value !is ConnectionState.Connected) throw WatchNotConnectedException("Watch disconnected")
 }
 
 /**

@@ -2,7 +2,6 @@ package xyz.d1n0.ui.screen.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.juul.kable.Peripheral
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
 import dev.icerock.moko.permissions.Permission
@@ -27,6 +26,7 @@ import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchPresenceMonitor
@@ -51,7 +51,7 @@ sealed interface PairingUiEvent {
 	object StopSearching : PairingUiEvent
 	object RequestPermissions : PairingUiEvent
 	object StartDemo : PairingUiEvent
-	data class Connect(val peripheral: Peripheral) : PairingUiEvent
+	data class Connect(val peripheral: WatchPeripheral) : PairingUiEvent
 	data class Forget(val address: String, val deleteLocations: Boolean) : PairingUiEvent
 }
 
@@ -115,14 +115,14 @@ class PairingScreenViewModel(
 			_state.update { it.copy(isSearching = true) }
 			// TODO: what if there are more than 1 peripheral found
 			Watch.scanner.advertisements.firstOrNull()?.let {
-				connect(Peripheral(it), advertisedName = it.name)
+				connect(it.peripheral(), advertisedName = it.name)
 				stopSearching()
 			}
 		}
 	}
 
 	/** @param advertisedName See [WatchConnectionManager.connect]. */
-	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
+	private suspend fun connect(peripheral: WatchPeripheral, advertisedName: String? = null) {
 		val watch = watchConnectionManager.connect(peripheral, advertisedName)
 		watchSessionHandler.runForeground(watch)
 		onConnect(watch.id)

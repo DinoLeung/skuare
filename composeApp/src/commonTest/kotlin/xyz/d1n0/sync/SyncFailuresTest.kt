@@ -1,7 +1,7 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.NotConnectedException
 import xyz.d1n0.data.database.SyncFailure
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import xyz.d1n0.lib.model.TimeWriteUnansweredException
 import xyz.d1n0.lib.model.WatchErrorPacket
 import xyz.d1n0.lib.model.WatchTimeoutException
@@ -19,7 +19,7 @@ class SyncFailuresTest {
 	@Test
 	fun timeoutAndLostConnectionHaveTheirOwnKind() {
 		assertEquals(SyncFailure.TIMEOUT, WatchTimeoutException("Timeout waiting for clocks initialization").syncFailure)
-		assertEquals(SyncFailure.CONNECTION_LOST, NotConnectedException("Disconnected").syncFailure)
+		assertEquals(SyncFailure.CONNECTION_LOST, WatchNotConnectedException("Disconnected").syncFailure)
 	}
 
 	@Test

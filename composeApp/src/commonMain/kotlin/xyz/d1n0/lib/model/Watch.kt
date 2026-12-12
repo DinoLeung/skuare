@@ -1,13 +1,8 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.NotConnectedException
 import com.juul.kable.Peripheral
-import com.juul.kable.Scanner
-import com.juul.kable.State
 import com.juul.kable.WriteType
 import com.juul.kable.characteristicOf
-import com.juul.kable.logs.Logging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -31,6 +26,13 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
 import xyz.d1n0.lib.DelicateKasioApi
 import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.lib.connection.ConnectionState
+import xyz.d1n0.lib.connection.MappedStateFlow
+import xyz.d1n0.lib.connection.WatchNotConnectedException
+import xyz.d1n0.lib.connection.WatchPeripheral
+import xyz.d1n0.lib.connection.WatchScanner
+import xyz.d1n0.lib.connection.toConnectionState
+import xyz.d1n0.lib.connection.translateNotConnected
 import xyz.d1n0.lib.constant.BleUuid
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.runSuspendCatching
@@ -42,12 +44,12 @@ import kotlin.uuid.ExperimentalUuidApi
 /**
  * A connected Casio watch, or the demo watch, see [demo].
  *
- * @param blePeripheral The watch to talk to, null for the demo watch.
+ * @param watchPeripheral The watch to talk to, null for the demo watch.
  * @param demo What stands in for Bluetooth on the demo watch, null for a real one. Every
  *        function that would use Bluetooth uses it instead.
  */
 class Watch private constructor(
-	private val blePeripheral: Peripheral?,
+	private val watchPeripheral: WatchPeripheral?,
 	advertisedName: String?,
 	storedAdvertisedName: String?,
 	customModel: CustomWatchModel?,
@@ -64,14 +66,13 @@ class Watch private constructor(
 	 *        used while [advertisedName] is null. Until the connected watch says its address, that
 	 *        row may not be this watch's, so [useStoredAdvertisedName] can replace it.
 	 */
-	@OptIn(ExperimentalKableApi::class)
 	constructor(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		advertisedName: String? = peripheral.name,
 		customModel: CustomWatchModel? = null,
 		storedAdvertisedName: String? = null,
 	) : this(
-		blePeripheral = peripheral,
+		watchPeripheral = peripheral,
 		advertisedName = advertisedName,
 		storedAdvertisedName = storedAdvertisedName,
 		customModel = customModel,
@@ -92,7 +93,7 @@ class Watch private constructor(
 		 * Each [DemoWatch] belongs to one watch.
 		 */
 		fun demo(demo: DemoWatch): Watch = Watch(
-			blePeripheral = null,
+			watchPeripheral = null,
 			advertisedName = null,
 			storedAdvertisedName = null,
 			customModel = DemoWatch.model,
@@ -103,9 +104,7 @@ class Watch private constructor(
 		const val DEMO_ID = "demo"
 
 		/** The [id] a watch connected to [peripheral] gets, known before connecting. */
-		@OptIn(ExperimentalKableApi::class)
-		@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
-		fun idOf(peripheral: Peripheral): String = peripheral.identifier.toString()
+		fun idOf(peripheral: WatchPeripheral): String = peripheral.id
 
 		private val requestCharacteristic = characteristicOf(
 			service = BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID,
@@ -132,18 +131,8 @@ class Watch private constructor(
 			characteristic = BleUuid.BATCH_TRANSFER_CHARACTERISTIC_UUID
 		)
 
-		val scanner by lazy {
-			Scanner {
-				logging {
-					level = Logging.Level.Events
-				}
-				filters {
-					match {
-						services = listOf(BleUuid.CASIO_SERVICE_UUID)
-					}
-				}
-			}
-		}
+		/** Finds watches nearby, see [WatchScanner]. Made on first use. */
+		val scanner: WatchScanner by lazy { WatchScanner() }
 	}
 
 	val log: KasioLog = KasioLog
@@ -156,11 +145,11 @@ class Watch private constructor(
 	 * a UUID iOS assigns per phone. Not the same as [WatchInfo.address], which iOS only learns from
 	 * the watch after connecting. [DEMO_ID] for the demo watch.
 	 */
-	val id: String = blePeripheral?.let { idOf(it) } ?: DEMO_ID
+	val id: String = watchPeripheral?.id ?: DEMO_ID
 
 	/** Only used once [demo] has been ruled out. */
 	private val peripheral: Peripheral
-		get() = checkNotNull(blePeripheral) { "The demo watch has no peripheral" }
+		get() = checkNotNull(watchPeripheral) { "The demo watch has no peripheral" }.peripheral
 
 	/** Whether the platform or a scan gave the advertised name, rather than a stored row. */
 	private val hasAdvertisedNameFromPlatform = advertisedName != null
@@ -271,7 +260,7 @@ class Watch private constructor(
 	 * Represents the current connection state of the watch as a [StateFlow].
 	 * This can be observed to react to connection state changes, such as connected, disconnected, or connecting.
 	 */
-	val state: StateFlow<State> get() = demo?.state ?: peripheral.state
+	val state: StateFlow<ConnectionState> = demo?.state ?: MappedStateFlow(peripheral.state) { it.toConnectionState() }
 
 	private val _packets = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
 
@@ -296,7 +285,7 @@ class Watch private constructor(
 	 * The job will automatically be cancelled when the peripheral's scope is cancelled. Null on
 	 * the demo watch, its replies are handled where they are made, see [receive].
 	 */
-	val ioDataObserverJob: Job? = blePeripheral?.scope?.launch {
+	val ioDataObserverJob: Job? = watchPeripheral?.peripheral?.scope?.launch {
 		peripheral.observe(ioCharacteristic).collect {
 			handlePacket(it)
 			_packets.emit(it)
@@ -316,7 +305,7 @@ class Watch private constructor(
 	 */
 	suspend fun connect() {
 		demo?.let { return it.connect() }
-		peripheral.connect()
+		translateNotConnected { peripheral.connect() }
 	}
 
 	/**
@@ -351,10 +340,7 @@ class Watch private constructor(
 			return
 		}
 		runSuspendCatching {
-			peripheral.write(
-				requestCharacteristic,
-				byteArrayOf(opCode.byte)
-			)
+			translateNotConnected { peripheral.write(requestCharacteristic, byteArrayOf(opCode.byte)) }
 		}.onFailure { log.e { "Failed to request ${opCode.name}: ${it.message}" } }
 	}
 
@@ -375,9 +361,9 @@ class Watch private constructor(
 			return
 		}
 		runSuspendCatching {
-			peripheral.write(
-				requestCharacteristic, byteArrayOf(opCode.byte, position.toByte())
-			)
+			translateNotConnected {
+				peripheral.write(requestCharacteristic, byteArrayOf(opCode.byte, position.toByte()))
+			}
 		}.onFailure { log.e { "Failed to request ${opCode.name} on $position: ${it.message}" } }
 	}
 
@@ -391,7 +377,7 @@ class Watch private constructor(
 	 * @throws kotlinx.coroutines.TimeoutCancellationException if no reply arrives in time, e.g. the
 	 *         watch replied with an error instead.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class, IOException::class, WatchNotConnectedException::class)
 	suspend fun query(opCode: OpCode, timeout: Duration = 5.seconds): ByteArray =
 		withTimeout(timeout) {
 			coroutineScope {
@@ -424,7 +410,7 @@ class Watch private constructor(
 	 * Like [write], but throws what the write threw after logging it, for writes that must not count
 	 * as done when one fails, e.g. a time sync.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class, IOException::class, WatchNotConnectedException::class)
 	suspend fun writeOrThrow(data: ByteArray) {
 		log.d { "Writing: ${data.toHexString(HexFormat.UpperCase)}" }
 		demo?.let { demo ->
@@ -432,7 +418,7 @@ class Watch private constructor(
 			return
 		}
 		try {
-			peripheral.write(ioCharacteristic, data, WriteType.WithResponse)
+			translateNotConnected { peripheral.write(ioCharacteristic, data, WriteType.WithResponse) }
 		} catch (e: Exception) {
 			log.e { "Failed to write ${data.toHexString(HexFormat.UpperCase)}: ${e.message}" }
 			throw e
@@ -474,13 +460,15 @@ class Watch private constructor(
 		val request = BatchPacket.request(requests)
 		val opCodes = requests.map { it.first }.toSet()
 		log.d { "Requesting batch: ${request.toHexString(HexFormat.UpperCase)}" }
-		val batch = withTimeout(timeout) {
-			merge(
-				peripheral.observe(batchTransferCharacteristic) {
-					peripheral.write(batchRequestCharacteristic, request, WriteType.WithoutResponse)
-				},
-				errors.filter { it.failedOpCode in opCodes }.map<WatchErrorPacket, ByteArray> { throw it },
-			).first()
+		val batch = translateNotConnected {
+			withTimeout(timeout) {
+				merge(
+					peripheral.observe(batchTransferCharacteristic) {
+						peripheral.write(batchRequestCharacteristic, request, WriteType.WithoutResponse)
+					},
+					errors.filter { it.failedOpCode in opCodes }.map<WatchErrorPacket, ByteArray> { throw it },
+				).first()
+			}
 		}
 		log.d { "Received batch: ${batch.toHexString(HexFormat.UpperCase)}" }
 		BatchPacket.decode(batch).onEach {
@@ -501,13 +489,13 @@ class Watch private constructor(
 	}
 
 	/** Like [writeBatch], but throws what the write threw after logging it, see [writeOrThrow]. */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class, IOException::class, WatchNotConnectedException::class)
 	suspend fun writeBatchOrThrow(records: List<ByteArray>) {
 		check(!isDemo) { "The demo watch has no batch characteristics" }
 		val batch = BatchPacket.encode(records)
 		log.d { "Writing batch: ${batch.toHexString(HexFormat.UpperCase)}" }
 		try {
-			peripheral.write(batchTransferCharacteristic, batch, WriteType.WithResponse)
+			translateNotConnected { peripheral.write(batchTransferCharacteristic, batch, WriteType.WithResponse) }
 		} catch (e: Exception) {
 			log.e { "Failed to write batch ${batch.toHexString(HexFormat.UpperCase)}: ${e.message}" }
 			throw e
@@ -529,17 +517,19 @@ class Watch private constructor(
 	 * @return The received data.
 	 * @throws IllegalStateException on the demo watch, it has no data transfer characteristic.
 	 */
-	@Throws(CancellationException::class, IOException::class, NotConnectedException::class)
+	@Throws(CancellationException::class, IOException::class, WatchNotConnectedException::class)
 	suspend fun requestData(request: ByteArray, end: ByteArray, timeout: Duration = 5.seconds): ByteArray {
 		check(!isDemo) { "The demo watch has no data transfer characteristic" }
 		log.d { "Requesting data: ${request.toHexString(HexFormat.UpperCase)}" }
-		return withTimeout(timeout) {
-			peripheral.observe(dataTransferCharacteristic) {
-				peripheral.write(dataRequestCharacteristic, request, WriteType.WithResponse)
+		return translateNotConnected {
+			withTimeout(timeout) {
+				peripheral.observe(dataTransferCharacteristic) {
+					peripheral.write(dataRequestCharacteristic, request, WriteType.WithResponse)
+				}
+					// write end packet before first() cancels the observation, which disables notifications
+					.onEach { peripheral.write(dataRequestCharacteristic, end, WriteType.WithResponse) }
+					.first()
 			}
-				// write end packet before first() cancels the observation, which disables notifications
-				.onEach { peripheral.write(dataRequestCharacteristic, end, WriteType.WithResponse) }
-				.first()
 		}.also { log.d { "Received data: ${it.toHexString(HexFormat.UpperCase)}" } }
 	}
 }

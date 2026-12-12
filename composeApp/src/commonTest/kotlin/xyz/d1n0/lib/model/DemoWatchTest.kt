@@ -1,8 +1,8 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.State
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.runTest
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
@@ -21,12 +21,12 @@ class DemoWatchTest {
 	@Test
 	fun isConnectedOnlyAfterConnect() = runTest {
 		val watch = Watch.demo()
-		assertIs<State.Disconnected>(watch.state.value)
+		assertIs<ConnectionState.Disconnected>(watch.state.value)
 
 		watch.connect()
 
 		assertTrue(watch.isDemo)
-		assertIs<State.Connected>(watch.state.value)
+		assertIs<ConnectionState.Connected>(watch.state.value)
 		assertFalse(watch.hasBatchCharacteristics)
 		assertEquals(DemoWatch.model, watch.model)
 	}
@@ -204,7 +204,7 @@ class DemoWatchTest {
 		val watch = connectedDemo()
 
 		watch.disconnect()
-		assertIs<State.Disconnected>(watch.state.value)
+		assertIs<ConnectionState.Disconnected>(watch.state.value)
 
 		watch.close()
 		assertFalse(watch.scope.isActive)

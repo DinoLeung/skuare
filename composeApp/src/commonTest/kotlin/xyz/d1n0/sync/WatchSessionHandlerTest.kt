@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,6 +29,7 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import xyz.d1n0.phone.FakeLocationProvider
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.GeoPoint
@@ -1056,7 +1056,7 @@ class WatchSessionHandlerTest {
 	fun manualSyncStillRecordsAConnectionLostBeforeTheTimeWrite() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
-		val lost = NotConnectedException("Disconnected")
+		val lost = WatchNotConnectedException("Disconnected")
 		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC, adjustResult = Result.failure(lost))
 
 		val result = fixture.handler.runBackground(ADDRESS) { watch }

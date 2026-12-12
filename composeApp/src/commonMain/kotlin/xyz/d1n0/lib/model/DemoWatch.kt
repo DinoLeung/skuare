@@ -1,6 +1,5 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -8,6 +7,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.constant.OpCode
 
 /**
@@ -23,7 +23,7 @@ import xyz.d1n0.lib.constant.OpCode
  */
 class DemoWatch {
 	internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-	internal val state = MutableStateFlow<State>(State.Disconnected())
+	internal val state = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
 
 	private val mutex = Mutex()
 	private val records: MutableMap<Record, ByteArray> = initialRecords.associateBy(::recordOf).toMutableMap()
@@ -43,11 +43,11 @@ class DemoWatch {
 	var erroredRequests: Set<OpCode> = emptySet()
 
 	internal fun connect() {
-		state.value = State.Connected(scope)
+		state.value = ConnectionState.Connected
 	}
 
 	internal fun disconnect() {
-		state.value = State.Disconnected()
+		state.value = ConnectionState.Disconnected
 	}
 
 	/** Disconnects and cancels [scope], like closing a peripheral. */

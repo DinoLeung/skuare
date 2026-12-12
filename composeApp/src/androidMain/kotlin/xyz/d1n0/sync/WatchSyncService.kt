@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,6 +17,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
 import xyz.d1n0.connection.WatchConnectionManager
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.connection.watchBluetoothDevice
 import xyz.d1n0.phone.PhoneFinder
 import kotlin.time.Instant
@@ -128,7 +128,7 @@ class WatchSyncService : Service(), KoinComponent {
 	}
 
 	private suspend fun runSession(address: String) {
-		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
+		val result = watchSessionHandler.runBackground(WatchPeripheral(watchBluetoothDevice(address)))
 		if (result is BackgroundSessionResult.OpenAppRequested) {
 			// Keep the connection available if the user opens the app themselves. The ongoing
 			// connection notification remains; no separate open-app prompt is posted.
