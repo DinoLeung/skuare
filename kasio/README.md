@@ -3,7 +3,7 @@
 kasio is a Kotlin library that connects to Casio G-Shock watches over Bluetooth Low Energy and
 reads or writes their settings, such as the clock, alarms, timer, reminders and watch
 settings. It has no user interface and no network code. It runs on Android 13 (API 33) or later,
-and on iOS and macOS (arm64).
+and on iOS and macOS (arm64). It also runs in the iOS simulator on Intel Macs (x64).
 
 kasio is the protocol library behind [Skuare](../README.md), a companion app for G-Shock watches.
 Skuare is the first user of kasio, and kasio is developed in the same repository.
