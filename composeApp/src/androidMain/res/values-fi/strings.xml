@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finnish. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Kellon yhteys</string>
+    <string name="notification_connected">Yhdistetty: %1$s</string>
+    <string name="notification_connected_unnamed">Yhdistetty kelloon</string>
+    <string name="notification_syncing">Aikaa synkronoidaan</string>
+    <string name="notification_saving_location">Sijaintia tallennetaan</string>
+    <string name="notification_channel_find_phone">Puhelimen etsintä</string>
+    <string name="notification_find_phone_title">Kellosi etsii tätä puhelinta</string>
+    <string name="notification_find_phone_stop">Pysäytä</string>
+</resources>
