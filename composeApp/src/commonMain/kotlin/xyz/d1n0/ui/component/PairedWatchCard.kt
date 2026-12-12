@@ -2,11 +2,14 @@ package xyz.d1n0.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,9 +24,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.sync.ConnectionStatus
 import kotlin.time.Instant
 import xyz.d1n0.ui.text.LocalLocaleFormatter
 import xyz.d1n0.ui.text.formatDateTime
+import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.lastSyncFailureMessage
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.pluralStringResource
@@ -31,24 +36,34 @@ import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
 
 /**
- * A paired watch with its last background sync, and a button to forget it after confirming.
+ * A paired watch with its connection status and last background sync, and a button to forget it
+ * after confirming. A [ConnectionStatus.Ready] watch opens from its Open button, and
+ * has a Disconnect button.
  *
+ * @param status The watch's connection status, null if it isn't connecting or connected.
  * @param locationCount Locations recorded with this watch. With any, the forget dialog asks
  *        whether to delete them too, unchecked by default since it can't be undone.
+ * @param onOpen Opens the watch screens, only called while the watch is Ready.
+ * @param onDisconnect Disconnects the watch, only called while it is Ready.
  * @param onForget Called with whether to delete the watch's locations too.
  */
 @Composable
 fun PairedWatchCard(
 	watch: PairedWatch,
+	status: ConnectionStatus?,
 	locationCount: Int,
+	onOpen: () -> Unit,
+	onDisconnect: () -> Unit,
 	onForget: (deleteLocations: Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	var showForgetDialog by remember { mutableStateOf(false) }
+	val isReady = status == ConnectionStatus.Ready
 
 	CardView(
 		modifier = modifier,
 		title = { Text(watch.displayName) },
+		indicator = status?.let { { ConnectionStatusText(it) } },
 	) {
 		Column(
 			modifier = Modifier.fillMaxWidth(),
@@ -59,8 +74,14 @@ fun PairedWatchCard(
 				style = MaterialTheme.typography.bodyMedium,
 			)
 			watch.lastSyncFailureMessage?.let { ErrorText(it) }
-			TextButton(onClick = { showForgetDialog = true }) {
-				Text(stringResource(Res.string.paired_watch_forget_button))
+			FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+				if (isReady) {
+					TextButton(onClick = onOpen) { Text(stringResource(Res.string.paired_watch_open)) }
+					TextButton(onClick = onDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
+				}
+				TextButton(onClick = { showForgetDialog = true }) {
+					Text(stringResource(Res.string.paired_watch_forget_button))
+				}
 			}
 		}
 	}
@@ -113,6 +134,26 @@ fun PairedWatchCard(
 	}
 }
 
+/** A small spinner while the watch connects or syncs. */
+@Composable
+private fun ConnectionStatusText(status: ConnectionStatus) {
+	Row(
+		verticalAlignment = Alignment.CenterVertically,
+		horizontalArrangement = Arrangement.spacedBy(8.dp),
+	) {
+		if (status != ConnectionStatus.Ready) CircularProgressIndicator(
+			modifier = Modifier.size(16.dp),
+			strokeWidth = 2.dp,
+		)
+		Text(
+			text = stringResource(status.label),
+			style = MaterialTheme.typography.labelLarge,
+			color = if (status == ConnectionStatus.Ready) MaterialTheme.colorScheme.primary
+			else MaterialTheme.colorScheme.onSurfaceVariant,
+		)
+	}
+}
+
 private val PairedWatch.lastSyncText: String
 	@Composable get() {
 		val at = lastSyncAt ?: return stringResource(Res.string.paired_watch_never_synced)
@@ -133,7 +174,52 @@ private fun PairedWatchCardPreview() {
 				pairedAt = Instant.fromEpochMilliseconds(1792220000000),
 				lastSyncAt = Instant.fromEpochMilliseconds(1792231646000),
 			),
+			status = null,
 			locationCount = 3,
+			onOpen = {},
+			onDisconnect = {},
+			onForget = {},
+		)
+	}
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PairedWatchCardReadyPreview() {
+	SkuareTheme {
+		PairedWatchCard(
+			watch = PairedWatch(
+				address = "D8:70:90:50:94:26",
+				advertisedName = "CASIO GW-B5600#",
+				displayName = "CASIO GW-B5600#",
+				pairedAt = Instant.fromEpochMilliseconds(1792220000000),
+				lastSyncAt = Instant.fromEpochMilliseconds(1792231646000),
+			),
+			status = ConnectionStatus.Ready,
+			locationCount = 0,
+			onOpen = {},
+			onDisconnect = {},
+			onForget = {},
+		)
+	}
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PairedWatchCardSyncingPreview() {
+	SkuareTheme {
+		PairedWatchCard(
+			watch = PairedWatch(
+				address = "D8:70:90:50:94:26",
+				advertisedName = "CASIO GW-B5600#",
+				displayName = "CASIO GW-B5600#",
+				pairedAt = Instant.fromEpochMilliseconds(1792220000000),
+				lastSyncAt = Instant.fromEpochMilliseconds(1792231646000),
+			),
+			status = ConnectionStatus.Syncing,
+			locationCount = 0,
+			onOpen = {},
+			onDisconnect = {},
 			onForget = {},
 		)
 	}

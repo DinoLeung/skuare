@@ -55,6 +55,14 @@
 	<string name="paired_watch_last_synced">Last synced %1$s</string>
 	<!-- %1$s: date and time of the last sync -->
 	<string name="paired_watch_last_sync_failed">Last sync failed %1$s</string>
+	<!-- Connection status on a paired watch's card -->
+	<string name="paired_watch_connecting">Connecting…</string>
+	<!-- Connection status on a paired watch's card: pairing or adjusting the time, the watch can't be opened yet -->
+	<string name="paired_watch_syncing">Syncing…</string>
+	<!-- Connection status on a paired watch's card, the watch can be opened -->
+	<string name="paired_watch_connected">Connected</string>
+	<!-- Opens the watch screens for a connected watch -->
+	<string name="paired_watch_open">Open</string>
 	<!-- Checkbox in the forget dialog, unchecked by default. %1$d: how many locations the watch has -->
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="one">Also delete its recorded location</item>

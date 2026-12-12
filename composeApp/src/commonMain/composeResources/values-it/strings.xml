@@ -40,6 +40,10 @@
 	<string name="paired_watch_never_synced">Mai sincronizzato</string>
 	<string name="paired_watch_last_synced">Ultima sincronizzazione: %1$s</string>
 	<string name="paired_watch_last_sync_failed">Ultima sincronizzazione non riuscita: %1$s</string>
+	<string name="paired_watch_connecting">Connessione…</string>
+	<string name="paired_watch_syncing">Sincronizzazione…</string>
+	<string name="paired_watch_connected">Connesso</string>
+	<string name="paired_watch_open">Apri</string>
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="one">Elimina anche la sua posizione registrata</item>
 		<item quantity="many">Elimina anche le sue %1$d posizioni registrate</item>

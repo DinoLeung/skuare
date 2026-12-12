@@ -12,7 +12,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -130,9 +129,11 @@ class WatchSyncService : Service(), KoinComponent {
 	private suspend fun runSession(address: String) {
 		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
 		if (result is BackgroundSessionResult.OpenAppRequested) {
-			// Keep the connection available if the user opens the app themselves. The ongoing
-			// connection notification remains; no separate open-app prompt is posted.
-			watchSessionHandler.pendingForegroundWatch.first { it == null }
+			// The watch stays connected, Ready on the paired watch list, until it disconnects or the
+			// app lets it go for another watch, which may only close it. The ongoing connection
+			// notification remains and opens the app on the list; no separate open-app prompt is
+			// posted.
+			watchSessionHandler.awaitReleased(result.watch)
 		}
 	}
 
@@ -165,10 +166,16 @@ class WatchSyncService : Service(), KoinComponent {
 		else showConnected(WatchNotifications.lastConnectedName)
 	}
 
-	/** No background session, no watch connection and no ringing left to show. */
+	/**
+	 * No background session, no watch connection and no ringing left to show. A watch still
+	 * connecting counts as a connection, e.g. one the app connects while it lets a kept watch go.
+	 */
 	private fun isIdle() =
 		session?.isActive != true && !phoneFinder.ringing.value &&
-			(!connectionActive || watchConnectionManager.watches.value.isEmpty())
+			(
+				!connectionActive ||
+					watchConnectionManager.watches.value.isEmpty() && watchConnectionManager.connecting.value.isEmpty()
+				)
 
 	private fun startBackgroundSession(address: String?) {
 		when {
@@ -183,9 +190,9 @@ class WatchSyncService : Service(), KoinComponent {
 					runSession(address)
 				} finally {
 					session = null
-					// If the app accepted an open-app handoff, the watch is still connected and this
-					// service keeps showing its notification until that connection ends. A long press
-					// leaves the phone ringing, the service stays for that too.
+					// A watch kept after a lower-left long press has disconnected by now, see
+					// runSession. Another watch the app connected meanwhile keeps the service and its
+					// notification. A long press leaves the phone ringing, the service stays for that too.
 					if (isIdle()) stopSelf()
 				}
 			}

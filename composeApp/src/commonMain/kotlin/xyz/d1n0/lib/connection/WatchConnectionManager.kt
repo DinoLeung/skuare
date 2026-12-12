@@ -6,14 +6,22 @@ import com.juul.kable.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 
@@ -32,10 +40,15 @@ class WatchConnectionManager(
 	private val pairedWatchRepository: PairedWatchRepository? = null,
 	scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
+	private companion object {
+		/** How long [disconnect] waits for the registry to drop the watch. */
+		val RELEASE_TIMEOUT = 5.seconds
+	}
+
 	private val log = Log
 
 	// held around both connects, so only one watch is connected at a time
-	private val connecting = Mutex()
+	private val connectLock = Mutex()
 
 	private val registry = ConnectionRegistry<String, Watch>(
 		scope = scope,
@@ -52,6 +65,34 @@ class WatchConnectionManager(
 	 * The connected watches by [Watch.id]. Each one is dropped once it disconnects.
 	 */
 	val watches: StateFlow<Map<String, Watch>> = registry.values
+
+	private val _connecting = MutableStateFlow<Set<String>>(emptySet())
+
+	/**
+	 * Ids of the watches connecting, from when [connect] or [connectIfIdle] starts connecting until
+	 * the watch is in [watches] or connecting failed. [connect]'s watch is in it before the others
+	 * are let go. Not while waiting for another connect, nor for [connectDemo], which opens its
+	 * screens straight away.
+	 */
+	val connecting: StateFlow<Set<String>> = _connecting.asStateFlow()
+
+	// the watches being let go, by instance rather than id: a watch connected again with the same
+	// id, e.g. a new demo watch, isn't being let go while the old one still is. Once per disconnect,
+	// two of one watch can overlap, e.g. a double tap
+	private val _disconnecting = MutableStateFlow<List<Watch>>(emptyList())
+
+	/**
+	 * Ids of the connected watches being let go, by [disconnect] until the watch is dropped from
+	 * [watches], or by another watch's [connect]. Still in [watches] meanwhile, but no longer to
+	 * be opened.
+	 */
+	val disconnecting: Flow<Set<String>> = combine(watches, _disconnecting, ::disconnectingIds)
+
+	/** Whether [id] is in [disconnecting]. */
+	fun isDisconnecting(id: String): Boolean = id in disconnectingIds(watches.value, _disconnecting.value)
+
+	private fun disconnectingIds(watches: Map<String, Watch>, disconnecting: List<Watch>): Set<String> =
+		watches.filterValues { watch -> disconnecting.any { it === watch } }.keys
 
 	/**
 	 * @return The connected watch with [Watch.id] [id], null if it isn't connected.
@@ -84,27 +125,31 @@ class WatchConnectionManager(
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
-		connecting.withLock {
+		connectLock.withLock {
 			val id = Watch.idOf(peripheral)
-			// the same id is let go by registry.connect
-			evictAllExcept(id)
-			registry.connect(id) {
-				val stored = try {
-					pairedWatchRepository?.findByPeripheralId(id)
-				} catch (e: Throwable) {
-					// the watches let go above aren't reported, like in connectDemo, and no new
-					// connection started, so the notification would still show one. Ended here, while
-					// this call holds the lock: once it is let go, the notification may be another
-					// connection's, e.g. a background sync's. connectPeripheral ends it itself if
-					// connecting fails
-					connectionNotifier.connectionEnded()
-					throw e
+			// connecting before the others are let go, so nothing waiting for them to disconnect,
+			// e.g. a kept watch's background session, finds no watch at all meanwhile
+			markConnecting(id) {
+				// the same id is let go by registry.connect
+				evictAllExcept(id)
+				registry.connect(id) {
+					val stored = try {
+						pairedWatchRepository?.findByPeripheralId(id)
+					} catch (e: Throwable) {
+						// the watches let go above aren't reported, like in connectDemo, and no new
+						// connection started, so the notification would still show one. Ended here,
+						// while this call holds the lock: once it is let go, the notification may be
+						// another connection's, e.g. a background sync's. connectPeripheral ends it
+						// itself if connecting fails
+						connectionNotifier.connectionEnded()
+						throw e
+					}
+					connectPeripheral(
+						peripheral = peripheral,
+						advertisedName = advertisedName ?: peripheral.name,
+						stored = stored,
+					)
 				}
-				connectPeripheral(
-					peripheral = peripheral,
-					advertisedName = advertisedName ?: peripheral.name,
-					stored = stored,
-				)
 			}
 		}
 	} catch (e: Throwable) {
@@ -122,13 +167,16 @@ class WatchConnectionManager(
 	 *
 	 * @return The connected demo watch.
 	 */
-	suspend fun connectDemo(): Watch = connecting.withLock {
+	suspend fun connectDemo(): Watch = connectDemo(DemoWatch())
+
+	/** [connectDemo] with [demo], for tests that set it up first, e.g. [DemoWatch.ignoresDisconnect]. */
+	internal suspend fun connectDemo(demo: DemoWatch): Watch = connectLock.withLock {
 		evictAllExcept(Watch.DEMO_ID)
 		registry.connect(Watch.DEMO_ID) {
 			// the watches let go aren't reported, and the demo watch starts no connection to update
 			// the notification, so end it here
 			connectionNotifier.connectionEnded()
-			Watch.demo().also { it.connect() }
+			Watch.demo(demo).also { it.connect() }
 		}
 	}
 
@@ -147,7 +195,7 @@ class WatchConnectionManager(
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? = try {
-		connecting.withLock {
+		connectLock.withLock {
 			if (watches.value.isNotEmpty()) {
 				peripheral.close()
 				return@withLock null
@@ -155,17 +203,20 @@ class WatchConnectionManager(
 			// the check above already returned for any connected watch, so onPresent can't run
 			// yet. It does once background sync is busy only for the same watch, branch 4 of the
 			// multi-watch plan
-			registry.connectIfAbsent(
-				id = Watch.idOf(peripheral),
-				onPresent = peripheral::close,
-				connect = {
-					connectPeripheral(
-						peripheral = peripheral,
-						advertisedName = peripheral.name,
-						stored = stored,
-					)
-				},
-			)
+			val id = Watch.idOf(peripheral)
+			markConnecting(id) {
+				registry.connectIfAbsent(
+					id = id,
+					onPresent = peripheral::close,
+					connect = {
+						connectPeripheral(
+							peripheral = peripheral,
+							advertisedName = peripheral.name,
+							stored = stored,
+						)
+					},
+				)
+			}
 		}
 	} catch (e: Throwable) {
 		// failed or cancelled before connectPeripheral closed it, e.g. a background session timing
@@ -197,20 +248,72 @@ class WatchConnectionManager(
 	}
 
 	/**
+	 * Runs [connect] with [id] in [connecting]. Only called while holding [connectLock], so
+	 * no two calls mark the same id.
+	 */
+	private suspend fun <T> markConnecting(id: String, connect: suspend () -> T): T {
+		_connecting.update { it + id }
+		try {
+			return connect()
+		} finally {
+			_connecting.update { it - id }
+		}
+	}
+
+	/**
 	 * Lets every connected watch but [id] go without reporting it, the caller's connect takes
 	 * their place. Until several watches can be connected at once.
 	 */
 	private suspend fun evictAllExcept(id: String) {
-		watches.value.keys.filter { it != id }.forEach { registry.evict(it) }
+		// none is added meanwhile, every connect holds connectLock
+		val others = watches.value.filterKeys { it != id }.values.toList()
+		// evict releases each one before it returns
+		markDisconnecting(others) { others.forEach { registry.evict(it.id) } }
 	}
 
 	/**
-	 * Disconnects [watch] if it is still connected. It is dropped from [watches] once disconnected.
+	 * Disconnects [watch] if it is still connected, and returns once it is dropped from [watches].
+	 * One not dropped [RELEASE_TIMEOUT] later, or whose disconnect failed or was cancelled, is
+	 * closed and dropped then, so it is never Ready again while still held.
 	 * Another watch connected with the same [Watch.id] meanwhile, e.g. by background sync after
 	 * [watch] dropped, is left alone.
+	 *
+	 * @throws Throwable What the failed disconnect threw, once the watch is dropped.
 	 */
 	suspend fun disconnect(watch: Watch) {
-		registry.disconnect(watch.id, expected = watch)
+		if (watches.value[watch.id] !== watch) return
+		markDisconnecting(listOf(watch)) {
+			var dropped = false
+			try {
+				registry.disconnect(watch.id, expected = watch)
+				// the registry drops it once it observes the disconnection, a moment later
+				dropped = withTimeoutOrNull(RELEASE_TIMEOUT) { watches.first { it[watch.id] !== watch } } != null
+			} finally {
+				// also when the caller was cancelled, e.g. the list's view model cleared: the user
+				// asked for it to go, and a half done disconnect could leave it held for good. Most
+				// often the registry dropped it by then
+				if (!dropped && registry.releaseIfHeld(watch.id, watch)) {
+					log.w { "Watch ${watch.id} not released after its disconnect, closed it" }
+				}
+			}
+		}
+	}
+
+	/** Runs [block] with [leaving] counted in [disconnecting]. */
+	private suspend fun <T> markDisconnecting(leaving: List<Watch>, block: suspend () -> T): T {
+		if (leaving.isEmpty()) return block()
+		_disconnecting.update { it + leaving }
+		try {
+			return block()
+		} finally {
+			_disconnecting.update { marked ->
+				// one mark each, by instance: another disconnect of the same watch keeps its own
+				leaving.fold(marked) { acc, watch ->
+					val index = acc.indexOfFirst { it === watch }
+					if (index < 0) acc else acc.filterIndexed { i, _ -> i != index }
+				}
+			}
+		}
 	}
 }
 

@@ -40,6 +40,10 @@
 	<string name="paired_watch_never_synced">ยังไม่เคยซิงค์</string>
 	<string name="paired_watch_last_synced">ซิงค์ล่าสุด %1$s</string>
 	<string name="paired_watch_last_sync_failed">ซิงค์ล่าสุดล้มเหลว %1$s</string>
+	<string name="paired_watch_connecting">กำลังเชื่อมต่อ…</string>
+	<string name="paired_watch_syncing">กำลังซิงค์…</string>
+	<string name="paired_watch_connected">เชื่อมต่อแล้ว</string>
+	<string name="paired_watch_open">เปิด</string>
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="other">ลบตำแหน่งที่บันทึกไว้ %1$d ตำแหน่งด้วย</item>
 	</plurals>

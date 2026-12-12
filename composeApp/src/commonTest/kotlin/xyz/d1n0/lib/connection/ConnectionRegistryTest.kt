@@ -303,6 +303,42 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
+	fun releaseIfHeldReleasesAndReportsWithoutObservedDisconnection() = runTest {
+		val a = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = registry { observed += it }
+		registry.connect("a") { a }
+
+		assertTrue(registry.releaseIfHeld("a", a))
+
+		assertEquals(1, a.closeCalls)
+		assertEquals(emptyMap(), registry.values.value)
+		assertEquals(listOf("a"), observed)
+
+		// its disconnect showing up later isn't released or reported again
+		a.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(1, a.closeCalls)
+		assertEquals(listOf("a"), observed)
+	}
+
+	@Test
+	fun releaseIfHeldLeavesAnotherValueHeldForThatId() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = registry { observed += it }
+		registry.connect("a") { first }
+		registry.connect("a") { second }
+
+		assertFalse(registry.releaseIfHeld("a", first))
+
+		assertEquals(0, second.closeCalls)
+		assertTrue(registry.values.value["a"] === second)
+		assertEquals(emptyList(), observed)
+	}
+
+	@Test
 	fun failedDisconnectStillReplacesPreviousValue() = runTest {
 		val first = FakeConnection()
 		val second = FakeConnection()

@@ -2,6 +2,8 @@ package xyz.d1n0.lib.connection
 
 import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.koin.core.context.startKoin
@@ -9,12 +11,14 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -102,6 +106,51 @@ class WatchConnectionManagerTest {
 		assertNull(manager.find(demo.id))
 		// connectDemo's, then the observed disconnect's
 		assertEquals(listOf("ended", "ended"), notifier.events)
+	}
+
+	@Test
+	fun disconnectReturnsOnceTheWatchIsDropped() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val demo = manager.connectDemo()
+		runCurrent()
+
+		manager.disconnect(demo)
+
+		// no runCurrent: it is no longer to be opened by the time disconnect returns
+		assertEquals(emptyMap(), manager.watches.value)
+		assertFalse(manager.isDisconnecting(demo.id))
+	}
+
+	@Test
+	fun disconnectDropsAWatchWhoseDisconnectNeverGetsThere() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val demo = manager.connectDemo(DemoWatch().apply { ignoresDisconnect = true })
+		runCurrent()
+
+		manager.disconnect(demo)
+
+		assertTrue(demo.state.value is State.Connected)
+		assertEquals(emptyMap(), manager.watches.value)
+		assertFalse(manager.isDisconnecting(demo.id))
+	}
+
+	@Test
+	fun aWatchConnectedAgainIsNotBeingLetGoWhileItsOldConnectionIs() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val old = manager.connectDemo(DemoWatch().apply { ignoresDisconnect = true })
+		runCurrent()
+		val disconnect = launch { manager.disconnect(old) }
+		runCurrent()
+		assertTrue(manager.isDisconnecting(Watch.DEMO_ID))
+
+		val new = manager.connectDemo()
+
+		// the old one's disconnect hasn't seen it go yet
+		assertTrue(disconnect.isActive)
+		assertFalse(manager.isDisconnecting(Watch.DEMO_ID))
+		assertEquals(emptySet(), manager.disconnecting.first())
+		disconnect.join()
+		assertTrue(manager.find(Watch.DEMO_ID) === new)
 	}
 
 	@Test

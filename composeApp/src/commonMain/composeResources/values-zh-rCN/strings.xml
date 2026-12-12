@@ -40,6 +40,10 @@
 	<string name="paired_watch_never_synced">从未同步</string>
 	<string name="paired_watch_last_synced">上次同步：%1$s</string>
 	<string name="paired_watch_last_sync_failed">上次同步失败：%1$s</string>
+	<string name="paired_watch_connecting">正在连接…</string>
+	<string name="paired_watch_syncing">正在同步…</string>
+	<string name="paired_watch_connected">已连接</string>
+	<string name="paired_watch_open">打开</string>
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="other">同时删除这块手表的 %1$d 条已记录位置</item>
 	</plurals>

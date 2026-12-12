@@ -98,6 +98,15 @@ internal class ConnectionRegistry<K, T>(
 			?.let { disconnect(it) }
 	}
 
+	/**
+	 * Releases [expected] if it is still held for [id] and reports it, without waiting for its
+	 * disconnection to be observed, e.g. after a disconnect that never got there.
+	 *
+	 * @return true if [expected] was released here, false if it was already gone.
+	 */
+	fun releaseIfHeld(id: K, expected: T): Boolean =
+		release(id, expected).also { if (it) onDisconnected(id) }
+
 	private fun lockFor(id: K): Mutex =
 		locks.updateAndGet { if (id in it) it else it + (id to Mutex()) }.getValue(id)
 

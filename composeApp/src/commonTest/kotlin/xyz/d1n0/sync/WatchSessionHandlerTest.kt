@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -603,7 +604,6 @@ class WatchSessionHandlerTest {
 		val stored = assertNotNull(fixture.repository.find(ADDRESS))
 		assertNull(stored.customModel)
 		assertFalse(stored.customModelIntroShown)
-		fixture.handler.dropPendingForegroundWatch()
 	}
 
 	@Test
@@ -622,7 +622,6 @@ class WatchSessionHandlerTest {
 		assertFalse(stored.customModelIntroShown)
 		// the Adjust button can store changes now
 		assertTrue(fixture.repository.updateCustomModel(ADDRESS, ADJUSTED_MODEL))
-		fixture.handler.dropPendingForegroundWatch()
 	}
 
 	@Test
@@ -1093,7 +1092,7 @@ class WatchSessionHandlerTest {
 	)
 
 	@Test
-	fun setupRequestHoldsConnectionUntilPromptIsDropped() = runTest {
+	fun setupRequestKeepsWatchConnectedAndEndsItsSession() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
 		val watch = FakeConnectedWatch(connectReason = ConnectReason.SETUP)
@@ -1102,26 +1101,163 @@ class WatchSessionHandlerTest {
 
 		val open = assertIs<BackgroundSessionResult.OpenAppRequested>(result)
 		assertTrue(open.watch === watch)
-		assertTrue(fixture.handler.pendingForegroundWatch.value === watch)
 		assertEquals(0, watch.disconnectCount)
+		// no session left on it, so it is Ready and the user can open it from the list
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
 
-		fixture.handler.dropPendingForegroundWatch()
+	@Test
+	fun backgroundSessionCountsFromConnectingUntilDisconnected() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch()
+		var sessionsWhileConnecting: Set<String>? = null
 
-		assertNull(fixture.handler.pendingForegroundWatch.value)
+		fixture.handler.runBackground(ADDRESS) {
+			sessionsWhileConnecting = fixture.handler.sessionIds
+			watch
+		}
+
+		assertEquals(setOf(ADDRESS), sessionsWhileConnecting)
+		assertEquals(1, watch.disconnectCount)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun busyBackgroundSessionLeavesNoSession() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+
+		val result = fixture.handler.runBackground(ADDRESS) { null }
+
+		assertIs<BackgroundSessionResult.Busy>(result)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun failedBackgroundSessionLeavesNoSession() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch().apply { queryFailure = OpCode.APP_INFO to IllegalStateException("GATT error") }
+
+		val result = fixture.handler.runBackground(ADDRESS) { watch }
+
+		assertIs<BackgroundSessionResult.Failed>(result)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun foregroundSessionCountsFromConnectingUntilPaired() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(appInfo = OTHER_APP_INFO)
+		var sessionsWhileConnecting: Set<String>? = null
+
+		val result = fixture.handler.connectForeground(ADDRESS) {
+			sessionsWhileConnecting = fixture.handler.sessionIds
+			watch
+		}
+
+		assertTrue(result.isSuccess)
+		assertEquals(1, watch.adjustCount)
+		assertEquals(setOf(ADDRESS), sessionsWhileConnecting)
+		// the app keeps the watch, it is Ready once paired
+		assertEquals(0, watch.disconnectCount)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun foregroundDisconnectsNewWatchThatFailedToPair() = runTest {
+		val fixture = Fixture()
+		// the watch ignores the app info write, so pairing fails and stores no row
+		val watch = FakeConnectedWatch(appInfo = OTHER_APP_INFO).also { it.ignoreAppInfoWrites = true }
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isFailure)
+		assertNull(fixture.repository.find(ADDRESS))
+		// no card to open or disconnect it from
+		assertEquals(1, watch.disconnectCount)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun foregroundDisconnectsNewWatchWhenPairingIsCancelled() = runTest {
+		val fixture = Fixture()
+		// e.g. the search stopped or the app closed while the watch answered nothing yet
+		val watch = FakeConnectedWatch().apply { blockedQuery = OpCode.APP_INFO }
+
+		val session = launch { fixture.handler.connectForeground(ADDRESS) { watch } }
+		runCurrent()
+		session.cancelAndJoin()
+
+		assertEquals(1, watch.disconnectCount)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun foregroundDisconnectsPairedWatchWhenPairingIsCancelled() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		// its card would show it Ready, though its time wasn't adjusted
+		val watch = FakeConnectedWatch().apply { blockedQuery = OpCode.CONNECT_REASON }
+
+		val session = launch { fixture.handler.connectForeground(ADDRESS) { watch } }
+		runCurrent()
+		session.cancelAndJoin()
+
 		assertEquals(1, watch.disconnectCount)
 	}
 
 	@Test
-	fun disconnectedHeldWatchClearsPendingHandoff() = runTest {
+	fun foregroundDisconnectsPairedWatchThatNeverReportedItsAddress() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
-		val watch = FakeConnectedWatch(connectReason = ConnectReason.DEFAULT)
-		fixture.handler.runBackground(ADDRESS) { watch }
+		// found by its peripheral id, but the watch screens need the address
+		val watch = FakeConnectedWatch(address = null)
 
-		watch.disconnected.complete(Unit)
-		fixture.handler.pendingForegroundWatch.first { it == null }
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
 
-		assertNull(fixture.handler.pendingForegroundWatch.value)
+		assertTrue(result.isFailure)
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundDisconnectsNewWatchFoundOnlyByAnotherRowsPeripheralId() = runTest {
+		val fixture = Fixture()
+		// iOS, a stale row of another watch still holds the peripheral id this new watch connected as
+		fixture.pair(address = "D8:70:90:50:94:26", peripheralId = IOS_PERIPHERAL_ID)
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
+			.also { it.ignoreAppInfoWrites = true }
+
+		val result = fixture.handler.connectForeground(IOS_PERIPHERAL_ID) { watch }
+
+		assertTrue(result.isFailure)
+		// that row's card isn't this watch's
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundKeepsPairedWatchThatFailedToPairAgain() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch(appInfo = OTHER_APP_INFO).also { it.ignoreAppInfoWrites = true }
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isFailure)
+		// its card shows it Ready, the user can open or disconnect it there
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundSessionThatFailsToConnectLeavesNoSession() = runTest {
+		val fixture = Fixture()
+
+		assertFailsWith<IllegalStateException> {
+			fixture.handler.connectForeground(ADDRESS) { throw IllegalStateException("Connection failed") }
+		}
+
+		assertEquals(emptySet(), fixture.handler.sessionIds)
 	}
 
 	@Test

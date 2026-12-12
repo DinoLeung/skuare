@@ -67,7 +67,7 @@ val coreModule = module {
 }
 
 val uiModule = module {
-	viewModel { params -> PairingScreenViewModel(onConnect = params[0], permissionsController = params[1]) }
+	viewModel { params -> PairingScreenViewModel(onOpen = params[0], permissionsController = params[1]) }
 	viewModel { params ->
 		AppSettingsScreenViewModel(
 			permissions = params[0],

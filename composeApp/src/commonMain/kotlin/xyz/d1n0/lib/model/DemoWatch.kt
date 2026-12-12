@@ -41,12 +41,18 @@ internal class DemoWatch {
 	 */
 	var erroredRequests: Set<OpCode> = emptySet()
 
+	/**
+	 * Disconnecting, and closing, leave it connected, like a peripheral whose disconnect never gets
+	 * there. For tests, false in the app.
+	 */
+	var ignoresDisconnect: Boolean = false
+
 	fun connect() {
 		state.value = State.Connected(scope)
 	}
 
 	fun disconnect() {
-		state.value = State.Disconnected()
+		if (!ignoresDisconnect) state.value = State.Disconnected()
 	}
 
 	/** Disconnects and cancels [scope], like closing a peripheral. */

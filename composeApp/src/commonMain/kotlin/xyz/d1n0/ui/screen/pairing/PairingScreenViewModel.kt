@@ -16,7 +16,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,16 +28,20 @@ import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.sync.ConnectionStatus
+import xyz.d1n0.sync.WatchConnection
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
 
 /**
  * @property locationCounts Recorded locations per watch address, for the forget dialog.
+ * @property connections The watches connecting or connected, see [PairedWatch.connectionIn].
  */
 data class PairingUiState(
 	val isSearching: Boolean = false,
 	val pairedWatches: List<PairedWatch> = emptyList(),
 	val locationCounts: Map<String, Int> = emptyMap(),
+	val connections: List<WatchConnection> = emptyList(),
 	val scanPermissionState: PermissionState = PermissionState.NotDetermined,
 	val connectPermissionState: PermissionState = PermissionState.NotDetermined,
 ) {
@@ -53,11 +56,17 @@ sealed interface PairingUiEvent {
 	object StartDemo : PairingUiEvent
 	data class Connect(val peripheral: Peripheral) : PairingUiEvent
 	data class Forget(val address: String, val deleteLocations: Boolean) : PairingUiEvent
+
+	/** Opens the watch screens for the connection with this [WatchConnection.id], once it is Ready. */
+	data class Open(val watchId: String) : PairingUiEvent
+
+	/** Disconnects the connection with this [WatchConnection.id], once it is Ready. */
+	data class Disconnect(val watchId: String) : PairingUiEvent
 }
 
 class PairingScreenViewModel(
 	/** Opens the watch screens for the connected watch with this [Watch.id]. */
-	val onConnect: (watchId: String) -> Unit,
+	val onOpen: (watchId: String) -> Unit,
 	val permissionsController: PermissionsController,
 ) : ViewModel(), KoinComponent {
 	val log: Log by inject()
@@ -86,15 +95,14 @@ class PairingScreenViewModel(
 			}
 		}
 
-		// a watch connected in background after a lower-left long press, the app was opened for it.
-		// The background session already checked pairing and adjusted the time, and the watch is in
-		// WatchConnectionManager, so the watch screens can use it straight away
 		viewModelScope.launch {
-			watchSessionHandler.pendingForegroundWatch.filterNotNull().collect {
-				watchSessionHandler.takePendingForegroundWatch()?.let { watch ->
-					stopSearching()
-					onConnect(watch.id)
-				}
+			watchSessionHandler.connections.collect { connections ->
+				// a watch turning Ready, e.g. one a background session kept for the app after a
+				// lower-left long press: a search still running would connect the watch it finds in
+				// its place. The search's own watch turns Ready once the search is done anyway
+				val wasReady = _state.value.connections.readyIds()
+				if (!wasReady.containsAll(connections.readyIds())) stopSearching()
+				_state.update { it.copy(connections = connections) }
 			}
 		}
 	}
@@ -107,6 +115,14 @@ class PairingScreenViewModel(
 		is PairingUiEvent.Connect -> viewModelScope.launch { connect(event.peripheral) }
 		is PairingUiEvent.Forget -> viewModelScope.launch {
 			watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
+		}
+		// checked again here, the status may have changed since the card was drawn
+		is PairingUiEvent.Open -> watchSessionHandler.findReady(event.watchId)?.let { onOpen(it.id) }
+		is PairingUiEvent.Disconnect -> watchSessionHandler.findReady(event.watchId)?.let {
+			viewModelScope.launch {
+				runSuspendCatching { watchConnectionManager.disconnect(it) }
+					.onFailure { e -> log.e { "Failed to disconnect: ${e.message}" } }
+			}
 		}
 	}
 
@@ -121,22 +137,28 @@ class PairingScreenViewModel(
 		}
 	}
 
-	/** @param advertisedName See [WatchConnectionManager.connect]. */
+	/**
+	 * Connects and pairs the watch. It stays on the list, the user opens it once it is Ready.
+	 *
+	 * @param advertisedName See [WatchConnectionManager.connect].
+	 */
 	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
-		val watch = watchConnectionManager.connect(peripheral, advertisedName)
-		watchSessionHandler.runForeground(watch)
-		onConnect(watch.id)
+		watchSessionHandler.connectForeground(peripheral, advertisedName)
 	}
 
 	/**
-	 * Opens the watch screens with the demo watch, see [Watch.demo]. Skips the session a real
-	 * watch gets, so nothing is paired or stored.
+	 * Opens the watch screens with the demo watch straight away, see [Watch.demo]: it has no card
+	 * on the list to open it from. Skips the session a real watch gets, so nothing is paired or
+	 * stored.
 	 */
 	private suspend fun startDemo() {
 		stopSearching()
 		val demo = watchConnectionManager.connectDemo()
-		onConnect(demo.id)
+		onOpen(demo.id)
 	}
+
+	private fun List<WatchConnection>.readyIds(): Set<String> =
+		filter { it.status == ConnectionStatus.Ready }.mapTo(mutableSetOf()) { it.id }
 
 	private fun stopSearching() {
 		searchJob?.cancel().also {

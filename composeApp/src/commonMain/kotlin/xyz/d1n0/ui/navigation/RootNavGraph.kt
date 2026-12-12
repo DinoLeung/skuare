@@ -22,7 +22,7 @@ fun RootNavGraph() {
 	// the tab to open the watch screens on, the one the user was on before a reload
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
-	val onConnect = { id: String ->
+	val onOpen = { id: String ->
 		watchId = id
 		watchStartRoute = null
 		rootNavHostController.navigate(RootNavRoute.Watch.route) {
@@ -65,7 +65,7 @@ fun RootNavGraph() {
 	) {
 		composable(RootNavRoute.Pairing.route) {
 			PairingScreen(
-				onConnect = onConnect,
+				onOpen = onOpen,
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,
 			)

@@ -40,6 +40,10 @@
 	<string name="paired_watch_never_synced">동기화한 적 없음</string>
 	<string name="paired_watch_last_synced">마지막 동기화: %1$s</string>
 	<string name="paired_watch_last_sync_failed">마지막 동기화 실패: %1$s</string>
+	<string name="paired_watch_connecting">연결 중…</string>
+	<string name="paired_watch_syncing">동기화 중…</string>
+	<string name="paired_watch_connected">연결됨</string>
+	<string name="paired_watch_open">열기</string>
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="other">기록된 위치 %1$d개도 삭제</item>
 	</plurals>

@@ -13,10 +13,18 @@ import xyz.d1n0.lib.constant.ReminderDayOfWeek
 import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.constant.TimerStatus
 import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.resources.*
 
-// Display names of the protocol enums, so lib/constant holds no UI text. The `when`s are
-// exhaustive, a new enum value without a label doesn't compile.
+// Display names of the protocol enums and the connection status, so lib/constant and sync hold
+// no UI text. The `when`s are exhaustive, a new enum value without a label doesn't compile.
+
+val ConnectionStatus.label: StringResource
+	get() = when (this) {
+		ConnectionStatus.Connecting -> Res.string.paired_watch_connecting
+		ConnectionStatus.Syncing -> Res.string.paired_watch_syncing
+		ConnectionStatus.Ready -> Res.string.paired_watch_connected
+	}
 
 val TimerStatus.label: StringResource
 	get() = when (this) {

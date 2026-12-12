@@ -40,6 +40,10 @@
 	<string name="paired_watch_never_synced">Ещё не синхронизировались</string>
 	<string name="paired_watch_last_synced">Последняя синхронизация: %1$s</string>
 	<string name="paired_watch_last_sync_failed">Ошибка последней синхронизации: %1$s</string>
+	<string name="paired_watch_connecting">Подключение…</string>
+	<string name="paired_watch_syncing">Синхронизация…</string>
+	<string name="paired_watch_connected">Подключено</string>
+	<string name="paired_watch_open">Открыть</string>
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="one">Также удалить %1$d записанное местоположение</item>
 		<item quantity="few">Также удалить %1$d записанных местоположения</item>

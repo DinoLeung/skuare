@@ -47,6 +47,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.sync.ConnectionStatus
+import xyz.d1n0.sync.WatchConnection
+import xyz.d1n0.sync.connectionIn
 import xyz.d1n0.ui.component.PairedWatchCard
 import xyz.d1n0.ui.component.appVersion
 import kotlin.time.Instant
@@ -56,7 +59,7 @@ import xyz.d1n0.resources.*
 
 @Composable
 fun PairingScreen(
-	onConnect: (watchId: String) -> Unit,
+	onOpen: (watchId: String) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
@@ -64,7 +67,7 @@ fun PairingScreen(
 	val permissionsController =
 		remember(permissionsControllerFactory) { permissionsControllerFactory.createPermissionsController() }
 	val viewModel = koinViewModel<PairingScreenViewModel>(
-		parameters = { parametersOf(onConnect, permissionsController) }
+		parameters = { parametersOf(onOpen, permissionsController) }
 	)
 	val state by viewModel.state.collectAsStateWithLifecycle()
 	val watchPicker = rememberWatchPicker { viewModel.onEvent(PairingUiEvent.Connect(it)) }
@@ -202,9 +205,13 @@ private fun PairingScreenContent(
 				verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
 			) {
 				items(state.pairedWatches, key = { it.address }) { watch ->
+					val connection = watch.connectionIn(state.connections)
 					PairedWatchCard(
 						watch = watch,
+						status = connection?.status,
 						locationCount = state.locationCounts[watch.address] ?: 0,
+						onOpen = { connection?.let { onEvent(PairingUiEvent.Open(it.id)) } },
+						onDisconnect = { connection?.let { onEvent(PairingUiEvent.Disconnect(it.id)) } },
 						onForget = { deleteLocations -> onEvent(PairingUiEvent.Forget(watch.address, deleteLocations)) },
 						modifier = Modifier.fillMaxWidth(),
 					)
@@ -236,6 +243,9 @@ private fun PairingScreenPreview() {
 						pairedAt = Instant.fromEpochMilliseconds(1792220000000),
 						lastSyncAt = Instant.fromEpochMilliseconds(1792231646000),
 					),
+				),
+				connections = listOf(
+					WatchConnection(id = "AA:BB:CC:DD:EE:FF", address = "AA:BB:CC:DD:EE:FF", status = ConnectionStatus.Ready),
 				),
 				scanPermissionState = PermissionState.Granted,
 				connectPermissionState = PermissionState.Granted,
