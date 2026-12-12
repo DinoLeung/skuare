@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_watch_connection">Conexiunea cu ceasul</string>
+    <string name="notification_connected">Conectat la %1$s</string>
+    <string name="notification_connected_unnamed">Conectat la ceas</string>
+    <string name="notification_syncing">Se sincronizează ora</string>
+    <string name="notification_saving_location">Se salvează locația</string>
+
+    <string name="notification_channel_find_phone">Găsește telefonul</string>
+    <string name="notification_find_phone_title">Ceasul tău caută acest telefon</string>
+    <string name="notification_find_phone_stop">Oprește</string>
+</resources>
