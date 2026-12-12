@@ -141,6 +141,7 @@
 				ko,
 				"pt-BR",
 				ru,
+				sv,
 				th,
 				"zh-CN",
 				"zh-HK",
