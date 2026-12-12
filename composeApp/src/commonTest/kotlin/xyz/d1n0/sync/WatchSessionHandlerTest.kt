@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppConfigDao
 import xyz.d1n0.data.database.FakeAppSettingsDao
@@ -34,7 +35,6 @@ import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.GeoPoint
 import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
-import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.constant.ConnectReason
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.model.AppInfo
