@@ -12,8 +12,9 @@ import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.lib.constant.OpCode
 
 /**
- * Stands in for Bluetooth on the demo watch, see [Watch.demo], so the app can be tried without a
- * watch. Nothing is sent anywhere.
+ * Stands in for Bluetooth on the demo watch, see [Watch.demo], so an app or a test can run
+ * without a watch. Nothing is sent anywhere. Create one to set up a demo watch before
+ * the demo watch is made, e.g. with [ignoredWrites].
  *
  * It keeps the last packet written for each record and replies to a request with it, so a write
  * followed by a request reads back what was written, which is what the screens wait for after a
@@ -21,9 +22,9 @@ import xyz.d1n0.lib.constant.OpCode
  * start as captured packets, see [initialRecords]. A request for a record it doesn't have gets no
  * reply.
  */
-internal class DemoWatch {
-	val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-	val state = MutableStateFlow<State>(State.Disconnected())
+class DemoWatch {
+	internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+	internal val state = MutableStateFlow<State>(State.Disconnected())
 
 	private val mutex = Mutex()
 	private val records: MutableMap<Record, ByteArray> = initialRecords.associateBy(::recordOf).toMutableMap()
@@ -31,46 +32,46 @@ internal class DemoWatch {
 
 	/**
 	 * Writes with these opcodes are dropped, so the next request reads back the old value, like a
-	 * watch that rejected the write. For tests, empty in the app.
+	 * watch that rejected the write. For tests, empty by default.
 	 */
 	var ignoredWrites: Set<OpCode> = emptySet()
 
 	/**
 	 * Requests with these opcodes get an error instead of a reply, like FF 81 1D for a clocks request
 	 * past the last clock, see [WatchErrorPacket]. Byte 1 is copied from that capture. For tests,
-	 * empty in the app.
+	 * empty by default.
 	 */
 	var erroredRequests: Set<OpCode> = emptySet()
 
 	/**
 	 * Disconnecting, and closing, leave it connected, like a peripheral whose disconnect never gets
-	 * there. For tests, false in the app.
+	 * there. For tests, false by default.
 	 */
 	var ignoresDisconnect: Boolean = false
 
 	/**
 	 * Disconnecting never returns, like a peripheral whose disconnect call hangs. Closing still
-	 * works. For tests, false in the app.
+	 * works. For tests, false by default.
 	 */
 	var hangsDisconnect: Boolean = false
 
 	/**
 	 * The [Watch.id] of the watch, a real peripheral's identifier for tests that stand in for one.
-	 * [Watch.DEMO_ID] in the app.
+	 * [Watch.DEMO_ID] by default.
 	 */
 	var id: String = Watch.DEMO_ID
 
 	/**
-	 * Connecting throws this, like a peripheral that fails to connect. For tests, null in the app.
+	 * Connecting throws this, like a peripheral that fails to connect. For tests, null by default.
 	 */
 	var connectFailure: Throwable? = null
 
-	fun connect() {
+	internal fun connect() {
 		connectFailure?.let { throw it }
 		state.value = State.Connected(scope)
 	}
 
-	suspend fun disconnect() {
+	internal suspend fun disconnect() {
 		if (hangsDisconnect) awaitCancellation()
 		leave()
 	}
@@ -80,7 +81,7 @@ internal class DemoWatch {
 	}
 
 	/** Disconnects and cancels [scope], like closing a peripheral. */
-	fun close() {
+	internal fun close() {
 		leave()
 		scope.cancel()
 	}
@@ -88,12 +89,12 @@ internal class DemoWatch {
 	/**
 	 * Keeps [packet] as its record's latest value.
 	 *
-	 * @return The reply to the write, null if none. Hand adjust writes get [HandAdjust.ACK] at
-	 *         once, the hands have nowhere to move.
+	 * @return The reply to the write, null if none or for [ignoredWrites]. Hand adjust writes get
+	 *         [HandAdjust.ACK] at once, the hands have nowhere to move.
 	 */
-	suspend fun write(packet: ByteArray): ByteArray? {
-		if (packet.first() == OpCode.HAND_ADJUST.byte) return HandAdjust.ACK
+	internal suspend fun write(packet: ByteArray): ByteArray? {
 		if (ignoredWrites.any { it.byte == packet.first() }) return null
+		if (packet.first() == OpCode.HAND_ADJUST.byte) return HandAdjust.ACK
 		mutex.withLock { records[recordOf(packet)] = packet.copyOf() }
 		return null
 	}
@@ -104,7 +105,7 @@ internal class DemoWatch {
 	 *        pairs like the watch does, see [requestClocks].
 	 * @return The record's latest packet, null if there is none, an error for [erroredRequests].
 	 */
-	suspend fun reply(opCode: OpCode, position: Int?, clockCount: Int): ByteArray? = mutex.withLock {
+	internal suspend fun reply(opCode: OpCode, position: Int?, clockCount: Int): ByteArray? = mutex.withLock {
 		if (opCode in erroredRequests) return@withLock byteArrayOf(OpCode.ERROR.byte, 0x81.toByte(), opCode.byte)
 		val record = if (opCode == OpCode.CLOCK) {
 			val pairs = (clockCount + 1) / 2
