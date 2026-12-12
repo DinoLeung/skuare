@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Скасувати</string>
+	<string name="common_close">Закрити</string>
+	<string name="common_confirm">Підтвердити</string>
+	<string name="common_delete">Видалити</string>
+	<string name="common_disconnect">Від’єднати</string>
+	<string name="common_more_options">Інші параметри</string>
+	<string name="common_others">Інше</string>
+	<string name="common_save">Зберегти</string>
+	<string name="common_selected">Вибрано</string>
+	<string name="common_unknown_error">Невідома помилка</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Змінити час</string>
+	<string name="common_change_date">Змінити дату</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Пояси</string>
+	<string name="nav_alarms">Будильники</string>
+	<string name="nav_timer">Таймер</string>
+	<string name="nav_reminders">Нагадування</string>
+	<string name="nav_settings">Налаштування</string>
+	<string name="nav_adjust_watch_features">Функції годинника</string>
+	<string name="nav_this_watch">Цей годинник</string>
+	<string name="nav_demo_watch">Демо-годинник</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Зупинити пошук</string>
+	<string name="pairing_pair_new_watch">Підключити новий годинник</string>
+	<string name="pairing_connect_demo_watch">Підключитися до демо-годинника</string>
+	<string name="pairing_grant_permissions">Надати дозволи в налаштуваннях застосунку</string>
+	<string name="pairing_no_watches">Немає підключених годинників</string>
+	<string name="pairing_no_watches_hint">Натисніть і втримуйте кнопку MODE (внизу ліворуч) на годиннику, потім торкніться +, щоб підключити його.</string>
+	<string name="paired_watch_forget_button">Забути годинник</string>
+	<string name="paired_watch_forget_title">Забути %1$s?</string>
+	<string name="paired_watch_forget_text">Він не коригуватиме свій час у фоновому режимі, доки ви не підключите його знову.</string>
+	<string name="paired_watch_forget_confirm">Забути</string>
+	<string name="paired_watch_never_synced">Ніколи не синхронізовано</string>
+	<string name="paired_watch_last_synced">Остання синхронізація: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Остання синхронізація не вдалася: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Також видалити %1$d записане місцеположення</item>
+		<item quantity="few">Також видалити %1$d записані місцеположення</item>
+		<item quantity="many">Також видалити %1$d записаних місцеположень</item>
+		<item quantity="other">Також видалити %1$d записаного місцеположення</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Налаштування застосунку</string>
+	<string name="app_settings_back">Назад</string>
+	<string name="app_settings_location_title">Записувати місцеположення</string>
+	<string name="app_settings_location_switch">Зберігати місцеположення телефона після короткого натискання правої нижньої кнопки</string>
+	<string name="app_settings_location_description">Годинник, як завжди, синхронізує час, а Skuare зберігає, де перебуває ваш телефон. Потрібен точний доступ до геолокації, дозволений постійно.</string>
+	<string name="app_settings_location_disclosure_title">Дозволити доступ до геолокації у фоновому режимі?</string>
+	<string name="app_settings_location_disclosure_text">Skuare збирає дані про місцеположення, щоб зберегти, де перебуває ваш телефон, коли ви коротко натискаєте праву нижню кнопку на годиннику, навіть коли Skuare закрито або не використовується. Місцеположення залишаються на цьому телефоні, Skuare нікуди їх не надсилає. Далі дозвольте точну геолокацію, а потім дозвольте її постійно.</string>
+	<string name="app_settings_location_disclosure_continue">Продовжити</string>
+	<string name="app_settings_location_permission_missing">Геолокацію не дозволено постійно, тому місцеположення не зберігаються.</string>
+	<string name="app_settings_location_permission_denied">Геолокацію не дозволено. Дозвольте точну геолокацію постійно в системних налаштуваннях.</string>
+	<string name="app_settings_open_system_settings">Відкрити системні налаштування</string>
+	<string name="app_settings_location_unsupported">Поки що недоступно на цьому пристрої, потрібна фонова синхронізація.</string>
+	<string name="app_settings_find_phone_title">Пошук телефона</string>
+	<string name="app_settings_find_phone_switch">Дзвонити на телефоні, коли утримується права нижня кнопка</string>
+	<string name="app_settings_find_phone_description">Утримуйте праву нижню кнопку на годиннику, і телефон задзвонить, як будильник, навіть у беззвучному режимі. Зупинити можна зі сповіщення або в Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Дзвонити на повну гучність будильника</string>
+	<string name="app_settings_find_phone_until_stopped">Дзвонити, доки не зупинено</string>
+	<string name="app_settings_find_phone_ring_for">Тривалість дзвінка</string>
+	<string name="app_settings_find_phone_ring_length_error">Щонайменше 1 секунда</string>
+	<string name="app_settings_find_phone_volume_note">Дзвонить із поточною гучністю телефона, застосунки не можуть підвищити її в цій системі.</string>
+	<string name="app_settings_find_phone_notifications_missing">Сповіщення вимкнено, тому під час дзвінка у сповіщенні немає кнопки «Стоп».</string>
+	<string name="app_settings_find_phone_notifications_denied">Сповіщення не дозволено. Дозвольте їх у системних налаштуваннях, щоб з’явилася кнопка «Стоп».</string>
+	<string name="app_settings_find_phone_unsupported">Поки що недоступно на цьому пристрої, потрібна фонова синхронізація.</string>
+	<string name="app_settings_find_phone_sound">Звук: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Вбудований сигнал</string>
+	<string name="app_settings_find_phone_sound_choose">Вибрати</string>
+	<string name="app_settings_find_phone_sound_reset">Використовувати вбудований сигнал</string>
+	<string name="app_settings_find_phone_sound_play">Відтворити звук</string>
+	<string name="app_settings_find_phone_sound_missing">Копії вашого звуку немає, тому дзвонить вбудований сигнал. Виберіть звук знову.</string>
+	<string name="app_settings_find_phone_sound_too_large">Цей файл більший за %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Цей телефон не може відтворити цей файл.</string>
+	<string name="app_settings_find_phone_sound_failed">Не вдалося прочитати цей файл.</string>
+
+	<string name="find_phone_ringing_title">Ваш телефон дзвонить</string>
+	<string name="find_phone_ringing_text">Ваш годинник шукає цей телефон.</string>
+	<string name="find_phone_stop">Стоп</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Записані місцеположення</string>
+	<string name="locations_empty">Місцеположень ще не записано</string>
+	<string name="locations_empty_hint_off">Увімкніть «Записувати місцеположення» в налаштуваннях застосунку, потім коротко натисніть праву нижню кнопку на годиннику.</string>
+	<string name="locations_empty_hint_on">Коротко натисніть праву нижню кнопку на годиннику, щоб записати, де перебуває ваш телефон.</string>
+	<string name="locations_accuracy">± %1$d м</string>
+	<string name="locations_no_map_app">Жоден застосунок не може показати це місцеположення</string>
+	<string name="locations_deleted">Місцеположення видалено</string>
+	<string name="locations_undo">Скасувати</string>
+	<string name="locations_rename">Перейменувати</string>
+	<string name="locations_rename_title">Перейменувати місцеположення</string>
+	<string name="locations_name">Назва</string>
+	<string name="locations_name_hint">Залиште порожнім, щоб використати дату й час</string>
+	<string name="locations_delete_all">Видалити всі місцеположення</string>
+	<string name="locations_delete_all_title">Видалити всі місцеположення?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Записане місцеположення (%1$d) буде видалено. Цю дію не можна скасувати.</item>
+		<item quantity="few">Усі %1$d записані місцеположення буде видалено. Цю дію не можна скасувати.</item>
+		<item quantity="many">Усі %1$d записаних місцеположень буде видалено. Цю дію не можна скасувати.</item>
+		<item quantity="other">Усі %1$d записаного місцеположення буде видалено. Цю дію не можна скасувати.</item>
+	</plurals>
+	<string name="locations_delete_older">Видалити старіші місцеположення</string>
+	<string name="locations_older_than_week">Старші за 1 тиждень</string>
+	<string name="locations_older_than_month">Старші за 1 місяць</string>
+	<string name="locations_older_than_three_months">Старші за 3 місяці</string>
+	<string name="locations_older_than_six_months">Старші за 6 місяців</string>
+	<string name="locations_older_than_year">Старші за 1 рік</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Видалити %1$d місцеположення</item>
+		<item quantity="few">Видалити %1$d місцеположення</item>
+		<item quantity="many">Видалити %1$d місцеположень</item>
+		<item quantity="other">Видалити %1$d місцеположення</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Виберіть домашній часовий пояс</string>
+	<string name="timezones_select_world">Виберіть світовий часовий пояс</string>
+	<string name="clock_home_time">Домашній час</string>
+	<string name="clock_world_time">Світовий час</string>
+	<string name="clock_dst">Літ. час</string>
+	<string name="clock_pin">Закріпити</string>
+	<string name="timezone_picker_title">Виберіть часовий пояс</string>
+	<string name="timezone_picker_search">Часовий пояс</string>
+	<string name="timezone_picker_clear_search">Очистити пошук</string>
+	<string name="timezone_picker_dst">Літній</string>
+	<string name="timezone_picker_no_results">Немає відповідних часових поясів</string>
+	<string name="dst_auto">Авто</string>
+	<string name="dst_on">Увімк.</string>
+	<string name="dst_off">Вимк.</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Будильники</string>
+	<string name="alarms_alarm">Будильник %1$d</string>
+	<string name="alarms_snooze_alarm">Будильник із повтором</string>
+	<string name="alarms_hourly_signal">Щогодинний сигнал</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Таймер</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Назва</string>
+	<string name="reminder_recurrence">Повторення</string>
+	<string name="reminder_date_on">Дата</string>
+	<string name="reminder_from">З</string>
+	<string name="reminder_to">До</string>
+	<string name="reminder_days_on">Дні</string>
+	<string name="reminder_every_day">Щодня</string>
+	<string name="reminder_never">Ніколи</string>
+	<string name="reminder_starts_on">Початок</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Дисплей</string>
+	<string name="settings_24_hour_format">24-годинний формат</string>
+	<string name="settings_date_format">Формат дати</string>
+	<string name="settings_weekday_language">Мова дня тижня</string>
+	<string name="settings_font_style">Шрифт</string>
+	<string name="settings_backlight">Підсвітка</string>
+	<string name="settings_auto_backlight">Автопідсвітка</string>
+	<string name="settings_backlight_duration">Тривалість підсвітки</string>
+	<string name="settings_time_adjustment">Коригування часу</string>
+	<string name="settings_auto_time_adjustment">Автоматичне коригування часу</string>
+	<string name="settings_minutes_past_hour">Хвилини після повної години</string>
+	<string name="settings_auto_time_adjustment_schedule">Годинник коригує час о 00:%1$s, 06:%1$s, 12:%1$s і 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Годинник не коригуватиме час автоматично</string>
+	<string name="settings_watch_name">Назва годинника</string>
+	<string name="settings_power_saving_mode">Режим енергозбереження</string>
+	<string name="settings_mute_button_tone">Вимкнути звук кнопок</string>
+	<string name="settings_connection_timeout">Тайм-аут з’єднання</string>
+	<string name="settings_adjust_hands">Налаштування стрілок</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Налаштування стрілок</string>
+	<string name="hand_adjust_moving">Стрілки рухаються…</string>
+	<string name="hand_adjust_moving_to_position">Стрілки рухаються до положення налаштування…</string>
+	<string name="hand_adjust_steps">Кроки</string>
+	<string name="hand_adjust_anticlockwise">Проти годинникової стрілки</string>
+	<string name="hand_adjust_clockwise">За годинниковою стрілкою</string>
+	<string name="hand_adjust_set">Задати</string>
+	<string name="hand_adjust_finish">Завершити</string>
+	<string name="hand_adjust_clock_step_hint">3 кроки — це 1 хвилина</string>
+	<string name="hand_adjust_mode_step_hint">90 кроків — це пів оберту</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Помилка годинника</string>
+	<string name="watch_error_clocks">Годинник не зміг надіслати свої часові пояси. Він надсилає їх лише один раз після підключення, а повторний запит, наприклад після зміни функцій годинника, повертає цю помилку, доки він не підключиться знову. Запит більшої кількості поясів, ніж є на годиннику, теж повертає її.</string>
+	<string name="watch_error_clocks_check_features">Перевірте кількість часових поясів у функціях вашого годинника, під час збереження годинник від’єднується. Якщо кількість правильна, від’єднайте його. Потім підключіть його знову з годинника.</string>
+	<string name="watch_error_clocks_reconnect">Від’єднайте його, потім підключіть знову з годинника.</string>
+	<string name="watch_error_request">Годинник не зміг виконати запит, усе, що не завантажилося, залишається вимкненим.</string>
+	<string name="watch_error_keeps_happening">Якщо помилка повторюється, від’єднайте годинник і підключіть його знову.</string>
+	<string name="watch_error_adjust_features">Налаштувати функції</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Від’єднати годинник?</string>
+	<string name="disconnect_unsaved_changes">Незбережені зміни (%1$s) буде скасовано. Щоб зберегти їх, спершу збережіть.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Функції %1$s</string>
+	<string name="custom_model_clocks">Часові пояси</string>
+	<string name="custom_model_clocks_hint">Домашній час і світові часи, які показує ваш годинник.</string>
+	<string name="custom_model_reminders">Нагадування</string>
+	<string name="custom_model_reminders_hint">0, якщо на годиннику їх немає, будь-яке більше число додає вкладку «Нагадування».</string>
+	<string name="custom_model_font_style">Шрифт</string>
+	<string name="custom_model_font_style_hint">На вашому годиннику є налаштування шрифту дисплея.</string>
+	<string name="custom_model_short_city_names">Короткі назви міст</string>
+	<string name="custom_model_short_city_names_hint">Ваш годинник показує трибуквенні коди міст, наприклад TYO.</string>
+	<string name="custom_model_weekday_language">Мова дня тижня</string>
+	<string name="custom_model_weekday_language_hint">День тижня можна показувати іншими мовами.</string>
+	<string name="custom_model_snooze_alarm">Будильник із повтором</string>
+	<string name="custom_model_snooze_alarm_hint">П’ятий будильник вашого годинника є будильником із повтором, вимкніть, якщо це звичайний будильник.</string>
+	<string name="custom_model_time_zone_location">Місце часового поясу</string>
+	<string name="custom_model_time_zone_location_hint">Також надсилає місцезнаходження кожного міста та його радіостанцію разом із часовим поясом.</string>
+	<string name="custom_model_hand_adjustment">Налаштування стрілок</string>
+	<string name="custom_model_hand_adjustment_hint">На вашому годиннику є стрілки для налаштування: годинна стрілка та стрілка режиму, як у GA-B2100.</string>
+	<string name="custom_model_warning">Увімкнення того, чого на вашому годиннику немає, може порушити синхронізацію. Якщо синхронізація часу почне давати збої, вимкніть це знову.</string>
+	<string name="custom_model_disconnects_on_save">Годинник повернув помилку, під час збереження він від’єднується, щоб відновитися. Після цього підключіть його знову з годинника.</string>
+	<string name="custom_model_unsaved_other_tabs">Незбережені зміни в інших вкладках буде скасовано.</string>
+	<string name="custom_model_intro_title">%1$s підтримується ще не повністю</string>
+	<string name="custom_model_intro_text">Увімкнено лише основне: домашній і один світовий годинник. Виберіть «Функції годинника» в меню рядка заголовка, щоб увімкнути функції вашого годинника.</string>
+	<string name="custom_model_intro_adjust">Налаштувати</string>
+	<string name="custom_model_intro_later">Пізніше</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Не запущено</string>
+	<string name="timer_status_active">Активний</string>
+	<string name="timer_status_suspended">Призупинено</string>
+	<string name="hand_group_clock">Годинні стрілки</string>
+	<string name="hand_group_mode">Стрілка режиму</string>
+	<string name="font_style_standard">Стандартний</string>
+	<string name="font_style_classic">Класичний</string>
+	<string name="backlight_duration_short">Коротка</string>
+	<string name="backlight_duration_long">Довга</string>
+	<string name="reminder_recurrence_once">Один раз</string>
+	<string name="reminder_recurrence_daily">Щодня</string>
+	<string name="reminder_recurrence_weekly">Щотижня</string>
+	<string name="reminder_recurrence_monthly">Щомісяця</string>
+	<string name="reminder_recurrence_yearly">Щороку</string>
+	<string name="weekday_language_english">Англійська</string>
+	<string name="weekday_language_spanish">Іспанська</string>
+	<string name="weekday_language_french">Французька</string>
+	<string name="weekday_language_german">Німецька</string>
+	<string name="weekday_language_italian">Італійська</string>
+	<string name="weekday_language_russian">Російська</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Не більше %1$d символу</item>
+		<item quantity="few">Не більше %1$d символів</item>
+		<item quantity="many">Не більше %1$d символів</item>
+		<item quantity="other">Не більше %1$d символу</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Має бути менше за %1$d годину</item>
+		<item quantity="few">Має бути менше за %1$d години</item>
+		<item quantity="many">Має бути менше за %1$d годин</item>
+		<item quantity="other">Має бути менше за %1$d години</item>
+	</plurals>
+	<string name="error_value_out_of_range">Має бути від %1$d до %2$d</string>
+	<string name="error_watch_replied">Годинник повернув помилку: %1$s</string>
+	<string name="error_watch_timeout">Годинник не відповів вчасно</string>
+	<string name="error_connection_lost">З’єднання з годинником втрачено</string>
+	<string name="error_unexpected">Щось пішло не так: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d хвилина</item>
+		<item quantity="few">%1$d хвилини</item>
+		<item quantity="many">%1$d хвилин</item>
+		<item quantity="other">%1$d хвилини</item>
+	</plurals>
+</resources>
