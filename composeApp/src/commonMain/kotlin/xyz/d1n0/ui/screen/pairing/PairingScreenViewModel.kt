@@ -143,7 +143,9 @@ class PairingScreenViewModel(
 	 * @param advertisedName See [WatchConnectionManager.connect].
 	 */
 	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
-		watchSessionHandler.connectForeground(peripheral, advertisedName)
+		// a failed pairing is logged by the session, a watch without a card is disconnected there
+		runSuspendCatching { watchSessionHandler.connectForeground(peripheral, advertisedName) }
+			.onFailure { log.e { "Failed to connect: ${it.message}" } }
 	}
 
 	/**
