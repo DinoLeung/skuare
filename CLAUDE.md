@@ -60,7 +60,7 @@ database and no display text. `composeApp` is the app, UI included, and depends 
   device. The one exception is `KoinModulesVerifyTest` in `androidUnitTest`: Koin's `verify()`
   reads constructors by reflection, which is JVM only.
 - `kasio` uses AGP 9's KMP library plugin (`com.android.kotlin.multiplatform.library`) and
-  targets Android, `iosArm64`, `iosSimulatorArm64` and `macosArm64`. Kable is an
+  targets Android, `iosArm64`, `iosSimulatorArm64`, `iosX64` and `macosArm64`. Kable is an
   `implementation` dependency of `kasio`: keep Kable types out of its public API.
 - `composeApp` still uses `androidTarget()` and the Android application plugin. Moving the app to
   the AGP 9 module split is a known, deliberately postponed task, not a bug to flag.
