@@ -10,6 +10,7 @@ Languages so far:
 | English (base) | `en` | `values` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
+| Indonesian | `id` | `values-id` and `values-in` |
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
@@ -45,6 +46,10 @@ The folder name is `values-` plus the language code:
 
 The language code you declare in the files below is the same code without the `r`: `de`,
 `pt-BR`, `zh-HK`.
+
+Indonesian is the one exception: Android still reports it with its old code `in`, iOS with `id`.
+It has the same files in `values-id` and `values-in`, Android's notification strings in
+`res/values-in`, and is declared as `id`. Change both folders together.
 
 Only these two forms are supported. `./gradlew check` doesn't understand script variants such as
 `b+sr+Latn`.
