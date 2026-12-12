@@ -142,6 +142,7 @@
 				"pt-BR",
 				ru,
 				th,
+				tr,
 				"zh-CN",
 				"zh-HK",
 				"zh-TW",
