@@ -16,6 +16,7 @@ the following license:
 - Russian: `values-ru/`
 - Simplified Chinese: `values-zh-rCN/`
 - Spanish: `values-es/`
+- Swedish: `values-sv/`
 - Thai: `values-th/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 
