@@ -202,11 +202,12 @@ class WatchConnectionManager(
 	}
 
 	/**
-	 * Disconnects the watch with [Watch.id] [id], if it is connected. It is dropped from
-	 * [watches] once disconnected.
+	 * Disconnects [watch] if it is still connected. It is dropped from [watches] once disconnected.
+	 * Another watch connected with the same [Watch.id] meanwhile, e.g. by background sync after
+	 * [watch] dropped, is left alone.
 	 */
-	suspend fun disconnect(id: String) {
-		registry.disconnect(id)
+	suspend fun disconnect(watch: Watch) {
+		registry.disconnect(watch.id, expected = watch)
 	}
 }
 

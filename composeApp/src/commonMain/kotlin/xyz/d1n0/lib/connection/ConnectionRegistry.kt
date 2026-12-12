@@ -88,9 +88,14 @@ internal class ConnectionRegistry<K, T>(
 	/**
 	 * Disconnects the resource held for [id], if any. It is released once its disconnection is
 	 * observed.
+	 *
+	 * @param expected Disconnects only this resource: nothing happens if another one is held for
+	 *        [id] by now, e.g. one connected again after it dropped. Null for whichever is held.
 	 */
-	suspend fun disconnect(id: K) {
-		_values.value[id]?.let { disconnect(it) }
+	suspend fun disconnect(id: K, expected: T? = null) {
+		_values.value[id]
+			?.takeIf { expected == null || it === expected }
+			?.let { disconnect(it) }
 	}
 
 	private fun lockFor(id: K): Mutex =

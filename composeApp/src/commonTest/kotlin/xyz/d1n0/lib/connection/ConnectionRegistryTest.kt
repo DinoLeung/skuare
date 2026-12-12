@@ -240,6 +240,24 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
+	fun disconnectOfExpectedValueLeavesAnotherOneHeldForThatId() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val registry = registry()
+		registry.connect("a") { first }
+		registry.connect("a") { second }
+
+		registry.disconnect("a", expected = first)
+
+		assertEquals(0, second.disconnectCalls)
+		assertTrue(registry.values.value["a"] === second)
+
+		registry.disconnect("a", expected = second)
+
+		assertEquals(1, second.disconnectCalls)
+	}
+
+	@Test
 	fun disconnectOfUnknownIdDoesNothing() = runTest {
 		val a = FakeConnection()
 		val registry = registry()

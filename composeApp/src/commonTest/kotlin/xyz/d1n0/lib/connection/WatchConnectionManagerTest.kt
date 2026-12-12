@@ -1,5 +1,6 @@
 package xyz.d1n0.lib.connection
 
+import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -59,7 +60,8 @@ class WatchConnectionManagerTest {
 		// not advanceUntilIdle, it leaves the background scope's tasks, the resumed wait among them
 		runCurrent()
 
-		// replace releases the first watch before its wait resumes, so only connectDemo reports its end
+		// the registry's connect releases the first watch before its wait resumes, so only
+		// connectDemo reports its end
 		assertEquals(listOf("ended", "ended"), notifier.events)
 		assertTrue(second.isDemo)
 		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
@@ -93,7 +95,7 @@ class WatchConnectionManagerTest {
 		val demo = manager.connectDemo()
 		runCurrent()
 
-		manager.disconnect(Watch.DEMO_ID)
+		manager.disconnect(demo)
 		runCurrent()
 
 		assertEquals(emptyMap(), manager.watches.value)
@@ -103,15 +105,20 @@ class WatchConnectionManagerTest {
 	}
 
 	@Test
-	fun disconnectOfAnotherIdLeavesWatchConnected() = runTest {
+	fun disconnectLeavesAnotherWatchWithTheSameIdConnected() = runTest {
 		val manager = WatchConnectionManager(scope = backgroundScope)
-		val demo = manager.connectDemo()
+		val first = manager.connectDemo()
+		runCurrent()
+		// connected again with the same id, as after the first one dropped
+		val second = manager.connectDemo()
 		runCurrent()
 
-		manager.disconnect("ED:A1:AF:D5:A2:40")
+		// e.g. the screens built for the first watch disconnecting it late
+		manager.disconnect(first)
 		runCurrent()
 
-		assertEquals(mapOf(Watch.DEMO_ID to demo), manager.watches.value)
+		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
+		assertTrue(second.state.value is State.Connected)
 	}
 
 	private fun stored(displayName: String) = PairedWatch(
