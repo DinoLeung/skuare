@@ -139,6 +139,7 @@
 				it,
 				ja,
 				ko,
+				ms,
 				"pt-BR",
 				ru,
 				th,
