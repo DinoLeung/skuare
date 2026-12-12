@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.KasioLog
-import xyz.d1n0.lib.model.ValueOutOfRangeException
+import xyz.d1n0.kasio.KasioLog
+import xyz.d1n0.kasio.model.ValueOutOfRangeException
 import kotlin.jvm.JvmInline
 
 /**

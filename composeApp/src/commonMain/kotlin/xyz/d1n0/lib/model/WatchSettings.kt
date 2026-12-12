@@ -1,11 +1,11 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.BacklightDuration
-import xyz.d1n0.lib.constant.DateFormat
-import xyz.d1n0.lib.constant.FontStyle
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.WeekdayLanguage
-import xyz.d1n0.lib.helper.requireOpCode
+import xyz.d1n0.kasio.constant.BacklightDuration
+import xyz.d1n0.kasio.constant.DateFormat
+import xyz.d1n0.kasio.constant.FontStyle
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.WeekdayLanguage
+import xyz.d1n0.kasio.helper.requireOpCode
 
 data class WatchSettings(
 	val preferences: WatchPreferences,

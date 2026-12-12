@@ -1,10 +1,10 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.KasioLog
-import xyz.d1n0.lib.constant.AlarmBitMask
-import xyz.d1n0.lib.helper.fromByteArray
-import xyz.d1n0.lib.helper.toByteArray
+import xyz.d1n0.kasio.KasioLog
+import xyz.d1n0.kasio.constant.AlarmBitMask
+import xyz.d1n0.kasio.helper.fromByteArray
+import xyz.d1n0.kasio.helper.toByteArray
 
 data class Alarm(
 	val enable: Boolean,

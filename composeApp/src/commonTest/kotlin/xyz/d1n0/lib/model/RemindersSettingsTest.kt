@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.LocalDate
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

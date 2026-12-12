@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 /**
  * Battery level byte of the watch status, [bars] as shown in the official app.

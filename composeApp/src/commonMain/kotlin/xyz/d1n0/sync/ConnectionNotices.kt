@@ -17,7 +17,7 @@ enum class NoticeStatus {
 /**
  * One watch's ongoing notification.
  *
- * @param watchId The [xyz.d1n0.lib.model.Watch.id] it opens when tapped, and its key here.
+ * @param watchId The [xyz.d1n0.kasio.model.Watch.id] it opens when tapped, and its key here.
  * @param notificationId Its own notification id, the same for the watch every time it has one.
  * @param name The watch's name for [NoticeStatus.Connected], null if it isn't known.
  * @param connected Whether the watch is still connected. One that isn't keeps its notification

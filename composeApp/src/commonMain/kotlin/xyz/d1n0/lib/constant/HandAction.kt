@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 /**
  * What a per-group hand adjust command does, the low nibble of its command byte. The high nibble is
@@ -11,7 +11,7 @@ enum class HandAction(val nibble: Int) {
 
 	/**
 	 * Moves the group's hands, the watch replies once they stop. 0 steps moves them to the
-	 * adjusting position, see [xyz.d1n0.lib.model.HandAdjust.movePacket] for other moves.
+	 * adjusting position, see [xyz.d1n0.kasio.model.HandAdjust.movePacket] for other moves.
 	 */
 	MOVE(0x8),
 

@@ -1,8 +1,8 @@
 package xyz.d1n0.model
 
 import kotlinx.datetime.LocalDateTime
-import xyz.d1n0.lib.constant.BatteryLevel
-import xyz.d1n0.lib.model.WatchStatus
+import xyz.d1n0.kasio.constant.BatteryLevel
+import xyz.d1n0.kasio.model.WatchStatus
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

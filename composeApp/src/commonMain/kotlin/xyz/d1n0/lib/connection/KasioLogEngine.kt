@@ -1,9 +1,9 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import co.touchlab.kermit.Severity
 import com.juul.kable.logs.LogEngine
 import com.juul.kable.logs.Logging
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 
 /**
  * Sends Kable's own log lines to [KasioLog.logger], so library users configure one logger. Kable's

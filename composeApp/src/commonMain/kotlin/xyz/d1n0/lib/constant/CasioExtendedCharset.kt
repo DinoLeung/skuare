@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 val fallbackByte = 0xFF.toByte()
 val fallbackChar = '■'

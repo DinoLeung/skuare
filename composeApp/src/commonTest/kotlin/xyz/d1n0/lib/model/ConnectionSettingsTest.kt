@@ -1,7 +1,7 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.AutoSyncDelay
-import xyz.d1n0.lib.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.AutoSyncDelay
+import xyz.d1n0.kasio.constant.ConnectionTimeout
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

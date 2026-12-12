@@ -1,7 +1,7 @@
 package xyz.d1n0.model
 
-import xyz.d1n0.lib.constant.ConnectReason
-import xyz.d1n0.lib.model.WatchInfo
+import xyz.d1n0.kasio.constant.ConnectReason
+import xyz.d1n0.kasio.model.WatchInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

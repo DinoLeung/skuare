@@ -1,12 +1,12 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.constant.BatteryLevel
-import xyz.d1n0.lib.constant.WatchStatusSession
-import xyz.d1n0.lib.helper.fromBcdByte
-import xyz.d1n0.lib.helper.fromBcdByteArray
+import xyz.d1n0.kasio.constant.BatteryLevel
+import xyz.d1n0.kasio.constant.WatchStatusSession
+import xyz.d1n0.kasio.helper.fromBcdByte
+import xyz.d1n0.kasio.helper.fromBcdByteArray
 
 /**
  * Watch status (battery level and more), sent on the data transfer characteristic after

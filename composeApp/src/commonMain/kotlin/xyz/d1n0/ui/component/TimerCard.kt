@@ -7,8 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.constant.TimerStatus
-import xyz.d1n0.lib.model.Timer
+import xyz.d1n0.kasio.constant.TimerStatus
+import xyz.d1n0.kasio.model.Timer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes

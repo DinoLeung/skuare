@@ -21,9 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import xyz.d1n0.Log
-import xyz.d1n0.lib.connection.WatchPeripheral
-import xyz.d1n0.lib.connection.watchBluetoothDevice
-import xyz.d1n0.lib.constant.BleUuid
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.connection.watchBluetoothDevice
+import xyz.d1n0.kasio.constant.BleUuid
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.toJavaUuid
 

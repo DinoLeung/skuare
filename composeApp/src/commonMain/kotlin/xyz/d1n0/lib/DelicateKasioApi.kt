@@ -1,4 +1,4 @@
-package xyz.d1n0.lib
+package xyz.d1n0.kasio
 
 /**
  * Marks an API that can leave kasio with the wrong idea of the watch, without anything failing.

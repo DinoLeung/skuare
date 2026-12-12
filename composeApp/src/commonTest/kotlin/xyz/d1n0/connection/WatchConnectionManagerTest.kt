@@ -11,9 +11,9 @@ import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.Test
 import kotlin.test.assertEquals

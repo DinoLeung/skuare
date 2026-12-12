@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 /**
  * What a [Watch] is: the name it advertises, e.g. CASIO GMW-B5000#, null if unknown, and the model

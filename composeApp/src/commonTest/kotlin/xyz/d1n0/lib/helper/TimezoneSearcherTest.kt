@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
-import xyz.d1n0.lib.constant.WorldTimezoneData
-import xyz.d1n0.lib.model.DstSettings
-import xyz.d1n0.lib.model.WorldTimezone
+import xyz.d1n0.kasio.constant.WorldTimezoneData
+import xyz.d1n0.kasio.model.DstSettings
+import xyz.d1n0.kasio.model.WorldTimezone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

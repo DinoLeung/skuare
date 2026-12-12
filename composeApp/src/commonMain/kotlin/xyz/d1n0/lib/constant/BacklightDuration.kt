@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 
 enum class BacklightDuration(val byte: Byte) {
 	SHORT(0),

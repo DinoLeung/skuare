@@ -9,9 +9,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestClocks
-import xyz.d1n0.lib.model.writeClocks
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestClocks
+import xyz.d1n0.kasio.model.writeClocks
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

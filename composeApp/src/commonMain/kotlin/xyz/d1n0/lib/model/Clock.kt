@@ -1,12 +1,12 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.toLocalDateTime
-import xyz.d1n0.lib.constant.HomeTimezoneData
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.WorldTimezoneData
-import xyz.d1n0.lib.helper.toByteArray
+import xyz.d1n0.kasio.constant.HomeTimezoneData
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.WorldTimezoneData
+import xyz.d1n0.kasio.helper.toByteArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant

@@ -2,10 +2,10 @@ package xyz.d1n0.sync
 
 import kotlinx.coroutines.TimeoutCancellationException
 import xyz.d1n0.data.database.SyncFailure
-import xyz.d1n0.lib.connection.WatchNotConnectedException
-import xyz.d1n0.lib.model.TimeWriteUnansweredException
-import xyz.d1n0.lib.model.WatchErrorPacket
-import xyz.d1n0.lib.model.WatchTimeoutException
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
+import xyz.d1n0.kasio.model.TimeWriteUnansweredException
+import xyz.d1n0.kasio.model.WatchErrorPacket
+import xyz.d1n0.kasio.model.WatchTimeoutException
 
 /** The [SyncFailure] to store for this error. */
 internal val Throwable.syncFailure: SyncFailure

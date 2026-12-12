@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 object DstBitMask {
 	const val MASK_ENABLE = 0b00000001

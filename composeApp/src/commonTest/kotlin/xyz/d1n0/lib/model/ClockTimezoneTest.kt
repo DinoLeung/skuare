@@ -1,10 +1,10 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.LocalDateTime
-import xyz.d1n0.lib.constant.HomeTimezoneData
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.WorldTimezoneData
-import xyz.d1n0.lib.helper.toByteArray
+import xyz.d1n0.kasio.constant.HomeTimezoneData
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.WorldTimezoneData
+import xyz.d1n0.kasio.helper.toByteArray
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

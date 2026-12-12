@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 /**
  * First byte of the packets that start and end a watch status request, written to the data request

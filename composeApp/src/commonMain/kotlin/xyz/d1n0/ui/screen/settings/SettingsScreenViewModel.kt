@@ -13,29 +13,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import xyz.d1n0.lib.constant.AutoSyncDelay
-import xyz.d1n0.lib.constant.BacklightDuration
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.DateFormat
+import xyz.d1n0.kasio.constant.AutoSyncDelay
+import xyz.d1n0.kasio.constant.BacklightDuration
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.DateFormat
 import xyz.d1n0.Log
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.constant.FontStyle
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.WeekdayLanguage
-import xyz.d1n0.lib.model.ConnectionSettings
-import xyz.d1n0.lib.model.handAdjuster
+import xyz.d1n0.kasio.constant.FontStyle
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.WeekdayLanguage
+import xyz.d1n0.kasio.model.ConnectionSettings
+import xyz.d1n0.kasio.model.handAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchInfo
-import xyz.d1n0.lib.model.WatchName
-import xyz.d1n0.lib.model.WatchPreferences
-import xyz.d1n0.lib.model.WatchSettings
-import xyz.d1n0.lib.model.requestConnectionSettings
-import xyz.d1n0.lib.model.requestName
-import xyz.d1n0.lib.model.requestWatchSettings
-import xyz.d1n0.lib.model.writeConnectionSettings
-import xyz.d1n0.lib.model.writeName
-import xyz.d1n0.lib.model.writeWatchSettings
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchInfo
+import xyz.d1n0.kasio.model.WatchName
+import xyz.d1n0.kasio.model.WatchPreferences
+import xyz.d1n0.kasio.model.WatchSettings
+import xyz.d1n0.kasio.model.requestConnectionSettings
+import xyz.d1n0.kasio.model.requestName
+import xyz.d1n0.kasio.model.requestWatchSettings
+import xyz.d1n0.kasio.model.writeConnectionSettings
+import xyz.d1n0.kasio.model.writeName
+import xyz.d1n0.kasio.model.writeWatchSettings
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
@@ -54,11 +54,11 @@ data class SettingsUiState(
 	val savedWatchSettings: WatchSettings = defaultWatchSettings,
 	val pendingWatchSettings: WatchSettings = defaultWatchSettings,
 	val pendingWatchSettingsError: Throwable? = null,
-	// Only watches with a font style setting, see [xyz.d1n0.lib.model.WatchFeatures.hasFontStyle]
+	// Only watches with a font style setting, see [xyz.d1n0.kasio.model.WatchFeatures.hasFontStyle]
 	val hasFontStyle: Boolean = false,
-	// Only watches that can change it, see [xyz.d1n0.lib.model.WatchFeatures.hasWeekdayLanguage]
+	// Only watches that can change it, see [xyz.d1n0.kasio.model.WatchFeatures.hasWeekdayLanguage]
 	val hasWeekdayLanguage: Boolean = true,
-	// Only analog watches, see [xyz.d1n0.lib.model.WatchFeatures.canAdjustHands]
+	// Only analog watches, see [xyz.d1n0.kasio.model.WatchFeatures.canAdjustHands]
 	val canAdjustHands: Boolean = false,
 	// The hand adjust session, null when none is running
 	val handAdjust: HandAdjustUiState? = null,

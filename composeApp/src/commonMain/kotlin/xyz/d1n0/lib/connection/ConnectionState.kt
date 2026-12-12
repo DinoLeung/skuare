@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * The connection state of a watch, see [xyz.d1n0.lib.model.Watch.state].
+ * The connection state of a watch, see [xyz.d1n0.kasio.model.Watch.state].
  */
 sealed interface ConnectionState {
 	/** Connecting, including the service discovery and the first observations. */

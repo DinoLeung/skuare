@@ -5,9 +5,9 @@ import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import xyz.d1n0.lib.model.HomeTimezone
-import xyz.d1n0.lib.model.Timezone
-import xyz.d1n0.lib.model.WorldTimezone
+import xyz.d1n0.kasio.model.HomeTimezone
+import xyz.d1n0.kasio.model.Timezone
+import xyz.d1n0.kasio.model.WorldTimezone
 import xyz.d1n0.resources.*
 
 // The city names the app shows. They come from home_timezones.xml and world_timezones.xml,

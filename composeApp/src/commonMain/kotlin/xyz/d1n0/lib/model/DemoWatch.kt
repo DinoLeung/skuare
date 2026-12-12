@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -8,8 +8,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.constant.OpCode
 
 /**
  * Stands in for Bluetooth on the demo watch, see [Watch.demo], so an app or a test can run

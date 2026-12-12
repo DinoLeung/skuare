@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
-import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.kasio.constant.OpCode
 
 inline fun Int.requireIn(range: IntRange, lazyMsg: () -> Any): Int =
 	if (this in range) this else throw IllegalArgumentException(lazyMsg().toString())

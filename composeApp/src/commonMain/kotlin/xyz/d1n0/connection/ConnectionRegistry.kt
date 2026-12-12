@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import xyz.d1n0.lib.helper.runSuspendCatching
+import xyz.d1n0.kasio.helper.runSuspendCatching
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

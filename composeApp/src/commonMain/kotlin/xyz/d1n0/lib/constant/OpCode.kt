@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 enum class OpCode(val byte: Byte) {
 	CONNECT_REASON(0x10),

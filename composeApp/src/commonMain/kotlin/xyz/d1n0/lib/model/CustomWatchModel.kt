@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 /**
  * Features the user set for a watch skuare doesn't recognise, see [WatchModel.fromAdvertisedName].
@@ -6,7 +6,7 @@ package xyz.d1n0.lib.model
  * fifth alarm stays a snooze alarm ([hasSnoozeAlarm]), as on every watch before custom models.
  *
  * A custom watch that adjusts hands ([canAdjustHands]) uses the GA-B2100's hand groups, see
- * [xyz.d1n0.lib.constant.HandGroup], the watch doesn't say which hands it has.
+ * [xyz.d1n0.kasio.constant.HandGroup], the watch doesn't say which hands it has.
  *
  * @throws IllegalArgumentException if [clockCount] is not in 1..6 or [reminderCount] is not in 0..5.
  */

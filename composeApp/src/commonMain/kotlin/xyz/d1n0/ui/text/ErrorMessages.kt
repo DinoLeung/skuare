@@ -5,12 +5,12 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.SyncFailure
-import xyz.d1n0.lib.connection.WatchNotConnectedException
-import xyz.d1n0.lib.model.DurationTooLongException
-import xyz.d1n0.lib.model.TextTooLongException
-import xyz.d1n0.lib.model.ValueOutOfRangeException
-import xyz.d1n0.lib.model.WatchErrorPacket
-import xyz.d1n0.lib.model.WatchTimeoutException
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
+import xyz.d1n0.kasio.model.DurationTooLongException
+import xyz.d1n0.kasio.model.TextTooLongException
+import xyz.d1n0.kasio.model.ValueOutOfRangeException
+import xyz.d1n0.kasio.model.WatchErrorPacket
+import xyz.d1n0.kasio.model.WatchTimeoutException
 import xyz.d1n0.resources.*
 
 /**

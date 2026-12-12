@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.PreferencesBitmask
+import xyz.d1n0.kasio.constant.PreferencesBitmask
 
 data class WatchPreferences(
 	val is24HourTime: Boolean,

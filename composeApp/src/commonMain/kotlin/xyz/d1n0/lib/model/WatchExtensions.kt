@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -12,10 +12,10 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.connection.WatchNotConnectedException
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.helper.runSuspendCatching
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.helper.runSuspendCatching
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds

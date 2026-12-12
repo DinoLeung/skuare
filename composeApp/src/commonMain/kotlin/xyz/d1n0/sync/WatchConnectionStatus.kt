@@ -23,7 +23,7 @@ enum class ConnectionStatus {
 /**
  * A watch that is connecting or connected.
  *
- * @property id See [xyz.d1n0.lib.model.Watch.id], known before connecting.
+ * @property id See [xyz.d1n0.kasio.model.Watch.id], known before connecting.
  * @property address The address the watch reported, null until it does, partway through its
  *           session.
  */

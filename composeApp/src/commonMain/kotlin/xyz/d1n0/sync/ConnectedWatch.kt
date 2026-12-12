@@ -2,16 +2,16 @@ package xyz.d1n0.sync
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.AppInfo
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchFeatures
-import xyz.d1n0.lib.model.WatchInfo
-import xyz.d1n0.lib.model.adjustTime
-import xyz.d1n0.lib.model.requestWatchStatus
-import xyz.d1n0.lib.model.writeAppInfo
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.AppInfo
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchFeatures
+import xyz.d1n0.kasio.model.WatchInfo
+import xyz.d1n0.kasio.model.adjustTime
+import xyz.d1n0.kasio.model.requestWatchStatus
+import xyz.d1n0.kasio.model.writeAppInfo
 
 /**
  * Operations used while handling an already connected watch session.

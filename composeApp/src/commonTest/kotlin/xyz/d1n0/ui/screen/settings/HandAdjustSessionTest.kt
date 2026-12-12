@@ -8,10 +8,10 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.model.FakeHandAdjustWatch
-import xyz.d1n0.lib.model.HandAdjuster
-import xyz.d1n0.lib.model.WatchErrorPacket
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.model.FakeHandAdjustWatch
+import xyz.d1n0.kasio.model.HandAdjuster
+import xyz.d1n0.kasio.model.WatchErrorPacket
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals

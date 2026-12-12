@@ -33,10 +33,10 @@ import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchAdvertisement
-import xyz.d1n0.lib.connection.WatchPeripheral
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.WatchAdvertisement
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchConnection
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests

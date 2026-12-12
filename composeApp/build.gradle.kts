@@ -34,7 +34,7 @@ kotlin {
 
 	sourceSets {
 		// The app stores a watch's advertised name and gives it back, see useStoredAdvertisedName
-		all { languageSettings.optIn("xyz.d1n0.lib.DelicateKasioApi") }
+		all { languageSettings.optIn("xyz.d1n0.kasio.DelicateKasioApi") }
 
 		commonMain.dependencies {
 			implementation(libs.compose.runtime)

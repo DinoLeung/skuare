@@ -11,11 +11,11 @@ import xyz.d1n0.Log
 import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchErrorPacket
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchErrorPacket
 
 /**
  * @property watch The connection these screens are built for, kept for as long as they live: the

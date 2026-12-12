@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration

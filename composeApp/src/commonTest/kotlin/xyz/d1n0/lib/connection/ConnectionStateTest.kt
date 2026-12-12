@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

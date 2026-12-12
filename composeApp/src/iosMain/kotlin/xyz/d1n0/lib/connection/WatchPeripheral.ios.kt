@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import com.juul.kable.Peripheral
 import kotlin.uuid.ExperimentalUuidApi
