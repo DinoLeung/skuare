@@ -12,10 +12,15 @@ dependencies, and none should be added.
 
 ## Layout
 
-One Gradle module, `composeApp`, holds everything, UI included.
+Two Gradle modules. `kasio` is the protocol library, package `xyz.d1n0.kasio`, with no UI, no
+database and no display text. `composeApp` is the app, UI included, and depends on `kasio`.
 
-- `commonMain/.../lib/constant`: protocol constants (opcodes, bitmasks, lookup tables)
-- `commonMain/.../lib/model`: packet models and the watch model definitions
+- `kasio/src/commonMain/.../kasio/constant`: protocol constants (opcodes, bitmasks, lookup tables)
+- `kasio/src/commonMain/.../kasio/model`: packet models and the watch model definitions
+- `kasio/src/androidMain`, `kasio/src/iosMain`: platform entry points that create a watch, e.g.
+  `watchBluetoothDevice` and `WatchPeripheral(identifier)`
+- `kasio/src/commonTest`: protocol tests, including the packet tests with captured bytes
+- `composeApp`, all paths below:
 - `commonMain/.../connection`, `commonMain/.../sync`: the app's connection handling and background sync
 - `commonMain/.../data`: Room database, DAOs, migrations and repositories
 - `commonMain/.../ui`: shared Compose UI
@@ -23,7 +28,8 @@ One Gradle module, `composeApp`, holds everything, UI included.
   Manager) lives in `androidMain/.../sync`
 - `composeApp/schemas`: Room schema exports, generated, never edited by hand
 - `research/`: notes from reading BLE captures of the official app
-- `data/`: Go scripts and CSVs that generate the timezone lookup tables and the city name resources
+- `data/`: Go scripts and CSVs that generate kasio's timezone lookup tables (`constant/*Data.kt`)
+  and the app's city name resources
 
 ## The protocol is reverse-engineered
 
@@ -34,7 +40,7 @@ One Gradle module, `composeApp`, holds everything, UI included.
 - The watch model is decided only by the advertised BLE name (`WatchModel.fromAdvertisedName`).
   The name from opcode `0x23` is set by the user and can be anything.
 - Round and analog watches (GA-B2100 and its siblings) are supported, not only squares.
-- A change to a packet model needs a test in `commonTest` using bytes from a real capture, and a
+- A change to a packet model needs a test in `kasio/src/commonTest` using bytes from a real capture, and a
   note in `research/` when it records a new finding.
 
 ## Kotlin Multiplatform conventions
@@ -53,8 +59,14 @@ One Gradle module, `composeApp`, holds everything, UI included.
 - Tests go in `commonTest` with `kotlin.test` and `kotlinx-coroutines-test`, so they run without a
   device. The one exception is `KoinModulesVerifyTest` in `androidUnitTest`: Koin's `verify()`
   reads constructors by reflection, which is JVM only.
-- The build is a single module with `androidTarget()` and the Android application plugin. Moving
-  to the AGP 9 module split is a known, deliberately postponed task, not a bug to flag.
+- `kasio` uses AGP 9's KMP library plugin (`com.android.kotlin.multiplatform.library`) and
+  targets Android, `iosArm64`, `iosSimulatorArm64` and `macosArm64`. Kable is an
+  `implementation` dependency of `kasio`: keep Kable types out of its public API.
+- `composeApp` still uses `androidTarget()` and the Android application plugin. Moving the app to
+  the AGP 9 module split is a known, deliberately postponed task, not a bug to flag.
+- The app can't see `kasio`'s `internal` declarations. Make a declaration public only when the
+  app needs it, and mark APIs that can make kasio assume the wrong watch with `@DelicateKasioApi`.
+  Don't use `-Xfriend-paths`.
 
 ## Database
 
@@ -73,7 +85,7 @@ One Gradle module, `composeApp`, holds everything, UI included.
   `joinToString` in shown text (`joinLocalized` for lists). Write an apostrophe as a plain `'` in
   `composeResources`. Android's own `res/values/strings.xml` (app name, notification texts) uses
   Android escaping (`\'`).
-- `lib/` holds no display text. Enum labels, error messages and city names live in `ui/text`.
+- `kasio` holds no display text. Enum labels, error messages and city names live in `ui/text`.
   Validation errors are typed (`ValidationException`) and shown through `userMessage`, `require()`
   messages stay English for logs.
 - Dates go through `LocaleFormatter` (`LocalLocaleFormatter` in the UI), never a hand-built English
@@ -97,3 +109,6 @@ One Gradle module, `composeApp`, holds everything, UI included.
   (any `fix` commits become one "Bug fixes" line), and `scripts/github-release-notes.sh` groups
   `feat`, `fix` and `refactor` subjects for the GitHub release, so those must read as user-facing
   notes.
+- Commits that change `kasio` use the `kasio` scope (`feat(kasio):`, `fix(kasio):`,
+  `refactor(kasio):`). The store changelog skips `feat(kasio):` subjects, `fix(kasio):` still
+  counts towards the "Bug fixes" line.
