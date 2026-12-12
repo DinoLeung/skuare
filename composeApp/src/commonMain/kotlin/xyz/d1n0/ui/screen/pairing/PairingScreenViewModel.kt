@@ -2,9 +2,6 @@ package xyz.d1n0.ui.screen.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.juul.kable.Advertisement
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
 import dev.icerock.moko.permissions.Permission
@@ -36,6 +33,8 @@ import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.lib.connection.WatchAdvertisement
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnection
@@ -92,7 +91,7 @@ sealed interface PairingUiEvent {
 	object StopSearching : PairingUiEvent
 	object RequestPermissions : PairingUiEvent
 	object StartDemo : PairingUiEvent
-	data class Connect(val peripheral: Peripheral) : PairingUiEvent
+	data class Connect(val peripheral: WatchPeripheral) : PairingUiEvent
 	data class Forget(val address: String, val deleteLocations: Boolean) : PairingUiEvent
 
 	/** Opens the watch screens for the connection with this [WatchConnection.id], once it is Ready. */
@@ -126,12 +125,11 @@ class PairingScreenViewModel(
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
 
-	@OptIn(ExperimentalKableApi::class)
-	private val search = WatchSearch<Advertisement>(
+	private val search = WatchSearch<WatchAdvertisement>(
 		scope = viewModelScope,
 		advertisements = { Watch.scanner.advertisements },
 		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
-		connect = { connect(Peripheral(it), advertisedName = it.name, unlessHeld = true) },
+		connect = { connect(it.peripheral(), advertisedName = it.name, unlessHeld = true) },
 		onFailure = {
 			log.e { "Failed to search: ${it.message}" }
 			_state.update { state -> state.copy(connectError = it) }
@@ -208,7 +206,6 @@ class PairingScreenViewModel(
 		}
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	fun onEvent(event: PairingUiEvent) {
 		// the watch screens are opening, see PairingUiState.isOpening. A picked watch isn't connected,
 		// nothing else would close it
@@ -297,7 +294,7 @@ class PairingScreenViewModel(
 	 * @return False if the watch was left alone.
 	 */
 	private suspend fun connect(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		advertisedName: String? = null,
 		unlessHeld: Boolean = false,
 	): Boolean {

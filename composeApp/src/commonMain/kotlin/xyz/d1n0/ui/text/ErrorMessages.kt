@@ -1,11 +1,11 @@
 package xyz.d1n0.ui.text
 
 import androidx.compose.runtime.Composable
-import com.juul.kable.NotConnectedException
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.SyncFailure
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import xyz.d1n0.lib.model.DurationTooLongException
 import xyz.d1n0.lib.model.TextTooLongException
 import xyz.d1n0.lib.model.ValueOutOfRangeException
@@ -32,7 +32,7 @@ val Throwable.userMessage: String
 
 		is WatchErrorPacket -> stringResource(Res.string.error_watch_replied, hex)
 		is WatchTimeoutException -> stringResource(Res.string.error_watch_timeout)
-		is NotConnectedException -> stringResource(Res.string.error_connection_lost)
+		is WatchNotConnectedException -> stringResource(Res.string.error_connection_lost)
 		else -> unexpectedErrorMessage(message)
 	}
 

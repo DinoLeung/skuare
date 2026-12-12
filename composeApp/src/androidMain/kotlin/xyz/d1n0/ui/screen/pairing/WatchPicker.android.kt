@@ -20,15 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
-import com.juul.kable.Peripheral
 import xyz.d1n0.Log
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.connection.watchBluetoothDevice
 import xyz.d1n0.lib.constant.BleUuid
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.toJavaUuid
 
 @Composable
-actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
+actual fun rememberWatchPicker(onPicked: (WatchPeripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
 	val context = LocalContext.current
 	val currentOnPicked by rememberUpdatedState(onPicked)
 	val currentOnNoWatchFound by rememberUpdatedState(onNoWatchFound)
@@ -40,7 +40,7 @@ actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: (
 		if (result.resultCode == CompanionDeviceManager.RESULT_DISCOVERY_TIMEOUT) currentOnNoWatchFound()
 		if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
 		result.data?.pickedDevice(context)
-			?.let { currentOnPicked(Peripheral(it)) }
+			?.let { currentOnPicked(WatchPeripheral(it)) }
 			?: Log.e { "Picked watch missing from the pairing result" }
 	}
 

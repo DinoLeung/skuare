@@ -1,6 +1,5 @@
 package xyz.d1n0.connection
 
-import com.juul.kable.State
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -12,6 +11,7 @@ import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
@@ -188,7 +188,7 @@ class WatchConnectionManagerTest {
 		// no connection is ended, both watches keep their own
 		assertEquals(listOf("started:$UUID_A", "started:$UUID_B"), notifier.events)
 		assertEquals(mapOf(UUID_A to first, UUID_B to second), manager.watches.value)
-		assertTrue(first.state.value is State.Connected)
+		assertTrue(first.state.value is ConnectionState.Connected)
 	}
 
 	@Test
@@ -223,7 +223,7 @@ class WatchConnectionManagerTest {
 		// the watch it replaces isn't reported as ended, the new connection took its notification
 		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "started:$UUID_A"), notifier.events)
 		assertTrue(first !== again)
-		assertTrue(other.state.value is State.Connected)
+		assertTrue(other.state.value is ConnectionState.Connected)
 	}
 
 	@Test
@@ -238,7 +238,7 @@ class WatchConnectionManagerTest {
 		runCurrent()
 
 		assertEquals(mapOf(UUID_B to second), manager.watches.value)
-		assertTrue(second.state.value is State.Connected)
+		assertTrue(second.state.value is ConnectionState.Connected)
 		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_A"), notifier.events)
 	}
 
@@ -461,7 +461,7 @@ class WatchConnectionManagerTest {
 
 		manager.disconnect(demo)
 
-		assertTrue(demo.state.value is State.Connected)
+		assertTrue(demo.state.value is ConnectionState.Connected)
 		assertEquals(emptyMap(), manager.watches.value)
 		assertFalse(manager.isDisconnecting(demo.id))
 	}
@@ -512,7 +512,7 @@ class WatchConnectionManagerTest {
 		runCurrent()
 
 		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
-		assertTrue(second.state.value is State.Connected)
+		assertTrue(second.state.value is ConnectionState.Connected)
 	}
 
 	@Test
@@ -538,7 +538,7 @@ class WatchConnectionManagerTest {
 
 		assertNull(search.await())
 		assertTrue(manager.watches.value.getValue(UUID_A) === held)
-		assertTrue(held.state.value is State.Connected)
+		assertTrue(held.state.value is ConnectionState.Connected)
 		assertEquals(listOf("started:$UUID_A"), notifier.events)
 		assertEquals(emptySet(), manager.connecting.value)
 	}
