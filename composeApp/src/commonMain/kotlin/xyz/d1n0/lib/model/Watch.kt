@@ -29,9 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.constant.BleUuid
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.runSuspendCatching
@@ -53,7 +51,7 @@ class Watch private constructor(
 	storedAdvertisedName: String?,
 	customModel: CustomWatchModel?,
 	private val demo: DemoWatch?,
-) : KoinComponent {
+) {
 
 	/**
 	 * @param peripheral The watch to talk to.
@@ -144,7 +142,7 @@ class Watch private constructor(
 		}
 	}
 
-	val log: Log by inject()
+	val log: KasioLog = KasioLog
 
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
