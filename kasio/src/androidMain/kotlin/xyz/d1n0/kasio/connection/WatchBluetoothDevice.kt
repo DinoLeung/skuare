@@ -5,8 +5,7 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 
 /**
- * Gets the [BluetoothDevice] for a watch address, e.g. from a stored
- * [xyz.d1n0.data.database.PairedWatch].
+ * Gets the [BluetoothDevice] for a watch address, e.g. one the app stored.
  *
  * Casio watches use a random static address, it is passed along so Android doesn't have to guess
  * the address type.

@@ -20,7 +20,7 @@ import kotlin.time.Duration
  *
  * @return a ByteArray of length 2 representing the Short in little-endian byte order.
  */
-fun Short.toLittleEndianByteArray(): ByteArray {
+internal fun Short.toLittleEndianByteArray(): ByteArray {
 	return byteArrayOf(
 		(this.toInt() and 0xFF).toByte(),        // Least significant byte
 		((this.toInt() shr 8) and 0xFF).toByte() // Most significant byte
@@ -37,7 +37,7 @@ fun Short.toLittleEndianByteArray(): ByteArray {
  * @return the Short represented by the ByteArray.
  * @throws IllegalArgumentException if the bytearray does not contain exactly 2 bytes.
  */
-fun Short.Companion.fromLittleEndianByteArray(bytes: ByteArray): Short {
+internal fun Short.Companion.fromLittleEndianByteArray(bytes: ByteArray): Short {
 	require(bytes.size == 2) { "Input must be a ByteArray of exactly 2 bytes." }
 	val low = bytes[0].toInt() and 0xFF
 	val high = bytes[1].toInt() and 0xFF
@@ -51,7 +51,7 @@ fun Short.Companion.fromLittleEndianByteArray(bytes: ByteArray): Short {
  *
  * @return a ByteArray of length 8 representing the Double.
  */
-fun Double.toByteArray(): ByteArray {
+internal fun Double.toByteArray(): ByteArray {
 	val bits = this.toBits()
 	val byteArray = ByteArray(8)
 	for (i in 0 until 8) {
@@ -70,7 +70,7 @@ fun Double.toByteArray(): ByteArray {
  * @return the corresponding Double value.
  * @throws IllegalArgumentException if the ByteArray does not contain exactly 8 bytes.
  */
-fun Double.Companion.fromByteArray(bytes: ByteArray): Double {
+internal fun Double.Companion.fromByteArray(bytes: ByteArray): Double {
 	require(bytes.size == 8) { "Input must be exactly 8 bytes long." }
 	var bits = 0L
 	for (byte in bytes) {
@@ -91,7 +91,7 @@ fun Double.Companion.fromByteArray(bytes: ByteArray): Double {
  * @return a Byte representing the BCD encoding of the integer.
  * @throws IllegalArgumentException if the integer is not in the range 0..99.
  */
-fun Int.toBcdByte(): Byte {
+internal fun Int.toBcdByte(): Byte {
 	require(this in 0..99) { "Value must be between 0 and 99 for BCD encoding" }
 	val tens = this / 10
 	val ones = this % 10
@@ -108,7 +108,7 @@ fun Int.toBcdByte(): Byte {
  * @return the integer value (0 to 99) represented by the BCD byte.
  * @throws IllegalArgumentException if either nibble is greater than 9, indicating an invalid BCD value.
  */
-fun Int.Companion.fromBcdByte(bcd: Byte): Int {
+internal fun Int.Companion.fromBcdByte(bcd: Byte): Int {
 	val highNibble = (bcd.toInt() ushr 4) and 0x0F
 	val lowNibble = bcd.toInt() and 0x0F
 	require(highNibble in 0..9 && lowNibble in 0..9) {
@@ -130,7 +130,7 @@ fun Int.Companion.fromBcdByte(bcd: Byte): Int {
  * @receiver The `LocalDateTime` instance to be converted.
  * @return A `ByteArray` containing the serialized date-time information.
  */
-fun LocalDateTime.toByteArray() = byteArrayOf(
+internal fun LocalDateTime.toByteArray() = byteArrayOf(
 	// Year represented in two bytes
 	*this.year.toShort().toLittleEndianByteArray(),
 	// Month and Day as single bytes
@@ -159,7 +159,7 @@ fun LocalDateTime.toByteArray() = byteArrayOf(
  * @return a ByteArray of length 3 containing the BCD-encoded date.
  * @throws IllegalArgumentException if any date component is out of the valid range for BCD encoding.
  */
-fun LocalDate.toBcdByteArray() = byteArrayOf(
+internal fun LocalDate.toBcdByteArray() = byteArrayOf(
 	(this.year - 2000).toBcdByte(), this.month.number.toBcdByte(), this.day.toBcdByte()
 )
 
@@ -177,7 +177,7 @@ fun LocalDate.toBcdByteArray() = byteArrayOf(
  * @return the corresponding LocalDate.
  * @throws IllegalArgumentException if the array length is not 3 or if the BCD values are invalid.
  */
-fun LocalDate.Companion.fromBcdByteArray(bytes: ByteArray): LocalDate {
+internal fun LocalDate.Companion.fromBcdByteArray(bytes: ByteArray): LocalDate {
 	require(bytes.size == 3) { "BCD date array must be exactly 3 bytes" }
 
 	val year = 2000 + Int.fromBcdByte(bytes[0])
@@ -198,7 +198,7 @@ fun LocalDate.Companion.fromBcdByteArray(bytes: ByteArray): LocalDate {
  *
  * @return a ByteArray of length 2 representing this LocalTime.
  */
-fun LocalTime.toByteArray() = byteArrayOf(
+internal fun LocalTime.toByteArray() = byteArrayOf(
 	this.hour.toByte(),
 	this.minute.toByte(),
 )
@@ -216,7 +216,7 @@ fun LocalTime.toByteArray() = byteArrayOf(
  * @return a LocalTime corresponding to the provided hour and minute.
  * @throws IllegalArgumentException if the ByteArray does not contain exactly 2 bytes.
  */
-fun LocalTime.Companion.fromByteArray(bytes: ByteArray): LocalTime {
+internal fun LocalTime.Companion.fromByteArray(bytes: ByteArray): LocalTime {
 	require(bytes.size == 2) { "Time ByteArray must be exactly 2 bytes" }
 	val hour = bytes[0].toInt()
 	val minute = bytes[1].toInt()
@@ -239,7 +239,7 @@ fun LocalTime.Companion.fromByteArray(bytes: ByteArray): LocalTime {
  *
  * @return a ByteArray of length 3 containing the hours, minutes, and seconds.
  */
-fun Duration.toByteArray() = this.toComponents { hours, minutes, seconds, _ ->
+internal fun Duration.toByteArray() = this.toComponents { hours, minutes, seconds, _ ->
 	byteArrayOf(
 		hours.toByte(),
 		minutes.toByte(),
@@ -262,7 +262,7 @@ fun Duration.toByteArray() = this.toComponents { hours, minutes, seconds, _ ->
  * @return a Duration representing the interval defined by the ByteArray.
  * @throws IllegalArgumentException if the ByteArray length is not exactly 3.
  */
-fun Duration.Companion.fromByteArray(bytes: ByteArray): Duration {
+internal fun Duration.Companion.fromByteArray(bytes: ByteArray): Duration {
 	require(bytes.size == 3) { "Duration ByteArray must be exactly 3 bytes" }
 	val hours = bytes[0].toInt()
 	val minutes = bytes[1].toInt()
@@ -284,7 +284,7 @@ fun Duration.Companion.fromByteArray(bytes: ByteArray): Duration {
  * @param byte a Casio-encoded byte (0x00 to 0xFF)
  * @return the decoded character, or null if the byte is in row 0.
  */
-fun Char.Companion.fromCasioByte(byte: Byte): Char? {
+internal fun Char.Companion.fromCasioByte(byte: Byte): Char? {
 	val unsigned = byte.toInt() and 0xFF
 	val row = unsigned shr 4
 	val col = unsigned and 0x0F
@@ -310,7 +310,7 @@ fun Char.Companion.fromCasioByte(byte: Byte): Char? {
  *
  * @return a Byte representing the Casio-encoded value of this character.
  */
-fun Char.toCasioByte(): Byte {
+internal fun Char.toCasioByte(): Byte {
 	if (this.code in 0x00..0x01) return 0
 
 	if (this.code in 0x20..0x7F) return this.code.toByte()
@@ -332,7 +332,7 @@ fun Char.toCasioByte(): Byte {
  * @param bytes a ByteArray containing Casio-encoded bytes.
  * @return a String representing the decoded characters.
  */
-fun String.Companion.fromCasioByteArray(bytes: ByteArray): String =
+internal fun String.Companion.fromCasioByteArray(bytes: ByteArray): String =
 	bytes.joinToString(separator = "") { Char.fromCasioByte(it)?.toString() ?: "" }
 
 
@@ -344,4 +344,4 @@ fun String.Companion.fromCasioByteArray(bytes: ByteArray): String =
  *
  * @return a ByteArray containing the Casio-encoded bytes for this string.
  */
-fun String.toCasioByteArray(): ByteArray = this.map { it.toCasioByte() }.toByteArray()
+internal fun String.toCasioByteArray(): ByteArray = this.map { it.toCasioByte() }.toByteArray()
