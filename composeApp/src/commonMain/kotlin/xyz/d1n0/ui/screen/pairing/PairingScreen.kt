@@ -56,7 +56,7 @@ import xyz.d1n0.resources.*
 
 @Composable
 fun PairingScreen(
-	onConnect: () -> Unit,
+	onConnect: (watchId: String) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {

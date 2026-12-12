@@ -37,17 +37,16 @@ class NavBarViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		val koin = startKoin {
+		startKoin {
 			modules(
 				module {
 					single { Log }
-					single { Watch.demo() }
 					single { PairedWatchRepository(FakePairedWatchDao()) }
 					single { WatchConnectionManager() }
 				}
 			)
-		}.koin
-		watch = koin.get()
+		}
+		watch = Watch.demo()
 	}
 
 	@AfterTest
@@ -62,7 +61,7 @@ class NavBarViewModelTest {
 	private fun TestScope.viewModel(): Pair<NavBarViewModel, List<Unit>> {
 		val viewModel = ViewModelProvider.create(
 			viewModelStore,
-			viewModelFactory { initializer { NavBarViewModel() } },
+			viewModelFactory { initializer { NavBarViewModel(watch) } },
 		)[NavBarViewModel::class]
 		val reloads = mutableListOf<Unit>()
 		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.reloadEvents.collect { reloads += it } }

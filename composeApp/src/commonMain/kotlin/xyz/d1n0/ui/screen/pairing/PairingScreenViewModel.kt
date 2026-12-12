@@ -56,7 +56,8 @@ sealed interface PairingUiEvent {
 }
 
 class PairingScreenViewModel(
-	val onConnect: () -> Unit,
+	/** Opens the watch screens for the connected watch with this [Watch.id]. */
+	val onConnect: (watchId: String) -> Unit,
 	val permissionsController: PermissionsController,
 ) : ViewModel(), KoinComponent {
 	val log: Log by inject()
@@ -90,9 +91,9 @@ class PairingScreenViewModel(
 		// WatchConnectionManager, so the watch screens can use it straight away
 		viewModelScope.launch {
 			watchSessionHandler.pendingForegroundWatch.filterNotNull().collect {
-				watchSessionHandler.takePendingForegroundWatch()?.let {
+				watchSessionHandler.takePendingForegroundWatch()?.let { watch ->
 					stopSearching()
-					onConnect()
+					onConnect(watch.id)
 				}
 			}
 		}
@@ -124,7 +125,7 @@ class PairingScreenViewModel(
 	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
 		val watch = watchConnectionManager.connect(peripheral, advertisedName)
 		watchSessionHandler.runForeground(watch)
-		onConnect()
+		onConnect(watch.id)
 	}
 
 	/**
@@ -133,8 +134,8 @@ class PairingScreenViewModel(
 	 */
 	private suspend fun startDemo() {
 		stopSearching()
-		watchConnectionManager.connectDemo()
-		onConnect()
+		val demo = watchConnectionManager.connectDemo()
+		onConnect(demo.id)
 	}
 
 	private fun stopSearching() {

@@ -28,7 +28,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.ParametersDefinition
+import org.koin.core.parameter.parametersOf
+import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
 import xyz.d1n0.ui.component.CustomWatchModelIntroDialog
@@ -43,6 +47,8 @@ import xyz.d1n0.ui.screen.timer.TimerScreenViewModel
 import com.juul.kable.State as PeripheralState
 
 /**
+ * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onDisconnect] is called
+ *        instead if it isn't connected.
  * @param startRoute Route of the tab to open on, e.g. the one the user was on before a reload.
  *        Timezones if null or the watch has no such tab.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
@@ -50,21 +56,35 @@ import com.juul.kable.State as PeripheralState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavBarScaffold(
+	watchId: String?,
 	startRoute: String?,
 	onDisconnect: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
-	val viewModel = koinViewModel<NavBarViewModel>()
+	val connectionManager = koinInject<WatchConnectionManager>()
+	// gone e.g. when it disconnected while App settings covered these screens, or when the app is
+	// restored after its process was stopped. Found then only if something connected it again
+	// meanwhile, e.g. background sync, whose session may still be running: until a watch has a
+	// connection status, the screens open on it like they did with the one connected watch
+	val watch = remember(watchId) { watchId?.let(connectionManager::find) }
+	if (watch == null) {
+		LaunchedEffect(Unit) { onDisconnect() }
+		return
+	}
+	// the view models are built for this watch, see uiModule. Only read when one is created
+	val watchParameters: ParametersDefinition = { parametersOf(watch) }
+
+	val viewModel = koinViewModel<NavBarViewModel>(parameters = watchParameters)
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
 	// so pending changes survive switching tabs and can be saved from the shared FAB
-	val timezonesViewModel = koinViewModel<TimezonesScreenViewModel>()
-	val alarmsViewModel = koinViewModel<AlarmsScreenViewModel>()
-	val timerViewModel = koinViewModel<TimerScreenViewModel>()
-	val remindersViewModel = koinViewModel<RemindersScreenViewModel>()
-	val settingsViewModel = koinViewModel<SettingsScreenViewModel>()
+	val timezonesViewModel = koinViewModel<TimezonesScreenViewModel>(parameters = watchParameters)
+	val alarmsViewModel = koinViewModel<AlarmsScreenViewModel>(parameters = watchParameters)
+	val timerViewModel = koinViewModel<TimerScreenViewModel>(parameters = watchParameters)
+	val remindersViewModel = koinViewModel<RemindersScreenViewModel>(parameters = watchParameters)
+	val settingsViewModel = koinViewModel<SettingsScreenViewModel>(parameters = watchParameters)
 
 	val navBarItems = viewModel.navBarItems
 	val advertisedName by viewModel.watchName.collectAsStateWithLifecycle()

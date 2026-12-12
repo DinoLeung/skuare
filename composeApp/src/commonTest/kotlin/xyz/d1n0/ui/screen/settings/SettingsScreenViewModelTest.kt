@@ -48,7 +48,6 @@ class SettingsScreenViewModelTest {
 			modules(
 				module {
 					single { Log }
-					single { watch }
 					single { PairedWatchRepository(FakePairedWatchDao()) }
 				}
 			)
@@ -67,7 +66,7 @@ class SettingsScreenViewModelTest {
 	/** The view model with the name and settings read from the watch, like the screen on open. */
 	private suspend fun loadedViewModel(): SettingsScreenViewModel {
 		watch.connect()
-		viewModel = SettingsScreenViewModel()
+		viewModel = SettingsScreenViewModel(watch)
 		watch.requestName()
 		watch.requestWatchSettings()
 		watch.requestConnectionSettings()

@@ -35,7 +35,7 @@ class AlarmsScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log }; single { watch } }) }
+		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -50,7 +50,7 @@ class AlarmsScreenViewModelTest {
 	/** The view model with the alarms read from the watch, like the screen on open. */
 	private suspend fun loadedViewModel(): AlarmsScreenViewModel {
 		watch.connect()
-		viewModel = AlarmsScreenViewModel()
+		viewModel = AlarmsScreenViewModel(watch)
 		watch.requestAlarms()
 		return viewModel
 	}

@@ -16,10 +16,14 @@ import xyz.d1n0.ui.screen.pairing.PairingScreen
 fun RootNavGraph() {
 	val rootNavHostController = rememberNavController()
 
+	// the watch the watch screens are open for, see Watch.id. Kept across a reload
+	var watchId by rememberSaveable { mutableStateOf<String?>(null) }
+
 	// the tab to open the watch screens on, the one the user was on before a reload
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
-	val onConnect = {
+	val onConnect = { id: String ->
+		watchId = id
 		watchStartRoute = null
 		rootNavHostController.navigate(RootNavRoute.Watch.route) {
 			popUpTo(RootNavRoute.Pairing.route) { inclusive = true }
@@ -68,6 +72,7 @@ fun RootNavGraph() {
 		}
 		composable(RootNavRoute.Watch.route) {
 			NavBarScaffold(
+				watchId = watchId,
 				startRoute = watchStartRoute,
 				onDisconnect = onDisconnect,
 				onReload = onReload,

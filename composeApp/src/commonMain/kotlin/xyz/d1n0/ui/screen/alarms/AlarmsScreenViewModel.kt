@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.model.Alarm
 import xyz.d1n0.lib.model.AlarmsSettings
@@ -85,8 +83,7 @@ sealed interface AlarmsUiEvent {
 	data class SnoozeAlarmTimeChange(val time: LocalTime) : AlarmsUiEvent
 }
 
-class AlarmsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
-	private val watch: Watch by inject()
+class AlarmsScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
 	private val alarmsSettings: StateFlow<AlarmsSettings> = watch.alarms
 
 	private val _uiState = MutableStateFlow(AlarmsUiState(hasSnoozeAlarm = watch.model.hasSnoozeAlarm))

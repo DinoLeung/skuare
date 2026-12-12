@@ -33,7 +33,7 @@ class TimezonesScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log }; single { watch } }) }
+		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -48,7 +48,7 @@ class TimezonesScreenViewModelTest {
 	/** The view model, connected but with no clocks read yet. */
 	private suspend fun connectedViewModel(): TimezonesScreenViewModel {
 		watch.connect()
-		viewModel = TimezonesScreenViewModel()
+		viewModel = TimezonesScreenViewModel(watch)
 		return viewModel
 	}
 

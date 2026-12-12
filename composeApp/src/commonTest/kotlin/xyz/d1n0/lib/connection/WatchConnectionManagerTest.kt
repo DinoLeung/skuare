@@ -1,5 +1,6 @@
 package xyz.d1n0.lib.connection
 
+import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -8,6 +9,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -58,11 +60,65 @@ class WatchConnectionManagerTest {
 		// not advanceUntilIdle, it leaves the background scope's tasks, the resumed wait among them
 		runCurrent()
 
-		// replace releases the first watch before its wait resumes, so only connectDemo reports its end
+		// the registry's connect releases the first watch before its wait resumes, so only
+		// connectDemo reports its end
 		assertEquals(listOf("ended", "ended"), notifier.events)
 		assertTrue(second.isDemo)
-		assertEquals(second, manager.watch.value)
+		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
 		assertTrue(first != second)
+	}
+
+	@Test
+	fun findsConnectedWatchById() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		assertNull(manager.find(Watch.DEMO_ID))
+
+		val demo = manager.connectDemo()
+
+		assertTrue(manager.find(Watch.DEMO_ID) === demo)
+		assertNull(manager.find("ED:A1:AF:D5:A2:40"))
+	}
+
+	@Test
+	fun findByAddressIgnoresWatchThatHasNotReportedIt() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		manager.connectDemo()
+
+		// the demo watch hasn't answered a connect reason query, so its address is unknown
+		assertNull(manager.findByAddress("ED:A1:AF:D5:A2:40"))
+	}
+
+	@Test
+	fun disconnectDropsWatchAndEndsItsConnection() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val demo = manager.connectDemo()
+		runCurrent()
+
+		manager.disconnect(demo)
+		runCurrent()
+
+		assertEquals(emptyMap(), manager.watches.value)
+		assertNull(manager.find(demo.id))
+		// connectDemo's, then the observed disconnect's
+		assertEquals(listOf("ended", "ended"), notifier.events)
+	}
+
+	@Test
+	fun disconnectLeavesAnotherWatchWithTheSameIdConnected() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val first = manager.connectDemo()
+		runCurrent()
+		// connected again with the same id, as after the first one dropped
+		val second = manager.connectDemo()
+		runCurrent()
+
+		// e.g. the screens built for the first watch disconnecting it late
+		manager.disconnect(first)
+		runCurrent()
+
+		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
+		assertTrue(second.state.value is State.Connected)
 	}
 
 	private fun stored(displayName: String) = PairedWatch(

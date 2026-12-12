@@ -16,8 +16,7 @@ import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchErrorPacket
 import com.juul.kable.State as PeripheralState
 
-class NavBarViewModel : ViewModel(), KoinComponent {
-	private val watch: Watch by inject()
+class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val connectionManager: WatchConnectionManager by inject()
 	private val log: Log by inject()
@@ -120,7 +119,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 
 	/** Disconnects the watch, [disconnectEvents] follows once it is disconnected. */
 	fun disconnect() {
-		viewModelScope.launch { connectionManager.disconnect() }
+		viewModelScope.launch { connectionManager.disconnect(watch) }
 	}
 
 	/**
@@ -172,7 +171,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 			}
 			if (disconnect) {
 				log.i { "Disconnecting to recover from a watch error, $model is used on reconnect" }
-				connectionManager.disconnect()
+				connectionManager.disconnect(watch)
 				return@launch
 			}
 			// last, the change of model rebuilds the screens, which clears this view model

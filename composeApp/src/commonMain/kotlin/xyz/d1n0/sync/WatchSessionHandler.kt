@@ -321,8 +321,9 @@ class WatchSessionHandler(
 	 * This function:
 	 * 1. Unregisters it from [WatchPresenceMonitor], so it no longer wakes the app.
 	 * 2. Deletes its [PairedWatch] row.
-	 * 3. Disconnects the watch if it is the connected one. This comes last, disconnecting sends
-	 *    the UI back to the pairing screen, which can cancel the caller's coroutine.
+	 * 3. Disconnects the watch if it is connected, found by address. This comes last,
+	 *    disconnecting sends the UI back to the pairing screen, which can cancel the caller's
+	 *    coroutine.
 	 *
 	 * The watch keeps our app info, connecting to it from the app pairs it again.
 	 *
@@ -334,18 +335,26 @@ class WatchSessionHandler(
 		forget(
 			address = address,
 			deleteLocations = deleteLocations,
-			connectedWatch = connectionManager.watch.value?.let(::KableConnectedWatch),
+			findConnectedWatch = { connectionManager.findByAddress(address)?.let(::KableConnectedWatch) },
 		)
 	}
 
-	internal suspend fun forget(address: String, deleteLocations: Boolean, connectedWatch: ConnectedWatch?) {
+	/**
+	 * @param findConnectedWatch The connected watch, if any. Looked up last, a watch still connecting
+	 *        may report its address only while the rest runs.
+	 */
+	internal suspend fun forget(
+		address: String,
+		deleteLocations: Boolean,
+		findConnectedWatch: suspend () -> ConnectedWatch?,
+	) {
 		pairedWatchRepository.find(address)?.let { presenceMonitor.unregister(it) }
 		locationStore.withLock {
 			pairedWatchRepository.remove(address)
 			if (deleteLocations) pressedLocationRepository.deleteFor(address)
 		}
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
-		connectedWatch
+		findConnectedWatch()
 			?.takeIf { it.info.value.address == address }
 			?.let { runSuspendCatching { it.disconnect() } }
 	}

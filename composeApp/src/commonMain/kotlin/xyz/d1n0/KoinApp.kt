@@ -9,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
@@ -65,8 +64,6 @@ val coreModule = module {
 			scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 		)
 	}
-	// Resolved on every injection, so screens get the currently connected watch
-	factory { get<WatchConnectionManager>().requireWatch() }
 }
 
 val uiModule = module {
@@ -84,12 +81,13 @@ val uiModule = module {
 	// not viewModelOf, it would ask Koin for the clock and time zone too
 	viewModel { LocationsScreenViewModel(pressedLocationRepository = get(), appSettingsRepository = get()) }
 
-	viewModelOf(::NavBarViewModel)
-	viewModelOf(::TimezonesScreenViewModel)
-	viewModelOf(::AlarmsScreenViewModel)
-	viewModelOf(::TimerScreenViewModel)
-	viewModelOf(::RemindersScreenViewModel)
-	viewModelOf(::SettingsScreenViewModel)
+	// the watch screens, for the watch they were opened for, see NavBarScaffold
+	viewModel { params -> NavBarViewModel(watch = params.get()) }
+	viewModel { params -> TimezonesScreenViewModel(watch = params.get()) }
+	viewModel { params -> AlarmsScreenViewModel(watch = params.get()) }
+	viewModel { params -> TimerScreenViewModel(watch = params.get()) }
+	viewModel { params -> RemindersScreenViewModel(watch = params.get()) }
+	viewModel { params -> SettingsScreenViewModel(watch = params.get()) }
 }
 
 /**

@@ -1322,7 +1322,7 @@ class WatchSessionHandlerTest {
 		val paired = fixture.pair()
 		val watch = FakeConnectedWatch()
 
-		fixture.handler.forget(ADDRESS, deleteLocations = false, connectedWatch = watch)
+		fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { watch })
 
 		assertEquals(listOf(paired), fixture.presenceMonitor.unregistered)
 		assertNull(fixture.repository.find(ADDRESS))
@@ -1335,10 +1335,27 @@ class WatchSessionHandlerTest {
 		fixture.pair()
 		val other = FakeConnectedWatch(address = "00:11:22:33:44:55")
 
-		fixture.handler.forget(ADDRESS, deleteLocations = false, connectedWatch = other)
+		fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { other })
 
 		assertEquals(0, other.disconnectCount)
 		assertFalse(fixture.presenceMonitor.unregistered.isEmpty())
+	}
+
+	@Test
+	fun forgetLooksUpConnectedWatchAfterForgettingIt() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch()
+		var foundAfterRemoval: Boolean? = null
+
+		// a watch still connecting may only report its address meanwhile, so it is looked up last
+		fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = {
+			foundAfterRemoval = fixture.repository.find(ADDRESS) == null && fixture.presenceMonitor.unregistered.isNotEmpty()
+			watch
+		})
+
+		assertEquals(true, foundAfterRemoval)
+		assertEquals(1, watch.disconnectCount)
 	}
 
 	@Test
@@ -1566,14 +1583,14 @@ class WatchSessionHandlerTest {
 		val keeping = Fixture()
 		keeping.pair()
 		keeping.recordFor(ADDRESS)
-		keeping.handler.forget(ADDRESS, deleteLocations = false, connectedWatch = null)
+		keeping.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { null })
 		assertEquals(listOf(ADDRESS), keeping.locationDao.all.map(PressedLocation::watchAddress))
 
 		val deleting = Fixture()
 		deleting.pair()
 		deleting.recordFor(ADDRESS)
 		deleting.recordFor("00:11:22:33:44:55")
-		deleting.handler.forget(ADDRESS, deleteLocations = true, connectedWatch = null)
+		deleting.handler.forget(ADDRESS, deleteLocations = true, findConnectedWatch = { null })
 		// another watch's locations stay
 		assertEquals(listOf("00:11:22:33:44:55"), deleting.locationDao.all.map(PressedLocation::watchAddress))
 	}
@@ -1591,7 +1608,7 @@ class WatchSessionHandlerTest {
 			val session = async { fixture.handler.runBackground(ADDRESS) { watch } }
 			// the watch is let go, the read still runs, and the user forgets the watch meanwhile
 			watch.disconnected.await()
-			fixture.handler.forget(ADDRESS, deleteLocations = deleteLocations, connectedWatch = null)
+			fixture.handler.forget(ADDRESS, deleteLocations = deleteLocations, findConnectedWatch = { null })
 			answer.complete(Unit)
 			session.await()
 

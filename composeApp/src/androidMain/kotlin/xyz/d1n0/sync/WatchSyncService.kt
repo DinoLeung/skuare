@@ -168,7 +168,7 @@ class WatchSyncService : Service(), KoinComponent {
 	/** No background session, no watch connection and no ringing left to show. */
 	private fun isIdle() =
 		session?.isActive != true && !phoneFinder.ringing.value &&
-			(!connectionActive || watchConnectionManager.watch.value == null)
+			(!connectionActive || watchConnectionManager.watches.value.isEmpty())
 
 	private fun startBackgroundSession(address: String?) {
 		when {
