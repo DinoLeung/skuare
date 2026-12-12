@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Romanian. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Anulează</string>
+	<string name="common_close">Închide</string>
+	<string name="common_confirm">Confirmă</string>
+	<string name="common_delete">Șterge</string>
+	<string name="common_disconnect">Deconectează</string>
+	<string name="common_more_options">Mai multe opțiuni</string>
+	<string name="common_others">Altele</string>
+	<string name="common_save">Salvează</string>
+	<string name="common_selected">Selectat</string>
+	<string name="common_unknown_error">Eroare necunoscută</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Schimbă ora</string>
+	<string name="common_change_date">Schimbă data</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Fusuri</string>
+	<string name="nav_alarms">Alarme</string>
+	<string name="nav_timer">Timer</string>
+	<string name="nav_reminders">Mementouri</string>
+	<string name="nav_settings">Setări</string>
+	<string name="nav_adjust_watch_features">Ajustează funcțiile ceasului</string>
+	<string name="nav_this_watch">Acest ceas</string>
+	<string name="nav_demo_watch">Ceas demo</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Oprește căutarea</string>
+	<string name="pairing_pair_new_watch">Asociază un ceas nou</string>
+	<string name="pairing_connect_demo_watch">Conectează-te la un ceas demo</string>
+	<string name="pairing_grant_permissions">Acordă permisiunile din setările aplicației</string>
+	<string name="pairing_no_watches">Niciun ceas asociat</string>
+	<string name="pairing_no_watches_hint">Ține apăsat butonul MODE (jos, stânga) de pe ceas, apoi atinge + pentru a-l asocia.</string>
+	<string name="paired_watch_forget_button">Uită ceasul</string>
+	<string name="paired_watch_forget_title">Uiți %1$s?</string>
+	<string name="paired_watch_forget_text">Nu își va mai ajusta ora în fundal până când îl asociezi din nou.</string>
+	<string name="paired_watch_forget_confirm">Uită</string>
+	<string name="paired_watch_never_synced">Niciodată sincronizat</string>
+	<string name="paired_watch_last_synced">Ultima sincronizare: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Ultima sincronizare a eșuat: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Șterge și locația înregistrată</item>
+		<item quantity="few">Șterge și cele %1$d locații înregistrate</item>
+		<item quantity="other">Șterge și cele %1$d de locații înregistrate</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Setările aplicației</string>
+	<string name="app_settings_back">Înapoi</string>
+	<string name="app_settings_location_title">Înregistrează locația</string>
+	<string name="app_settings_location_switch">Salvează locația telefonului la o apăsare scurtă a butonului din dreapta jos</string>
+	<string name="app_settings_location_description">Ceasul își sincronizează ora ca de obicei, iar Skuare salvează unde se află telefonul tău. Necesită locația precisă, permisă tot timpul.</string>
+	<string name="app_settings_location_disclosure_title">Permiți locația în fundal?</string>
+	<string name="app_settings_location_disclosure_text">Skuare colectează date de localizare pentru a salva unde se află telefonul tău când apeși scurt butonul din dreapta jos al ceasului, chiar și când Skuare este închisă sau nu este folosită. Locațiile rămân pe acest telefon, Skuare nu le trimite nicăieri. În continuare, permite locația precisă, apoi permite-o tot timpul.</string>
+	<string name="app_settings_location_disclosure_continue">Continuă</string>
+	<string name="app_settings_location_permission_missing">Locația nu este permisă tot timpul, așa că nu se salvează nicio locație.</string>
+	<string name="app_settings_location_permission_denied">Locația nu a fost permisă. Permite locația precisă tot timpul din setările sistemului.</string>
+	<string name="app_settings_open_system_settings">Deschide setările sistemului</string>
+	<string name="app_settings_location_unsupported">Încă nu este disponibilă pe acest dispozitiv, necesită sincronizare în fundal.</string>
+	<string name="app_settings_find_phone_title">Găsește telefonul</string>
+	<string name="app_settings_find_phone_switch">Sună telefonul când butonul din dreapta jos este ținut apăsat</string>
+	<string name="app_settings_find_phone_description">Ține apăsat butonul din dreapta jos de pe ceas și telefonul sună ca o alarmă, chiar și în modul silențios. Oprește-l din notificare sau din Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Sună la volumul maxim al alarmei</string>
+	<string name="app_settings_find_phone_until_stopped">Sună până este oprit</string>
+	<string name="app_settings_find_phone_ring_for">Sună timp de</string>
+	<string name="app_settings_find_phone_ring_length_error">Cel puțin 1 secundă</string>
+	<string name="app_settings_find_phone_volume_note">Sună la volumul curent al telefonului, aplicațiile nu îl pot mări pe acest sistem.</string>
+	<string name="app_settings_find_phone_notifications_missing">Notificările sunt dezactivate, așa că sunetul nu are buton Oprește într-o notificare.</string>
+	<string name="app_settings_find_phone_notifications_denied">Notificările nu au fost permise. Permite-le din setările sistemului pentru butonul Oprește.</string>
+	<string name="app_settings_find_phone_unsupported">Încă nu este disponibilă pe acest dispozitiv, necesită sincronizare în fundal.</string>
+	<string name="app_settings_find_phone_sound">Sunet: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Ton încorporat</string>
+	<string name="app_settings_find_phone_sound_choose">Alege</string>
+	<string name="app_settings_find_phone_sound_reset">Folosește tonul încorporat</string>
+	<string name="app_settings_find_phone_sound_play">Redă sunetul</string>
+	<string name="app_settings_find_phone_sound_missing">Copia sunetului tău lipsește, sună tonul încorporat. Alege-l din nou.</string>
+	<string name="app_settings_find_phone_sound_too_large">Acest fișier este mai mare de %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Acest telefon nu poate reda acest fișier.</string>
+	<string name="app_settings_find_phone_sound_failed">Acest fișier nu a putut fi citit.</string>
+
+	<string name="find_phone_ringing_title">Telefonul tău sună</string>
+	<string name="find_phone_ringing_text">Ceasul tău caută acest telefon.</string>
+	<string name="find_phone_stop">Oprește</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Locații înregistrate</string>
+	<string name="locations_empty">Nicio locație înregistrată încă</string>
+	<string name="locations_empty_hint_off">Activează Înregistrează locația în setările aplicației, apoi apasă scurt butonul din dreapta jos al ceasului.</string>
+	<string name="locations_empty_hint_on">Apasă scurt butonul din dreapta jos al ceasului pentru a înregistra unde se află telefonul tău.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Nicio aplicație nu poate afișa această locație</string>
+	<string name="locations_deleted">Locație ștearsă</string>
+	<string name="locations_undo">Anulează</string>
+	<string name="locations_rename">Redenumește</string>
+	<string name="locations_rename_title">Redenumește locația</string>
+	<string name="locations_name">Nume</string>
+	<string name="locations_name_hint">Lasă gol pentru a folosi data și ora</string>
+	<string name="locations_delete_all">Șterge toate locațiile</string>
+	<string name="locations_delete_all_title">Ștergi toate locațiile?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Locația înregistrată va fi ștearsă. Acțiunea nu poate fi anulată.</item>
+		<item quantity="few">Toate cele %1$d locații înregistrate vor fi șterse. Acțiunea nu poate fi anulată.</item>
+		<item quantity="other">Toate cele %1$d de locații înregistrate vor fi șterse. Acțiunea nu poate fi anulată.</item>
+	</plurals>
+	<string name="locations_delete_older">Șterge locațiile mai vechi</string>
+	<string name="locations_older_than_week">Mai vechi de 1 săptămână</string>
+	<string name="locations_older_than_month">Mai vechi de 1 lună</string>
+	<string name="locations_older_than_three_months">Mai vechi de 3 luni</string>
+	<string name="locations_older_than_six_months">Mai vechi de 6 luni</string>
+	<string name="locations_older_than_year">Mai vechi de 1 an</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Șterge %1$d locație</item>
+		<item quantity="few">Șterge %1$d locații</item>
+		<item quantity="other">Șterge %1$d de locații</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Selectează fusul orar de acasă</string>
+	<string name="timezones_select_world">Selectează fusul orar mondial</string>
+	<string name="clock_home_time">Ora de acasă</string>
+	<string name="clock_world_time">Ora mondială</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Fixează</string>
+	<string name="timezone_picker_title">Selectează fusul orar</string>
+	<string name="timezone_picker_search">Fus orar</string>
+	<string name="timezone_picker_clear_search">Șterge căutarea</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Niciun fus orar potrivit</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Da</string>
+	<string name="dst_off">Nu</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarme</string>
+	<string name="alarms_alarm">Alarma %1$d</string>
+	<string name="alarms_snooze_alarm">Alarmă cu amânare</string>
+	<string name="alarms_hourly_signal">Semnal orar</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Timer</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Titlu</string>
+	<string name="reminder_recurrence">Repetare</string>
+	<string name="reminder_date_on">Pe</string>
+	<string name="reminder_from">De la</string>
+	<string name="reminder_to">Până la</string>
+	<string name="reminder_days_on">În zilele</string>
+	<string name="reminder_every_day">În fiecare zi</string>
+	<string name="reminder_never">Niciodată</string>
+	<string name="reminder_starts_on">Începe la</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Afișaj</string>
+	<string name="settings_24_hour_format">Format de 24 de ore</string>
+	<string name="settings_date_format">Format dată</string>
+	<string name="settings_weekday_language">Limba zilelor săptămânii</string>
+	<string name="settings_font_style">Stil font</string>
+	<string name="settings_backlight">Iluminare</string>
+	<string name="settings_auto_backlight">Iluminare automată</string>
+	<string name="settings_backlight_duration">Durata iluminării</string>
+	<string name="settings_time_adjustment">Ajustarea orei</string>
+	<string name="settings_auto_time_adjustment">Ajustare automată a orei</string>
+	<string name="settings_minutes_past_hour">Minutul din oră</string>
+	<string name="settings_auto_time_adjustment_schedule">Ceasul își ajustează ora la 00:%1$s, 06:%1$s, 12:%1$s și 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Ceasul nu își va ajusta ora automat</string>
+	<string name="settings_watch_name">Numele ceasului</string>
+	<string name="settings_power_saving_mode">Mod economisire energie</string>
+	<string name="settings_mute_button_tone">Dezactivează sunetul butoanelor</string>
+	<string name="settings_connection_timeout">Expirarea conexiunii</string>
+	<string name="settings_adjust_hands">Ajustează acele</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Ajustează acele</string>
+	<string name="hand_adjust_moving">Se mișcă acele…</string>
+	<string name="hand_adjust_moving_to_position">Se mută acele în poziția de ajustare…</string>
+	<string name="hand_adjust_steps">Pași</string>
+	<string name="hand_adjust_anticlockwise">În sens antiorar</string>
+	<string name="hand_adjust_clockwise">În sens orar</string>
+	<string name="hand_adjust_set">Setează</string>
+	<string name="hand_adjust_finish">Gata</string>
+	<string name="hand_adjust_clock_step_hint">3 pași înseamnă 1 minut</string>
+	<string name="hand_adjust_mode_step_hint">90 de pași înseamnă o jumătate de tură</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Eroare a ceasului</string>
+	<string name="watch_error_clocks">Ceasul nu a putut trimite orele. Le trimite o singură dată după conectare, o nouă cerere, de exemplu după schimbarea funcțiilor ceasului, returnează această eroare până la reconectare. Cererea a mai multor ore decât are ceasul returnează tot această eroare.</string>
+	<string name="watch_error_clocks_check_features">Verifică numărul de ore pe care le are ceasul tău în funcții, salvarea deconectează ceasul. Dacă este deja corect, deconectează-l. Apoi reconectează-l de pe ceas.</string>
+	<string name="watch_error_clocks_reconnect">Deconectează-l, apoi reconectează-l de pe ceas.</string>
+	<string name="watch_error_request">Ceasul nu a putut finaliza cererea, tot ce nu s-a încărcat rămâne dezactivat.</string>
+	<string name="watch_error_keeps_happening">Dacă problema persistă, deconectează ceasul și reconectează-l de pe ceas.</string>
+	<string name="watch_error_adjust_features">Ajustează funcțiile</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Deconectezi ceasul?</string>
+	<string name="disconnect_unsaved_changes">Modificările nesalvate din %1$s vor fi pierdute. Salvează-le mai întâi pentru a le păstra.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Funcțiile %1$s</string>
+	<string name="custom_model_clocks">Ore</string>
+	<string name="custom_model_clocks_hint">Ora de acasă plus orele mondiale afișate de ceasul tău.</string>
+	<string name="custom_model_reminders">Mementouri</string>
+	<string name="custom_model_reminders_hint">0 dacă ceasul tău nu are, orice valoare mai mare adaugă fila Mementouri.</string>
+	<string name="custom_model_font_style">Stil font</string>
+	<string name="custom_model_font_style_hint">Ceasul tău are o setare pentru fontul afișajului.</string>
+	<string name="custom_model_short_city_names">Nume scurte de orașe</string>
+	<string name="custom_model_short_city_names_hint">Ceasul tău afișează coduri de oraș de 3 litere, de ex. TYO.</string>
+	<string name="custom_model_weekday_language">Limba zilelor săptămânii</string>
+	<string name="custom_model_weekday_language_hint">Ziua săptămânii poate fi afișată în alte limbi.</string>
+	<string name="custom_model_snooze_alarm">Alarmă cu amânare</string>
+	<string name="custom_model_snooze_alarm_hint">A cincea alarmă a ceasului tău este o alarmă cu amânare, dezactivată dacă este o alarmă obișnuită.</string>
+	<string name="custom_model_time_zone_location">Locația fusului orar</string>
+	<string name="custom_model_time_zone_location_hint">Trimite și locația și stația radio a fiecărui oraș împreună cu fusul său orar.</string>
+	<string name="custom_model_hand_adjustment">Ajustarea acelor</string>
+	<string name="custom_model_hand_adjustment_hint">Ceasul tău are ace de ajustat, un ac de ceas și un ac de mod, ca la GA-B2100.</string>
+	<string name="custom_model_warning">Activarea unei funcții pe care ceasul tău nu o are poate face sincronizarea să eșueze. Dacă sincronizarea orei începe să eșueze, dezactivează-o la loc.</string>
+	<string name="custom_model_disconnects_on_save">Ceasul a returnat o eroare, salvarea îl deconectează pentru a-și reveni. Reconectează-l ulterior de pe ceas.</string>
+	<string name="custom_model_unsaved_other_tabs">Modificările nesalvate din alte file vor fi pierdute.</string>
+	<string name="custom_model_intro_title">%1$s nu este încă complet acceptat</string>
+	<string name="custom_model_intro_text">Sunt active doar elementele de bază: un ceas de acasă și un ceas mondial. Alege Ajustează funcțiile ceasului din meniul barei de titlu pentru a activa funcțiile pe care le are ceasul tău.</string>
+	<string name="custom_model_intro_adjust">Ajustează</string>
+	<string name="custom_model_intro_later">Mai târziu</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Nepornit</string>
+	<string name="timer_status_active">Activ</string>
+	<string name="timer_status_suspended">Suspendat</string>
+	<string name="hand_group_clock">Acele ceasului</string>
+	<string name="hand_group_mode">Acul de mod</string>
+	<string name="font_style_standard">Standard</string>
+	<string name="font_style_classic">Clasic</string>
+	<string name="backlight_duration_short">Scurtă</string>
+	<string name="backlight_duration_long">Lungă</string>
+	<string name="reminder_recurrence_once">O dată</string>
+	<string name="reminder_recurrence_daily">Zilnic</string>
+	<string name="reminder_recurrence_weekly">Săptămânal</string>
+	<string name="reminder_recurrence_monthly">Lunar</string>
+	<string name="reminder_recurrence_yearly">Anual</string>
+	<string name="weekday_language_english">Engleză</string>
+	<string name="weekday_language_spanish">Spaniolă</string>
+	<string name="weekday_language_french">Franceză</string>
+	<string name="weekday_language_german">Germană</string>
+	<string name="weekday_language_italian">Italiană</string>
+	<string name="weekday_language_russian">Rusă</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Cel mult %1$d caracter</item>
+		<item quantity="few">Cel mult %1$d caractere</item>
+		<item quantity="other">Cel mult %1$d de caractere</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Trebuie să fie mai scurt de %1$d oră</item>
+		<item quantity="few">Trebuie să fie mai scurt de %1$d ore</item>
+		<item quantity="other">Trebuie să fie mai scurt de %1$d de ore</item>
+	</plurals>
+	<string name="error_value_out_of_range">Trebuie să fie între %1$d și %2$d</string>
+	<string name="error_watch_replied">Ceasul a returnat o eroare: %1$s</string>
+	<string name="error_watch_timeout">Ceasul nu a răspuns la timp</string>
+	<string name="error_connection_lost">Conexiunea cu ceasul s-a pierdut</string>
+	<string name="error_unexpected">A apărut o problemă: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minut</item>
+		<item quantity="few">%1$d minute</item>
+		<item quantity="other">%1$d de minute</item>
+	</plurals>
+</resources>
