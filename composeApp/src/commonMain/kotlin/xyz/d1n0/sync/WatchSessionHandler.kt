@@ -335,18 +335,26 @@ class WatchSessionHandler(
 		forget(
 			address = address,
 			deleteLocations = deleteLocations,
-			connectedWatch = connectionManager.findByAddress(address)?.let(::KableConnectedWatch),
+			findConnectedWatch = { connectionManager.findByAddress(address)?.let(::KableConnectedWatch) },
 		)
 	}
 
-	internal suspend fun forget(address: String, deleteLocations: Boolean, connectedWatch: ConnectedWatch?) {
+	/**
+	 * @param findConnectedWatch The connected watch, if any. Looked up last, a watch still connecting
+	 *        may report its address only while the rest runs.
+	 */
+	internal suspend fun forget(
+		address: String,
+		deleteLocations: Boolean,
+		findConnectedWatch: suspend () -> ConnectedWatch?,
+	) {
 		pairedWatchRepository.find(address)?.let { presenceMonitor.unregister(it) }
 		locationStore.withLock {
 			pairedWatchRepository.remove(address)
 			if (deleteLocations) pressedLocationRepository.deleteFor(address)
 		}
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
-		connectedWatch
+		findConnectedWatch()
 			?.takeIf { it.info.value.address == address }
 			?.let { runSuspendCatching { it.disconnect() } }
 	}
