@@ -5,6 +5,7 @@
     in iosApp/iosApp/Info.plist the same.
 -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="da" />
     <locale android:name="de" />
     <locale android:name="en" />
     <locale android:name="es" />
