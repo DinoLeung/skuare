@@ -13,4 +13,4 @@ git submodule.
 - Demo watch (`Watch.demo()`) for apps and tests, without a watch.
 - Logging through `KasioLog`, which takes any Kermit `Logger`.
 - `@DelicateKasioApi` marks the APIs that can make kasio assume the wrong watch.
-- Targets: Android, iOS (arm64, simulator arm64) and macOS (arm64).
+- Targets: Android, iOS (arm64, simulator arm64 and x64) and macOS (arm64).
