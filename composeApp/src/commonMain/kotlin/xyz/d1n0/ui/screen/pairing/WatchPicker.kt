@@ -1,7 +1,7 @@
 package xyz.d1n0.ui.screen.pairing
 
 import androidx.compose.runtime.Composable
-import xyz.d1n0.lib.connection.WatchPeripheral
+import xyz.d1n0.kasio.connection.WatchPeripheral
 
 /**
  * Lets the user pick a watch from a system dialog. Android uses the Companion Device Manager, so

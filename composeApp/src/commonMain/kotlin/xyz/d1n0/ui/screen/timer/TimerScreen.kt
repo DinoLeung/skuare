@@ -11,8 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import xyz.d1n0.lib.constant.TimerStatus
-import xyz.d1n0.lib.model.Timer
+import xyz.d1n0.kasio.constant.TimerStatus
+import xyz.d1n0.kasio.model.Timer
 import xyz.d1n0.ui.component.TimerCard
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme

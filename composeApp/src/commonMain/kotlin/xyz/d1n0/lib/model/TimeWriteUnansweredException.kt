@@ -1,7 +1,7 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.withTimeoutOrNull
-import xyz.d1n0.lib.connection.WatchNotConnectedException
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
 import kotlin.time.Duration.Companion.seconds
 
 /**

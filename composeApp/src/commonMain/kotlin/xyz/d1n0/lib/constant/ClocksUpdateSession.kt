@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 enum class ClocksUpdateSession(val byte: Byte) {
 	START(0),

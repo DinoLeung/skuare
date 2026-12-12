@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.HomeTimezoneData
+import xyz.d1n0.kasio.constant.HomeTimezoneData
 
 data class HomeClock(
 	override val timeZone: HomeTimezone,

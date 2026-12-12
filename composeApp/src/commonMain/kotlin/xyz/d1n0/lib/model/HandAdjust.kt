@@ -1,9 +1,9 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.HandAction
-import xyz.d1n0.lib.constant.HandAdjustSession
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.kasio.constant.HandAction
+import xyz.d1n0.kasio.constant.HandAdjustSession
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.OpCode
 import kotlin.math.absoluteValue
 
 /**

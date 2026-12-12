@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 

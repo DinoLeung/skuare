@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test

@@ -20,7 +20,7 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound

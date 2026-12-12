@@ -1,11 +1,11 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.TimeZone as KotlinTimeZone
 import kotlinx.datetime.offsetAt
-import xyz.d1n0.lib.constant.timezoneRadioIdData
-import xyz.d1n0.lib.helper.toLittleEndianByteArray
+import xyz.d1n0.kasio.constant.timezoneRadioIdData
+import xyz.d1n0.kasio.helper.toLittleEndianByteArray
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Clock as KotlinClock

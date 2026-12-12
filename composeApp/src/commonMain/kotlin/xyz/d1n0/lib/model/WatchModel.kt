@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 /**
  * A watch model skuare knows, decided from the name it advertises, see [fromAdvertisedName].
- * The watch name from [xyz.d1n0.lib.constant.OpCode.WATCH_NAME] can't be used for this, the user
+ * The watch name from [xyz.d1n0.kasio.constant.OpCode.WATCH_NAME] can't be used for this, the user
  * can set it to anything. Other watches use a [CustomWatchModel].
  *
  * See [WatchFeatures] for what each property means.

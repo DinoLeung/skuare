@@ -9,7 +9,7 @@ import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
 import xyz.d1n0.connection.WatchConnectionManager
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel

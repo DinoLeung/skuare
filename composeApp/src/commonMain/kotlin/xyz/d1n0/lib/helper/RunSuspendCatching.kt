@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

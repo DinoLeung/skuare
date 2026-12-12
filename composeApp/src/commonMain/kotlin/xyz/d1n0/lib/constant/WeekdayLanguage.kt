@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 
 enum class WeekdayLanguage(val byte: Byte) {
 	EN(0), ES(1), FR(2), DE(3), IT(4), RU(5);

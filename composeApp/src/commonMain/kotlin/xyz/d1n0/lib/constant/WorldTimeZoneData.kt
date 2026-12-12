@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
-import xyz.d1n0.lib.model.WorldTimezone
+import xyz.d1n0.kasio.model.WorldTimezone
 
 // IANA timezone data 2026e; timezone-boundary-builder 2026e.
 val WorldTimezoneData: Map<Int, WorldTimezone> = mapOf(

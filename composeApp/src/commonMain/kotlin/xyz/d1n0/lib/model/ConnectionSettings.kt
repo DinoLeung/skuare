@@ -1,10 +1,10 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.AutoSyncBitmask
-import xyz.d1n0.lib.constant.AutoSyncDelay
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.helper.requireOpCode
+import xyz.d1n0.kasio.constant.AutoSyncBitmask
+import xyz.d1n0.kasio.constant.AutoSyncDelay
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.helper.requireOpCode
 
 data class ConnectionSettings(
 	val autoSyncEnable: Boolean,

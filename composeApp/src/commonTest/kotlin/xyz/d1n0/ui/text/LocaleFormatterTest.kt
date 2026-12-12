@@ -3,7 +3,7 @@ package xyz.d1n0.ui.text
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

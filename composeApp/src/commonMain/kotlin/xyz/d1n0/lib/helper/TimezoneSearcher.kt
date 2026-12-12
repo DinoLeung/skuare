@@ -1,9 +1,9 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
-import xyz.d1n0.lib.model.DstSettings
-import xyz.d1n0.lib.model.HomeTimezone
-import xyz.d1n0.lib.model.Timezone
-import xyz.d1n0.lib.model.WorldTimezone
+import xyz.d1n0.kasio.model.DstSettings
+import xyz.d1n0.kasio.model.HomeTimezone
+import xyz.d1n0.kasio.model.Timezone
+import xyz.d1n0.kasio.model.WorldTimezone
 import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Instant

@@ -1,8 +1,8 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.ConnectReason
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.helper.requireOpCode
+import xyz.d1n0.kasio.constant.ConnectReason
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.helper.requireOpCode
 
 data class WatchInfo(
 	val name: WatchName? = null,

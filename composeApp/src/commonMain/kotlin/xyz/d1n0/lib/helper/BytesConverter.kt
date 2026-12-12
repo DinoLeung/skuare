@@ -1,16 +1,16 @@
-package xyz.d1n0.lib.helper
+package xyz.d1n0.kasio.helper
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
-import xyz.d1n0.lib.constant.customCharset
-import xyz.d1n0.lib.constant.customCharsetByte
-import xyz.d1n0.lib.constant.fallbackByte
-import xyz.d1n0.lib.constant.fallbackChar
-import xyz.d1n0.lib.constant.jisX0201Charset
-import xyz.d1n0.lib.constant.jisX0201CharsetByte
+import xyz.d1n0.kasio.constant.customCharset
+import xyz.d1n0.kasio.constant.customCharsetByte
+import xyz.d1n0.kasio.constant.fallbackByte
+import xyz.d1n0.kasio.constant.fallbackChar
+import xyz.d1n0.kasio.constant.jisX0201Charset
+import xyz.d1n0.kasio.constant.jisX0201CharsetByte
 import kotlin.time.Duration
 
 /**

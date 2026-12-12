@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -6,8 +6,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.OpCode
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

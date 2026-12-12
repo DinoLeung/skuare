@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import com.juul.kable.Advertisement
 import com.juul.kable.ExperimentalKableApi
@@ -6,7 +6,7 @@ import com.juul.kable.Scanner
 import com.juul.kable.logs.Logging
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import xyz.d1n0.lib.constant.BleUuid
+import xyz.d1n0.kasio.constant.BleUuid
 
 /**
  * Finds watches that advertise the Casio service. Nothing is created in Kable until the first

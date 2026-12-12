@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 object PreferencesBitmask {
 	const val MILITARY_TIME = 0b00000001

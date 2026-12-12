@@ -1,11 +1,11 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.LocalDate
-import xyz.d1n0.lib.constant.ReminderBitmask
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.helper.fromBcdByteArray
-import xyz.d1n0.lib.helper.toBcdByteArray
+import xyz.d1n0.kasio.constant.ReminderBitmask
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.helper.fromBcdByteArray
+import xyz.d1n0.kasio.helper.toBcdByteArray
 
 data class ReminderConfig(
 	val enable: Boolean,

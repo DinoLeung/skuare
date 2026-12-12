@@ -4,7 +4,7 @@ import androidx.compose.material3.CalendarLocale
 import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import kotlinx.datetime.LocalDate
-import xyz.d1n0.lib.helper.fromMillis
+import xyz.d1n0.kasio.helper.fromMillis
 import xyz.d1n0.ui.text.LocaleFormatter
 import xyz.d1n0.ui.text.formatFullDate
 import xyz.d1n0.ui.text.formatMonthYear

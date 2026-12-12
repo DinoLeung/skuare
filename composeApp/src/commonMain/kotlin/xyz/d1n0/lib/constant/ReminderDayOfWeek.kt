@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 /**
  * @property mask Bit of the day in the days of week byte of a reminder config.

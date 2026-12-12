@@ -1,7 +1,7 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.helper.fromCasioByteArray
-import xyz.d1n0.lib.helper.toCasioByteArray
+import xyz.d1n0.kasio.helper.fromCasioByteArray
+import xyz.d1n0.kasio.helper.toCasioByteArray
 
 data class ReminderTitle(val value: String) {
 	init {

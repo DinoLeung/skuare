@@ -1,9 +1,9 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
-import xyz.d1n0.lib.constant.ReminderBitmask.MONTHLY
-import xyz.d1n0.lib.constant.ReminderBitmask.MULTIPLE_DAYS
-import xyz.d1n0.lib.constant.ReminderBitmask.WEEKLY
-import xyz.d1n0.lib.constant.ReminderBitmask.YEARLY
+import xyz.d1n0.kasio.constant.ReminderBitmask.MONTHLY
+import xyz.d1n0.kasio.constant.ReminderBitmask.MULTIPLE_DAYS
+import xyz.d1n0.kasio.constant.ReminderBitmask.WEEKLY
+import xyz.d1n0.kasio.constant.ReminderBitmask.YEARLY
 
 enum class ReminderRecurrence {
 	ONCE, REPEAT_DAILY, REPEAT_WEEKLY, REPEAT_MONTHLY, REPEAT_YEARLY;

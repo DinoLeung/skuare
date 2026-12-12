@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.kasio.constant.OpCode
 
 /**
  * Framing of the batched characteristics, which carry several world time packets at once. Each

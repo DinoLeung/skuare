@@ -25,7 +25,7 @@ object WatchNotifications {
 	/** The action of [openWatchIntent], and so of an intent that is not the launcher's. */
 	const val ACTION_OPEN_WATCH = "xyz.d1n0.action.OPEN_WATCH"
 
-	/** The [xyz.d1n0.lib.model.Watch.id] of the watch [openWatchIntent] opens. */
+	/** The [xyz.d1n0.kasio.model.Watch.id] of the watch [openWatchIntent] opens. */
 	const val EXTRA_OPEN_WATCH_ID = "open_watch_id"
 
 	/**

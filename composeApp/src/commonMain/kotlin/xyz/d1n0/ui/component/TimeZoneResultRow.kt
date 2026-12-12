@@ -14,9 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import xyz.d1n0.lib.model.HomeTimezone
-import xyz.d1n0.lib.model.Timezone
-import xyz.d1n0.lib.model.WorldTimezone
+import xyz.d1n0.kasio.model.HomeTimezone
+import xyz.d1n0.kasio.model.Timezone
+import xyz.d1n0.kasio.model.WorldTimezone
 import xyz.d1n0.ui.text.displayCity
 
 /**

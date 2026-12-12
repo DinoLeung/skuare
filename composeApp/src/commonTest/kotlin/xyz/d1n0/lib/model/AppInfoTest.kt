@@ -1,6 +1,6 @@
 package xyz.d1n0.model
 
-import xyz.d1n0.lib.model.AppInfo
+import xyz.d1n0.kasio.model.AppInfo
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

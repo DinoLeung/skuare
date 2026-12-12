@@ -1,6 +1,6 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
-import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.kasio.KasioLog
 
 enum class TimerStatus(val byte: Byte) {
 	NOT_STARTED(0), ACTIVE(1), SUSPENDED(2);

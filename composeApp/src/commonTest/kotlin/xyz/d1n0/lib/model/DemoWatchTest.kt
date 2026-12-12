@@ -1,12 +1,12 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.runTest
-import xyz.d1n0.lib.connection.ConnectionState
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.TimerStatus
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.TimerStatus
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

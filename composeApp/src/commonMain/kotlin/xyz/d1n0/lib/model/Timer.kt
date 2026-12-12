@@ -1,10 +1,10 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.TimerStatus
-import xyz.d1n0.lib.helper.fromByteArray
-import xyz.d1n0.lib.helper.requireOpCode
-import xyz.d1n0.lib.helper.toByteArray
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.TimerStatus
+import xyz.d1n0.kasio.helper.fromByteArray
+import xyz.d1n0.kasio.helper.requireOpCode
+import xyz.d1n0.kasio.helper.toByteArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 

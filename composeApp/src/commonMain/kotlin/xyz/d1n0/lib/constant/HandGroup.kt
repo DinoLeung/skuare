@@ -1,7 +1,7 @@
-package xyz.d1n0.lib.constant
+package xyz.d1n0.kasio.constant
 
 /**
- * Hands that are adjusted together, see [xyz.d1n0.lib.model.HandAdjust]. The values are the
+ * Hands that are adjusted together, see [xyz.d1n0.kasio.model.HandAdjust]. The values are the
  * GA-B2100's, the only analog watch captured so far (research/hand-adjust-research.md). If a
  * later model has other groups or moduli, they move into its profile.
  *

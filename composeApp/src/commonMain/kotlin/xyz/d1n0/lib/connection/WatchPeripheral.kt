@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.kasio.connection
 
 import com.juul.kable.Advertisement
 import com.juul.kable.ExperimentalKableApi
@@ -7,13 +7,13 @@ import com.juul.kable.Peripheral
 /**
  * A watch to connect to, not connected yet: from a scan, see [WatchAdvertisement.peripheral], or
  * from the platform, e.g. a `BluetoothDevice` on Android or a peripheral identifier on iOS. Give it
- * to [xyz.d1n0.lib.model.Watch] to talk to the watch, or [close] it if it isn't used.
+ * to [xyz.d1n0.kasio.model.Watch] to talk to the watch, or [close] it if it isn't used.
  */
 class WatchPeripheral internal constructor(internal val peripheral: Peripheral) {
 
 	/**
 	 * How the platform identifies the watch, known before connecting: the BLE address on Android,
-	 * a UUID iOS assigns per phone, see [xyz.d1n0.lib.model.Watch.id].
+	 * a UUID iOS assigns per phone, see [xyz.d1n0.kasio.model.Watch.id].
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.

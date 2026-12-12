@@ -1,4 +1,4 @@
-package xyz.d1n0.lib
+package xyz.d1n0.kasio
 
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity

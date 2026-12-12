@@ -1,13 +1,13 @@
-package xyz.d1n0.lib.model
+package xyz.d1n0.kasio.model
 
 import kotlinx.datetime.TimeZone
-import xyz.d1n0.lib.KasioLog
-import xyz.d1n0.lib.constant.ClocksUpdateSession
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.helper.fromLittleEndianByteArray
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.helper.requireIn
-import xyz.d1n0.lib.helper.requireOpCode
+import xyz.d1n0.kasio.KasioLog
+import xyz.d1n0.kasio.constant.ClocksUpdateSession
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.helper.fromLittleEndianByteArray
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.helper.requireIn
+import xyz.d1n0.kasio.helper.requireOpCode
 
 /**
  * The clocks on the watch, sized by [clocks]: [empty] makes one for a [WatchFeatures.clockCount].
