@@ -1,0 +1,96 @@
+# kasio
+
+kasio is a Kotlin library that connects to Casio G-Shock watches over Bluetooth Low Energy and
+reads or writes their settings, such as the clock, alarms, timer, reminders and watch
+settings. It has no user interface and no network code. It runs on Android and on iOS and macOS
+(arm64).
+
+kasio is the protocol library behind [Skuare](../README.md), a companion app for G-Shock watches.
+Skuare is the first user of kasio, and kasio is developed in the same repository.
+
+## Supported watches
+
+kasio works with the watches listed in the
+[Compatibility](../README.md#compatibility) table of the Skuare README. A watch marked Untested
+is not confirmed to work.
+
+## License
+
+kasio is licensed under GPL-3.0-only, see [LICENSE](../LICENSE).
+
+## Use kasio
+
+kasio is not published to Maven Central or JitPack yet. Include this repository in your build
+instead, either as a Gradle composite build or as a git submodule.
+
+Composite build, in your `settings.gradle.kts`:
+
+```kotlin
+includeBuild("path/to/skuare") {
+	dependencySubstitution {
+		substitute(module("xyz.d1n0:kasio")).using(project(":kasio"))
+	}
+}
+```
+
+Then depend on it in your module:
+
+```kotlin
+implementation("xyz.d1n0:kasio")
+```
+
+## Connect and read
+
+Find a watch with `WatchScanner`, then connect to it with a `Watch`:
+
+```kotlin
+val scanner = WatchScanner()
+scanner.advertisements.first().let { advertisement ->
+	val watch = Watch(advertisement.peripheral())
+	watch.connect()
+	// Read or write settings here
+	watch.disconnect()
+	watch.close()
+}
+```
+
+On Android, `WatchPeripheral(bluetoothDevice)` creates the peripheral from a `BluetoothDevice`,
+for example one from the Companion Device Manager. On iOS, `WatchPeripheral(identifier)` creates
+it from a stored peripheral identifier.
+
+kasio decides the watch model from the name the watch advertises. Do not change that name unless
+you know what you are doing, see `@DelicateKasioApi` below.
+
+## Logging
+
+kasio logs through [Kermit](https://github.com/touchlab/Kermit), tagged `kasio`. By default it
+writes to the platform log at every severity. To change where the lines go, assign your own
+logger, or change the writers and the minimum severity of the current one:
+
+```kotlin
+KasioLog.logger = Logger(
+	config = loggerConfigInit(platformLogWriter(), minSeverity = Severity.Warn),
+	tag = "kasio",
+)
+```
+
+## Demo watch
+
+To try an app or to run tests without a watch, use the demo watch. It uses no Bluetooth. Writes
+are kept in memory and requests are answered from them:
+
+```kotlin
+val watch = Watch.demo()
+watch.connect()
+```
+
+## `@DelicateKasioApi`
+
+Some APIs can make kasio assume the wrong watch, without any error. They are marked with
+`@DelicateKasioApi`, and you must opt in to use them. Read the documentation of the API before you
+opt in. Most users do not need them.
+
+## Development
+
+Run the library tests with `./gradlew :kasio:allTests` from the repository root. Apple targets
+build on macOS only.
