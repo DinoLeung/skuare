@@ -442,9 +442,9 @@ class WatchSessionHandler(
 	 * This function:
 	 * 1. Unregisters it from [WatchPresenceMonitor], so it no longer wakes the app.
 	 * 2. Deletes its [PairedWatch] row.
-	 * 3. Disconnects the watch if it is connected, found by address. This comes last,
-	 *    disconnecting sends the UI back to the pairing screen, which can cancel the caller's
-	 *    coroutine.
+	 * 3. Disconnects the watch if it is connected, found by address, and waits for its release, see
+	 *    [disconnectAndAwaitRelease]: with its card gone, nothing else could let it go. A failed
+	 *    disconnect is logged.
 	 *
 	 * The watch keeps our app info, connecting to it from the app pairs it again.
 	 *
@@ -477,7 +477,7 @@ class WatchSessionHandler(
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
 		findConnectedWatch()
 			?.takeIf { it.info.value.address == address }
-			?.let { runSuspendCatching { it.disconnect() } }
+			?.let { disconnectAndAwaitRelease(it) }
 	}
 
 	private suspend fun backgroundSession(
