@@ -28,6 +28,12 @@ kotlin {
 	macosArm64()
 
 	sourceSets {
+		// DemoWatchTest checks useStoredAdvertisedName. Each test compilation reads the setting
+		// from its own source set, so commonTest alone isn't enough
+		matching { it.name.endsWith("Test") }.configureEach {
+			languageSettings.optIn("xyz.d1n0.kasio.DelicateKasioApi")
+		}
+
 		commonMain.dependencies {
 			api(libs.kotlinx.coroutines)
 			api(libs.kotlinx.datetime)

@@ -59,8 +59,6 @@ kotlin {
 			implementation(libs.kermit)
 			implementation(libs.kermit.koin)
 
-			implementation(libs.kable)
-
 			api(libs.koin.core)
 			implementation(libs.koin.compose)
 			implementation(libs.koin.compose.viewmodel.navigation)
