@@ -37,6 +37,8 @@ kotlin {
 		all { languageSettings.optIn("xyz.d1n0.kasio.DelicateKasioApi") }
 
 		commonMain.dependencies {
+			implementation(projects.kasio)
+
 			implementation(libs.compose.runtime)
 			implementation(libs.compose.foundation)
 			implementation(libs.compose.material3)
