@@ -10,6 +10,7 @@ Languages so far:
 | English (base) | `en` | `values` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
+| Greek | `el` | `values-el` |
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Greek. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Σύνδεση ρολογιού</string>
+    <string name="notification_connected">Συνδέθηκε με το %1$s</string>
+    <string name="notification_connected_unnamed">Συνδέθηκε με το ρολόι</string>
+    <string name="notification_syncing">Συγχρονισμός ώρας</string>
+    <string name="notification_saving_location">Αποθήκευση τοποθεσίας</string>
+    <string name="notification_channel_find_phone">Εύρεση τηλεφώνου</string>
+    <string name="notification_find_phone_title">Το ρολόι σας ψάχνει αυτό το τηλέφωνο</string>
+    <string name="notification_find_phone_stop">Διακοπή</string>
+</resources>
