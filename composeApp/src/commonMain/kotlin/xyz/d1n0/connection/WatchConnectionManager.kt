@@ -1,8 +1,5 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.connection
 
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
-import com.juul.kable.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -10,10 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 
@@ -32,7 +31,7 @@ class WatchConnectionManager(
 	private val pairedWatchRepository: PairedWatchRepository? = null,
 	scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
-	private val log = Log
+	private val log = KasioLog
 
 	// held around both connects, so only one watch is connected at a time
 	private val connecting = Mutex()
@@ -40,7 +39,7 @@ class WatchConnectionManager(
 	private val registry = ConnectionRegistry<String, Watch>(
 		scope = scope,
 		disconnect = Watch::disconnect,
-		awaitDisconnected = { watch -> watch.state.first { it is State.Disconnected } },
+		awaitDisconnected = { watch -> watch.state.first { it is ConnectionState.Disconnected } },
 		close = Watch::close,
 		onDisconnected = { id ->
 			connectionNotifier.connectionEnded()
@@ -82,8 +81,7 @@ class WatchConnectionManager(
 	 *        one, see [Watch.useStoredAdvertisedName].
 	 * @return The connected watch.
 	 */
-	@OptIn(ExperimentalKableApi::class)
-	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
+	suspend fun connect(peripheral: WatchPeripheral, advertisedName: String? = null): Watch = try {
 		connecting.withLock {
 			val id = Watch.idOf(peripheral)
 			// the same id is let go by registry.connect
@@ -145,8 +143,7 @@ class WatchConnectionManager(
 	 *        right model either way.
 	 * @return The connected watch, or null if a watch is already connected.
 	 */
-	@OptIn(ExperimentalKableApi::class)
-	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? = try {
+	suspend fun connectIfIdle(peripheral: WatchPeripheral, stored: PairedWatch? = null): Watch? = try {
 		connecting.withLock {
 			if (watches.value.isNotEmpty()) {
 				peripheral.close()
@@ -174,9 +171,8 @@ class WatchConnectionManager(
 		throw e
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	private suspend fun connectPeripheral(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		advertisedName: String? = peripheral.name,
 		stored: PairedWatch? = null,
 	): Watch {

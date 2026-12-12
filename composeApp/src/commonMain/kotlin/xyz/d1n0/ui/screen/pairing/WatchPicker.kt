@@ -1,7 +1,7 @@
 package xyz.d1n0.ui.screen.pairing
 
 import androidx.compose.runtime.Composable
-import com.juul.kable.Peripheral
+import xyz.d1n0.lib.connection.WatchPeripheral
 
 /**
  * Lets the user pick a watch from a system dialog. Android uses the Companion Device Manager, so
@@ -12,4 +12,4 @@ import com.juul.kable.Peripheral
  *         instead.
  */
 @Composable
-expect fun rememberWatchPicker(onPicked: (Peripheral) -> Unit): (() -> Unit)?
+expect fun rememberWatchPicker(onPicked: (WatchPeripheral) -> Unit): (() -> Unit)?

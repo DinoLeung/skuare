@@ -8,7 +8,7 @@ import org.koin.dsl.module
 import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.ui.navigation.NavBarViewModel

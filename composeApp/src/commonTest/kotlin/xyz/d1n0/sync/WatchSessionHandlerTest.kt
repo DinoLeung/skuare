@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +16,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppConfigDao
 import xyz.d1n0.data.database.FakeAppSettingsDao
@@ -29,12 +29,12 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import xyz.d1n0.phone.FakeLocationProvider
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.GeoPoint
 import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
-import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.constant.ConnectReason
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.model.AppInfo
@@ -46,7 +46,6 @@ import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
 import xyz.d1n0.lib.model.resolveWatchModel
-import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -155,7 +154,9 @@ class WatchSessionHandlerTest {
 
 		override fun useCustomModel(customModel: CustomWatchModel) {
 			customModelsUsed += customModel
-			if (shouldSwitchToCustomModel(model, customModel)) model = customModel
+			// like shouldSwitchToCustomModel
+			check(model is CustomWatchModel) { "$model is a known model, its features can't be changed" }
+			if (model != customModel) model = customModel
 		}
 
 		// like Watch.useStoredAdvertisedName
@@ -1055,7 +1056,7 @@ class WatchSessionHandlerTest {
 	fun manualSyncStillRecordsAConnectionLostBeforeTheTimeWrite() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
-		val lost = NotConnectedException("Disconnected")
+		val lost = WatchNotConnectedException("Disconnected")
 		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC, adjustResult = Result.failure(lost))
 
 		val result = fixture.handler.runBackground(ADDRESS) { watch }

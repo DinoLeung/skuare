@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -19,13 +18,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.constant.ConnectReason
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.helper.runSuspendCatching
@@ -241,7 +241,7 @@ class WatchSessionHandler(
 	 *        its own limit.
 	 */
 	suspend fun runBackground(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		timeout: Duration = 60.seconds,
 	): BackgroundSessionResult {
 		var handedOver = false

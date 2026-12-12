@@ -1,18 +1,12 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.connection
 
-import com.juul.kable.State
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -36,16 +30,6 @@ class WatchConnectionManagerTest {
 		override fun savingLocation() {
 			events += "saving location"
 		}
-	}
-
-	@BeforeTest
-	fun startLog() {
-		startKoin { modules(module { single { Log } }) }
-	}
-
-	@AfterTest
-	fun stopLog() {
-		stopKoin()
 	}
 
 	@Test
@@ -118,7 +102,7 @@ class WatchConnectionManagerTest {
 		runCurrent()
 
 		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
-		assertTrue(second.state.value is State.Connected)
+		assertTrue(second.state.value is ConnectionState.Connected)
 	}
 
 	private fun stored(displayName: String) = PairedWatch(
