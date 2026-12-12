@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
 	alias(libs.plugins.kotlinMultiplatform)
@@ -7,8 +8,13 @@ plugins {
 
 // Lets a composite build substitute xyz.d1n0:kasio with this project
 group = "xyz.d1n0"
+version = "0.1.0"
 
 kotlin {
+	// The public API is checked against a committed dump, so every API change shows in the diff
+	@OptIn(ExperimentalAbiValidation::class)
+	abiValidation()
+
 	android {
 		namespace = "xyz.d1n0.kasio"
 		compileSdk = libs.versions.android.compileSdk.get().toInt()

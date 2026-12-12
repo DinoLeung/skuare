@@ -1,0 +1,1509 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <xyz.d1n0:kasio>
+open annotation class xyz.d1n0.kasio/DelicateKasioApi : kotlin/Annotation { // xyz.d1n0.kasio/DelicateKasioApi|null[0]
+    constructor <init>() // xyz.d1n0.kasio/DelicateKasioApi.<init>|<init>(){}[0]
+}
+
+final enum class xyz.d1n0.kasio.constant/BacklightDuration : kotlin/Enum<xyz.d1n0.kasio.constant/BacklightDuration> { // xyz.d1n0.kasio.constant/BacklightDuration|null[0]
+    enum entry LONG // xyz.d1n0.kasio.constant/BacklightDuration.LONG|null[0]
+    enum entry SHORT // xyz.d1n0.kasio.constant/BacklightDuration.SHORT|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/BacklightDuration.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/BacklightDuration.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/BacklightDuration.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/BacklightDuration> // xyz.d1n0.kasio.constant/BacklightDuration.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/BacklightDuration // xyz.d1n0.kasio.constant/BacklightDuration.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/BacklightDuration> // xyz.d1n0.kasio.constant/BacklightDuration.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/BacklightDuration.Companion|null[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/BacklightDuration.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/BacklightDuration // xyz.d1n0.kasio.constant/BacklightDuration.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/BacklightDuration // xyz.d1n0.kasio.constant/BacklightDuration.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/BatteryLevel : kotlin/Enum<xyz.d1n0.kasio.constant/BatteryLevel> { // xyz.d1n0.kasio.constant/BatteryLevel|null[0]
+    enum entry LEVEL_1 // xyz.d1n0.kasio.constant/BatteryLevel.LEVEL_1|null[0]
+    enum entry LEVEL_2 // xyz.d1n0.kasio.constant/BatteryLevel.LEVEL_2|null[0]
+    enum entry LEVEL_3 // xyz.d1n0.kasio.constant/BatteryLevel.LEVEL_3|null[0]
+    enum entry LEVEL_4 // xyz.d1n0.kasio.constant/BatteryLevel.LEVEL_4|null[0]
+    enum entry LEVEL_5 // xyz.d1n0.kasio.constant/BatteryLevel.LEVEL_5|null[0]
+
+    final val bars // xyz.d1n0.kasio.constant/BatteryLevel.bars|{}bars[0]
+        final fun <get-bars>(): kotlin/Int // xyz.d1n0.kasio.constant/BatteryLevel.bars.<get-bars>|<get-bars>(){}[0]
+    final val byte // xyz.d1n0.kasio.constant/BatteryLevel.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/BatteryLevel.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/BatteryLevel.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/BatteryLevel> // xyz.d1n0.kasio.constant/BatteryLevel.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/BatteryLevel // xyz.d1n0.kasio.constant/BatteryLevel.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/BatteryLevel> // xyz.d1n0.kasio.constant/BatteryLevel.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/BatteryLevel.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/BatteryLevel? // xyz.d1n0.kasio.constant/BatteryLevel.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/ClocksUpdateSession : kotlin/Enum<xyz.d1n0.kasio.constant/ClocksUpdateSession> { // xyz.d1n0.kasio.constant/ClocksUpdateSession|null[0]
+    enum entry END // xyz.d1n0.kasio.constant/ClocksUpdateSession.END|null[0]
+    enum entry START // xyz.d1n0.kasio.constant/ClocksUpdateSession.START|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/ClocksUpdateSession.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/ClocksUpdateSession.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/ClocksUpdateSession.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/ClocksUpdateSession> // xyz.d1n0.kasio.constant/ClocksUpdateSession.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/ClocksUpdateSession // xyz.d1n0.kasio.constant/ClocksUpdateSession.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/ClocksUpdateSession> // xyz.d1n0.kasio.constant/ClocksUpdateSession.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/ClocksUpdateSession.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/ClocksUpdateSession // xyz.d1n0.kasio.constant/ClocksUpdateSession.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/ConnectReason : kotlin/Enum<xyz.d1n0.kasio.constant/ConnectReason> { // xyz.d1n0.kasio.constant/ConnectReason|null[0]
+    enum entry AUTO_SYNC // xyz.d1n0.kasio.constant/ConnectReason.AUTO_SYNC|null[0]
+    enum entry DEFAULT // xyz.d1n0.kasio.constant/ConnectReason.DEFAULT|null[0]
+    enum entry FIND // xyz.d1n0.kasio.constant/ConnectReason.FIND|null[0]
+    enum entry MANUAL_SYNC // xyz.d1n0.kasio.constant/ConnectReason.MANUAL_SYNC|null[0]
+    enum entry SETUP // xyz.d1n0.kasio.constant/ConnectReason.SETUP|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/ConnectReason.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/ConnectReason.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/ConnectReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/ConnectReason> // xyz.d1n0.kasio.constant/ConnectReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/ConnectReason // xyz.d1n0.kasio.constant/ConnectReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/ConnectReason> // xyz.d1n0.kasio.constant/ConnectReason.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/ConnectReason.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/ConnectReason // xyz.d1n0.kasio.constant/ConnectReason.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/ConnectionTimeout : kotlin/Enum<xyz.d1n0.kasio.constant/ConnectionTimeout> { // xyz.d1n0.kasio.constant/ConnectionTimeout|null[0]
+    enum entry MINUTES_10 // xyz.d1n0.kasio.constant/ConnectionTimeout.MINUTES_10|null[0]
+    enum entry MINUTES_3 // xyz.d1n0.kasio.constant/ConnectionTimeout.MINUTES_3|null[0]
+    enum entry MINUTES_5 // xyz.d1n0.kasio.constant/ConnectionTimeout.MINUTES_5|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/ConnectionTimeout.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/ConnectionTimeout.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/ConnectionTimeout.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/ConnectionTimeout> // xyz.d1n0.kasio.constant/ConnectionTimeout.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/ConnectionTimeout // xyz.d1n0.kasio.constant/ConnectionTimeout.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/ConnectionTimeout> // xyz.d1n0.kasio.constant/ConnectionTimeout.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/ConnectionTimeout.Companion|null[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/ConnectionTimeout.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/ConnectionTimeout // xyz.d1n0.kasio.constant/ConnectionTimeout.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/ConnectionTimeout // xyz.d1n0.kasio.constant/ConnectionTimeout.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/DateFormat : kotlin/Enum<xyz.d1n0.kasio.constant/DateFormat> { // xyz.d1n0.kasio.constant/DateFormat|null[0]
+    enum entry DDMM // xyz.d1n0.kasio.constant/DateFormat.DDMM|null[0]
+    enum entry MMDD // xyz.d1n0.kasio.constant/DateFormat.MMDD|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/DateFormat.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/DateFormat.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/DateFormat.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/DateFormat> // xyz.d1n0.kasio.constant/DateFormat.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/DateFormat // xyz.d1n0.kasio.constant/DateFormat.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/DateFormat> // xyz.d1n0.kasio.constant/DateFormat.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/DateFormat.Companion|null[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/DateFormat.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/DateFormat // xyz.d1n0.kasio.constant/DateFormat.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/DateFormat // xyz.d1n0.kasio.constant/DateFormat.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/FontStyle : kotlin/Enum<xyz.d1n0.kasio.constant/FontStyle> { // xyz.d1n0.kasio.constant/FontStyle|null[0]
+    enum entry CLASSIC // xyz.d1n0.kasio.constant/FontStyle.CLASSIC|null[0]
+    enum entry STANDARD // xyz.d1n0.kasio.constant/FontStyle.STANDARD|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/FontStyle.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/FontStyle.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/FontStyle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/FontStyle> // xyz.d1n0.kasio.constant/FontStyle.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/FontStyle // xyz.d1n0.kasio.constant/FontStyle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/FontStyle> // xyz.d1n0.kasio.constant/FontStyle.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/FontStyle.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/FontStyle // xyz.d1n0.kasio.constant/FontStyle.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/HandAction : kotlin/Enum<xyz.d1n0.kasio.constant/HandAction> { // xyz.d1n0.kasio.constant/HandAction|null[0]
+    enum entry CONFIRM // xyz.d1n0.kasio.constant/HandAction.CONFIRM|null[0]
+    enum entry MOVE // xyz.d1n0.kasio.constant/HandAction.MOVE|null[0]
+    enum entry SELECT // xyz.d1n0.kasio.constant/HandAction.SELECT|null[0]
+
+    final val entries // xyz.d1n0.kasio.constant/HandAction.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/HandAction> // xyz.d1n0.kasio.constant/HandAction.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val nibble // xyz.d1n0.kasio.constant/HandAction.nibble|{}nibble[0]
+        final fun <get-nibble>(): kotlin/Int // xyz.d1n0.kasio.constant/HandAction.nibble.<get-nibble>|<get-nibble>(){}[0]
+
+    final fun commandFor(xyz.d1n0.kasio.constant/HandGroup): kotlin/Byte // xyz.d1n0.kasio.constant/HandAction.commandFor|commandFor(xyz.d1n0.kasio.constant.HandGroup){}[0]
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/HandAction // xyz.d1n0.kasio.constant/HandAction.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/HandAction> // xyz.d1n0.kasio.constant/HandAction.values|values#static(){}[0]
+}
+
+final enum class xyz.d1n0.kasio.constant/HandAdjustSession : kotlin/Enum<xyz.d1n0.kasio.constant/HandAdjustSession> { // xyz.d1n0.kasio.constant/HandAdjustSession|null[0]
+    enum entry CLOSE // xyz.d1n0.kasio.constant/HandAdjustSession.CLOSE|null[0]
+    enum entry OPEN // xyz.d1n0.kasio.constant/HandAdjustSession.OPEN|null[0]
+    enum entry SAVE // xyz.d1n0.kasio.constant/HandAdjustSession.SAVE|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/HandAdjustSession.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/HandAdjustSession.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/HandAdjustSession.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/HandAdjustSession> // xyz.d1n0.kasio.constant/HandAdjustSession.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/HandAdjustSession // xyz.d1n0.kasio.constant/HandAdjustSession.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/HandAdjustSession> // xyz.d1n0.kasio.constant/HandAdjustSession.values|values#static(){}[0]
+}
+
+final enum class xyz.d1n0.kasio.constant/HandGroup : kotlin/Enum<xyz.d1n0.kasio.constant/HandGroup> { // xyz.d1n0.kasio.constant/HandGroup|null[0]
+    enum entry CLOCK // xyz.d1n0.kasio.constant/HandGroup.CLOCK|null[0]
+    enum entry MODE // xyz.d1n0.kasio.constant/HandGroup.MODE|null[0]
+
+    final val entries // xyz.d1n0.kasio.constant/HandGroup.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/HandGroup> // xyz.d1n0.kasio.constant/HandGroup.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // xyz.d1n0.kasio.constant/HandGroup.id|{}id[0]
+        final fun <get-id>(): kotlin/Int // xyz.d1n0.kasio.constant/HandGroup.id.<get-id>|<get-id>(){}[0]
+    final val stepModulus // xyz.d1n0.kasio.constant/HandGroup.stepModulus|{}stepModulus[0]
+        final fun <get-stepModulus>(): kotlin/Int // xyz.d1n0.kasio.constant/HandGroup.stepModulus.<get-stepModulus>|<get-stepModulus>(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/HandGroup // xyz.d1n0.kasio.constant/HandGroup.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/HandGroup> // xyz.d1n0.kasio.constant/HandGroup.values|values#static(){}[0]
+}
+
+final enum class xyz.d1n0.kasio.constant/OpCode : kotlin/Enum<xyz.d1n0.kasio.constant/OpCode> { // xyz.d1n0.kasio.constant/OpCode|null[0]
+    enum entry ALARM_A // xyz.d1n0.kasio.constant/OpCode.ALARM_A|null[0]
+    enum entry ALARM_B // xyz.d1n0.kasio.constant/OpCode.ALARM_B|null[0]
+    enum entry APP_INFO // xyz.d1n0.kasio.constant/OpCode.APP_INFO|null[0]
+    enum entry CLOCK // xyz.d1n0.kasio.constant/OpCode.CLOCK|null[0]
+    enum entry CLOCKS_UPDATE_SESSION // xyz.d1n0.kasio.constant/OpCode.CLOCKS_UPDATE_SESSION|null[0]
+    enum entry CONNECTION_SETTINGS // xyz.d1n0.kasio.constant/OpCode.CONNECTION_SETTINGS|null[0]
+    enum entry CONNECT_REASON // xyz.d1n0.kasio.constant/OpCode.CONNECT_REASON|null[0]
+    enum entry CURRENT_TIME // xyz.d1n0.kasio.constant/OpCode.CURRENT_TIME|null[0]
+    enum entry ERROR // xyz.d1n0.kasio.constant/OpCode.ERROR|null[0]
+    enum entry HAND_ADJUST // xyz.d1n0.kasio.constant/OpCode.HAND_ADJUST|null[0]
+    enum entry REMINDER_CONFIG // xyz.d1n0.kasio.constant/OpCode.REMINDER_CONFIG|null[0]
+    enum entry REMINDER_TITLE // xyz.d1n0.kasio.constant/OpCode.REMINDER_TITLE|null[0]
+    enum entry TIMER // xyz.d1n0.kasio.constant/OpCode.TIMER|null[0]
+    enum entry TIMEZONE_CONFIG // xyz.d1n0.kasio.constant/OpCode.TIMEZONE_CONFIG|null[0]
+    enum entry TIMEZONE_LOCATION_RADIO_ID // xyz.d1n0.kasio.constant/OpCode.TIMEZONE_LOCATION_RADIO_ID|null[0]
+    enum entry TIMEZONE_NAME // xyz.d1n0.kasio.constant/OpCode.TIMEZONE_NAME|null[0]
+    enum entry WATCH_CONDITION // xyz.d1n0.kasio.constant/OpCode.WATCH_CONDITION|null[0]
+    enum entry WATCH_NAME // xyz.d1n0.kasio.constant/OpCode.WATCH_NAME|null[0]
+    enum entry WATCH_SETTINGS // xyz.d1n0.kasio.constant/OpCode.WATCH_SETTINGS|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/OpCode.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/OpCode.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/OpCode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/OpCode> // xyz.d1n0.kasio.constant/OpCode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/OpCode // xyz.d1n0.kasio.constant/OpCode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/OpCode> // xyz.d1n0.kasio.constant/OpCode.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/OpCode.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/OpCode? // xyz.d1n0.kasio.constant/OpCode.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/ReminderDayOfWeek : kotlin/Enum<xyz.d1n0.kasio.constant/ReminderDayOfWeek> { // xyz.d1n0.kasio.constant/ReminderDayOfWeek|null[0]
+    enum entry FRIDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.FRIDAY|null[0]
+    enum entry MONDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.MONDAY|null[0]
+    enum entry SATURDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.SATURDAY|null[0]
+    enum entry SUNDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.SUNDAY|null[0]
+    enum entry THURSDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.THURSDAY|null[0]
+    enum entry TUESDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.TUESDAY|null[0]
+    enum entry WEDNESDAY // xyz.d1n0.kasio.constant/ReminderDayOfWeek.WEDNESDAY|null[0]
+
+    final val entries // xyz.d1n0.kasio.constant/ReminderDayOfWeek.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/ReminderDayOfWeek> // xyz.d1n0.kasio.constant/ReminderDayOfWeek.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val mask // xyz.d1n0.kasio.constant/ReminderDayOfWeek.mask|{}mask[0]
+        final fun <get-mask>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderDayOfWeek.mask.<get-mask>|<get-mask>(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/ReminderDayOfWeek // xyz.d1n0.kasio.constant/ReminderDayOfWeek.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/ReminderDayOfWeek> // xyz.d1n0.kasio.constant/ReminderDayOfWeek.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/ReminderDayOfWeek.Companion|null[0]
+        final fun byteFromDays(kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek>): kotlin/Byte // xyz.d1n0.kasio.constant/ReminderDayOfWeek.Companion.byteFromDays|byteFromDays(kotlin.collections.Set<xyz.d1n0.kasio.constant.ReminderDayOfWeek>){}[0]
+        final fun daysFromByte(kotlin/Byte): kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek> // xyz.d1n0.kasio.constant/ReminderDayOfWeek.Companion.daysFromByte|daysFromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/ReminderRecurrence : kotlin/Enum<xyz.d1n0.kasio.constant/ReminderRecurrence> { // xyz.d1n0.kasio.constant/ReminderRecurrence|null[0]
+    enum entry ONCE // xyz.d1n0.kasio.constant/ReminderRecurrence.ONCE|null[0]
+    enum entry REPEAT_DAILY // xyz.d1n0.kasio.constant/ReminderRecurrence.REPEAT_DAILY|null[0]
+    enum entry REPEAT_MONTHLY // xyz.d1n0.kasio.constant/ReminderRecurrence.REPEAT_MONTHLY|null[0]
+    enum entry REPEAT_WEEKLY // xyz.d1n0.kasio.constant/ReminderRecurrence.REPEAT_WEEKLY|null[0]
+    enum entry REPEAT_YEARLY // xyz.d1n0.kasio.constant/ReminderRecurrence.REPEAT_YEARLY|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/ReminderRecurrence.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/ReminderRecurrence.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/ReminderRecurrence.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/ReminderRecurrence> // xyz.d1n0.kasio.constant/ReminderRecurrence.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/ReminderRecurrence // xyz.d1n0.kasio.constant/ReminderRecurrence.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/ReminderRecurrence> // xyz.d1n0.kasio.constant/ReminderRecurrence.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/ReminderRecurrence.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/ReminderRecurrence // xyz.d1n0.kasio.constant/ReminderRecurrence.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/TimerStatus : kotlin/Enum<xyz.d1n0.kasio.constant/TimerStatus> { // xyz.d1n0.kasio.constant/TimerStatus|null[0]
+    enum entry ACTIVE // xyz.d1n0.kasio.constant/TimerStatus.ACTIVE|null[0]
+    enum entry NOT_STARTED // xyz.d1n0.kasio.constant/TimerStatus.NOT_STARTED|null[0]
+    enum entry SUSPENDED // xyz.d1n0.kasio.constant/TimerStatus.SUSPENDED|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/TimerStatus.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/TimerStatus.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/TimerStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/TimerStatus> // xyz.d1n0.kasio.constant/TimerStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/TimerStatus // xyz.d1n0.kasio.constant/TimerStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/TimerStatus> // xyz.d1n0.kasio.constant/TimerStatus.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/TimerStatus.Companion|null[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/TimerStatus.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/TimerStatus // xyz.d1n0.kasio.constant/TimerStatus.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/TimerStatus // xyz.d1n0.kasio.constant/TimerStatus.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.constant/WatchStatusSession : kotlin/Enum<xyz.d1n0.kasio.constant/WatchStatusSession> { // xyz.d1n0.kasio.constant/WatchStatusSession|null[0]
+    enum entry END // xyz.d1n0.kasio.constant/WatchStatusSession.END|null[0]
+    enum entry START // xyz.d1n0.kasio.constant/WatchStatusSession.START|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/WatchStatusSession.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/WatchStatusSession.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/WatchStatusSession.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/WatchStatusSession> // xyz.d1n0.kasio.constant/WatchStatusSession.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/WatchStatusSession // xyz.d1n0.kasio.constant/WatchStatusSession.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/WatchStatusSession> // xyz.d1n0.kasio.constant/WatchStatusSession.values|values#static(){}[0]
+}
+
+final enum class xyz.d1n0.kasio.constant/WeekdayLanguage : kotlin/Enum<xyz.d1n0.kasio.constant/WeekdayLanguage> { // xyz.d1n0.kasio.constant/WeekdayLanguage|null[0]
+    enum entry DE // xyz.d1n0.kasio.constant/WeekdayLanguage.DE|null[0]
+    enum entry EN // xyz.d1n0.kasio.constant/WeekdayLanguage.EN|null[0]
+    enum entry ES // xyz.d1n0.kasio.constant/WeekdayLanguage.ES|null[0]
+    enum entry FR // xyz.d1n0.kasio.constant/WeekdayLanguage.FR|null[0]
+    enum entry IT // xyz.d1n0.kasio.constant/WeekdayLanguage.IT|null[0]
+    enum entry RU // xyz.d1n0.kasio.constant/WeekdayLanguage.RU|null[0]
+
+    final val byte // xyz.d1n0.kasio.constant/WeekdayLanguage.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/WeekdayLanguage.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // xyz.d1n0.kasio.constant/WeekdayLanguage.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.constant/WeekdayLanguage> // xyz.d1n0.kasio.constant/WeekdayLanguage.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.constant/WeekdayLanguage // xyz.d1n0.kasio.constant/WeekdayLanguage.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.constant/WeekdayLanguage> // xyz.d1n0.kasio.constant/WeekdayLanguage.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/WeekdayLanguage.Companion|null[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/WeekdayLanguage.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/WeekdayLanguage // xyz.d1n0.kasio.constant/WeekdayLanguage.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/WeekdayLanguage // xyz.d1n0.kasio.constant/WeekdayLanguage.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final enum class xyz.d1n0.kasio.model/WatchModel : kotlin/Enum<xyz.d1n0.kasio.model/WatchModel>, xyz.d1n0.kasio.model/WatchFeatures { // xyz.d1n0.kasio.model/WatchModel|null[0]
+    enum entry CASIOAK // xyz.d1n0.kasio.model/WatchModel.CASIOAK|null[0]
+    enum entry CLASSIC_SQUARE // xyz.d1n0.kasio.model/WatchModel.CLASSIC_SQUARE|null[0]
+    enum entry DW_SQUARE // xyz.d1n0.kasio.model/WatchModel.DW_SQUARE|null[0]
+    enum entry MIP_SQUARE // xyz.d1n0.kasio.model/WatchModel.MIP_SQUARE|null[0]
+
+    final val canAdjustHands // xyz.d1n0.kasio.model/WatchModel.canAdjustHands|{}canAdjustHands[0]
+        final fun <get-canAdjustHands>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.canAdjustHands.<get-canAdjustHands>|<get-canAdjustHands>(){}[0]
+    final val clockCount // xyz.d1n0.kasio.model/WatchModel.clockCount|{}clockCount[0]
+        final fun <get-clockCount>(): kotlin/Int // xyz.d1n0.kasio.model/WatchModel.clockCount.<get-clockCount>|<get-clockCount>(){}[0]
+    final val entries // xyz.d1n0.kasio.model/WatchModel.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<xyz.d1n0.kasio.model/WatchModel> // xyz.d1n0.kasio.model/WatchModel.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val hasFontStyle // xyz.d1n0.kasio.model/WatchModel.hasFontStyle|{}hasFontStyle[0]
+        final fun <get-hasFontStyle>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.hasFontStyle.<get-hasFontStyle>|<get-hasFontStyle>(){}[0]
+    final val hasShortCityNames // xyz.d1n0.kasio.model/WatchModel.hasShortCityNames|{}hasShortCityNames[0]
+        final fun <get-hasShortCityNames>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.hasShortCityNames.<get-hasShortCityNames>|<get-hasShortCityNames>(){}[0]
+    final val hasSnoozeAlarm // xyz.d1n0.kasio.model/WatchModel.hasSnoozeAlarm|{}hasSnoozeAlarm[0]
+        final fun <get-hasSnoozeAlarm>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.hasSnoozeAlarm.<get-hasSnoozeAlarm>|<get-hasSnoozeAlarm>(){}[0]
+    final val hasTimeZoneLocation // xyz.d1n0.kasio.model/WatchModel.hasTimeZoneLocation|{}hasTimeZoneLocation[0]
+        final fun <get-hasTimeZoneLocation>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.hasTimeZoneLocation.<get-hasTimeZoneLocation>|<get-hasTimeZoneLocation>(){}[0]
+    final val hasWeekdayLanguage // xyz.d1n0.kasio.model/WatchModel.hasWeekdayLanguage|{}hasWeekdayLanguage[0]
+        final fun <get-hasWeekdayLanguage>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchModel.hasWeekdayLanguage.<get-hasWeekdayLanguage>|<get-hasWeekdayLanguage>(){}[0]
+    final val reminderCount // xyz.d1n0.kasio.model/WatchModel.reminderCount|{}reminderCount[0]
+        final fun <get-reminderCount>(): kotlin/Int // xyz.d1n0.kasio.model/WatchModel.reminderCount.<get-reminderCount>|<get-reminderCount>(){}[0]
+
+    final fun valueOf(kotlin/String): xyz.d1n0.kasio.model/WatchModel // xyz.d1n0.kasio.model/WatchModel.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<xyz.d1n0.kasio.model/WatchModel> // xyz.d1n0.kasio.model/WatchModel.values|values#static(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WatchModel.Companion|null[0]
+        final fun fromAdvertisedName(kotlin/String?): xyz.d1n0.kasio.model/WatchModel? // xyz.d1n0.kasio.model/WatchModel.Companion.fromAdvertisedName|fromAdvertisedName(kotlin.String?){}[0]
+    }
+}
+
+abstract interface xyz.d1n0.kasio.model/WatchFeatures { // xyz.d1n0.kasio.model/WatchFeatures|null[0]
+    abstract val canAdjustHands // xyz.d1n0.kasio.model/WatchFeatures.canAdjustHands|{}canAdjustHands[0]
+        abstract fun <get-canAdjustHands>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.canAdjustHands.<get-canAdjustHands>|<get-canAdjustHands>(){}[0]
+    abstract val clockCount // xyz.d1n0.kasio.model/WatchFeatures.clockCount|{}clockCount[0]
+        abstract fun <get-clockCount>(): kotlin/Int // xyz.d1n0.kasio.model/WatchFeatures.clockCount.<get-clockCount>|<get-clockCount>(){}[0]
+    abstract val hasFontStyle // xyz.d1n0.kasio.model/WatchFeatures.hasFontStyle|{}hasFontStyle[0]
+        abstract fun <get-hasFontStyle>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.hasFontStyle.<get-hasFontStyle>|<get-hasFontStyle>(){}[0]
+    abstract val hasShortCityNames // xyz.d1n0.kasio.model/WatchFeatures.hasShortCityNames|{}hasShortCityNames[0]
+        abstract fun <get-hasShortCityNames>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.hasShortCityNames.<get-hasShortCityNames>|<get-hasShortCityNames>(){}[0]
+    abstract val hasSnoozeAlarm // xyz.d1n0.kasio.model/WatchFeatures.hasSnoozeAlarm|{}hasSnoozeAlarm[0]
+        abstract fun <get-hasSnoozeAlarm>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.hasSnoozeAlarm.<get-hasSnoozeAlarm>|<get-hasSnoozeAlarm>(){}[0]
+    abstract val hasTimeZoneLocation // xyz.d1n0.kasio.model/WatchFeatures.hasTimeZoneLocation|{}hasTimeZoneLocation[0]
+        abstract fun <get-hasTimeZoneLocation>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.hasTimeZoneLocation.<get-hasTimeZoneLocation>|<get-hasTimeZoneLocation>(){}[0]
+    abstract val hasWeekdayLanguage // xyz.d1n0.kasio.model/WatchFeatures.hasWeekdayLanguage|{}hasWeekdayLanguage[0]
+        abstract fun <get-hasWeekdayLanguage>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchFeatures.hasWeekdayLanguage.<get-hasWeekdayLanguage>|<get-hasWeekdayLanguage>(){}[0]
+    abstract val reminderCount // xyz.d1n0.kasio.model/WatchFeatures.reminderCount|{}reminderCount[0]
+        abstract fun <get-reminderCount>(): kotlin/Int // xyz.d1n0.kasio.model/WatchFeatures.reminderCount.<get-reminderCount>|<get-reminderCount>(){}[0]
+}
+
+sealed interface xyz.d1n0.kasio.connection/ConnectionState { // xyz.d1n0.kasio.connection/ConnectionState|null[0]
+    final object Connected : xyz.d1n0.kasio.connection/ConnectionState { // xyz.d1n0.kasio.connection/ConnectionState.Connected|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.connection/ConnectionState.Connected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.connection/ConnectionState.Connected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // xyz.d1n0.kasio.connection/ConnectionState.Connected.toString|toString(){}[0]
+    }
+
+    final object Connecting : xyz.d1n0.kasio.connection/ConnectionState { // xyz.d1n0.kasio.connection/ConnectionState.Connecting|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.connection/ConnectionState.Connecting.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.connection/ConnectionState.Connecting.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // xyz.d1n0.kasio.connection/ConnectionState.Connecting.toString|toString(){}[0]
+    }
+
+    final object Disconnected : xyz.d1n0.kasio.connection/ConnectionState { // xyz.d1n0.kasio.connection/ConnectionState.Disconnected|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.connection/ConnectionState.Disconnected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.connection/ConnectionState.Disconnected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // xyz.d1n0.kasio.connection/ConnectionState.Disconnected.toString|toString(){}[0]
+    }
+
+    final object Disconnecting : xyz.d1n0.kasio.connection/ConnectionState { // xyz.d1n0.kasio.connection/ConnectionState.Disconnecting|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.connection/ConnectionState.Disconnecting.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.connection/ConnectionState.Disconnecting.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // xyz.d1n0.kasio.connection/ConnectionState.Disconnecting.toString|toString(){}[0]
+    }
+}
+
+abstract class xyz.d1n0.kasio.model/Timezone { // xyz.d1n0.kasio.model/Timezone|null[0]
+    constructor <init>() // xyz.d1n0.kasio.model/Timezone.<init>|<init>(){}[0]
+
+    abstract val cityCode // xyz.d1n0.kasio.model/Timezone.cityCode|{}cityCode[0]
+        abstract fun <get-cityCode>(): kotlin/String? // xyz.d1n0.kasio.model/Timezone.cityCode.<get-cityCode>|<get-cityCode>(){}[0]
+    abstract val cityName // xyz.d1n0.kasio.model/Timezone.cityName|{}cityName[0]
+        abstract fun <get-cityName>(): kotlin/String // xyz.d1n0.kasio.model/Timezone.cityName.<get-cityName>|<get-cityName>(){}[0]
+    abstract val coordinatesBytes // xyz.d1n0.kasio.model/Timezone.coordinatesBytes|{}coordinatesBytes[0]
+        abstract fun <get-coordinatesBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Timezone.coordinatesBytes.<get-coordinatesBytes>|<get-coordinatesBytes>(){}[0]
+    abstract val dstDiff // xyz.d1n0.kasio.model/Timezone.dstDiff|{}dstDiff[0]
+        abstract fun <get-dstDiff>(): kotlin/Double // xyz.d1n0.kasio.model/Timezone.dstDiff.<get-dstDiff>|<get-dstDiff>(){}[0]
+    abstract val dstRules // xyz.d1n0.kasio.model/Timezone.dstRules|{}dstRules[0]
+        abstract fun <get-dstRules>(): kotlin/Byte // xyz.d1n0.kasio.model/Timezone.dstRules.<get-dstRules>|<get-dstRules>(){}[0]
+    abstract val identifier // xyz.d1n0.kasio.model/Timezone.identifier|{}identifier[0]
+        abstract fun <get-identifier>(): kotlin/Short // xyz.d1n0.kasio.model/Timezone.identifier.<get-identifier>|<get-identifier>(){}[0]
+    abstract val offset // xyz.d1n0.kasio.model/Timezone.offset|{}offset[0]
+        abstract fun <get-offset>(): kotlin/Double // xyz.d1n0.kasio.model/Timezone.offset.<get-offset>|<get-offset>(){}[0]
+    abstract val timeZone // xyz.d1n0.kasio.model/Timezone.timeZone|{}timeZone[0]
+        abstract fun <get-timeZone>(): kotlin/String // xyz.d1n0.kasio.model/Timezone.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+    final val bytes // xyz.d1n0.kasio.model/Timezone.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Timezone.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val cityCodeBytes // xyz.d1n0.kasio.model/Timezone.cityCodeBytes|{}cityCodeBytes[0]
+        final fun <get-cityCodeBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Timezone.cityCodeBytes.<get-cityCodeBytes>|<get-cityCodeBytes>(){}[0]
+    final val cityNameBytes // xyz.d1n0.kasio.model/Timezone.cityNameBytes|{}cityNameBytes[0]
+        final fun <get-cityNameBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Timezone.cityNameBytes.<get-cityNameBytes>|<get-cityNameBytes>(){}[0]
+    final val dstOffsetByte // xyz.d1n0.kasio.model/Timezone.dstOffsetByte|{}dstOffsetByte[0]
+        final fun <get-dstOffsetByte>(): kotlin/Byte // xyz.d1n0.kasio.model/Timezone.dstOffsetByte.<get-dstOffsetByte>|<get-dstOffsetByte>(){}[0]
+    final val identifierBytes // xyz.d1n0.kasio.model/Timezone.identifierBytes|{}identifierBytes[0]
+        final fun <get-identifierBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Timezone.identifierBytes.<get-identifierBytes>|<get-identifierBytes>(){}[0]
+    final val offsetByte // xyz.d1n0.kasio.model/Timezone.offsetByte|{}offsetByte[0]
+        final fun <get-offsetByte>(): kotlin/Byte // xyz.d1n0.kasio.model/Timezone.offsetByte.<get-offsetByte>|<get-offsetByte>(){}[0]
+    final val radioId // xyz.d1n0.kasio.model/Timezone.radioId|{}radioId[0]
+        final fun <get-radioId>(): kotlin/Int // xyz.d1n0.kasio.model/Timezone.radioId.<get-radioId>|<get-radioId>(){}[0]
+    final val radioIdByte // xyz.d1n0.kasio.model/Timezone.radioIdByte|{}radioIdByte[0]
+        final fun <get-radioIdByte>(): kotlin/Byte // xyz.d1n0.kasio.model/Timezone.radioIdByte.<get-radioIdByte>|<get-radioIdByte>(){}[0]
+
+    final fun currentOffsetMinutes(kotlin.time/Instant = ...): kotlin/Int // xyz.d1n0.kasio.model/Timezone.currentOffsetMinutes|currentOffsetMinutes(kotlin.time.Instant){}[0]
+    final fun currentOffsetMinutes(xyz.d1n0.kasio.model/DstSettings, kotlin.time/Instant = ...): kotlin/Int // xyz.d1n0.kasio.model/Timezone.currentOffsetMinutes|currentOffsetMinutes(xyz.d1n0.kasio.model.DstSettings;kotlin.time.Instant){}[0]
+    final fun isExpectedDst(kotlin.time/Instant = ...): kotlin/Boolean // xyz.d1n0.kasio.model/Timezone.isExpectedDst|isExpectedDst(kotlin.time.Instant){}[0]
+    final fun offsetString(xyz.d1n0.kasio.model/DstSettings, kotlin.time/Instant = ...): kotlin/String // xyz.d1n0.kasio.model/Timezone.offsetString|offsetString(xyz.d1n0.kasio.model.DstSettings;kotlin.time.Instant){}[0]
+}
+
+final class xyz.d1n0.kasio.connection/WatchAdvertisement { // xyz.d1n0.kasio.connection/WatchAdvertisement|null[0]
+    final val id // xyz.d1n0.kasio.connection/WatchAdvertisement.id|{}id[0]
+        final fun <get-id>(): kotlin/String // xyz.d1n0.kasio.connection/WatchAdvertisement.id.<get-id>|<get-id>(){}[0]
+    final val name // xyz.d1n0.kasio.connection/WatchAdvertisement.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // xyz.d1n0.kasio.connection/WatchAdvertisement.name.<get-name>|<get-name>(){}[0]
+    final val rssi // xyz.d1n0.kasio.connection/WatchAdvertisement.rssi|{}rssi[0]
+        final fun <get-rssi>(): kotlin/Int // xyz.d1n0.kasio.connection/WatchAdvertisement.rssi.<get-rssi>|<get-rssi>(){}[0]
+
+    final fun peripheral(): xyz.d1n0.kasio.connection/WatchPeripheral // xyz.d1n0.kasio.connection/WatchAdvertisement.peripheral|peripheral(){}[0]
+}
+
+final class xyz.d1n0.kasio.connection/WatchNotConnectedException : kotlinx.io/IOException { // xyz.d1n0.kasio.connection/WatchNotConnectedException|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Throwable? = ...) // xyz.d1n0.kasio.connection/WatchNotConnectedException.<init>|<init>(kotlin.String?;kotlin.Throwable?){}[0]
+}
+
+final class xyz.d1n0.kasio.connection/WatchPeripheral { // xyz.d1n0.kasio.connection/WatchPeripheral|null[0]
+    final val id // xyz.d1n0.kasio.connection/WatchPeripheral.id|{}id[0]
+        final fun <get-id>(): kotlin/String // xyz.d1n0.kasio.connection/WatchPeripheral.id.<get-id>|<get-id>(){}[0]
+    final val name // xyz.d1n0.kasio.connection/WatchPeripheral.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // xyz.d1n0.kasio.connection/WatchPeripheral.name.<get-name>|<get-name>(){}[0]
+
+    final fun close() // xyz.d1n0.kasio.connection/WatchPeripheral.close|close(){}[0]
+}
+
+final class xyz.d1n0.kasio.connection/WatchScanner { // xyz.d1n0.kasio.connection/WatchScanner|null[0]
+    final val advertisements // xyz.d1n0.kasio.connection/WatchScanner.advertisements|{}advertisements[0]
+        final fun <get-advertisements>(): kotlinx.coroutines.flow/Flow<xyz.d1n0.kasio.connection/WatchAdvertisement> // xyz.d1n0.kasio.connection/WatchScanner.advertisements.<get-advertisements>|<get-advertisements>(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/Alarm { // xyz.d1n0.kasio.model/Alarm|null[0]
+    constructor <init>(kotlin/Boolean, kotlinx.datetime/LocalTime) // xyz.d1n0.kasio.model/Alarm.<init>|<init>(kotlin.Boolean;kotlinx.datetime.LocalTime){}[0]
+
+    final val bytes // xyz.d1n0.kasio.model/Alarm.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/Alarm.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val enable // xyz.d1n0.kasio.model/Alarm.enable|{}enable[0]
+        final fun <get-enable>(): kotlin/Boolean // xyz.d1n0.kasio.model/Alarm.enable.<get-enable>|<get-enable>(){}[0]
+    final val time // xyz.d1n0.kasio.model/Alarm.time|{}time[0]
+        final fun <get-time>(): kotlinx.datetime/LocalTime // xyz.d1n0.kasio.model/Alarm.time.<get-time>|<get-time>(){}[0]
+
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/Alarm.component1|component1(){}[0]
+    final fun component2(): kotlinx.datetime/LocalTime // xyz.d1n0.kasio.model/Alarm.component2|component2(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlinx.datetime/LocalTime = ...): xyz.d1n0.kasio.model/Alarm // xyz.d1n0.kasio.model/Alarm.copy|copy(kotlin.Boolean;kotlinx.datetime.LocalTime){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/Alarm.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/Alarm.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/Alarm.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/Alarm.Companion|null[0]
+        final val FALLBACK_TIME // xyz.d1n0.kasio.model/Alarm.Companion.FALLBACK_TIME|{}FALLBACK_TIME[0]
+            final fun <get-FALLBACK_TIME>(): kotlinx.datetime/LocalTime // xyz.d1n0.kasio.model/Alarm.Companion.FALLBACK_TIME.<get-FALLBACK_TIME>|<get-FALLBACK_TIME>(){}[0]
+
+        final fun fromBytes(kotlin/ByteArray): xyz.d1n0.kasio.model/Alarm // xyz.d1n0.kasio.model/Alarm.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/AlarmsSettings { // xyz.d1n0.kasio.model/AlarmsSettings|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/HourlySignal? = ..., kotlin.collections/List<xyz.d1n0.kasio.model/Alarm?> = ..., xyz.d1n0.kasio.model/Alarm? = ...) // xyz.d1n0.kasio.model/AlarmsSettings.<init>|<init>(xyz.d1n0.kasio.model.HourlySignal?;kotlin.collections.List<xyz.d1n0.kasio.model.Alarm?>;xyz.d1n0.kasio.model.Alarm?){}[0]
+
+    final val alarmAPacket // xyz.d1n0.kasio.model/AlarmsSettings.alarmAPacket|{}alarmAPacket[0]
+        final fun <get-alarmAPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/AlarmsSettings.alarmAPacket.<get-alarmAPacket>|<get-alarmAPacket>(){}[0]
+    final val alarmBPacket // xyz.d1n0.kasio.model/AlarmsSettings.alarmBPacket|{}alarmBPacket[0]
+        final fun <get-alarmBPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/AlarmsSettings.alarmBPacket.<get-alarmBPacket>|<get-alarmBPacket>(){}[0]
+    final val alarms // xyz.d1n0.kasio.model/AlarmsSettings.alarms|{}alarms[0]
+        final fun <get-alarms>(): kotlin.collections/List<xyz.d1n0.kasio.model/Alarm?> // xyz.d1n0.kasio.model/AlarmsSettings.alarms.<get-alarms>|<get-alarms>(){}[0]
+    final val hourlySignal // xyz.d1n0.kasio.model/AlarmsSettings.hourlySignal|{}hourlySignal[0]
+        final fun <get-hourlySignal>(): xyz.d1n0.kasio.model/HourlySignal? // xyz.d1n0.kasio.model/AlarmsSettings.hourlySignal.<get-hourlySignal>|<get-hourlySignal>(){}[0]
+    final val isInitialized // xyz.d1n0.kasio.model/AlarmsSettings.isInitialized|{}isInitialized[0]
+        final fun <get-isInitialized>(): kotlin/Boolean // xyz.d1n0.kasio.model/AlarmsSettings.isInitialized.<get-isInitialized>|<get-isInitialized>(){}[0]
+    final val snoozeAlarm // xyz.d1n0.kasio.model/AlarmsSettings.snoozeAlarm|{}snoozeAlarm[0]
+        final fun <get-snoozeAlarm>(): xyz.d1n0.kasio.model/Alarm? // xyz.d1n0.kasio.model/AlarmsSettings.snoozeAlarm.<get-snoozeAlarm>|<get-snoozeAlarm>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/HourlySignal? // xyz.d1n0.kasio.model/AlarmsSettings.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<xyz.d1n0.kasio.model/Alarm?> // xyz.d1n0.kasio.model/AlarmsSettings.component2|component2(){}[0]
+    final fun component3(): xyz.d1n0.kasio.model/Alarm? // xyz.d1n0.kasio.model/AlarmsSettings.component3|component3(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/HourlySignal? = ..., kotlin.collections/List<xyz.d1n0.kasio.model/Alarm?> = ..., xyz.d1n0.kasio.model/Alarm? = ...): xyz.d1n0.kasio.model/AlarmsSettings // xyz.d1n0.kasio.model/AlarmsSettings.copy|copy(xyz.d1n0.kasio.model.HourlySignal?;kotlin.collections.List<xyz.d1n0.kasio.model.Alarm?>;xyz.d1n0.kasio.model.Alarm?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/AlarmsSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/AlarmsSettings.hashCode|hashCode(){}[0]
+    final fun parseAlarmAPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/AlarmsSettings // xyz.d1n0.kasio.model/AlarmsSettings.parseAlarmAPacket|parseAlarmAPacket(kotlin.ByteArray){}[0]
+    final fun parseAlarmBPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/AlarmsSettings // xyz.d1n0.kasio.model/AlarmsSettings.parseAlarmBPacket|parseAlarmBPacket(kotlin.ByteArray){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/AlarmsSettings.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/AppInfo { // xyz.d1n0.kasio.model/AppInfo|null[0]
+    constructor <init>(kotlin/ByteArray, kotlin/Byte = ...) // xyz.d1n0.kasio.model/AppInfo.<init>|<init>(kotlin.ByteArray;kotlin.Byte){}[0]
+
+    final val flag // xyz.d1n0.kasio.model/AppInfo.flag|{}flag[0]
+        final fun <get-flag>(): kotlin/Byte // xyz.d1n0.kasio.model/AppInfo.flag.<get-flag>|<get-flag>(){}[0]
+    final val id // xyz.d1n0.kasio.model/AppInfo.id|{}id[0]
+        final fun <get-id>(): kotlin/ByteArray // xyz.d1n0.kasio.model/AppInfo.id.<get-id>|<get-id>(){}[0]
+    final val isReset // xyz.d1n0.kasio.model/AppInfo.isReset|{}isReset[0]
+        final fun <get-isReset>(): kotlin/Boolean // xyz.d1n0.kasio.model/AppInfo.isReset.<get-isReset>|<get-isReset>(){}[0]
+    final val packet // xyz.d1n0.kasio.model/AppInfo.packet|{}packet[0]
+        final fun <get-packet>(): kotlin/ByteArray // xyz.d1n0.kasio.model/AppInfo.packet.<get-packet>|<get-packet>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/AppInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/AppInfo.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/AppInfo.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/AppInfo.Companion|null[0]
+        final const val ID_SIZE // xyz.d1n0.kasio.model/AppInfo.Companion.ID_SIZE|{}ID_SIZE[0]
+            final fun <get-ID_SIZE>(): kotlin/Int // xyz.d1n0.kasio.model/AppInfo.Companion.ID_SIZE.<get-ID_SIZE>|<get-ID_SIZE>(){}[0]
+        final const val PAIRED_FLAG // xyz.d1n0.kasio.model/AppInfo.Companion.PAIRED_FLAG|{}PAIRED_FLAG[0]
+            final fun <get-PAIRED_FLAG>(): kotlin/Byte // xyz.d1n0.kasio.model/AppInfo.Companion.PAIRED_FLAG.<get-PAIRED_FLAG>|<get-PAIRED_FLAG>(){}[0]
+
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/AppInfo // xyz.d1n0.kasio.model/AppInfo.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/ClocksSettings { // xyz.d1n0.kasio.model/ClocksSettings|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/Clock? = ..., kotlin.collections/List<xyz.d1n0.kasio.model/Clock?> = ...) // xyz.d1n0.kasio.model/ClocksSettings.<init>|<init>(xyz.d1n0.kasio.model.Clock?;kotlin.collections.List<xyz.d1n0.kasio.model.Clock?>){}[0]
+
+    final val clockCount // xyz.d1n0.kasio.model/ClocksSettings.clockCount|{}clockCount[0]
+        final fun <get-clockCount>(): kotlin/Int // xyz.d1n0.kasio.model/ClocksSettings.clockCount.<get-clockCount>|<get-clockCount>(){}[0]
+    final val clocks // xyz.d1n0.kasio.model/ClocksSettings.clocks|{}clocks[0]
+        final fun <get-clocks>(): kotlin.collections/List<xyz.d1n0.kasio.model/Clock?> // xyz.d1n0.kasio.model/ClocksSettings.clocks.<get-clocks>|<get-clocks>(){}[0]
+    final val clocksPackets // xyz.d1n0.kasio.model/ClocksSettings.clocksPackets|{}clocksPackets[0]
+        final fun <get-clocksPackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/ClocksSettings.clocksPackets.<get-clocksPackets>|<get-clocksPackets>(){}[0]
+    final val coordinatesRadioIdPackets // xyz.d1n0.kasio.model/ClocksSettings.coordinatesRadioIdPackets|{}coordinatesRadioIdPackets[0]
+        final fun <get-coordinatesRadioIdPackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/ClocksSettings.coordinatesRadioIdPackets.<get-coordinatesRadioIdPackets>|<get-coordinatesRadioIdPackets>(){}[0]
+    final val isInitialized // xyz.d1n0.kasio.model/ClocksSettings.isInitialized|{}isInitialized[0]
+        final fun <get-isInitialized>(): kotlin/Boolean // xyz.d1n0.kasio.model/ClocksSettings.isInitialized.<get-isInitialized>|<get-isInitialized>(){}[0]
+    final val pinnedClock // xyz.d1n0.kasio.model/ClocksSettings.pinnedClock|{}pinnedClock[0]
+        final fun <get-pinnedClock>(): xyz.d1n0.kasio.model/Clock? // xyz.d1n0.kasio.model/ClocksSettings.pinnedClock.<get-pinnedClock>|<get-pinnedClock>(){}[0]
+    final val timeZoneConfigPackets // xyz.d1n0.kasio.model/ClocksSettings.timeZoneConfigPackets|{}timeZoneConfigPackets[0]
+        final fun <get-timeZoneConfigPackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/ClocksSettings.timeZoneConfigPackets.<get-timeZoneConfigPackets>|<get-timeZoneConfigPackets>(){}[0]
+    final val timeZoneNamePackets // xyz.d1n0.kasio.model/ClocksSettings.timeZoneNamePackets|{}timeZoneNamePackets[0]
+        final fun <get-timeZoneNamePackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/ClocksSettings.timeZoneNamePackets.<get-timeZoneNamePackets>|<get-timeZoneNamePackets>(){}[0]
+    final val timeZoneShortNamePackets // xyz.d1n0.kasio.model/ClocksSettings.timeZoneShortNamePackets|{}timeZoneShortNamePackets[0]
+        final fun <get-timeZoneShortNamePackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/ClocksSettings.timeZoneShortNamePackets.<get-timeZoneShortNamePackets>|<get-timeZoneShortNamePackets>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/Clock? // xyz.d1n0.kasio.model/ClocksSettings.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<xyz.d1n0.kasio.model/Clock?> // xyz.d1n0.kasio.model/ClocksSettings.component2|component2(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/Clock? = ..., kotlin.collections/List<xyz.d1n0.kasio.model/Clock?> = ...): xyz.d1n0.kasio.model/ClocksSettings // xyz.d1n0.kasio.model/ClocksSettings.copy|copy(xyz.d1n0.kasio.model.Clock?;kotlin.collections.List<xyz.d1n0.kasio.model.Clock?>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/ClocksSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/ClocksSettings.hashCode|hashCode(){}[0]
+    final fun parseClocksPacket(kotlin/ByteArray, kotlin/String = ...): xyz.d1n0.kasio.model/ClocksSettings // xyz.d1n0.kasio.model/ClocksSettings.parseClocksPacket|parseClocksPacket(kotlin.ByteArray;kotlin.String){}[0]
+    final fun pin(kotlin/Int): xyz.d1n0.kasio.model/ClocksSettings // xyz.d1n0.kasio.model/ClocksSettings.pin|pin(kotlin.Int){}[0]
+    final fun resizedTo(kotlin/Int): xyz.d1n0.kasio.model/ClocksSettings // xyz.d1n0.kasio.model/ClocksSettings.resizedTo|resizedTo(kotlin.Int){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/ClocksSettings.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/ClocksSettings.Companion|null[0]
+        final const val SHORT_NAME_POSITION_OFFSET // xyz.d1n0.kasio.model/ClocksSettings.Companion.SHORT_NAME_POSITION_OFFSET|{}SHORT_NAME_POSITION_OFFSET[0]
+            final fun <get-SHORT_NAME_POSITION_OFFSET>(): kotlin/Int // xyz.d1n0.kasio.model/ClocksSettings.Companion.SHORT_NAME_POSITION_OFFSET.<get-SHORT_NAME_POSITION_OFFSET>|<get-SHORT_NAME_POSITION_OFFSET>(){}[0]
+
+        final val clocksUpdateSessionEndPacket // xyz.d1n0.kasio.model/ClocksSettings.Companion.clocksUpdateSessionEndPacket|{}clocksUpdateSessionEndPacket[0]
+            final fun <get-clocksUpdateSessionEndPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ClocksSettings.Companion.clocksUpdateSessionEndPacket.<get-clocksUpdateSessionEndPacket>|<get-clocksUpdateSessionEndPacket>(){}[0]
+        final val clocksUpdateSessionStartPacket // xyz.d1n0.kasio.model/ClocksSettings.Companion.clocksUpdateSessionStartPacket|{}clocksUpdateSessionStartPacket[0]
+            final fun <get-clocksUpdateSessionStartPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ClocksSettings.Companion.clocksUpdateSessionStartPacket.<get-clocksUpdateSessionStartPacket>|<get-clocksUpdateSessionStartPacket>(){}[0]
+
+        final fun empty(kotlin/Int): xyz.d1n0.kasio.model/ClocksSettings // xyz.d1n0.kasio.model/ClocksSettings.Companion.empty|empty(kotlin.Int){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/ConnectionSettings { // xyz.d1n0.kasio.model/ConnectionSettings|null[0]
+    constructor <init>(kotlin/Boolean, xyz.d1n0.kasio.constant/AutoSyncDelay, xyz.d1n0.kasio.constant/ConnectionTimeout) // xyz.d1n0.kasio.model/ConnectionSettings.<init>|<init>(kotlin.Boolean;xyz.d1n0.kasio.constant.AutoSyncDelay;xyz.d1n0.kasio.constant.ConnectionTimeout){}[0]
+
+    final val autoSyncDelay // xyz.d1n0.kasio.model/ConnectionSettings.autoSyncDelay|{}autoSyncDelay[0]
+        final fun <get-autoSyncDelay>(): xyz.d1n0.kasio.constant/AutoSyncDelay // xyz.d1n0.kasio.model/ConnectionSettings.autoSyncDelay.<get-autoSyncDelay>|<get-autoSyncDelay>(){}[0]
+    final val autoSyncEnable // xyz.d1n0.kasio.model/ConnectionSettings.autoSyncEnable|{}autoSyncEnable[0]
+        final fun <get-autoSyncEnable>(): kotlin/Boolean // xyz.d1n0.kasio.model/ConnectionSettings.autoSyncEnable.<get-autoSyncEnable>|<get-autoSyncEnable>(){}[0]
+    final val connectionTimeout // xyz.d1n0.kasio.model/ConnectionSettings.connectionTimeout|{}connectionTimeout[0]
+        final fun <get-connectionTimeout>(): xyz.d1n0.kasio.constant/ConnectionTimeout // xyz.d1n0.kasio.model/ConnectionSettings.connectionTimeout.<get-connectionTimeout>|<get-connectionTimeout>(){}[0]
+    final val packet // xyz.d1n0.kasio.model/ConnectionSettings.packet|{}packet[0]
+        final fun <get-packet>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ConnectionSettings.packet.<get-packet>|<get-packet>(){}[0]
+
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/ConnectionSettings.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.constant/AutoSyncDelay // xyz.d1n0.kasio.model/ConnectionSettings.component2|component2(){}[0]
+    final fun component3(): xyz.d1n0.kasio.constant/ConnectionTimeout // xyz.d1n0.kasio.model/ConnectionSettings.component3|component3(){}[0]
+    final fun copy(kotlin/Boolean = ..., xyz.d1n0.kasio.constant/AutoSyncDelay = ..., xyz.d1n0.kasio.constant/ConnectionTimeout = ...): xyz.d1n0.kasio.model/ConnectionSettings // xyz.d1n0.kasio.model/ConnectionSettings.copy|copy(kotlin.Boolean;xyz.d1n0.kasio.constant.AutoSyncDelay;xyz.d1n0.kasio.constant.ConnectionTimeout){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/ConnectionSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/ConnectionSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/ConnectionSettings.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/ConnectionSettings.Companion|null[0]
+        final val packetPrefix // xyz.d1n0.kasio.model/ConnectionSettings.Companion.packetPrefix|{}packetPrefix[0]
+            final fun <get-packetPrefix>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ConnectionSettings.Companion.packetPrefix.<get-packetPrefix>|<get-packetPrefix>(){}[0]
+
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/ConnectionSettings // xyz.d1n0.kasio.model/ConnectionSettings.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/CustomWatchModel : xyz.d1n0.kasio.model/WatchFeatures { // xyz.d1n0.kasio.model/CustomWatchModel|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // xyz.d1n0.kasio.model/CustomWatchModel.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val canAdjustHands // xyz.d1n0.kasio.model/CustomWatchModel.canAdjustHands|{}canAdjustHands[0]
+        final fun <get-canAdjustHands>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.canAdjustHands.<get-canAdjustHands>|<get-canAdjustHands>(){}[0]
+    final val clockCount // xyz.d1n0.kasio.model/CustomWatchModel.clockCount|{}clockCount[0]
+        final fun <get-clockCount>(): kotlin/Int // xyz.d1n0.kasio.model/CustomWatchModel.clockCount.<get-clockCount>|<get-clockCount>(){}[0]
+    final val hasFontStyle // xyz.d1n0.kasio.model/CustomWatchModel.hasFontStyle|{}hasFontStyle[0]
+        final fun <get-hasFontStyle>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.hasFontStyle.<get-hasFontStyle>|<get-hasFontStyle>(){}[0]
+    final val hasShortCityNames // xyz.d1n0.kasio.model/CustomWatchModel.hasShortCityNames|{}hasShortCityNames[0]
+        final fun <get-hasShortCityNames>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.hasShortCityNames.<get-hasShortCityNames>|<get-hasShortCityNames>(){}[0]
+    final val hasSnoozeAlarm // xyz.d1n0.kasio.model/CustomWatchModel.hasSnoozeAlarm|{}hasSnoozeAlarm[0]
+        final fun <get-hasSnoozeAlarm>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.hasSnoozeAlarm.<get-hasSnoozeAlarm>|<get-hasSnoozeAlarm>(){}[0]
+    final val hasTimeZoneLocation // xyz.d1n0.kasio.model/CustomWatchModel.hasTimeZoneLocation|{}hasTimeZoneLocation[0]
+        final fun <get-hasTimeZoneLocation>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.hasTimeZoneLocation.<get-hasTimeZoneLocation>|<get-hasTimeZoneLocation>(){}[0]
+    final val hasWeekdayLanguage // xyz.d1n0.kasio.model/CustomWatchModel.hasWeekdayLanguage|{}hasWeekdayLanguage[0]
+        final fun <get-hasWeekdayLanguage>(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.hasWeekdayLanguage.<get-hasWeekdayLanguage>|<get-hasWeekdayLanguage>(){}[0]
+    final val reminderCount // xyz.d1n0.kasio.model/CustomWatchModel.reminderCount|{}reminderCount[0]
+        final fun <get-reminderCount>(): kotlin/Int // xyz.d1n0.kasio.model/CustomWatchModel.reminderCount.<get-reminderCount>|<get-reminderCount>(){}[0]
+
+    final fun component1(): kotlin/Int // xyz.d1n0.kasio.model/CustomWatchModel.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // xyz.d1n0.kasio.model/CustomWatchModel.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component7|component7(){}[0]
+    final fun component8(): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.component8|component8(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): xyz.d1n0.kasio.model/CustomWatchModel // xyz.d1n0.kasio.model/CustomWatchModel.copy|copy(kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/CustomWatchModel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/CustomWatchModel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/CustomWatchModel.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/CustomWatchModel.Companion|null[0]
+        final val CLOCK_COUNT_RANGE // xyz.d1n0.kasio.model/CustomWatchModel.Companion.CLOCK_COUNT_RANGE|{}CLOCK_COUNT_RANGE[0]
+            final fun <get-CLOCK_COUNT_RANGE>(): kotlin.ranges/IntRange // xyz.d1n0.kasio.model/CustomWatchModel.Companion.CLOCK_COUNT_RANGE.<get-CLOCK_COUNT_RANGE>|<get-CLOCK_COUNT_RANGE>(){}[0]
+        final val REMINDER_COUNT_RANGE // xyz.d1n0.kasio.model/CustomWatchModel.Companion.REMINDER_COUNT_RANGE|{}REMINDER_COUNT_RANGE[0]
+            final fun <get-REMINDER_COUNT_RANGE>(): kotlin.ranges/IntRange // xyz.d1n0.kasio.model/CustomWatchModel.Companion.REMINDER_COUNT_RANGE.<get-REMINDER_COUNT_RANGE>|<get-REMINDER_COUNT_RANGE>(){}[0]
+
+        final fun from(xyz.d1n0.kasio.model/WatchFeatures): xyz.d1n0.kasio.model/CustomWatchModel // xyz.d1n0.kasio.model/CustomWatchModel.Companion.from|from(xyz.d1n0.kasio.model.WatchFeatures){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/DemoWatch { // xyz.d1n0.kasio.model/DemoWatch|null[0]
+    constructor <init>() // xyz.d1n0.kasio.model/DemoWatch.<init>|<init>(){}[0]
+
+    final var connectFailure // xyz.d1n0.kasio.model/DemoWatch.connectFailure|{}connectFailure[0]
+        final fun <get-connectFailure>(): kotlin/Throwable? // xyz.d1n0.kasio.model/DemoWatch.connectFailure.<get-connectFailure>|<get-connectFailure>(){}[0]
+        final fun <set-connectFailure>(kotlin/Throwable?) // xyz.d1n0.kasio.model/DemoWatch.connectFailure.<set-connectFailure>|<set-connectFailure>(kotlin.Throwable?){}[0]
+    final var erroredRequests // xyz.d1n0.kasio.model/DemoWatch.erroredRequests|{}erroredRequests[0]
+        final fun <get-erroredRequests>(): kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode> // xyz.d1n0.kasio.model/DemoWatch.erroredRequests.<get-erroredRequests>|<get-erroredRequests>(){}[0]
+        final fun <set-erroredRequests>(kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode>) // xyz.d1n0.kasio.model/DemoWatch.erroredRequests.<set-erroredRequests>|<set-erroredRequests>(kotlin.collections.Set<xyz.d1n0.kasio.constant.OpCode>){}[0]
+    final var hangsDisconnect // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect|{}hangsDisconnect[0]
+        final fun <get-hangsDisconnect>(): kotlin/Boolean // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect.<get-hangsDisconnect>|<get-hangsDisconnect>(){}[0]
+        final fun <set-hangsDisconnect>(kotlin/Boolean) // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect.<set-hangsDisconnect>|<set-hangsDisconnect>(kotlin.Boolean){}[0]
+    final var id // xyz.d1n0.kasio.model/DemoWatch.id|{}id[0]
+        final fun <get-id>(): kotlin/String // xyz.d1n0.kasio.model/DemoWatch.id.<get-id>|<get-id>(){}[0]
+        final fun <set-id>(kotlin/String) // xyz.d1n0.kasio.model/DemoWatch.id.<set-id>|<set-id>(kotlin.String){}[0]
+    final var ignoredWrites // xyz.d1n0.kasio.model/DemoWatch.ignoredWrites|{}ignoredWrites[0]
+        final fun <get-ignoredWrites>(): kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode> // xyz.d1n0.kasio.model/DemoWatch.ignoredWrites.<get-ignoredWrites>|<get-ignoredWrites>(){}[0]
+        final fun <set-ignoredWrites>(kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode>) // xyz.d1n0.kasio.model/DemoWatch.ignoredWrites.<set-ignoredWrites>|<set-ignoredWrites>(kotlin.collections.Set<xyz.d1n0.kasio.constant.OpCode>){}[0]
+    final var ignoresDisconnect // xyz.d1n0.kasio.model/DemoWatch.ignoresDisconnect|{}ignoresDisconnect[0]
+        final fun <get-ignoresDisconnect>(): kotlin/Boolean // xyz.d1n0.kasio.model/DemoWatch.ignoresDisconnect.<get-ignoresDisconnect>|<get-ignoresDisconnect>(){}[0]
+        final fun <set-ignoresDisconnect>(kotlin/Boolean) // xyz.d1n0.kasio.model/DemoWatch.ignoresDisconnect.<set-ignoresDisconnect>|<set-ignoresDisconnect>(kotlin.Boolean){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/DemoWatch.Companion|null[0]
+        final val model // xyz.d1n0.kasio.model/DemoWatch.Companion.model|{}model[0]
+            final fun <get-model>(): xyz.d1n0.kasio.model/CustomWatchModel // xyz.d1n0.kasio.model/DemoWatch.Companion.model.<get-model>|<get-model>(){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/DstSettings { // xyz.d1n0.kasio.model/DstSettings|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean, kotlin/Int = ...) // xyz.d1n0.kasio.model/DstSettings.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Int){}[0]
+
+    final val auto // xyz.d1n0.kasio.model/DstSettings.auto|{}auto[0]
+        final fun <get-auto>(): kotlin/Boolean // xyz.d1n0.kasio.model/DstSettings.auto.<get-auto>|<get-auto>(){}[0]
+    final val byte // xyz.d1n0.kasio.model/DstSettings.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.model/DstSettings.byte.<get-byte>|<get-byte>(){}[0]
+    final val enable // xyz.d1n0.kasio.model/DstSettings.enable|{}enable[0]
+        final fun <get-enable>(): kotlin/Boolean // xyz.d1n0.kasio.model/DstSettings.enable.<get-enable>|<get-enable>(){}[0]
+    final val unknownBits // xyz.d1n0.kasio.model/DstSettings.unknownBits|{}unknownBits[0]
+        final fun <get-unknownBits>(): kotlin/Int // xyz.d1n0.kasio.model/DstSettings.unknownBits.<get-unknownBits>|<get-unknownBits>(){}[0]
+
+    final fun autoFor(xyz.d1n0.kasio.model/Timezone): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/DstSettings.autoFor|autoFor(xyz.d1n0.kasio.model.Timezone){}[0]
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/DstSettings.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // xyz.d1n0.kasio.model/DstSettings.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // xyz.d1n0.kasio.model/DstSettings.component3|component3(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Int = ...): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/DstSettings.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/DstSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/DstSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/DstSettings.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/DstSettings.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/DstSettings.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/DurationTooLongException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/DurationTooLongException|null[0]
+    constructor <init>(kotlin.time/Duration, kotlin/String) // xyz.d1n0.kasio.model/DurationTooLongException.<init>|<init>(kotlin.time.Duration;kotlin.String){}[0]
+
+    final val limit // xyz.d1n0.kasio.model/DurationTooLongException.limit|{}limit[0]
+        final fun <get-limit>(): kotlin.time/Duration // xyz.d1n0.kasio.model/DurationTooLongException.limit.<get-limit>|<get-limit>(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/HandAdjuster { // xyz.d1n0.kasio.model/HandAdjuster|null[0]
+    constructor <init>(kotlin.coroutines/SuspendFunction1<kotlin/ByteArray, kotlin/Unit>, kotlinx.coroutines.flow/Flow<kotlin/ByteArray>, kotlin.time/Duration = ..., kotlin.time/Duration = ...) // xyz.d1n0.kasio.model/HandAdjuster.<init>|<init>(kotlin.coroutines.SuspendFunction1<kotlin.ByteArray,kotlin.Unit>;kotlinx.coroutines.flow.Flow<kotlin.ByteArray>;kotlin.time.Duration;kotlin.time.Duration){}[0]
+
+    final suspend fun finish() // xyz.d1n0.kasio.model/HandAdjuster.finish|finish(){}[0]
+    final suspend fun move(xyz.d1n0.kasio.constant/HandGroup, kotlin/Int) // xyz.d1n0.kasio.model/HandAdjuster.move|move(xyz.d1n0.kasio.constant.HandGroup;kotlin.Int){}[0]
+    final suspend fun select(xyz.d1n0.kasio.constant/HandGroup) // xyz.d1n0.kasio.model/HandAdjuster.select|select(xyz.d1n0.kasio.constant.HandGroup){}[0]
+    final suspend fun start() // xyz.d1n0.kasio.model/HandAdjuster.start|start(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/HomeClock : xyz.d1n0.kasio.model/Clock { // xyz.d1n0.kasio.model/HomeClock|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/HomeTimezone, xyz.d1n0.kasio.model/DstSettings) // xyz.d1n0.kasio.model/HomeClock.<init>|<init>(xyz.d1n0.kasio.model.HomeTimezone;xyz.d1n0.kasio.model.DstSettings){}[0]
+
+    final val dstSettings // xyz.d1n0.kasio.model/HomeClock.dstSettings|{}dstSettings[0]
+        final fun <get-dstSettings>(): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/HomeClock.dstSettings.<get-dstSettings>|<get-dstSettings>(){}[0]
+    final val timeZone // xyz.d1n0.kasio.model/HomeClock.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): xyz.d1n0.kasio.model/HomeTimezone // xyz.d1n0.kasio.model/HomeClock.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/HomeTimezone // xyz.d1n0.kasio.model/HomeClock.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/HomeClock.component2|component2(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/HomeTimezone = ..., xyz.d1n0.kasio.model/DstSettings = ...): xyz.d1n0.kasio.model/HomeClock // xyz.d1n0.kasio.model/HomeClock.copy|copy(xyz.d1n0.kasio.model.HomeTimezone;xyz.d1n0.kasio.model.DstSettings){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/HomeClock.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/HomeClock.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/HomeClock.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/HomeClock.Companion|null[0]
+        final fun fallback(xyz.d1n0.kasio.model/DstSettings, kotlin/String): xyz.d1n0.kasio.model/HomeClock // xyz.d1n0.kasio.model/HomeClock.Companion.fallback|fallback(xyz.d1n0.kasio.model.DstSettings;kotlin.String){}[0]
+        final fun fromTimeZoneId(kotlin/Short, xyz.d1n0.kasio.model/DstSettings): xyz.d1n0.kasio.model/HomeClock // xyz.d1n0.kasio.model/HomeClock.Companion.fromTimeZoneId|fromTimeZoneId(kotlin.Short;xyz.d1n0.kasio.model.DstSettings){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/HomeTimezone : xyz.d1n0.kasio.model/Timezone { // xyz.d1n0.kasio.model/HomeTimezone|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String?, kotlin/Short, kotlin/Double, kotlin/Double, kotlin/Byte) // xyz.d1n0.kasio.model/HomeTimezone.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.Short;kotlin.Double;kotlin.Double;kotlin.Byte){}[0]
+
+    final val cityCode // xyz.d1n0.kasio.model/HomeTimezone.cityCode|{}cityCode[0]
+        final fun <get-cityCode>(): kotlin/String? // xyz.d1n0.kasio.model/HomeTimezone.cityCode.<get-cityCode>|<get-cityCode>(){}[0]
+    final val cityName // xyz.d1n0.kasio.model/HomeTimezone.cityName|{}cityName[0]
+        final fun <get-cityName>(): kotlin/String // xyz.d1n0.kasio.model/HomeTimezone.cityName.<get-cityName>|<get-cityName>(){}[0]
+    final val coordinatesBytes // xyz.d1n0.kasio.model/HomeTimezone.coordinatesBytes|{}coordinatesBytes[0]
+        final fun <get-coordinatesBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/HomeTimezone.coordinatesBytes.<get-coordinatesBytes>|<get-coordinatesBytes>(){}[0]
+    final val dstDiff // xyz.d1n0.kasio.model/HomeTimezone.dstDiff|{}dstDiff[0]
+        final fun <get-dstDiff>(): kotlin/Double // xyz.d1n0.kasio.model/HomeTimezone.dstDiff.<get-dstDiff>|<get-dstDiff>(){}[0]
+    final val dstRules // xyz.d1n0.kasio.model/HomeTimezone.dstRules|{}dstRules[0]
+        final fun <get-dstRules>(): kotlin/Byte // xyz.d1n0.kasio.model/HomeTimezone.dstRules.<get-dstRules>|<get-dstRules>(){}[0]
+    final val identifier // xyz.d1n0.kasio.model/HomeTimezone.identifier|{}identifier[0]
+        final fun <get-identifier>(): kotlin/Short // xyz.d1n0.kasio.model/HomeTimezone.identifier.<get-identifier>|<get-identifier>(){}[0]
+    final val offset // xyz.d1n0.kasio.model/HomeTimezone.offset|{}offset[0]
+        final fun <get-offset>(): kotlin/Double // xyz.d1n0.kasio.model/HomeTimezone.offset.<get-offset>|<get-offset>(){}[0]
+    final val timeZone // xyz.d1n0.kasio.model/HomeTimezone.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): kotlin/String // xyz.d1n0.kasio.model/HomeTimezone.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun component1(): kotlin/String // xyz.d1n0.kasio.model/HomeTimezone.component1|component1(){}[0]
+    final fun component2(): kotlin/String // xyz.d1n0.kasio.model/HomeTimezone.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // xyz.d1n0.kasio.model/HomeTimezone.component3|component3(){}[0]
+    final fun component4(): kotlin/Short // xyz.d1n0.kasio.model/HomeTimezone.component4|component4(){}[0]
+    final fun component5(): kotlin/Double // xyz.d1n0.kasio.model/HomeTimezone.component5|component5(){}[0]
+    final fun component6(): kotlin/Double // xyz.d1n0.kasio.model/HomeTimezone.component6|component6(){}[0]
+    final fun component7(): kotlin/Byte // xyz.d1n0.kasio.model/HomeTimezone.component7|component7(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/Short = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Byte = ...): xyz.d1n0.kasio.model/HomeTimezone // xyz.d1n0.kasio.model/HomeTimezone.copy|copy(kotlin.String;kotlin.String;kotlin.String?;kotlin.Short;kotlin.Double;kotlin.Double;kotlin.Byte){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/HomeTimezone.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/HomeTimezone.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/HomeTimezone.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/HourlySignal { // xyz.d1n0.kasio.model/HourlySignal|null[0]
+    constructor <init>(kotlin/Boolean) // xyz.d1n0.kasio.model/HourlySignal.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val byte // xyz.d1n0.kasio.model/HourlySignal.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.model/HourlySignal.byte.<get-byte>|<get-byte>(){}[0]
+    final val enable // xyz.d1n0.kasio.model/HourlySignal.enable|{}enable[0]
+        final fun <get-enable>(): kotlin/Boolean // xyz.d1n0.kasio.model/HourlySignal.enable.<get-enable>|<get-enable>(){}[0]
+
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/HourlySignal.component1|component1(){}[0]
+    final fun copy(kotlin/Boolean = ...): xyz.d1n0.kasio.model/HourlySignal // xyz.d1n0.kasio.model/HourlySignal.copy|copy(kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/HourlySignal.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/HourlySignal.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/HourlySignal.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/HourlySignal.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.model/HourlySignal // xyz.d1n0.kasio.model/HourlySignal.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/Reminder { // xyz.d1n0.kasio.model/Reminder|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/ReminderTitle, xyz.d1n0.kasio.model/ReminderConfig) // xyz.d1n0.kasio.model/Reminder.<init>|<init>(xyz.d1n0.kasio.model.ReminderTitle;xyz.d1n0.kasio.model.ReminderConfig){}[0]
+
+    final val config // xyz.d1n0.kasio.model/Reminder.config|{}config[0]
+        final fun <get-config>(): xyz.d1n0.kasio.model/ReminderConfig // xyz.d1n0.kasio.model/Reminder.config.<get-config>|<get-config>(){}[0]
+    final val title // xyz.d1n0.kasio.model/Reminder.title|{}title[0]
+        final fun <get-title>(): xyz.d1n0.kasio.model/ReminderTitle // xyz.d1n0.kasio.model/Reminder.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/ReminderTitle // xyz.d1n0.kasio.model/Reminder.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.model/ReminderConfig // xyz.d1n0.kasio.model/Reminder.component2|component2(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/ReminderTitle = ..., xyz.d1n0.kasio.model/ReminderConfig = ...): xyz.d1n0.kasio.model/Reminder // xyz.d1n0.kasio.model/Reminder.copy|copy(xyz.d1n0.kasio.model.ReminderTitle;xyz.d1n0.kasio.model.ReminderConfig){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/Reminder.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/Reminder.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/Reminder.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/ReminderConfig { // xyz.d1n0.kasio.model/ReminderConfig|null[0]
+    constructor <init>(kotlin/Boolean, xyz.d1n0.kasio.constant/ReminderRecurrence, kotlinx.datetime/LocalDate, kotlinx.datetime/LocalDate, kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek>) // xyz.d1n0.kasio.model/ReminderConfig.<init>|<init>(kotlin.Boolean;xyz.d1n0.kasio.constant.ReminderRecurrence;kotlinx.datetime.LocalDate;kotlinx.datetime.LocalDate;kotlin.collections.Set<xyz.d1n0.kasio.constant.ReminderDayOfWeek>){}[0]
+
+    final val bytes // xyz.d1n0.kasio.model/ReminderConfig.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ReminderConfig.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val daysOfWeek // xyz.d1n0.kasio.model/ReminderConfig.daysOfWeek|{}daysOfWeek[0]
+        final fun <get-daysOfWeek>(): kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek> // xyz.d1n0.kasio.model/ReminderConfig.daysOfWeek.<get-daysOfWeek>|<get-daysOfWeek>(){}[0]
+    final val enable // xyz.d1n0.kasio.model/ReminderConfig.enable|{}enable[0]
+        final fun <get-enable>(): kotlin/Boolean // xyz.d1n0.kasio.model/ReminderConfig.enable.<get-enable>|<get-enable>(){}[0]
+    final val recurrence // xyz.d1n0.kasio.model/ReminderConfig.recurrence|{}recurrence[0]
+        final fun <get-recurrence>(): xyz.d1n0.kasio.constant/ReminderRecurrence // xyz.d1n0.kasio.model/ReminderConfig.recurrence.<get-recurrence>|<get-recurrence>(){}[0]
+
+    final var endDate // xyz.d1n0.kasio.model/ReminderConfig.endDate|{}endDate[0]
+        final fun <get-endDate>(): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.model/ReminderConfig.endDate.<get-endDate>|<get-endDate>(){}[0]
+        final fun <set-endDate>(kotlinx.datetime/LocalDate) // xyz.d1n0.kasio.model/ReminderConfig.endDate.<set-endDate>|<set-endDate>(kotlinx.datetime.LocalDate){}[0]
+    final var startDate // xyz.d1n0.kasio.model/ReminderConfig.startDate|{}startDate[0]
+        final fun <get-startDate>(): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.model/ReminderConfig.startDate.<get-startDate>|<get-startDate>(){}[0]
+        final fun <set-startDate>(kotlinx.datetime/LocalDate) // xyz.d1n0.kasio.model/ReminderConfig.startDate.<set-startDate>|<set-startDate>(kotlinx.datetime.LocalDate){}[0]
+
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/ReminderConfig.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.constant/ReminderRecurrence // xyz.d1n0.kasio.model/ReminderConfig.component2|component2(){}[0]
+    final fun component3(): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.model/ReminderConfig.component3|component3(){}[0]
+    final fun component4(): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.model/ReminderConfig.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek> // xyz.d1n0.kasio.model/ReminderConfig.component5|component5(){}[0]
+    final fun copy(kotlin/Boolean = ..., xyz.d1n0.kasio.constant/ReminderRecurrence = ..., kotlinx.datetime/LocalDate = ..., kotlinx.datetime/LocalDate = ..., kotlin.collections/Set<xyz.d1n0.kasio.constant/ReminderDayOfWeek> = ...): xyz.d1n0.kasio.model/ReminderConfig // xyz.d1n0.kasio.model/ReminderConfig.copy|copy(kotlin.Boolean;xyz.d1n0.kasio.constant.ReminderRecurrence;kotlinx.datetime.LocalDate;kotlinx.datetime.LocalDate;kotlin.collections.Set<xyz.d1n0.kasio.constant.ReminderDayOfWeek>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/ReminderConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/ReminderConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/ReminderConfig.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/ReminderConfig.Companion|null[0]
+        final val DEFAULT_DATE // xyz.d1n0.kasio.model/ReminderConfig.Companion.DEFAULT_DATE|{}DEFAULT_DATE[0]
+            final fun <get-DEFAULT_DATE>(): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.model/ReminderConfig.Companion.DEFAULT_DATE.<get-DEFAULT_DATE>|<get-DEFAULT_DATE>(){}[0]
+
+        final fun fromBytes(kotlin/ByteArray): xyz.d1n0.kasio.model/ReminderConfig // xyz.d1n0.kasio.model/ReminderConfig.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/ReminderTitle { // xyz.d1n0.kasio.model/ReminderTitle|null[0]
+    constructor <init>(kotlin/String) // xyz.d1n0.kasio.model/ReminderTitle.<init>|<init>(kotlin.String){}[0]
+
+    final val bytes // xyz.d1n0.kasio.model/ReminderTitle.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/ReminderTitle.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val value // xyz.d1n0.kasio.model/ReminderTitle.value|{}value[0]
+        final fun <get-value>(): kotlin/String // xyz.d1n0.kasio.model/ReminderTitle.value.<get-value>|<get-value>(){}[0]
+
+    final fun component1(): kotlin/String // xyz.d1n0.kasio.model/ReminderTitle.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): xyz.d1n0.kasio.model/ReminderTitle // xyz.d1n0.kasio.model/ReminderTitle.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/ReminderTitle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/ReminderTitle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/ReminderTitle.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/ReminderTitle.Companion|null[0]
+        final const val MAX_LENGTH // xyz.d1n0.kasio.model/ReminderTitle.Companion.MAX_LENGTH|{}MAX_LENGTH[0]
+            final fun <get-MAX_LENGTH>(): kotlin/Int // xyz.d1n0.kasio.model/ReminderTitle.Companion.MAX_LENGTH.<get-MAX_LENGTH>|<get-MAX_LENGTH>(){}[0]
+
+        final fun fromBytes(kotlin/ByteArray): xyz.d1n0.kasio.model/ReminderTitle // xyz.d1n0.kasio.model/ReminderTitle.Companion.fromBytes|fromBytes(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/RemindersSettings { // xyz.d1n0.kasio.model/RemindersSettings|null[0]
+    constructor <init>(kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?> = ..., kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?> = ...) // xyz.d1n0.kasio.model/RemindersSettings.<init>|<init>(kotlin.collections.List<xyz.d1n0.kasio.model.ReminderTitle?>;kotlin.collections.List<xyz.d1n0.kasio.model.ReminderConfig?>){}[0]
+
+    final val reminderConfigPackets // xyz.d1n0.kasio.model/RemindersSettings.reminderConfigPackets|{}reminderConfigPackets[0]
+        final fun <get-reminderConfigPackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/RemindersSettings.reminderConfigPackets.<get-reminderConfigPackets>|<get-reminderConfigPackets>(){}[0]
+    final val reminderConfigs // xyz.d1n0.kasio.model/RemindersSettings.reminderConfigs|{}reminderConfigs[0]
+        final fun <get-reminderConfigs>(): kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?> // xyz.d1n0.kasio.model/RemindersSettings.reminderConfigs.<get-reminderConfigs>|<get-reminderConfigs>(){}[0]
+    final val reminderTitlePackets // xyz.d1n0.kasio.model/RemindersSettings.reminderTitlePackets|{}reminderTitlePackets[0]
+        final fun <get-reminderTitlePackets>(): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/RemindersSettings.reminderTitlePackets.<get-reminderTitlePackets>|<get-reminderTitlePackets>(){}[0]
+    final val reminderTitles // xyz.d1n0.kasio.model/RemindersSettings.reminderTitles|{}reminderTitles[0]
+        final fun <get-reminderTitles>(): kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?> // xyz.d1n0.kasio.model/RemindersSettings.reminderTitles.<get-reminderTitles>|<get-reminderTitles>(){}[0]
+
+    final fun component1(): kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?> // xyz.d1n0.kasio.model/RemindersSettings.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?> // xyz.d1n0.kasio.model/RemindersSettings.component2|component2(){}[0]
+    final fun copy(kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?> = ..., kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?> = ...): xyz.d1n0.kasio.model/RemindersSettings // xyz.d1n0.kasio.model/RemindersSettings.copy|copy(kotlin.collections.List<xyz.d1n0.kasio.model.ReminderTitle?>;kotlin.collections.List<xyz.d1n0.kasio.model.ReminderConfig?>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/RemindersSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/RemindersSettings.hashCode|hashCode(){}[0]
+    final fun parseReminderConfigPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/RemindersSettings // xyz.d1n0.kasio.model/RemindersSettings.parseReminderConfigPacket|parseReminderConfigPacket(kotlin.ByteArray){}[0]
+    final fun parseReminderTitlePacket(kotlin/ByteArray): xyz.d1n0.kasio.model/RemindersSettings // xyz.d1n0.kasio.model/RemindersSettings.parseReminderTitlePacket|parseReminderTitlePacket(kotlin.ByteArray){}[0]
+    final fun resizedTo(kotlin/Int): xyz.d1n0.kasio.model/RemindersSettings // xyz.d1n0.kasio.model/RemindersSettings.resizedTo|resizedTo(kotlin.Int){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/RemindersSettings.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/RemindersSettings.Companion|null[0]
+        final fun empty(kotlin/Int): xyz.d1n0.kasio.model/RemindersSettings // xyz.d1n0.kasio.model/RemindersSettings.Companion.empty|empty(kotlin.Int){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/TextTooLongException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/TextTooLongException|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // xyz.d1n0.kasio.model/TextTooLongException.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val maxLength // xyz.d1n0.kasio.model/TextTooLongException.maxLength|{}maxLength[0]
+        final fun <get-maxLength>(): kotlin/Int // xyz.d1n0.kasio.model/TextTooLongException.maxLength.<get-maxLength>|<get-maxLength>(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/TimeWriteUnansweredException : kotlin/IllegalStateException { // xyz.d1n0.kasio.model/TimeWriteUnansweredException|null[0]
+    constructor <init>(kotlin/Throwable) // xyz.d1n0.kasio.model/TimeWriteUnansweredException.<init>|<init>(kotlin.Throwable){}[0]
+}
+
+final class xyz.d1n0.kasio.model/Timer { // xyz.d1n0.kasio.model/Timer|null[0]
+    constructor <init>(kotlin.time/Duration, xyz.d1n0.kasio.constant/TimerStatus) // xyz.d1n0.kasio.model/Timer.<init>|<init>(kotlin.time.Duration;xyz.d1n0.kasio.constant.TimerStatus){}[0]
+
+    final val duration // xyz.d1n0.kasio.model/Timer.duration|{}duration[0]
+        final fun <get-duration>(): kotlin.time/Duration // xyz.d1n0.kasio.model/Timer.duration.<get-duration>|<get-duration>(){}[0]
+    final val status // xyz.d1n0.kasio.model/Timer.status|{}status[0]
+        final fun <get-status>(): xyz.d1n0.kasio.constant/TimerStatus // xyz.d1n0.kasio.model/Timer.status.<get-status>|<get-status>(){}[0]
+
+    final fun component1(): kotlin.time/Duration // xyz.d1n0.kasio.model/Timer.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.constant/TimerStatus // xyz.d1n0.kasio.model/Timer.component2|component2(){}[0]
+    final fun copy(kotlin.time/Duration = ..., xyz.d1n0.kasio.constant/TimerStatus = ...): xyz.d1n0.kasio.model/Timer // xyz.d1n0.kasio.model/Timer.copy|copy(kotlin.time.Duration;xyz.d1n0.kasio.constant.TimerStatus){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/Timer.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/Timer.hashCode|hashCode(){}[0]
+    final fun packet(kotlin/Int = ...): kotlin/ByteArray // xyz.d1n0.kasio.model/Timer.packet|packet(kotlin.Int){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/Timer.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/Timer.Companion|null[0]
+        final const val CLASSIC_PACKET_SIZE // xyz.d1n0.kasio.model/Timer.Companion.CLASSIC_PACKET_SIZE|{}CLASSIC_PACKET_SIZE[0]
+            final fun <get-CLASSIC_PACKET_SIZE>(): kotlin/Int // xyz.d1n0.kasio.model/Timer.Companion.CLASSIC_PACKET_SIZE.<get-CLASSIC_PACKET_SIZE>|<get-CLASSIC_PACKET_SIZE>(){}[0]
+        final const val PADDED_PACKET_SIZE // xyz.d1n0.kasio.model/Timer.Companion.PADDED_PACKET_SIZE|{}PADDED_PACKET_SIZE[0]
+            final fun <get-PADDED_PACKET_SIZE>(): kotlin/Int // xyz.d1n0.kasio.model/Timer.Companion.PADDED_PACKET_SIZE.<get-PADDED_PACKET_SIZE>|<get-PADDED_PACKET_SIZE>(){}[0]
+
+        final val MAX_DURATION // xyz.d1n0.kasio.model/Timer.Companion.MAX_DURATION|{}MAX_DURATION[0]
+            final fun <get-MAX_DURATION>(): kotlin.time/Duration // xyz.d1n0.kasio.model/Timer.Companion.MAX_DURATION.<get-MAX_DURATION>|<get-MAX_DURATION>(){}[0]
+
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/Timer // xyz.d1n0.kasio.model/Timer.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/TimerSettings { // xyz.d1n0.kasio.model/TimerSettings|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/Timer? = ..., kotlin/Int = ...) // xyz.d1n0.kasio.model/TimerSettings.<init>|<init>(xyz.d1n0.kasio.model.Timer?;kotlin.Int){}[0]
+
+    final val packetSize // xyz.d1n0.kasio.model/TimerSettings.packetSize|{}packetSize[0]
+        final fun <get-packetSize>(): kotlin/Int // xyz.d1n0.kasio.model/TimerSettings.packetSize.<get-packetSize>|<get-packetSize>(){}[0]
+    final val timer // xyz.d1n0.kasio.model/TimerSettings.timer|{}timer[0]
+        final fun <get-timer>(): xyz.d1n0.kasio.model/Timer? // xyz.d1n0.kasio.model/TimerSettings.timer.<get-timer>|<get-timer>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/Timer? // xyz.d1n0.kasio.model/TimerSettings.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // xyz.d1n0.kasio.model/TimerSettings.component2|component2(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/Timer? = ..., kotlin/Int = ...): xyz.d1n0.kasio.model/TimerSettings // xyz.d1n0.kasio.model/TimerSettings.copy|copy(xyz.d1n0.kasio.model.Timer?;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/TimerSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/TimerSettings.hashCode|hashCode(){}[0]
+    final fun parseTimerPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/TimerSettings // xyz.d1n0.kasio.model/TimerSettings.parseTimerPacket|parseTimerPacket(kotlin.ByteArray){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/TimerSettings.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/ValueOutOfRangeException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/ValueOutOfRangeException|null[0]
+    constructor <init>(kotlin.ranges/IntRange, kotlin/String) // xyz.d1n0.kasio.model/ValueOutOfRangeException.<init>|<init>(kotlin.ranges.IntRange;kotlin.String){}[0]
+
+    final val range // xyz.d1n0.kasio.model/ValueOutOfRangeException.range|{}range[0]
+        final fun <get-range>(): kotlin.ranges/IntRange // xyz.d1n0.kasio.model/ValueOutOfRangeException.range.<get-range>|<get-range>(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/Watch { // xyz.d1n0.kasio.model/Watch|null[0]
+    constructor <init>(xyz.d1n0.kasio.connection/WatchPeripheral, kotlin/String? = ..., xyz.d1n0.kasio.model/CustomWatchModel? = ..., kotlin/String? = ...) // xyz.d1n0.kasio.model/Watch.<init>|<init>(xyz.d1n0.kasio.connection.WatchPeripheral;kotlin.String?;xyz.d1n0.kasio.model.CustomWatchModel?;kotlin.String?){}[0]
+
+    final val advertisedName // xyz.d1n0.kasio.model/Watch.advertisedName|{}advertisedName[0]
+        final fun <get-advertisedName>(): kotlin/String? // xyz.d1n0.kasio.model/Watch.advertisedName.<get-advertisedName>|<get-advertisedName>(){}[0]
+    final val alarms // xyz.d1n0.kasio.model/Watch.alarms|{}alarms[0]
+        final fun <get-alarms>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/AlarmsSettings> // xyz.d1n0.kasio.model/Watch.alarms.<get-alarms>|<get-alarms>(){}[0]
+    final val clocks // xyz.d1n0.kasio.model/Watch.clocks|{}clocks[0]
+        final fun <get-clocks>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/ClocksSettings> // xyz.d1n0.kasio.model/Watch.clocks.<get-clocks>|<get-clocks>(){}[0]
+    final val errors // xyz.d1n0.kasio.model/Watch.errors|{}errors[0]
+        final fun <get-errors>(): kotlinx.coroutines.flow/Flow<xyz.d1n0.kasio.model/WatchErrorPacket> // xyz.d1n0.kasio.model/Watch.errors.<get-errors>|<get-errors>(){}[0]
+    final val hasBatchCharacteristics // xyz.d1n0.kasio.model/Watch.hasBatchCharacteristics|{}hasBatchCharacteristics[0]
+        final fun <get-hasBatchCharacteristics>(): kotlin/Boolean // xyz.d1n0.kasio.model/Watch.hasBatchCharacteristics.<get-hasBatchCharacteristics>|<get-hasBatchCharacteristics>(){}[0]
+    final val id // xyz.d1n0.kasio.model/Watch.id|{}id[0]
+        final fun <get-id>(): kotlin/String // xyz.d1n0.kasio.model/Watch.id.<get-id>|<get-id>(){}[0]
+    final val identity // xyz.d1n0.kasio.model/Watch.identity|{}identity[0]
+        final fun <get-identity>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/WatchIdentity> // xyz.d1n0.kasio.model/Watch.identity.<get-identity>|<get-identity>(){}[0]
+    final val info // xyz.d1n0.kasio.model/Watch.info|{}info[0]
+        final fun <get-info>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/WatchInfo> // xyz.d1n0.kasio.model/Watch.info.<get-info>|<get-info>(){}[0]
+    final val ioDataObserverJob // xyz.d1n0.kasio.model/Watch.ioDataObserverJob|{}ioDataObserverJob[0]
+        final fun <get-ioDataObserverJob>(): kotlinx.coroutines/Job? // xyz.d1n0.kasio.model/Watch.ioDataObserverJob.<get-ioDataObserverJob>|<get-ioDataObserverJob>(){}[0]
+    final val isDemo // xyz.d1n0.kasio.model/Watch.isDemo|{}isDemo[0]
+        final fun <get-isDemo>(): kotlin/Boolean // xyz.d1n0.kasio.model/Watch.isDemo.<get-isDemo>|<get-isDemo>(){}[0]
+    final val log // xyz.d1n0.kasio.model/Watch.log|{}log[0]
+        final fun <get-log>(): xyz.d1n0.kasio/KasioLog // xyz.d1n0.kasio.model/Watch.log.<get-log>|<get-log>(){}[0]
+    final val model // xyz.d1n0.kasio.model/Watch.model|{}model[0]
+        final fun <get-model>(): xyz.d1n0.kasio.model/WatchFeatures // xyz.d1n0.kasio.model/Watch.model.<get-model>|<get-model>(){}[0]
+    final val packets // xyz.d1n0.kasio.model/Watch.packets|{}packets[0]
+        final fun <get-packets>(): kotlinx.coroutines.flow/SharedFlow<kotlin/ByteArray> // xyz.d1n0.kasio.model/Watch.packets.<get-packets>|<get-packets>(){}[0]
+    final val reminders // xyz.d1n0.kasio.model/Watch.reminders|{}reminders[0]
+        final fun <get-reminders>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/RemindersSettings> // xyz.d1n0.kasio.model/Watch.reminders.<get-reminders>|<get-reminders>(){}[0]
+    final val scope // xyz.d1n0.kasio.model/Watch.scope|{}scope[0]
+        final fun <get-scope>(): kotlinx.coroutines/CoroutineScope // xyz.d1n0.kasio.model/Watch.scope.<get-scope>|<get-scope>(){}[0]
+    final val state // xyz.d1n0.kasio.model/Watch.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.connection/ConnectionState> // xyz.d1n0.kasio.model/Watch.state.<get-state>|<get-state>(){}[0]
+    final val timer // xyz.d1n0.kasio.model/Watch.timer|{}timer[0]
+        final fun <get-timer>(): kotlinx.coroutines.flow/StateFlow<xyz.d1n0.kasio.model/TimerSettings> // xyz.d1n0.kasio.model/Watch.timer.<get-timer>|<get-timer>(){}[0]
+
+    final fun close() // xyz.d1n0.kasio.model/Watch.close|close(){}[0]
+    final fun useCustomModel(xyz.d1n0.kasio.model/CustomWatchModel) // xyz.d1n0.kasio.model/Watch.useCustomModel|useCustomModel(xyz.d1n0.kasio.model.CustomWatchModel){}[0]
+    final fun useStoredAdvertisedName(kotlin/String?, xyz.d1n0.kasio.model/CustomWatchModel?) // xyz.d1n0.kasio.model/Watch.useStoredAdvertisedName|useStoredAdvertisedName(kotlin.String?;xyz.d1n0.kasio.model.CustomWatchModel?){}[0]
+    final suspend fun connect() // xyz.d1n0.kasio.model/Watch.connect|connect(){}[0]
+    final suspend fun disconnect() // xyz.d1n0.kasio.model/Watch.disconnect|disconnect(){}[0]
+    final suspend fun query(xyz.d1n0.kasio.constant/OpCode, kotlin.time/Duration = ...): kotlin/ByteArray // xyz.d1n0.kasio.model/Watch.query|query(xyz.d1n0.kasio.constant.OpCode;kotlin.time.Duration){}[0]
+    final suspend fun request(xyz.d1n0.kasio.constant/OpCode) // xyz.d1n0.kasio.model/Watch.request|request(xyz.d1n0.kasio.constant.OpCode){}[0]
+    final suspend fun request(xyz.d1n0.kasio.constant/OpCode, kotlin/Int) // xyz.d1n0.kasio.model/Watch.request|request(xyz.d1n0.kasio.constant.OpCode;kotlin.Int){}[0]
+    final suspend fun requestBatch(kotlin.collections/List<kotlin/Pair<xyz.d1n0.kasio.constant/OpCode, kotlin/Int>>, kotlin.time/Duration = ...): kotlin/Result<kotlin.collections/List<kotlin/ByteArray>> // xyz.d1n0.kasio.model/Watch.requestBatch|requestBatch(kotlin.collections.List<kotlin.Pair<xyz.d1n0.kasio.constant.OpCode,kotlin.Int>>;kotlin.time.Duration){}[0]
+    final suspend fun requestData(kotlin/ByteArray, kotlin/ByteArray, kotlin.time/Duration = ...): kotlin/ByteArray // xyz.d1n0.kasio.model/Watch.requestData|requestData(kotlin.ByteArray;kotlin.ByteArray;kotlin.time.Duration){}[0]
+    final suspend fun write(kotlin/ByteArray) // xyz.d1n0.kasio.model/Watch.write|write(kotlin.ByteArray){}[0]
+    final suspend fun writeBatch(kotlin.collections/List<kotlin/ByteArray>) // xyz.d1n0.kasio.model/Watch.writeBatch|writeBatch(kotlin.collections.List<kotlin.ByteArray>){}[0]
+    final suspend fun writeBatchOrThrow(kotlin.collections/List<kotlin/ByteArray>) // xyz.d1n0.kasio.model/Watch.writeBatchOrThrow|writeBatchOrThrow(kotlin.collections.List<kotlin.ByteArray>){}[0]
+    final suspend fun writeOrThrow(kotlin/ByteArray) // xyz.d1n0.kasio.model/Watch.writeOrThrow|writeOrThrow(kotlin.ByteArray){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/Watch.Companion|null[0]
+        final const val DEMO_ID // xyz.d1n0.kasio.model/Watch.Companion.DEMO_ID|{}DEMO_ID[0]
+            final fun <get-DEMO_ID>(): kotlin/String // xyz.d1n0.kasio.model/Watch.Companion.DEMO_ID.<get-DEMO_ID>|<get-DEMO_ID>(){}[0]
+
+        final val scanner // xyz.d1n0.kasio.model/Watch.Companion.scanner|{}scanner[0]
+            final fun <get-scanner>(): xyz.d1n0.kasio.connection/WatchScanner // xyz.d1n0.kasio.model/Watch.Companion.scanner.<get-scanner>|<get-scanner>(){}[0]
+
+        final fun demo(): xyz.d1n0.kasio.model/Watch // xyz.d1n0.kasio.model/Watch.Companion.demo|demo(){}[0]
+        final fun demo(xyz.d1n0.kasio.model/DemoWatch): xyz.d1n0.kasio.model/Watch // xyz.d1n0.kasio.model/Watch.Companion.demo|demo(xyz.d1n0.kasio.model.DemoWatch){}[0]
+        final fun idOf(xyz.d1n0.kasio.connection/WatchAdvertisement): kotlin/String // xyz.d1n0.kasio.model/Watch.Companion.idOf|idOf(xyz.d1n0.kasio.connection.WatchAdvertisement){}[0]
+        final fun idOf(xyz.d1n0.kasio.connection/WatchPeripheral): kotlin/String // xyz.d1n0.kasio.model/Watch.Companion.idOf|idOf(xyz.d1n0.kasio.connection.WatchPeripheral){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WatchErrorPacket : kotlin/Exception { // xyz.d1n0.kasio.model/WatchErrorPacket|null[0]
+    constructor <init>(kotlin/ByteArray) // xyz.d1n0.kasio.model/WatchErrorPacket.<init>|<init>(kotlin.ByteArray){}[0]
+
+    final val failedOpCode // xyz.d1n0.kasio.model/WatchErrorPacket.failedOpCode|{}failedOpCode[0]
+        final fun <get-failedOpCode>(): xyz.d1n0.kasio.constant/OpCode? // xyz.d1n0.kasio.model/WatchErrorPacket.failedOpCode.<get-failedOpCode>|<get-failedOpCode>(){}[0]
+    final val hex // xyz.d1n0.kasio.model/WatchErrorPacket.hex|{}hex[0]
+        final fun <get-hex>(): kotlin/String // xyz.d1n0.kasio.model/WatchErrorPacket.hex.<get-hex>|<get-hex>(){}[0]
+    final val packet // xyz.d1n0.kasio.model/WatchErrorPacket.packet|{}packet[0]
+        final fun <get-packet>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WatchErrorPacket.packet.<get-packet>|<get-packet>(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/WatchIdentity { // xyz.d1n0.kasio.model/WatchIdentity|null[0]
+    constructor <init>(kotlin/String?, xyz.d1n0.kasio.model/WatchFeatures) // xyz.d1n0.kasio.model/WatchIdentity.<init>|<init>(kotlin.String?;xyz.d1n0.kasio.model.WatchFeatures){}[0]
+
+    final val advertisedName // xyz.d1n0.kasio.model/WatchIdentity.advertisedName|{}advertisedName[0]
+        final fun <get-advertisedName>(): kotlin/String? // xyz.d1n0.kasio.model/WatchIdentity.advertisedName.<get-advertisedName>|<get-advertisedName>(){}[0]
+    final val model // xyz.d1n0.kasio.model/WatchIdentity.model|{}model[0]
+        final fun <get-model>(): xyz.d1n0.kasio.model/WatchFeatures // xyz.d1n0.kasio.model/WatchIdentity.model.<get-model>|<get-model>(){}[0]
+
+    final fun component1(): kotlin/String? // xyz.d1n0.kasio.model/WatchIdentity.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.model/WatchFeatures // xyz.d1n0.kasio.model/WatchIdentity.component2|component2(){}[0]
+    final fun copy(kotlin/String? = ..., xyz.d1n0.kasio.model/WatchFeatures = ...): xyz.d1n0.kasio.model/WatchIdentity // xyz.d1n0.kasio.model/WatchIdentity.copy|copy(kotlin.String?;xyz.d1n0.kasio.model.WatchFeatures){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchIdentity.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchIdentity.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchIdentity.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/WatchInfo { // xyz.d1n0.kasio.model/WatchInfo|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/WatchName? = ..., kotlin/String? = ..., xyz.d1n0.kasio.constant/ConnectReason? = ..., xyz.d1n0.kasio.model/AppInfo? = ..., xyz.d1n0.kasio.model/WatchSettings? = ..., xyz.d1n0.kasio.model/ConnectionSettings? = ..., xyz.d1n0.kasio.model/WatchStatus? = ...) // xyz.d1n0.kasio.model/WatchInfo.<init>|<init>(xyz.d1n0.kasio.model.WatchName?;kotlin.String?;xyz.d1n0.kasio.constant.ConnectReason?;xyz.d1n0.kasio.model.AppInfo?;xyz.d1n0.kasio.model.WatchSettings?;xyz.d1n0.kasio.model.ConnectionSettings?;xyz.d1n0.kasio.model.WatchStatus?){}[0]
+
+    final val address // xyz.d1n0.kasio.model/WatchInfo.address|{}address[0]
+        final fun <get-address>(): kotlin/String? // xyz.d1n0.kasio.model/WatchInfo.address.<get-address>|<get-address>(){}[0]
+    final val appInfo // xyz.d1n0.kasio.model/WatchInfo.appInfo|{}appInfo[0]
+        final fun <get-appInfo>(): xyz.d1n0.kasio.model/AppInfo? // xyz.d1n0.kasio.model/WatchInfo.appInfo.<get-appInfo>|<get-appInfo>(){}[0]
+    final val connectReason // xyz.d1n0.kasio.model/WatchInfo.connectReason|{}connectReason[0]
+        final fun <get-connectReason>(): xyz.d1n0.kasio.constant/ConnectReason? // xyz.d1n0.kasio.model/WatchInfo.connectReason.<get-connectReason>|<get-connectReason>(){}[0]
+    final val connectionSettings // xyz.d1n0.kasio.model/WatchInfo.connectionSettings|{}connectionSettings[0]
+        final fun <get-connectionSettings>(): xyz.d1n0.kasio.model/ConnectionSettings? // xyz.d1n0.kasio.model/WatchInfo.connectionSettings.<get-connectionSettings>|<get-connectionSettings>(){}[0]
+    final val name // xyz.d1n0.kasio.model/WatchInfo.name|{}name[0]
+        final fun <get-name>(): xyz.d1n0.kasio.model/WatchName? // xyz.d1n0.kasio.model/WatchInfo.name.<get-name>|<get-name>(){}[0]
+    final val watchSettings // xyz.d1n0.kasio.model/WatchInfo.watchSettings|{}watchSettings[0]
+        final fun <get-watchSettings>(): xyz.d1n0.kasio.model/WatchSettings? // xyz.d1n0.kasio.model/WatchInfo.watchSettings.<get-watchSettings>|<get-watchSettings>(){}[0]
+    final val watchStatus // xyz.d1n0.kasio.model/WatchInfo.watchStatus|{}watchStatus[0]
+        final fun <get-watchStatus>(): xyz.d1n0.kasio.model/WatchStatus? // xyz.d1n0.kasio.model/WatchInfo.watchStatus.<get-watchStatus>|<get-watchStatus>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/WatchName? // xyz.d1n0.kasio.model/WatchInfo.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // xyz.d1n0.kasio.model/WatchInfo.component2|component2(){}[0]
+    final fun component3(): xyz.d1n0.kasio.constant/ConnectReason? // xyz.d1n0.kasio.model/WatchInfo.component3|component3(){}[0]
+    final fun component4(): xyz.d1n0.kasio.model/AppInfo? // xyz.d1n0.kasio.model/WatchInfo.component4|component4(){}[0]
+    final fun component5(): xyz.d1n0.kasio.model/WatchSettings? // xyz.d1n0.kasio.model/WatchInfo.component5|component5(){}[0]
+    final fun component6(): xyz.d1n0.kasio.model/ConnectionSettings? // xyz.d1n0.kasio.model/WatchInfo.component6|component6(){}[0]
+    final fun component7(): xyz.d1n0.kasio.model/WatchStatus? // xyz.d1n0.kasio.model/WatchInfo.component7|component7(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/WatchName? = ..., kotlin/String? = ..., xyz.d1n0.kasio.constant/ConnectReason? = ..., xyz.d1n0.kasio.model/AppInfo? = ..., xyz.d1n0.kasio.model/WatchSettings? = ..., xyz.d1n0.kasio.model/ConnectionSettings? = ..., xyz.d1n0.kasio.model/WatchStatus? = ...): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.copy|copy(xyz.d1n0.kasio.model.WatchName?;kotlin.String?;xyz.d1n0.kasio.constant.ConnectReason?;xyz.d1n0.kasio.model.AppInfo?;xyz.d1n0.kasio.model.WatchSettings?;xyz.d1n0.kasio.model.ConnectionSettings?;xyz.d1n0.kasio.model.WatchStatus?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchInfo.hashCode|hashCode(){}[0]
+    final fun parseAppInfoPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseAppInfoPacket|parseAppInfoPacket(kotlin.ByteArray){}[0]
+    final fun parseConnectReasonPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseConnectReasonPacket|parseConnectReasonPacket(kotlin.ByteArray){}[0]
+    final fun parseConnectionSettingsPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseConnectionSettingsPacket|parseConnectionSettingsPacket(kotlin.ByteArray){}[0]
+    final fun parseNamePacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseNamePacket|parseNamePacket(kotlin.ByteArray){}[0]
+    final fun parseWatchSettingsPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseWatchSettingsPacket|parseWatchSettingsPacket(kotlin.ByteArray){}[0]
+    final fun parseWatchStatusPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchInfo // xyz.d1n0.kasio.model/WatchInfo.parseWatchStatusPacket|parseWatchStatusPacket(kotlin.ByteArray){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchInfo.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/WatchName { // xyz.d1n0.kasio.model/WatchName|null[0]
+    constructor <init>(kotlin/String) // xyz.d1n0.kasio.model/WatchName.<init>|<init>(kotlin.String){}[0]
+
+    final val packet // xyz.d1n0.kasio.model/WatchName.packet|{}packet[0]
+        final fun <get-packet>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WatchName.packet.<get-packet>|<get-packet>(){}[0]
+    final val value // xyz.d1n0.kasio.model/WatchName.value|{}value[0]
+        final fun <get-value>(): kotlin/String // xyz.d1n0.kasio.model/WatchName.value.<get-value>|<get-value>(){}[0]
+
+    final fun component1(): kotlin/String // xyz.d1n0.kasio.model/WatchName.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): xyz.d1n0.kasio.model/WatchName // xyz.d1n0.kasio.model/WatchName.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchName.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchName.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchName.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WatchName.Companion|null[0]
+        final const val MAX_LENGTH // xyz.d1n0.kasio.model/WatchName.Companion.MAX_LENGTH|{}MAX_LENGTH[0]
+            final fun <get-MAX_LENGTH>(): kotlin/Int // xyz.d1n0.kasio.model/WatchName.Companion.MAX_LENGTH.<get-MAX_LENGTH>|<get-MAX_LENGTH>(){}[0]
+
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchName // xyz.d1n0.kasio.model/WatchName.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WatchPreferences { // xyz.d1n0.kasio.model/WatchPreferences|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean) // xyz.d1n0.kasio.model/WatchPreferences.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val autoBacklight // xyz.d1n0.kasio.model/WatchPreferences.autoBacklight|{}autoBacklight[0]
+        final fun <get-autoBacklight>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.autoBacklight.<get-autoBacklight>|<get-autoBacklight>(){}[0]
+    final val byte // xyz.d1n0.kasio.model/WatchPreferences.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.model/WatchPreferences.byte.<get-byte>|<get-byte>(){}[0]
+    final val is24HourTime // xyz.d1n0.kasio.model/WatchPreferences.is24HourTime|{}is24HourTime[0]
+        final fun <get-is24HourTime>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.is24HourTime.<get-is24HourTime>|<get-is24HourTime>(){}[0]
+    final val isToneMuted // xyz.d1n0.kasio.model/WatchPreferences.isToneMuted|{}isToneMuted[0]
+        final fun <get-isToneMuted>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.isToneMuted.<get-isToneMuted>|<get-isToneMuted>(){}[0]
+    final val powerSaving // xyz.d1n0.kasio.model/WatchPreferences.powerSaving|{}powerSaving[0]
+        final fun <get-powerSaving>(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.powerSaving.<get-powerSaving>|<get-powerSaving>(){}[0]
+
+    final fun component1(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.component4|component4(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): xyz.d1n0.kasio.model/WatchPreferences // xyz.d1n0.kasio.model/WatchPreferences.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchPreferences.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchPreferences.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchPreferences.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WatchPreferences.Companion|null[0]
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.model/WatchPreferences // xyz.d1n0.kasio.model/WatchPreferences.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WatchSettings { // xyz.d1n0.kasio.model/WatchSettings|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/WatchPreferences, xyz.d1n0.kasio.constant/BacklightDuration, xyz.d1n0.kasio.constant/DateFormat, xyz.d1n0.kasio.constant/WeekdayLanguage, xyz.d1n0.kasio.constant/FontStyle = ...) // xyz.d1n0.kasio.model/WatchSettings.<init>|<init>(xyz.d1n0.kasio.model.WatchPreferences;xyz.d1n0.kasio.constant.BacklightDuration;xyz.d1n0.kasio.constant.DateFormat;xyz.d1n0.kasio.constant.WeekdayLanguage;xyz.d1n0.kasio.constant.FontStyle){}[0]
+
+    final val backlightDuration // xyz.d1n0.kasio.model/WatchSettings.backlightDuration|{}backlightDuration[0]
+        final fun <get-backlightDuration>(): xyz.d1n0.kasio.constant/BacklightDuration // xyz.d1n0.kasio.model/WatchSettings.backlightDuration.<get-backlightDuration>|<get-backlightDuration>(){}[0]
+    final val dateFormat // xyz.d1n0.kasio.model/WatchSettings.dateFormat|{}dateFormat[0]
+        final fun <get-dateFormat>(): xyz.d1n0.kasio.constant/DateFormat // xyz.d1n0.kasio.model/WatchSettings.dateFormat.<get-dateFormat>|<get-dateFormat>(){}[0]
+    final val fontStyle // xyz.d1n0.kasio.model/WatchSettings.fontStyle|{}fontStyle[0]
+        final fun <get-fontStyle>(): xyz.d1n0.kasio.constant/FontStyle // xyz.d1n0.kasio.model/WatchSettings.fontStyle.<get-fontStyle>|<get-fontStyle>(){}[0]
+    final val packet // xyz.d1n0.kasio.model/WatchSettings.packet|{}packet[0]
+        final fun <get-packet>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WatchSettings.packet.<get-packet>|<get-packet>(){}[0]
+    final val preferences // xyz.d1n0.kasio.model/WatchSettings.preferences|{}preferences[0]
+        final fun <get-preferences>(): xyz.d1n0.kasio.model/WatchPreferences // xyz.d1n0.kasio.model/WatchSettings.preferences.<get-preferences>|<get-preferences>(){}[0]
+    final val weekdayLanguage // xyz.d1n0.kasio.model/WatchSettings.weekdayLanguage|{}weekdayLanguage[0]
+        final fun <get-weekdayLanguage>(): xyz.d1n0.kasio.constant/WeekdayLanguage // xyz.d1n0.kasio.model/WatchSettings.weekdayLanguage.<get-weekdayLanguage>|<get-weekdayLanguage>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/WatchPreferences // xyz.d1n0.kasio.model/WatchSettings.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.constant/BacklightDuration // xyz.d1n0.kasio.model/WatchSettings.component2|component2(){}[0]
+    final fun component3(): xyz.d1n0.kasio.constant/DateFormat // xyz.d1n0.kasio.model/WatchSettings.component3|component3(){}[0]
+    final fun component4(): xyz.d1n0.kasio.constant/WeekdayLanguage // xyz.d1n0.kasio.model/WatchSettings.component4|component4(){}[0]
+    final fun component5(): xyz.d1n0.kasio.constant/FontStyle // xyz.d1n0.kasio.model/WatchSettings.component5|component5(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/WatchPreferences = ..., xyz.d1n0.kasio.constant/BacklightDuration = ..., xyz.d1n0.kasio.constant/DateFormat = ..., xyz.d1n0.kasio.constant/WeekdayLanguage = ..., xyz.d1n0.kasio.constant/FontStyle = ...): xyz.d1n0.kasio.model/WatchSettings // xyz.d1n0.kasio.model/WatchSettings.copy|copy(xyz.d1n0.kasio.model.WatchPreferences;xyz.d1n0.kasio.constant.BacklightDuration;xyz.d1n0.kasio.constant.DateFormat;xyz.d1n0.kasio.constant.WeekdayLanguage;xyz.d1n0.kasio.constant.FontStyle){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchSettings.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WatchSettings.Companion|null[0]
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchSettings // xyz.d1n0.kasio.model/WatchSettings.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WatchStatus { // xyz.d1n0.kasio.model/WatchStatus|null[0]
+    constructor <init>(kotlinx.datetime/LocalDateTime?, xyz.d1n0.kasio.constant/BatteryLevel?) // xyz.d1n0.kasio.model/WatchStatus.<init>|<init>(kotlinx.datetime.LocalDateTime?;xyz.d1n0.kasio.constant.BatteryLevel?){}[0]
+
+    final val batteryLevel // xyz.d1n0.kasio.model/WatchStatus.batteryLevel|{}batteryLevel[0]
+        final fun <get-batteryLevel>(): xyz.d1n0.kasio.constant/BatteryLevel? // xyz.d1n0.kasio.model/WatchStatus.batteryLevel.<get-batteryLevel>|<get-batteryLevel>(){}[0]
+    final val timestamp // xyz.d1n0.kasio.model/WatchStatus.timestamp|{}timestamp[0]
+        final fun <get-timestamp>(): kotlinx.datetime/LocalDateTime? // xyz.d1n0.kasio.model/WatchStatus.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
+
+    final fun component1(): kotlinx.datetime/LocalDateTime? // xyz.d1n0.kasio.model/WatchStatus.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.constant/BatteryLevel? // xyz.d1n0.kasio.model/WatchStatus.component2|component2(){}[0]
+    final fun copy(kotlinx.datetime/LocalDateTime? = ..., xyz.d1n0.kasio.constant/BatteryLevel? = ...): xyz.d1n0.kasio.model/WatchStatus // xyz.d1n0.kasio.model/WatchStatus.copy|copy(kotlinx.datetime.LocalDateTime?;xyz.d1n0.kasio.constant.BatteryLevel?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WatchStatus.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WatchStatus.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WatchStatus.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WatchStatus.Companion|null[0]
+        final val endPacket // xyz.d1n0.kasio.model/WatchStatus.Companion.endPacket|{}endPacket[0]
+            final fun <get-endPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WatchStatus.Companion.endPacket.<get-endPacket>|<get-endPacket>(){}[0]
+        final val requestPacket // xyz.d1n0.kasio.model/WatchStatus.Companion.requestPacket|{}requestPacket[0]
+            final fun <get-requestPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WatchStatus.Companion.requestPacket.<get-requestPacket>|<get-requestPacket>(){}[0]
+
+        final fun fromPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/WatchStatus // xyz.d1n0.kasio.model/WatchStatus.Companion.fromPacket|fromPacket(kotlin.ByteArray){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WatchTimeoutException : kotlin/IllegalStateException { // xyz.d1n0.kasio.model/WatchTimeoutException|null[0]
+    constructor <init>(kotlin/String) // xyz.d1n0.kasio.model/WatchTimeoutException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class xyz.d1n0.kasio.model/WorldClock : xyz.d1n0.kasio.model/Clock { // xyz.d1n0.kasio.model/WorldClock|null[0]
+    constructor <init>(xyz.d1n0.kasio.model/WorldTimezone, xyz.d1n0.kasio.model/DstSettings) // xyz.d1n0.kasio.model/WorldClock.<init>|<init>(xyz.d1n0.kasio.model.WorldTimezone;xyz.d1n0.kasio.model.DstSettings){}[0]
+
+    final val dstSettings // xyz.d1n0.kasio.model/WorldClock.dstSettings|{}dstSettings[0]
+        final fun <get-dstSettings>(): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/WorldClock.dstSettings.<get-dstSettings>|<get-dstSettings>(){}[0]
+    final val timeZone // xyz.d1n0.kasio.model/WorldClock.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): xyz.d1n0.kasio.model/WorldTimezone // xyz.d1n0.kasio.model/WorldClock.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun component1(): xyz.d1n0.kasio.model/WorldTimezone // xyz.d1n0.kasio.model/WorldClock.component1|component1(){}[0]
+    final fun component2(): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/WorldClock.component2|component2(){}[0]
+    final fun copy(xyz.d1n0.kasio.model/WorldTimezone = ..., xyz.d1n0.kasio.model/DstSettings = ...): xyz.d1n0.kasio.model/WorldClock // xyz.d1n0.kasio.model/WorldClock.copy|copy(xyz.d1n0.kasio.model.WorldTimezone;xyz.d1n0.kasio.model.DstSettings){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WorldClock.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WorldClock.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WorldClock.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/WorldClock.Companion|null[0]
+        final fun fallback(xyz.d1n0.kasio.model/DstSettings): xyz.d1n0.kasio.model/WorldClock // xyz.d1n0.kasio.model/WorldClock.Companion.fallback|fallback(xyz.d1n0.kasio.model.DstSettings){}[0]
+        final fun fromTimeZoneId(kotlin/Short, xyz.d1n0.kasio.model/DstSettings): xyz.d1n0.kasio.model/WorldClock // xyz.d1n0.kasio.model/WorldClock.Companion.fromTimeZoneId|fromTimeZoneId(kotlin.Short;xyz.d1n0.kasio.model.DstSettings){}[0]
+    }
+}
+
+final class xyz.d1n0.kasio.model/WorldTimezone : xyz.d1n0.kasio.model/Timezone { // xyz.d1n0.kasio.model/WorldTimezone|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/Double, kotlin/Double, kotlin/String, kotlin/String?, kotlin/Short, kotlin/Double, kotlin/Double, kotlin/Byte) // xyz.d1n0.kasio.model/WorldTimezone.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Double;kotlin.Double;kotlin.String;kotlin.String?;kotlin.Short;kotlin.Double;kotlin.Double;kotlin.Byte){}[0]
+
+    final val city // xyz.d1n0.kasio.model/WorldTimezone.city|{}city[0]
+        final fun <get-city>(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.city.<get-city>|<get-city>(){}[0]
+    final val cityCode // xyz.d1n0.kasio.model/WorldTimezone.cityCode|{}cityCode[0]
+        final fun <get-cityCode>(): kotlin/String? // xyz.d1n0.kasio.model/WorldTimezone.cityCode.<get-cityCode>|<get-cityCode>(){}[0]
+    final val cityName // xyz.d1n0.kasio.model/WorldTimezone.cityName|{}cityName[0]
+        final fun <get-cityName>(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.cityName.<get-cityName>|<get-cityName>(){}[0]
+    final val coordinatesBytes // xyz.d1n0.kasio.model/WorldTimezone.coordinatesBytes|{}coordinatesBytes[0]
+        final fun <get-coordinatesBytes>(): kotlin/ByteArray // xyz.d1n0.kasio.model/WorldTimezone.coordinatesBytes.<get-coordinatesBytes>|<get-coordinatesBytes>(){}[0]
+    final val country // xyz.d1n0.kasio.model/WorldTimezone.country|{}country[0]
+        final fun <get-country>(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.country.<get-country>|<get-country>(){}[0]
+    final val dstDiff // xyz.d1n0.kasio.model/WorldTimezone.dstDiff|{}dstDiff[0]
+        final fun <get-dstDiff>(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.dstDiff.<get-dstDiff>|<get-dstDiff>(){}[0]
+    final val dstRules // xyz.d1n0.kasio.model/WorldTimezone.dstRules|{}dstRules[0]
+        final fun <get-dstRules>(): kotlin/Byte // xyz.d1n0.kasio.model/WorldTimezone.dstRules.<get-dstRules>|<get-dstRules>(){}[0]
+    final val identifier // xyz.d1n0.kasio.model/WorldTimezone.identifier|{}identifier[0]
+        final fun <get-identifier>(): kotlin/Short // xyz.d1n0.kasio.model/WorldTimezone.identifier.<get-identifier>|<get-identifier>(){}[0]
+    final val latitude // xyz.d1n0.kasio.model/WorldTimezone.latitude|{}latitude[0]
+        final fun <get-latitude>(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.latitude.<get-latitude>|<get-latitude>(){}[0]
+    final val longitude // xyz.d1n0.kasio.model/WorldTimezone.longitude|{}longitude[0]
+        final fun <get-longitude>(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.longitude.<get-longitude>|<get-longitude>(){}[0]
+    final val offset // xyz.d1n0.kasio.model/WorldTimezone.offset|{}offset[0]
+        final fun <get-offset>(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.offset.<get-offset>|<get-offset>(){}[0]
+    final val timeZone // xyz.d1n0.kasio.model/WorldTimezone.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun component1(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.component1|component1(){}[0]
+    final fun component10(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.component10|component10(){}[0]
+    final fun component11(): kotlin/Byte // xyz.d1n0.kasio.model/WorldTimezone.component11|component11(){}[0]
+    final fun component2(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.component2|component2(){}[0]
+    final fun component3(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.component4|component4(){}[0]
+    final fun component5(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.component5|component5(){}[0]
+    final fun component6(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // xyz.d1n0.kasio.model/WorldTimezone.component7|component7(){}[0]
+    final fun component8(): kotlin/Short // xyz.d1n0.kasio.model/WorldTimezone.component8|component8(){}[0]
+    final fun component9(): kotlin/Double // xyz.d1n0.kasio.model/WorldTimezone.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/Short = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Byte = ...): xyz.d1n0.kasio.model/WorldTimezone // xyz.d1n0.kasio.model/WorldTimezone.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.Double;kotlin.Double;kotlin.String;kotlin.String?;kotlin.Short;kotlin.Double;kotlin.Double;kotlin.Byte){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.model/WorldTimezone.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/WorldTimezone.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.model/WorldTimezone.toString|toString(){}[0]
+}
+
+final value class xyz.d1n0.kasio.constant/AutoSyncDelay { // xyz.d1n0.kasio.constant/AutoSyncDelay|null[0]
+    constructor <init>(kotlin/Int) // xyz.d1n0.kasio.constant/AutoSyncDelay.<init>|<init>(kotlin.Int){}[0]
+
+    final val adjustmentTimes // xyz.d1n0.kasio.constant/AutoSyncDelay.adjustmentTimes|{}adjustmentTimes[0]
+        final fun <get-adjustmentTimes>(): kotlin.collections/List<kotlinx.datetime/LocalTime> // xyz.d1n0.kasio.constant/AutoSyncDelay.adjustmentTimes.<get-adjustmentTimes>|<get-adjustmentTimes>(){}[0]
+    final val byte // xyz.d1n0.kasio.constant/AutoSyncDelay.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // xyz.d1n0.kasio.constant/AutoSyncDelay.byte.<get-byte>|<get-byte>(){}[0]
+    final val minutes // xyz.d1n0.kasio.constant/AutoSyncDelay.minutes|{}minutes[0]
+        final fun <get-minutes>(): kotlin/Int // xyz.d1n0.kasio.constant/AutoSyncDelay.minutes.<get-minutes>|<get-minutes>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // xyz.d1n0.kasio.constant/AutoSyncDelay.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.constant/AutoSyncDelay.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // xyz.d1n0.kasio.constant/AutoSyncDelay.toString|toString(){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion|null[0]
+        final val ADJUSTMENT_HOURS // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.ADJUSTMENT_HOURS|{}ADJUSTMENT_HOURS[0]
+            final fun <get-ADJUSTMENT_HOURS>(): kotlin.collections/List<kotlin/Int> // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.ADJUSTMENT_HOURS.<get-ADJUSTMENT_HOURS>|<get-ADJUSTMENT_HOURS>(){}[0]
+        final val FALLBACK // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.FALLBACK|{}FALLBACK[0]
+            final fun <get-FALLBACK>(): xyz.d1n0.kasio.constant/AutoSyncDelay // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.FALLBACK.<get-FALLBACK>|<get-FALLBACK>(){}[0]
+        final val RANGE // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.RANGE|{}RANGE[0]
+            final fun <get-RANGE>(): kotlin.ranges/IntRange // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.RANGE.<get-RANGE>|<get-RANGE>(){}[0]
+
+        final fun fromByte(kotlin/Byte): xyz.d1n0.kasio.constant/AutoSyncDelay // xyz.d1n0.kasio.constant/AutoSyncDelay.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+    }
+}
+
+sealed class xyz.d1n0.kasio.model/Clock { // xyz.d1n0.kasio.model/Clock|null[0]
+    abstract val dstSettings // xyz.d1n0.kasio.model/Clock.dstSettings|{}dstSettings[0]
+        abstract fun <get-dstSettings>(): xyz.d1n0.kasio.model/DstSettings // xyz.d1n0.kasio.model/Clock.dstSettings.<get-dstSettings>|<get-dstSettings>(){}[0]
+    abstract val timeZone // xyz.d1n0.kasio.model/Clock.timeZone|{}timeZone[0]
+        abstract fun <get-timeZone>(): xyz.d1n0.kasio.model/Timezone // xyz.d1n0.kasio.model/Clock.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun currentOffsetMinutes(kotlin.time/Instant = ...): kotlin/Int // xyz.d1n0.kasio.model/Clock.currentOffsetMinutes|currentOffsetMinutes(kotlin.time.Instant){}[0]
+    final fun getCurrentDateTime(kotlin.time/Duration = ..., kotlin.time/Instant = ...): kotlinx.datetime/LocalDateTime // xyz.d1n0.kasio.model/Clock.getCurrentDateTime|getCurrentDateTime(kotlin.time.Duration;kotlin.time.Instant){}[0]
+    final fun getCurrentDateTimePacket(kotlin.time/Duration = ...): kotlin/ByteArray // xyz.d1n0.kasio.model/Clock.getCurrentDateTimePacket|getCurrentDateTimePacket(kotlin.time.Duration){}[0]
+    final fun offsetString(kotlin.time/Instant = ...): kotlin/String // xyz.d1n0.kasio.model/Clock.offsetString|offsetString(kotlin.time.Instant){}[0]
+    final fun withUnknownDstBits(kotlin/Int): xyz.d1n0.kasio.model/Clock // xyz.d1n0.kasio.model/Clock.withUnknownDstBits|withUnknownDstBits(kotlin.Int){}[0]
+
+    final object Companion { // xyz.d1n0.kasio.model/Clock.Companion|null[0]
+        final const val HOME_TIMEZONE_ID_START // xyz.d1n0.kasio.model/Clock.Companion.HOME_TIMEZONE_ID_START|{}HOME_TIMEZONE_ID_START[0]
+            final fun <get-HOME_TIMEZONE_ID_START>(): kotlin/Int // xyz.d1n0.kasio.model/Clock.Companion.HOME_TIMEZONE_ID_START.<get-HOME_TIMEZONE_ID_START>|<get-HOME_TIMEZONE_ID_START>(){}[0]
+
+        final fun fromTimeZoneId(kotlin/Short, xyz.d1n0.kasio.model/DstSettings): xyz.d1n0.kasio.model/Clock // xyz.d1n0.kasio.model/Clock.Companion.fromTimeZoneId|fromTimeZoneId(kotlin.Short;xyz.d1n0.kasio.model.DstSettings){}[0]
+        final fun fromTimeZoneIdOrNull(kotlin/Short, xyz.d1n0.kasio.model/DstSettings): xyz.d1n0.kasio.model/Clock? // xyz.d1n0.kasio.model/Clock.Companion.fromTimeZoneIdOrNull|fromTimeZoneIdOrNull(kotlin.Short;xyz.d1n0.kasio.model.DstSettings){}[0]
+    }
+}
+
+sealed class xyz.d1n0.kasio.model/ValidationException : kotlin/IllegalArgumentException // xyz.d1n0.kasio.model/ValidationException|null[0]
+
+final object xyz.d1n0.kasio.constant/AlarmBitMask { // xyz.d1n0.kasio.constant/AlarmBitMask|null[0]
+    final const val ENABLE // xyz.d1n0.kasio.constant/AlarmBitMask.ENABLE|{}ENABLE[0]
+        final fun <get-ENABLE>(): kotlin/Int // xyz.d1n0.kasio.constant/AlarmBitMask.ENABLE.<get-ENABLE>|<get-ENABLE>(){}[0]
+    final const val HOURLY_SIG // xyz.d1n0.kasio.constant/AlarmBitMask.HOURLY_SIG|{}HOURLY_SIG[0]
+        final fun <get-HOURLY_SIG>(): kotlin/Int // xyz.d1n0.kasio.constant/AlarmBitMask.HOURLY_SIG.<get-HOURLY_SIG>|<get-HOURLY_SIG>(){}[0]
+}
+
+final object xyz.d1n0.kasio.constant/AutoSyncBitmask { // xyz.d1n0.kasio.constant/AutoSyncBitmask|null[0]
+    final const val DISABLE // xyz.d1n0.kasio.constant/AutoSyncBitmask.DISABLE|{}DISABLE[0]
+        final fun <get-DISABLE>(): kotlin/Int // xyz.d1n0.kasio.constant/AutoSyncBitmask.DISABLE.<get-DISABLE>|<get-DISABLE>(){}[0]
+}
+
+final object xyz.d1n0.kasio.constant/BleUuid { // xyz.d1n0.kasio.constant/BleUuid|null[0]
+    final val ALL_FEATURES_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID|{}ALL_FEATURES_CHARACTERISTIC_UUID[0]
+        final fun <get-ALL_FEATURES_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID.<get-ALL_FEATURES_CHARACTERISTIC_UUID>|<get-ALL_FEATURES_CHARACTERISTIC_UUID>(){}[0]
+    final val BATCH_REQUEST_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.BATCH_REQUEST_CHARACTERISTIC_UUID|{}BATCH_REQUEST_CHARACTERISTIC_UUID[0]
+        final fun <get-BATCH_REQUEST_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.BATCH_REQUEST_CHARACTERISTIC_UUID.<get-BATCH_REQUEST_CHARACTERISTIC_UUID>|<get-BATCH_REQUEST_CHARACTERISTIC_UUID>(){}[0]
+    final val BATCH_TRANSFER_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.BATCH_TRANSFER_CHARACTERISTIC_UUID|{}BATCH_TRANSFER_CHARACTERISTIC_UUID[0]
+        final fun <get-BATCH_TRANSFER_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.BATCH_TRANSFER_CHARACTERISTIC_UUID.<get-BATCH_TRANSFER_CHARACTERISTIC_UUID>|<get-BATCH_TRANSFER_CHARACTERISTIC_UUID>(){}[0]
+    final val CASIO_SERVICE_UUID // xyz.d1n0.kasio.constant/BleUuid.CASIO_SERVICE_UUID|{}CASIO_SERVICE_UUID[0]
+        final fun <get-CASIO_SERVICE_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.CASIO_SERVICE_UUID.<get-CASIO_SERVICE_UUID>|<get-CASIO_SERVICE_UUID>(){}[0]
+    final val DATA_REQUEST_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.DATA_REQUEST_CHARACTERISTIC_UUID|{}DATA_REQUEST_CHARACTERISTIC_UUID[0]
+        final fun <get-DATA_REQUEST_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.DATA_REQUEST_CHARACTERISTIC_UUID.<get-DATA_REQUEST_CHARACTERISTIC_UUID>|<get-DATA_REQUEST_CHARACTERISTIC_UUID>(){}[0]
+    final val DATA_TRANSFER_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.DATA_TRANSFER_CHARACTERISTIC_UUID|{}DATA_TRANSFER_CHARACTERISTIC_UUID[0]
+        final fun <get-DATA_TRANSFER_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.DATA_TRANSFER_CHARACTERISTIC_UUID.<get-DATA_TRANSFER_CHARACTERISTIC_UUID>|<get-DATA_TRANSFER_CHARACTERISTIC_UUID>(){}[0]
+    final val IO_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.IO_CHARACTERISTIC_UUID|{}IO_CHARACTERISTIC_UUID[0]
+        final fun <get-IO_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.IO_CHARACTERISTIC_UUID.<get-IO_CHARACTERISTIC_UUID>|<get-IO_CHARACTERISTIC_UUID>(){}[0]
+    final val REQUEST_CHARACTERISTIC_UUID // xyz.d1n0.kasio.constant/BleUuid.REQUEST_CHARACTERISTIC_UUID|{}REQUEST_CHARACTERISTIC_UUID[0]
+        final fun <get-REQUEST_CHARACTERISTIC_UUID>(): kotlin.uuid/Uuid // xyz.d1n0.kasio.constant/BleUuid.REQUEST_CHARACTERISTIC_UUID.<get-REQUEST_CHARACTERISTIC_UUID>|<get-REQUEST_CHARACTERISTIC_UUID>(){}[0]
+}
+
+final object xyz.d1n0.kasio.constant/DstBitMask { // xyz.d1n0.kasio.constant/DstBitMask|null[0]
+    final const val MASK_AUTO // xyz.d1n0.kasio.constant/DstBitMask.MASK_AUTO|{}MASK_AUTO[0]
+        final fun <get-MASK_AUTO>(): kotlin/Int // xyz.d1n0.kasio.constant/DstBitMask.MASK_AUTO.<get-MASK_AUTO>|<get-MASK_AUTO>(){}[0]
+    final const val MASK_ENABLE // xyz.d1n0.kasio.constant/DstBitMask.MASK_ENABLE|{}MASK_ENABLE[0]
+        final fun <get-MASK_ENABLE>(): kotlin/Int // xyz.d1n0.kasio.constant/DstBitMask.MASK_ENABLE.<get-MASK_ENABLE>|<get-MASK_ENABLE>(){}[0]
+}
+
+final object xyz.d1n0.kasio.constant/PreferencesBitmask { // xyz.d1n0.kasio.constant/PreferencesBitmask|null[0]
+    final const val AUTO_BACKLIGHT_OFF // xyz.d1n0.kasio.constant/PreferencesBitmask.AUTO_BACKLIGHT_OFF|{}AUTO_BACKLIGHT_OFF[0]
+        final fun <get-AUTO_BACKLIGHT_OFF>(): kotlin/Int // xyz.d1n0.kasio.constant/PreferencesBitmask.AUTO_BACKLIGHT_OFF.<get-AUTO_BACKLIGHT_OFF>|<get-AUTO_BACKLIGHT_OFF>(){}[0]
+    final const val MILITARY_TIME // xyz.d1n0.kasio.constant/PreferencesBitmask.MILITARY_TIME|{}MILITARY_TIME[0]
+        final fun <get-MILITARY_TIME>(): kotlin/Int // xyz.d1n0.kasio.constant/PreferencesBitmask.MILITARY_TIME.<get-MILITARY_TIME>|<get-MILITARY_TIME>(){}[0]
+    final const val MUTE_TONE // xyz.d1n0.kasio.constant/PreferencesBitmask.MUTE_TONE|{}MUTE_TONE[0]
+        final fun <get-MUTE_TONE>(): kotlin/Int // xyz.d1n0.kasio.constant/PreferencesBitmask.MUTE_TONE.<get-MUTE_TONE>|<get-MUTE_TONE>(){}[0]
+    final const val POWER_SAVING_OFF // xyz.d1n0.kasio.constant/PreferencesBitmask.POWER_SAVING_OFF|{}POWER_SAVING_OFF[0]
+        final fun <get-POWER_SAVING_OFF>(): kotlin/Int // xyz.d1n0.kasio.constant/PreferencesBitmask.POWER_SAVING_OFF.<get-POWER_SAVING_OFF>|<get-POWER_SAVING_OFF>(){}[0]
+}
+
+final object xyz.d1n0.kasio.constant/ReminderBitmask { // xyz.d1n0.kasio.constant/ReminderBitmask|null[0]
+    final const val ENABLE // xyz.d1n0.kasio.constant/ReminderBitmask.ENABLE|{}ENABLE[0]
+        final fun <get-ENABLE>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderBitmask.ENABLE.<get-ENABLE>|<get-ENABLE>(){}[0]
+    final const val MONTHLY // xyz.d1n0.kasio.constant/ReminderBitmask.MONTHLY|{}MONTHLY[0]
+        final fun <get-MONTHLY>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderBitmask.MONTHLY.<get-MONTHLY>|<get-MONTHLY>(){}[0]
+    final const val MULTIPLE_DAYS // xyz.d1n0.kasio.constant/ReminderBitmask.MULTIPLE_DAYS|{}MULTIPLE_DAYS[0]
+        final fun <get-MULTIPLE_DAYS>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderBitmask.MULTIPLE_DAYS.<get-MULTIPLE_DAYS>|<get-MULTIPLE_DAYS>(){}[0]
+    final const val WEEKLY // xyz.d1n0.kasio.constant/ReminderBitmask.WEEKLY|{}WEEKLY[0]
+        final fun <get-WEEKLY>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderBitmask.WEEKLY.<get-WEEKLY>|<get-WEEKLY>(){}[0]
+    final const val YEARLY // xyz.d1n0.kasio.constant/ReminderBitmask.YEARLY|{}YEARLY[0]
+        final fun <get-YEARLY>(): kotlin/Int // xyz.d1n0.kasio.constant/ReminderBitmask.YEARLY.<get-YEARLY>|<get-YEARLY>(){}[0]
+}
+
+final object xyz.d1n0.kasio.model/BatchPacket { // xyz.d1n0.kasio.model/BatchPacket|null[0]
+    final fun decode(kotlin/ByteArray): kotlin.collections/List<kotlin/ByteArray> // xyz.d1n0.kasio.model/BatchPacket.decode|decode(kotlin.ByteArray){}[0]
+    final fun encode(kotlin.collections/List<kotlin/ByteArray>): kotlin/ByteArray // xyz.d1n0.kasio.model/BatchPacket.encode|encode(kotlin.collections.List<kotlin.ByteArray>){}[0]
+    final fun request(kotlin.collections/List<kotlin/Pair<xyz.d1n0.kasio.constant/OpCode, kotlin/Int>>): kotlin/ByteArray // xyz.d1n0.kasio.model/BatchPacket.request|request(kotlin.collections.List<kotlin.Pair<xyz.d1n0.kasio.constant.OpCode,kotlin.Int>>){}[0]
+}
+
+final object xyz.d1n0.kasio.model/HandAdjust { // xyz.d1n0.kasio.model/HandAdjust|null[0]
+    final val ACK // xyz.d1n0.kasio.model/HandAdjust.ACK|{}ACK[0]
+        final fun <get-ACK>(): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.ACK.<get-ACK>|<get-ACK>(){}[0]
+    final val closePacket // xyz.d1n0.kasio.model/HandAdjust.closePacket|{}closePacket[0]
+        final fun <get-closePacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.closePacket.<get-closePacket>|<get-closePacket>(){}[0]
+    final val openPacket // xyz.d1n0.kasio.model/HandAdjust.openPacket|{}openPacket[0]
+        final fun <get-openPacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.openPacket.<get-openPacket>|<get-openPacket>(){}[0]
+    final val savePacket // xyz.d1n0.kasio.model/HandAdjust.savePacket|{}savePacket[0]
+        final fun <get-savePacket>(): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.savePacket.<get-savePacket>|<get-savePacket>(){}[0]
+
+    final fun adjustPositionPacket(xyz.d1n0.kasio.constant/HandGroup): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.adjustPositionPacket|adjustPositionPacket(xyz.d1n0.kasio.constant.HandGroup){}[0]
+    final fun confirmPacket(xyz.d1n0.kasio.constant/HandGroup): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.confirmPacket|confirmPacket(xyz.d1n0.kasio.constant.HandGroup){}[0]
+    final fun movePacket(xyz.d1n0.kasio.constant/HandGroup, kotlin/Int): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.movePacket|movePacket(xyz.d1n0.kasio.constant.HandGroup;kotlin.Int){}[0]
+    final fun selectPacket(xyz.d1n0.kasio.constant/HandGroup): kotlin/ByteArray // xyz.d1n0.kasio.model/HandAdjust.selectPacket|selectPacket(xyz.d1n0.kasio.constant.HandGroup){}[0]
+}
+
+final object xyz.d1n0.kasio/KasioLog { // xyz.d1n0.kasio/KasioLog|null[0]
+    final var logger // xyz.d1n0.kasio/KasioLog.logger|{}logger[0]
+        final fun <get-logger>(): co.touchlab.kermit/Logger // xyz.d1n0.kasio/KasioLog.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(co.touchlab.kermit/Logger) // xyz.d1n0.kasio/KasioLog.logger.<set-logger>|<set-logger>(co.touchlab.kermit.Logger){}[0]
+
+    final fun d(kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.d|d(kotlin.Function0<kotlin.String>){}[0]
+    final fun e(kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.e|e(kotlin.Function0<kotlin.String>){}[0]
+    final fun e(kotlin/Throwable, kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.e|e(kotlin.Throwable;kotlin.Function0<kotlin.String>){}[0]
+    final fun i(kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.i|i(kotlin.Function0<kotlin.String>){}[0]
+    final fun v(kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.v|v(kotlin.Function0<kotlin.String>){}[0]
+    final fun w(kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.w|w(kotlin.Function0<kotlin.String>){}[0]
+    final fun w(kotlin/Throwable, kotlin/Function0<kotlin/String>) // xyz.d1n0.kasio/KasioLog.w|w(kotlin.Throwable;kotlin.Function0<kotlin.String>){}[0]
+}
+
+final val xyz.d1n0.kasio.constant/HomeTimezoneData // xyz.d1n0.kasio.constant/HomeTimezoneData|{}HomeTimezoneData[0]
+    final fun <get-HomeTimezoneData>(): kotlin.collections/Map<kotlin/Int, xyz.d1n0.kasio.model/HomeTimezone> // xyz.d1n0.kasio.constant/HomeTimezoneData.<get-HomeTimezoneData>|<get-HomeTimezoneData>(){}[0]
+final val xyz.d1n0.kasio.constant/WorldTimezoneData // xyz.d1n0.kasio.constant/WorldTimezoneData|{}WorldTimezoneData[0]
+    final fun <get-WorldTimezoneData>(): kotlin.collections/Map<kotlin/Int, xyz.d1n0.kasio.model/WorldTimezone> // xyz.d1n0.kasio.constant/WorldTimezoneData.<get-WorldTimezoneData>|<get-WorldTimezoneData>(){}[0]
+final val xyz.d1n0.kasio.constant/customCharset // xyz.d1n0.kasio.constant/customCharset|{}customCharset[0]
+    final fun <get-customCharset>(): kotlin.collections/Map<kotlin/Int, kotlin.collections/Map<kotlin/Int, kotlin/Char>> // xyz.d1n0.kasio.constant/customCharset.<get-customCharset>|<get-customCharset>(){}[0]
+final val xyz.d1n0.kasio.constant/customCharsetByte // xyz.d1n0.kasio.constant/customCharsetByte|{}customCharsetByte[0]
+    final fun <get-customCharsetByte>(): kotlin.collections/Map<kotlin/Char, kotlin/Byte> // xyz.d1n0.kasio.constant/customCharsetByte.<get-customCharsetByte>|<get-customCharsetByte>(){}[0]
+final val xyz.d1n0.kasio.constant/fallbackByte // xyz.d1n0.kasio.constant/fallbackByte|{}fallbackByte[0]
+    final fun <get-fallbackByte>(): kotlin/Byte // xyz.d1n0.kasio.constant/fallbackByte.<get-fallbackByte>|<get-fallbackByte>(){}[0]
+final val xyz.d1n0.kasio.constant/fallbackChar // xyz.d1n0.kasio.constant/fallbackChar|{}fallbackChar[0]
+    final fun <get-fallbackChar>(): kotlin/Char // xyz.d1n0.kasio.constant/fallbackChar.<get-fallbackChar>|<get-fallbackChar>(){}[0]
+final val xyz.d1n0.kasio.constant/jisX0201Charset // xyz.d1n0.kasio.constant/jisX0201Charset|{}jisX0201Charset[0]
+    final fun <get-jisX0201Charset>(): kotlin.collections/Map<kotlin/Int, kotlin.collections/Map<kotlin/Int, kotlin/Char>> // xyz.d1n0.kasio.constant/jisX0201Charset.<get-jisX0201Charset>|<get-jisX0201Charset>(){}[0]
+final val xyz.d1n0.kasio.constant/jisX0201CharsetByte // xyz.d1n0.kasio.constant/jisX0201CharsetByte|{}jisX0201CharsetByte[0]
+    final fun <get-jisX0201CharsetByte>(): kotlin.collections/Map<kotlin/Char, kotlin/Byte> // xyz.d1n0.kasio.constant/jisX0201CharsetByte.<get-jisX0201CharsetByte>|<get-jisX0201CharsetByte>(){}[0]
+final val xyz.d1n0.kasio.constant/timezoneRadioIdData // xyz.d1n0.kasio.constant/timezoneRadioIdData|{}timezoneRadioIdData[0]
+    final fun <get-timezoneRadioIdData>(): kotlin.collections/Map<kotlin/Int, kotlin/Int> // xyz.d1n0.kasio.constant/timezoneRadioIdData.<get-timezoneRadioIdData>|<get-timezoneRadioIdData>(){}[0]
+
+final fun (kotlin.time/Duration).xyz.d1n0.kasio.helper/toHHMMSSString(): kotlin/String // xyz.d1n0.kasio.helper/toHHMMSSString|toHHMMSSString@kotlin.time.Duration(){}[0]
+final fun (kotlin.time/Duration.Companion).xyz.d1n0.kasio.helper/fromHHMMSS(kotlin/String): kotlin.time/Duration // xyz.d1n0.kasio.helper/fromHHMMSS|fromHHMMSS@kotlin.time.Duration.Companion(kotlin.String){}[0]
+final fun (kotlinx.datetime/LocalDate).xyz.d1n0.kasio.helper/toMillis(): kotlin/Long // xyz.d1n0.kasio.helper/toMillis|toMillis@kotlinx.datetime.LocalDate(){}[0]
+final fun (kotlinx.datetime/LocalDate.Companion).xyz.d1n0.kasio.helper/fromMillis(kotlin/Long): kotlinx.datetime/LocalDate // xyz.d1n0.kasio.helper/fromMillis|fromMillis@kotlinx.datetime.LocalDate.Companion(kotlin.Long){}[0]
+final fun (kotlinx.datetime/LocalTime).xyz.d1n0.kasio.helper/toHHMMString(): kotlin/String // xyz.d1n0.kasio.helper/toHHMMString|toHHMMString@kotlinx.datetime.LocalTime(){}[0]
+final fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/handAdjuster(): xyz.d1n0.kasio.model/HandAdjuster // xyz.d1n0.kasio.model/handAdjuster|handAdjuster@xyz.d1n0.kasio.model.Watch(){}[0]
+final fun <#A: kotlin/Any?> (kotlin.collections/List<#A>).xyz.d1n0.kasio.helper/replaceAt(kotlin/Int, #A): kotlin.collections/List<#A> // xyz.d1n0.kasio.helper/replaceAt|replaceAt@kotlin.collections.List<0:0>(kotlin.Int;0:0){0§<kotlin.Any?>}[0]
+final fun <#A: xyz.d1n0.kasio.model/Timezone> xyz.d1n0.kasio.helper/searchTimeZones(kotlin.collections/Collection<#A>, kotlin/String, kotlin.time/Instant = ..., xyz.d1n0.kasio.model/DstSettings = ..., kotlin.collections/Map<kotlin/Short, kotlin/String> = ...): kotlin.collections/List<#A> // xyz.d1n0.kasio.helper/searchTimeZones|searchTimeZones(kotlin.collections.Collection<0:0>;kotlin.String;kotlin.time.Instant;xyz.d1n0.kasio.model.DstSettings;kotlin.collections.Map<kotlin.Short,kotlin.String>){0§<xyz.d1n0.kasio.model.Timezone>}[0]
+final fun xyz.d1n0.kasio.model/resolveWatchModel(kotlin/String?, xyz.d1n0.kasio.model/CustomWatchModel?): xyz.d1n0.kasio.model/WatchFeatures // xyz.d1n0.kasio.model/resolveWatchModel|resolveWatchModel(kotlin.String?;xyz.d1n0.kasio.model.CustomWatchModel?){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/adjustTime(kotlin.time/Duration = ...): kotlin/Result<kotlin/Unit> // xyz.d1n0.kasio.model/adjustTime|adjustTime@xyz.d1n0.kasio.model.Watch(kotlin.time.Duration){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/endClockUpdateSession() // xyz.d1n0.kasio.model/endClockUpdateSession|endClockUpdateSession@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/handlePacket(kotlin/ByteArray): kotlin/Any? // xyz.d1n0.kasio.model/handlePacket|handlePacket@xyz.d1n0.kasio.model.Watch(kotlin.ByteArray){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readAlarms(): kotlin/Result<xyz.d1n0.kasio.model/AlarmsSettings> // xyz.d1n0.kasio.model/readAlarms|readAlarms@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readClocks(kotlin.time/Duration = ...): kotlin/Result<xyz.d1n0.kasio.model/ClocksSettings> // xyz.d1n0.kasio.model/readClocks|readClocks@xyz.d1n0.kasio.model.Watch(kotlin.time.Duration){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readConnectionSettings(): kotlin/Result<xyz.d1n0.kasio.model/ConnectionSettings> // xyz.d1n0.kasio.model/readConnectionSettings|readConnectionSettings@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readName(): kotlin/Result<xyz.d1n0.kasio.model/WatchName> // xyz.d1n0.kasio.model/readName|readName@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readReminderConfigs(kotlin.time/Duration = ...): kotlin/Result<kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?>> // xyz.d1n0.kasio.model/readReminderConfigs|readReminderConfigs@xyz.d1n0.kasio.model.Watch(kotlin.time.Duration){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readReminderTitles(kotlin.time/Duration = ...): kotlin/Result<kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?>> // xyz.d1n0.kasio.model/readReminderTitles|readReminderTitles@xyz.d1n0.kasio.model.Watch(kotlin.time.Duration){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readTimer(): kotlin/Result<xyz.d1n0.kasio.model/Timer> // xyz.d1n0.kasio.model/readTimer|readTimer@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/readWatchSettings(): kotlin/Result<xyz.d1n0.kasio.model/WatchSettings> // xyz.d1n0.kasio.model/readWatchSettings|readWatchSettings@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestAlarms() // xyz.d1n0.kasio.model/requestAlarms|requestAlarms@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestAppInfo() // xyz.d1n0.kasio.model/requestAppInfo|requestAppInfo@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestClocks() // xyz.d1n0.kasio.model/requestClocks|requestClocks@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestConnectReason() // xyz.d1n0.kasio.model/requestConnectReason|requestConnectReason@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestConnectionSettings() // xyz.d1n0.kasio.model/requestConnectionSettings|requestConnectionSettings@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestName() // xyz.d1n0.kasio.model/requestName|requestName@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestReminderConfigs() // xyz.d1n0.kasio.model/requestReminderConfigs|requestReminderConfigs@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestReminderTitles() // xyz.d1n0.kasio.model/requestReminderTitles|requestReminderTitles@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestTimeZoneConfigs() // xyz.d1n0.kasio.model/requestTimeZoneConfigs|requestTimeZoneConfigs@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestTimeZoneCoordinatesAndRadioId() // xyz.d1n0.kasio.model/requestTimeZoneCoordinatesAndRadioId|requestTimeZoneCoordinatesAndRadioId@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestTimeZoneNames() // xyz.d1n0.kasio.model/requestTimeZoneNames|requestTimeZoneNames@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestTimer() // xyz.d1n0.kasio.model/requestTimer|requestTimer@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestWatchCondition() // xyz.d1n0.kasio.model/requestWatchCondition|requestWatchCondition@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestWatchSettings() // xyz.d1n0.kasio.model/requestWatchSettings|requestWatchSettings@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/requestWatchStatus(): kotlin/Result<kotlin/Unit> // xyz.d1n0.kasio.model/requestWatchStatus|requestWatchStatus@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/startClockUpdateSession() // xyz.d1n0.kasio.model/startClockUpdateSession|startClockUpdateSession@xyz.d1n0.kasio.model.Watch(){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeAlarms(xyz.d1n0.kasio.model/AlarmsSettings): kotlin/Result<xyz.d1n0.kasio.model/AlarmsSettings> // xyz.d1n0.kasio.model/writeAlarms|writeAlarms@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.AlarmsSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeAppInfo(xyz.d1n0.kasio.model/AppInfo) // xyz.d1n0.kasio.model/writeAppInfo|writeAppInfo@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.AppInfo){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeClocks(xyz.d1n0.kasio.model/ClocksSettings) // xyz.d1n0.kasio.model/writeClocks|writeClocks@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ClocksSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeClocksTimezones(xyz.d1n0.kasio.model/ClocksSettings): kotlin/Result<xyz.d1n0.kasio.model/ClocksSettings> // xyz.d1n0.kasio.model/writeClocksTimezones|writeClocksTimezones@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ClocksSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeConnectionSettings(xyz.d1n0.kasio.model/ConnectionSettings): kotlin/Result<xyz.d1n0.kasio.model/ConnectionSettings> // xyz.d1n0.kasio.model/writeConnectionSettings|writeConnectionSettings@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ConnectionSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeName(xyz.d1n0.kasio.model/WatchName): kotlin/Result<xyz.d1n0.kasio.model/WatchName> // xyz.d1n0.kasio.model/writeName|writeName@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.WatchName){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeReminderConfigs(xyz.d1n0.kasio.model/RemindersSettings, kotlin.collections/List<kotlin/Int> = ...): kotlin/Result<kotlin.collections/List<xyz.d1n0.kasio.model/ReminderConfig?>> // xyz.d1n0.kasio.model/writeReminderConfigs|writeReminderConfigs@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.RemindersSettings;kotlin.collections.List<kotlin.Int>){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeReminderTitles(xyz.d1n0.kasio.model/RemindersSettings, kotlin.collections/List<kotlin/Int> = ...): kotlin/Result<kotlin.collections/List<xyz.d1n0.kasio.model/ReminderTitle?>> // xyz.d1n0.kasio.model/writeReminderTitles|writeReminderTitles@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.RemindersSettings;kotlin.collections.List<kotlin.Int>){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeTime(kotlin.time/Duration = ...) // xyz.d1n0.kasio.model/writeTime|writeTime@xyz.d1n0.kasio.model.Watch(kotlin.time.Duration){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeTimeZoneConfigs(xyz.d1n0.kasio.model/ClocksSettings) // xyz.d1n0.kasio.model/writeTimeZoneConfigs|writeTimeZoneConfigs@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ClocksSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeTimeZoneCoordinatesAndRadioId(xyz.d1n0.kasio.model/ClocksSettings) // xyz.d1n0.kasio.model/writeTimeZoneCoordinatesAndRadioId|writeTimeZoneCoordinatesAndRadioId@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ClocksSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeTimeZoneNames(xyz.d1n0.kasio.model/ClocksSettings) // xyz.d1n0.kasio.model/writeTimeZoneNames|writeTimeZoneNames@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.ClocksSettings){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeTimer(xyz.d1n0.kasio.model/Timer): kotlin/Result<xyz.d1n0.kasio.model/Timer> // xyz.d1n0.kasio.model/writeTimer|writeTimer@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.Timer){}[0]
+final suspend fun (xyz.d1n0.kasio.model/Watch).xyz.d1n0.kasio.model/writeWatchSettings(xyz.d1n0.kasio.model/WatchSettings): kotlin/Result<xyz.d1n0.kasio.model/WatchSettings> // xyz.d1n0.kasio.model/writeWatchSettings|writeWatchSettings@xyz.d1n0.kasio.model.Watch(xyz.d1n0.kasio.model.WatchSettings){}[0]
+final suspend fun xyz.d1n0.kasio.helper/throwIfCallerCancelled(kotlin/Throwable) // xyz.d1n0.kasio.helper/throwIfCallerCancelled|throwIfCallerCancelled(kotlin.Throwable){}[0]
+final suspend inline fun <#A: kotlin/Any?> xyz.d1n0.kasio.helper/runSuspendCatching(kotlin/Function0<#A>): kotlin/Result<#A> // xyz.d1n0.kasio.helper/runSuspendCatching|runSuspendCatching(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
+
+// Targets: [ios]
+final fun xyz.d1n0.kasio.connection/WatchPeripheral(kotlin.uuid/Uuid): xyz.d1n0.kasio.connection/WatchPeripheral // xyz.d1n0.kasio.connection/WatchPeripheral|WatchPeripheral(kotlin.uuid.Uuid){}[0]

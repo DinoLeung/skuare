@@ -1,0 +1,1258 @@
+public abstract interface annotation class xyz/d1n0/kasio/DelicateKasioApi : java/lang/annotation/Annotation {
+}
+
+public final class xyz/d1n0/kasio/KasioLog {
+	public static final field INSTANCE Lxyz/d1n0/kasio/KasioLog;
+	public final fun d (Lkotlin/jvm/functions/Function0;)V
+	public final fun e (Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public final fun e (Lkotlin/jvm/functions/Function0;)V
+	public final fun getLogger ()Lco/touchlab/kermit/Logger;
+	public final fun i (Lkotlin/jvm/functions/Function0;)V
+	public final fun setLogger (Lco/touchlab/kermit/Logger;)V
+	public final fun v (Lkotlin/jvm/functions/Function0;)V
+	public final fun w (Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+	public final fun w (Lkotlin/jvm/functions/Function0;)V
+}
+
+public abstract interface class xyz/d1n0/kasio/connection/ConnectionState {
+}
+
+public final class xyz/d1n0/kasio/connection/ConnectionState$Connected : xyz/d1n0/kasio/connection/ConnectionState {
+	public static final field INSTANCE Lxyz/d1n0/kasio/connection/ConnectionState$Connected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/connection/ConnectionState$Connecting : xyz/d1n0/kasio/connection/ConnectionState {
+	public static final field INSTANCE Lxyz/d1n0/kasio/connection/ConnectionState$Connecting;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/connection/ConnectionState$Disconnected : xyz/d1n0/kasio/connection/ConnectionState {
+	public static final field INSTANCE Lxyz/d1n0/kasio/connection/ConnectionState$Disconnected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/connection/ConnectionState$Disconnecting : xyz/d1n0/kasio/connection/ConnectionState {
+	public static final field INSTANCE Lxyz/d1n0/kasio/connection/ConnectionState$Disconnecting;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/connection/WatchAdvertisement {
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRssi ()I
+	public final fun peripheral ()Lxyz/d1n0/kasio/connection/WatchPeripheral;
+}
+
+public final class xyz/d1n0/kasio/connection/WatchBluetoothDeviceKt {
+	public static final fun watchBluetoothDevice (Landroid/content/Context;Ljava/lang/String;)Landroid/bluetooth/BluetoothDevice;
+}
+
+public final class xyz/d1n0/kasio/connection/WatchNotConnectedException : java/io/IOException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class xyz/d1n0/kasio/connection/WatchPeripheral {
+	public final fun close ()V
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/connection/WatchPeripheral_androidKt {
+	public static final fun WatchPeripheral (Landroid/bluetooth/BluetoothDevice;)Lxyz/d1n0/kasio/connection/WatchPeripheral;
+}
+
+public final class xyz/d1n0/kasio/connection/WatchScanner {
+	public final fun getAdvertisements ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class xyz/d1n0/kasio/constant/AlarmBitMask {
+	public static final field ENABLE I
+	public static final field HOURLY_SIG I
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/AlarmBitMask;
+}
+
+public final class xyz/d1n0/kasio/constant/AutoSyncBitmask {
+	public static final field DISABLE I
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/AutoSyncBitmask;
+}
+
+public final class xyz/d1n0/kasio/constant/AutoSyncDelay {
+	public static final field Companion Lxyz/d1n0/kasio/constant/AutoSyncDelay$Companion;
+	public static final synthetic fun box-impl (I)Lxyz/d1n0/kasio/constant/AutoSyncDelay;
+	public static fun constructor-impl (I)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getAdjustmentTimes-impl (I)Ljava/util/List;
+	public static final fun getByte-impl (I)B
+	public final fun getMinutes ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class xyz/d1n0/kasio/constant/AutoSyncDelay$Companion {
+	public final fun fromByte-5ra-5q8 (B)I
+	public final fun getADJUSTMENT_HOURS ()Ljava/util/List;
+	public final fun getFALLBACK-XEUubBA ()I
+	public final fun getRANGE ()Lkotlin/ranges/IntRange;
+}
+
+public final class xyz/d1n0/kasio/constant/BacklightDuration : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/BacklightDuration$Companion;
+	public static final field LONG Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public static final field SHORT Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/BacklightDuration;
+}
+
+public final class xyz/d1n0/kasio/constant/BacklightDuration$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public final fun getFALLBACK ()Lxyz/d1n0/kasio/constant/BacklightDuration;
+}
+
+public final class xyz/d1n0/kasio/constant/BatteryLevel : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/BatteryLevel$Companion;
+	public static final field LEVEL_1 Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public static final field LEVEL_2 Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public static final field LEVEL_3 Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public static final field LEVEL_4 Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public static final field LEVEL_5 Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public final fun getBars ()I
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/BatteryLevel;
+}
+
+public final class xyz/d1n0/kasio/constant/BatteryLevel$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/BatteryLevel;
+}
+
+public final class xyz/d1n0/kasio/constant/BleUuid {
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/BleUuid;
+	public final fun getALL_FEATURES_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getBATCH_REQUEST_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getBATCH_TRANSFER_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getCASIO_SERVICE_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getDATA_REQUEST_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getDATA_TRANSFER_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getIO_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+	public final fun getREQUEST_CHARACTERISTIC_UUID ()Lkotlin/uuid/Uuid;
+}
+
+public final class xyz/d1n0/kasio/constant/CasioExtendedCharsetKt {
+	public static final fun getCustomCharset ()Ljava/util/Map;
+	public static final fun getCustomCharsetByte ()Ljava/util/Map;
+	public static final fun getFallbackByte ()B
+	public static final fun getFallbackChar ()C
+	public static final fun getJisX0201Charset ()Ljava/util/Map;
+	public static final fun getJisX0201CharsetByte ()Ljava/util/Map;
+}
+
+public final class xyz/d1n0/kasio/constant/ClocksUpdateSession : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/ClocksUpdateSession$Companion;
+	public static final field END Lxyz/d1n0/kasio/constant/ClocksUpdateSession;
+	public static final field START Lxyz/d1n0/kasio/constant/ClocksUpdateSession;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/ClocksUpdateSession;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/ClocksUpdateSession;
+}
+
+public final class xyz/d1n0/kasio/constant/ClocksUpdateSession$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/ClocksUpdateSession;
+}
+
+public final class xyz/d1n0/kasio/constant/ConnectReason : java/lang/Enum {
+	public static final field AUTO_SYNC Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static final field Companion Lxyz/d1n0/kasio/constant/ConnectReason$Companion;
+	public static final field DEFAULT Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static final field FIND Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static final field MANUAL_SYNC Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static final field SETUP Lxyz/d1n0/kasio/constant/ConnectReason;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/ConnectReason;
+}
+
+public final class xyz/d1n0/kasio/constant/ConnectReason$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/ConnectReason;
+}
+
+public final class xyz/d1n0/kasio/constant/ConnectionTimeout : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/ConnectionTimeout$Companion;
+	public static final field MINUTES_10 Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public static final field MINUTES_3 Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public static final field MINUTES_5 Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+}
+
+public final class xyz/d1n0/kasio/constant/ConnectionTimeout$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public final fun getFALLBACK ()Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+}
+
+public final class xyz/d1n0/kasio/constant/DateFormat : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/DateFormat$Companion;
+	public static final field DDMM Lxyz/d1n0/kasio/constant/DateFormat;
+	public static final field MMDD Lxyz/d1n0/kasio/constant/DateFormat;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/DateFormat;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/DateFormat;
+}
+
+public final class xyz/d1n0/kasio/constant/DateFormat$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/DateFormat;
+	public final fun getFALLBACK ()Lxyz/d1n0/kasio/constant/DateFormat;
+}
+
+public final class xyz/d1n0/kasio/constant/DstBitMask {
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/DstBitMask;
+	public static final field MASK_AUTO I
+	public static final field MASK_ENABLE I
+}
+
+public final class xyz/d1n0/kasio/constant/FontStyle : java/lang/Enum {
+	public static final field CLASSIC Lxyz/d1n0/kasio/constant/FontStyle;
+	public static final field Companion Lxyz/d1n0/kasio/constant/FontStyle$Companion;
+	public static final field STANDARD Lxyz/d1n0/kasio/constant/FontStyle;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/FontStyle;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/FontStyle;
+}
+
+public final class xyz/d1n0/kasio/constant/FontStyle$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/FontStyle;
+}
+
+public final class xyz/d1n0/kasio/constant/HandAction : java/lang/Enum {
+	public static final field CONFIRM Lxyz/d1n0/kasio/constant/HandAction;
+	public static final field MOVE Lxyz/d1n0/kasio/constant/HandAction;
+	public static final field SELECT Lxyz/d1n0/kasio/constant/HandAction;
+	public final fun commandFor (Lxyz/d1n0/kasio/constant/HandGroup;)B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getNibble ()I
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/HandAction;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/HandAction;
+}
+
+public final class xyz/d1n0/kasio/constant/HandAdjustSession : java/lang/Enum {
+	public static final field CLOSE Lxyz/d1n0/kasio/constant/HandAdjustSession;
+	public static final field OPEN Lxyz/d1n0/kasio/constant/HandAdjustSession;
+	public static final field SAVE Lxyz/d1n0/kasio/constant/HandAdjustSession;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/HandAdjustSession;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/HandAdjustSession;
+}
+
+public final class xyz/d1n0/kasio/constant/HandGroup : java/lang/Enum {
+	public static final field CLOCK Lxyz/d1n0/kasio/constant/HandGroup;
+	public static final field MODE Lxyz/d1n0/kasio/constant/HandGroup;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()I
+	public final fun getStepModulus ()I
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/HandGroup;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/HandGroup;
+}
+
+public final class xyz/d1n0/kasio/constant/HomeTimeZoneDataKt {
+	public static final fun getHomeTimezoneData ()Ljava/util/Map;
+}
+
+public final class xyz/d1n0/kasio/constant/OpCode : java/lang/Enum {
+	public static final field ALARM_A Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field ALARM_B Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field APP_INFO Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field CLOCK Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field CLOCKS_UPDATE_SESSION Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field CONNECTION_SETTINGS Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field CONNECT_REASON Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field CURRENT_TIME Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field Companion Lxyz/d1n0/kasio/constant/OpCode$Companion;
+	public static final field ERROR Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field HAND_ADJUST Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field REMINDER_CONFIG Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field REMINDER_TITLE Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field TIMER Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field TIMEZONE_CONFIG Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field TIMEZONE_LOCATION_RADIO_ID Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field TIMEZONE_NAME Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field WATCH_CONDITION Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field WATCH_NAME Lxyz/d1n0/kasio/constant/OpCode;
+	public static final field WATCH_SETTINGS Lxyz/d1n0/kasio/constant/OpCode;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/OpCode;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/OpCode;
+}
+
+public final class xyz/d1n0/kasio/constant/OpCode$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/OpCode;
+}
+
+public final class xyz/d1n0/kasio/constant/PreferencesBitmask {
+	public static final field AUTO_BACKLIGHT_OFF I
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/PreferencesBitmask;
+	public static final field MILITARY_TIME I
+	public static final field MUTE_TONE I
+	public static final field POWER_SAVING_OFF I
+}
+
+public final class xyz/d1n0/kasio/constant/ReminderBitmask {
+	public static final field ENABLE I
+	public static final field INSTANCE Lxyz/d1n0/kasio/constant/ReminderBitmask;
+	public static final field MONTHLY I
+	public static final field MULTIPLE_DAYS I
+	public static final field WEEKLY I
+	public static final field YEARLY I
+}
+
+public final class xyz/d1n0/kasio/constant/ReminderDayOfWeek : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/ReminderDayOfWeek$Companion;
+	public static final field FRIDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field MONDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field SATURDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field SUNDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field THURSDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field TUESDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static final field WEDNESDAY Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getMask ()I
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/ReminderDayOfWeek;
+}
+
+public final class xyz/d1n0/kasio/constant/ReminderDayOfWeek$Companion {
+	public final fun byteFromDays (Ljava/util/Set;)B
+	public final fun daysFromByte (B)Ljava/util/Set;
+}
+
+public final class xyz/d1n0/kasio/constant/ReminderRecurrence : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/ReminderRecurrence$Companion;
+	public static final field ONCE Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public static final field REPEAT_DAILY Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public static final field REPEAT_MONTHLY Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public static final field REPEAT_WEEKLY Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public static final field REPEAT_YEARLY Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+}
+
+public final class xyz/d1n0/kasio/constant/ReminderRecurrence$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+}
+
+public final class xyz/d1n0/kasio/constant/TimerStatus : java/lang/Enum {
+	public static final field ACTIVE Lxyz/d1n0/kasio/constant/TimerStatus;
+	public static final field Companion Lxyz/d1n0/kasio/constant/TimerStatus$Companion;
+	public static final field NOT_STARTED Lxyz/d1n0/kasio/constant/TimerStatus;
+	public static final field SUSPENDED Lxyz/d1n0/kasio/constant/TimerStatus;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/TimerStatus;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/TimerStatus;
+}
+
+public final class xyz/d1n0/kasio/constant/TimerStatus$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/TimerStatus;
+	public final fun getFALLBACK ()Lxyz/d1n0/kasio/constant/TimerStatus;
+}
+
+public final class xyz/d1n0/kasio/constant/TimezoneRadioIdDataKt {
+	public static final fun getTimezoneRadioIdData ()Ljava/util/Map;
+}
+
+public final class xyz/d1n0/kasio/constant/WatchStatusSession : java/lang/Enum {
+	public static final field END Lxyz/d1n0/kasio/constant/WatchStatusSession;
+	public static final field START Lxyz/d1n0/kasio/constant/WatchStatusSession;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/WatchStatusSession;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/WatchStatusSession;
+}
+
+public final class xyz/d1n0/kasio/constant/WeekdayLanguage : java/lang/Enum {
+	public static final field Companion Lxyz/d1n0/kasio/constant/WeekdayLanguage$Companion;
+	public static final field DE Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static final field EN Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static final field ES Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static final field FR Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static final field IT Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static final field RU Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public static fun values ()[Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+}
+
+public final class xyz/d1n0/kasio/constant/WeekdayLanguage$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public final fun getFALLBACK ()Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+}
+
+public final class xyz/d1n0/kasio/constant/WorldTimeZoneDataKt {
+	public static final fun getWorldTimezoneData ()Ljava/util/Map;
+}
+
+public final class xyz/d1n0/kasio/helper/ListExtensionKt {
+	public static final fun replaceAt (Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class xyz/d1n0/kasio/helper/LocalDateConverterKt {
+	public static final fun fromMillis (Lkotlinx/datetime/LocalDate$Companion;J)Lkotlinx/datetime/LocalDate;
+	public static final fun toMillis (Lkotlinx/datetime/LocalDate;)J
+}
+
+public final class xyz/d1n0/kasio/helper/RunSuspendCatchingKt {
+	public static final fun runSuspendCatching (Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun throwIfCallerCancelled (Ljava/lang/Throwable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class xyz/d1n0/kasio/helper/StringConverterKt {
+	public static final fun fromHHMMSS (Lkotlin/time/Duration$Companion;Ljava/lang/String;)J
+	public static final fun toHHMMSSString-LRDsOJo (J)Ljava/lang/String;
+	public static final fun toHHMMString (Lkotlinx/datetime/LocalTime;)Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/helper/TimezoneSearcherKt {
+	public static final fun searchTimeZones (Ljava/util/Collection;Ljava/lang/String;Lkotlin/time/Instant;Lxyz/d1n0/kasio/model/DstSettings;Ljava/util/Map;)Ljava/util/List;
+	public static synthetic fun searchTimeZones$default (Ljava/util/Collection;Ljava/lang/String;Lkotlin/time/Instant;Lxyz/d1n0/kasio/model/DstSettings;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class xyz/d1n0/kasio/model/Alarm {
+	public static final field Companion Lxyz/d1n0/kasio/model/Alarm$Companion;
+	public fun <init> (ZLkotlinx/datetime/LocalTime;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lkotlinx/datetime/LocalTime;
+	public final fun copy (ZLkotlinx/datetime/LocalTime;)Lxyz/d1n0/kasio/model/Alarm;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/Alarm;ZLkotlinx/datetime/LocalTime;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/Alarm;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getEnable ()Z
+	public final fun getTime ()Lkotlinx/datetime/LocalTime;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/Alarm$Companion {
+	public final fun fromBytes ([B)Lxyz/d1n0/kasio/model/Alarm;
+	public final fun getFALLBACK_TIME ()Lkotlinx/datetime/LocalTime;
+}
+
+public final class xyz/d1n0/kasio/model/AlarmsSettings {
+	public fun <init> ()V
+	public fun <init> (Lxyz/d1n0/kasio/model/HourlySignal;Ljava/util/List;Lxyz/d1n0/kasio/model/Alarm;)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/model/HourlySignal;Ljava/util/List;Lxyz/d1n0/kasio/model/Alarm;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/HourlySignal;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Lxyz/d1n0/kasio/model/Alarm;
+	public final fun copy (Lxyz/d1n0/kasio/model/HourlySignal;Ljava/util/List;Lxyz/d1n0/kasio/model/Alarm;)Lxyz/d1n0/kasio/model/AlarmsSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/AlarmsSettings;Lxyz/d1n0/kasio/model/HourlySignal;Ljava/util/List;Lxyz/d1n0/kasio/model/Alarm;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/AlarmsSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlarmAPacket ()[B
+	public final fun getAlarmBPacket ()[B
+	public final fun getAlarms ()Ljava/util/List;
+	public final fun getHourlySignal ()Lxyz/d1n0/kasio/model/HourlySignal;
+	public final fun getSnoozeAlarm ()Lxyz/d1n0/kasio/model/Alarm;
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public final fun parseAlarmAPacket ([B)Lxyz/d1n0/kasio/model/AlarmsSettings;
+	public final fun parseAlarmBPacket ([B)Lxyz/d1n0/kasio/model/AlarmsSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/AppInfo {
+	public static final field Companion Lxyz/d1n0/kasio/model/AppInfo$Companion;
+	public static final field ID_SIZE I
+	public static final field PAIRED_FLAG B
+	public fun <init> ([BB)V
+	public synthetic fun <init> ([BBILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlag ()B
+	public final fun getId ()[B
+	public final fun getPacket ()[B
+	public fun hashCode ()I
+	public final fun isReset ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/AppInfo$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/AppInfo;
+}
+
+public final class xyz/d1n0/kasio/model/BatchPacket {
+	public static final field INSTANCE Lxyz/d1n0/kasio/model/BatchPacket;
+	public final fun decode ([B)Ljava/util/List;
+	public final fun encode (Ljava/util/List;)[B
+	public final fun request (Ljava/util/List;)[B
+}
+
+public abstract class xyz/d1n0/kasio/model/Clock {
+	public static final field Companion Lxyz/d1n0/kasio/model/Clock$Companion;
+	public static final field HOME_TIMEZONE_ID_START I
+	public final fun currentOffsetMinutes (Lkotlin/time/Instant;)I
+	public static synthetic fun currentOffsetMinutes$default (Lxyz/d1n0/kasio/model/Clock;Lkotlin/time/Instant;ILjava/lang/Object;)I
+	public final fun getCurrentDateTime-VtjQ1oo (JLkotlin/time/Instant;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun getCurrentDateTime-VtjQ1oo$default (Lxyz/d1n0/kasio/model/Clock;JLkotlin/time/Instant;ILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public final fun getCurrentDateTimePacket-LRDsOJo (J)[B
+	public static synthetic fun getCurrentDateTimePacket-LRDsOJo$default (Lxyz/d1n0/kasio/model/Clock;JILjava/lang/Object;)[B
+	public abstract fun getDstSettings ()Lxyz/d1n0/kasio/model/DstSettings;
+	public abstract fun getTimeZone ()Lxyz/d1n0/kasio/model/Timezone;
+	public final fun offsetString (Lkotlin/time/Instant;)Ljava/lang/String;
+	public static synthetic fun offsetString$default (Lxyz/d1n0/kasio/model/Clock;Lkotlin/time/Instant;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun withUnknownDstBits (I)Lxyz/d1n0/kasio/model/Clock;
+}
+
+public final class xyz/d1n0/kasio/model/Clock$Companion {
+	public final fun fromTimeZoneId (SLxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/Clock;
+	public final fun fromTimeZoneIdOrNull (SLxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/Clock;
+}
+
+public final class xyz/d1n0/kasio/model/ClocksSettings {
+	public static final field Companion Lxyz/d1n0/kasio/model/ClocksSettings$Companion;
+	public static final field SHORT_NAME_POSITION_OFFSET I
+	public fun <init> ()V
+	public fun <init> (Lxyz/d1n0/kasio/model/Clock;Ljava/util/List;)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/model/Clock;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/Clock;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lxyz/d1n0/kasio/model/Clock;Ljava/util/List;)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/ClocksSettings;Lxyz/d1n0/kasio/model/Clock;Ljava/util/List;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClockCount ()I
+	public final fun getClocks ()Ljava/util/List;
+	public final fun getClocksPackets ()Ljava/util/List;
+	public final fun getCoordinatesRadioIdPackets ()Ljava/util/List;
+	public final fun getPinnedClock ()Lxyz/d1n0/kasio/model/Clock;
+	public final fun getTimeZoneConfigPackets ()Ljava/util/List;
+	public final fun getTimeZoneNamePackets ()Ljava/util/List;
+	public final fun getTimeZoneShortNamePackets ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public final fun parseClocksPacket ([BLjava/lang/String;)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public static synthetic fun parseClocksPacket$default (Lxyz/d1n0/kasio/model/ClocksSettings;[BLjava/lang/String;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public final fun pin (I)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public final fun resizedTo (I)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/ClocksSettings$Companion {
+	public final fun empty (I)Lxyz/d1n0/kasio/model/ClocksSettings;
+	public final fun getClocksUpdateSessionEndPacket ()[B
+	public final fun getClocksUpdateSessionStartPacket ()[B
+}
+
+public final class xyz/d1n0/kasio/model/ConnectionSettings {
+	public static final field Companion Lxyz/d1n0/kasio/model/ConnectionSettings$Companion;
+	public synthetic fun <init> (ZILxyz/d1n0/kasio/constant/ConnectionTimeout;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2-XEUubBA ()I
+	public final fun component3 ()Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public final fun copy-0ZRm9r8 (ZILxyz/d1n0/kasio/constant/ConnectionTimeout;)Lxyz/d1n0/kasio/model/ConnectionSettings;
+	public static synthetic fun copy-0ZRm9r8$default (Lxyz/d1n0/kasio/model/ConnectionSettings;ZILxyz/d1n0/kasio/constant/ConnectionTimeout;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/ConnectionSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoSyncDelay-XEUubBA ()I
+	public final fun getAutoSyncEnable ()Z
+	public final fun getConnectionTimeout ()Lxyz/d1n0/kasio/constant/ConnectionTimeout;
+	public final fun getPacket ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/ConnectionSettings$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/ConnectionSettings;
+	public final fun getPacketPrefix ()[B
+}
+
+public final class xyz/d1n0/kasio/model/CustomWatchModel : xyz/d1n0/kasio/model/WatchFeatures {
+	public static final field Companion Lxyz/d1n0/kasio/model/CustomWatchModel$Companion;
+	public fun <init> ()V
+	public fun <init> (IIZZZZZZ)V
+	public synthetic fun <init> (IIZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun copy (IIZZZZZZ)Lxyz/d1n0/kasio/model/CustomWatchModel;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/CustomWatchModel;IIZZZZZZILjava/lang/Object;)Lxyz/d1n0/kasio/model/CustomWatchModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCanAdjustHands ()Z
+	public fun getClockCount ()I
+	public fun getHasFontStyle ()Z
+	public fun getHasShortCityNames ()Z
+	public fun getHasSnoozeAlarm ()Z
+	public fun getHasTimeZoneLocation ()Z
+	public fun getHasWeekdayLanguage ()Z
+	public fun getReminderCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/CustomWatchModel$Companion {
+	public final fun from (Lxyz/d1n0/kasio/model/WatchFeatures;)Lxyz/d1n0/kasio/model/CustomWatchModel;
+	public final fun getCLOCK_COUNT_RANGE ()Lkotlin/ranges/IntRange;
+	public final fun getREMINDER_COUNT_RANGE ()Lkotlin/ranges/IntRange;
+}
+
+public final class xyz/d1n0/kasio/model/CustomWatchModelKt {
+	public static final fun resolveWatchModel (Ljava/lang/String;Lxyz/d1n0/kasio/model/CustomWatchModel;)Lxyz/d1n0/kasio/model/WatchFeatures;
+}
+
+public final class xyz/d1n0/kasio/model/DemoWatch {
+	public static final field Companion Lxyz/d1n0/kasio/model/DemoWatch$Companion;
+	public fun <init> ()V
+	public final fun getConnectFailure ()Ljava/lang/Throwable;
+	public final fun getErroredRequests ()Ljava/util/Set;
+	public final fun getHangsDisconnect ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIgnoredWrites ()Ljava/util/Set;
+	public final fun getIgnoresDisconnect ()Z
+	public final fun setConnectFailure (Ljava/lang/Throwable;)V
+	public final fun setErroredRequests (Ljava/util/Set;)V
+	public final fun setHangsDisconnect (Z)V
+	public final fun setId (Ljava/lang/String;)V
+	public final fun setIgnoredWrites (Ljava/util/Set;)V
+	public final fun setIgnoresDisconnect (Z)V
+}
+
+public final class xyz/d1n0/kasio/model/DemoWatch$Companion {
+	public final fun getModel ()Lxyz/d1n0/kasio/model/CustomWatchModel;
+}
+
+public final class xyz/d1n0/kasio/model/DstSettings {
+	public static final field Companion Lxyz/d1n0/kasio/model/DstSettings$Companion;
+	public fun <init> (ZZI)V
+	public synthetic fun <init> (ZZIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun autoFor (Lxyz/d1n0/kasio/model/Timezone;)Lxyz/d1n0/kasio/model/DstSettings;
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()I
+	public final fun copy (ZZI)Lxyz/d1n0/kasio/model/DstSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/DstSettings;ZZIILjava/lang/Object;)Lxyz/d1n0/kasio/model/DstSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuto ()Z
+	public final fun getByte ()B
+	public final fun getEnable ()Z
+	public final fun getUnknownBits ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/DstSettings$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/model/DstSettings;
+}
+
+public final class xyz/d1n0/kasio/model/DurationTooLongException : xyz/d1n0/kasio/model/ValidationException {
+	public synthetic fun <init> (JLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLimit-UwyO8pc ()J
+}
+
+public final class xyz/d1n0/kasio/model/HandAdjust {
+	public static final field INSTANCE Lxyz/d1n0/kasio/model/HandAdjust;
+	public final fun adjustPositionPacket (Lxyz/d1n0/kasio/constant/HandGroup;)[B
+	public final fun confirmPacket (Lxyz/d1n0/kasio/constant/HandGroup;)[B
+	public final fun getACK ()[B
+	public final fun getClosePacket ()[B
+	public final fun getOpenPacket ()[B
+	public final fun getSavePacket ()[B
+	public final fun movePacket (Lxyz/d1n0/kasio/constant/HandGroup;I)[B
+	public final fun selectPacket (Lxyz/d1n0/kasio/constant/HandGroup;)[B
+}
+
+public final class xyz/d1n0/kasio/model/HandAdjuster {
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function2;Lkotlinx/coroutines/flow/Flow;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function2;Lkotlinx/coroutines/flow/Flow;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun finish (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun move (Lxyz/d1n0/kasio/constant/HandGroup;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun select (Lxyz/d1n0/kasio/constant/HandGroup;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class xyz/d1n0/kasio/model/HomeClock : xyz/d1n0/kasio/model/Clock {
+	public static final field Companion Lxyz/d1n0/kasio/model/HomeClock$Companion;
+	public fun <init> (Lxyz/d1n0/kasio/model/HomeTimezone;Lxyz/d1n0/kasio/model/DstSettings;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/HomeTimezone;
+	public final fun component2 ()Lxyz/d1n0/kasio/model/DstSettings;
+	public final fun copy (Lxyz/d1n0/kasio/model/HomeTimezone;Lxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/HomeClock;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/HomeClock;Lxyz/d1n0/kasio/model/HomeTimezone;Lxyz/d1n0/kasio/model/DstSettings;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/HomeClock;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDstSettings ()Lxyz/d1n0/kasio/model/DstSettings;
+	public fun getTimeZone ()Lxyz/d1n0/kasio/model/HomeTimezone;
+	public synthetic fun getTimeZone ()Lxyz/d1n0/kasio/model/Timezone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/HomeClock$Companion {
+	public final fun fallback (Lxyz/d1n0/kasio/model/DstSettings;Ljava/lang/String;)Lxyz/d1n0/kasio/model/HomeClock;
+	public final fun fromTimeZoneId (SLxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/HomeClock;
+}
+
+public final class xyz/d1n0/kasio/model/HomeTimezone : xyz/d1n0/kasio/model/Timezone {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;SDDB)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()S
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun component7 ()B
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;SDDB)Lxyz/d1n0/kasio/model/HomeTimezone;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/HomeTimezone;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;SDDBILjava/lang/Object;)Lxyz/d1n0/kasio/model/HomeTimezone;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCityCode ()Ljava/lang/String;
+	public fun getCityName ()Ljava/lang/String;
+	public fun getCoordinatesBytes ()[B
+	public fun getDstDiff ()D
+	public fun getDstRules ()B
+	public fun getIdentifier ()S
+	public fun getOffset ()D
+	public fun getTimeZone ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/HourlySignal {
+	public static final field Companion Lxyz/d1n0/kasio/model/HourlySignal$Companion;
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lxyz/d1n0/kasio/model/HourlySignal;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/HourlySignal;ZILjava/lang/Object;)Lxyz/d1n0/kasio/model/HourlySignal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getByte ()B
+	public final fun getEnable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/HourlySignal$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/model/HourlySignal;
+}
+
+public final class xyz/d1n0/kasio/model/Reminder {
+	public fun <init> (Lxyz/d1n0/kasio/model/ReminderTitle;Lxyz/d1n0/kasio/model/ReminderConfig;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/ReminderTitle;
+	public final fun component2 ()Lxyz/d1n0/kasio/model/ReminderConfig;
+	public final fun copy (Lxyz/d1n0/kasio/model/ReminderTitle;Lxyz/d1n0/kasio/model/ReminderConfig;)Lxyz/d1n0/kasio/model/Reminder;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/Reminder;Lxyz/d1n0/kasio/model/ReminderTitle;Lxyz/d1n0/kasio/model/ReminderConfig;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/Reminder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfig ()Lxyz/d1n0/kasio/model/ReminderConfig;
+	public final fun getTitle ()Lxyz/d1n0/kasio/model/ReminderTitle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/ReminderConfig {
+	public static final field Companion Lxyz/d1n0/kasio/model/ReminderConfig$Companion;
+	public fun <init> (ZLxyz/d1n0/kasio/constant/ReminderRecurrence;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/util/Set;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public final fun component3 ()Lkotlinx/datetime/LocalDate;
+	public final fun component4 ()Lkotlinx/datetime/LocalDate;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun copy (ZLxyz/d1n0/kasio/constant/ReminderRecurrence;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/util/Set;)Lxyz/d1n0/kasio/model/ReminderConfig;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/ReminderConfig;ZLxyz/d1n0/kasio/constant/ReminderRecurrence;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/util/Set;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/ReminderConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getDaysOfWeek ()Ljava/util/Set;
+	public final fun getEnable ()Z
+	public final fun getEndDate ()Lkotlinx/datetime/LocalDate;
+	public final fun getRecurrence ()Lxyz/d1n0/kasio/constant/ReminderRecurrence;
+	public final fun getStartDate ()Lkotlinx/datetime/LocalDate;
+	public fun hashCode ()I
+	public final fun setEndDate (Lkotlinx/datetime/LocalDate;)V
+	public final fun setStartDate (Lkotlinx/datetime/LocalDate;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/ReminderConfig$Companion {
+	public final fun fromBytes ([B)Lxyz/d1n0/kasio/model/ReminderConfig;
+	public final fun getDEFAULT_DATE ()Lkotlinx/datetime/LocalDate;
+}
+
+public final class xyz/d1n0/kasio/model/ReminderTitle {
+	public static final field Companion Lxyz/d1n0/kasio/model/ReminderTitle$Companion;
+	public static final field MAX_LENGTH I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lxyz/d1n0/kasio/model/ReminderTitle;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/ReminderTitle;Ljava/lang/String;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/ReminderTitle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/ReminderTitle$Companion {
+	public final fun fromBytes ([B)Lxyz/d1n0/kasio/model/ReminderTitle;
+}
+
+public final class xyz/d1n0/kasio/model/RemindersSettings {
+	public static final field Companion Lxyz/d1n0/kasio/model/RemindersSettings$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lxyz/d1n0/kasio/model/RemindersSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/RemindersSettings;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/RemindersSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReminderConfigPackets ()Ljava/util/List;
+	public final fun getReminderConfigs ()Ljava/util/List;
+	public final fun getReminderTitlePackets ()Ljava/util/List;
+	public final fun getReminderTitles ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun parseReminderConfigPacket ([B)Lxyz/d1n0/kasio/model/RemindersSettings;
+	public final fun parseReminderTitlePacket ([B)Lxyz/d1n0/kasio/model/RemindersSettings;
+	public final fun resizedTo (I)Lxyz/d1n0/kasio/model/RemindersSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/RemindersSettings$Companion {
+	public final fun empty (I)Lxyz/d1n0/kasio/model/RemindersSettings;
+}
+
+public final class xyz/d1n0/kasio/model/TextTooLongException : xyz/d1n0/kasio/model/ValidationException {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun getMaxLength ()I
+}
+
+public final class xyz/d1n0/kasio/model/TimeWriteUnansweredException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class xyz/d1n0/kasio/model/Timer {
+	public static final field CLASSIC_PACKET_SIZE I
+	public static final field Companion Lxyz/d1n0/kasio/model/Timer$Companion;
+	public static final field PADDED_PACKET_SIZE I
+	public synthetic fun <init> (JLxyz/d1n0/kasio/constant/TimerStatus;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-UwyO8pc ()J
+	public final fun component2 ()Lxyz/d1n0/kasio/constant/TimerStatus;
+	public final fun copy-VtjQ1oo (JLxyz/d1n0/kasio/constant/TimerStatus;)Lxyz/d1n0/kasio/model/Timer;
+	public static synthetic fun copy-VtjQ1oo$default (Lxyz/d1n0/kasio/model/Timer;JLxyz/d1n0/kasio/constant/TimerStatus;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/Timer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuration-UwyO8pc ()J
+	public final fun getStatus ()Lxyz/d1n0/kasio/constant/TimerStatus;
+	public fun hashCode ()I
+	public final fun packet (I)[B
+	public static synthetic fun packet$default (Lxyz/d1n0/kasio/model/Timer;IILjava/lang/Object;)[B
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/Timer$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/Timer;
+	public final fun getMAX_DURATION-UwyO8pc ()J
+}
+
+public final class xyz/d1n0/kasio/model/TimerSettings {
+	public fun <init> ()V
+	public fun <init> (Lxyz/d1n0/kasio/model/Timer;I)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/model/Timer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/Timer;
+	public final fun component2 ()I
+	public final fun copy (Lxyz/d1n0/kasio/model/Timer;I)Lxyz/d1n0/kasio/model/TimerSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/TimerSettings;Lxyz/d1n0/kasio/model/Timer;IILjava/lang/Object;)Lxyz/d1n0/kasio/model/TimerSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPacketSize ()I
+	public final fun getTimer ()Lxyz/d1n0/kasio/model/Timer;
+	public fun hashCode ()I
+	public final fun parseTimerPacket ([B)Lxyz/d1n0/kasio/model/TimerSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class xyz/d1n0/kasio/model/Timezone {
+	public fun <init> ()V
+	public final fun currentOffsetMinutes (Lkotlin/time/Instant;)I
+	public final fun currentOffsetMinutes (Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;)I
+	public static synthetic fun currentOffsetMinutes$default (Lxyz/d1n0/kasio/model/Timezone;Lkotlin/time/Instant;ILjava/lang/Object;)I
+	public static synthetic fun currentOffsetMinutes$default (Lxyz/d1n0/kasio/model/Timezone;Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;ILjava/lang/Object;)I
+	public final fun getBytes ()[B
+	public abstract fun getCityCode ()Ljava/lang/String;
+	public final fun getCityCodeBytes ()[B
+	public abstract fun getCityName ()Ljava/lang/String;
+	public final fun getCityNameBytes ()[B
+	public abstract fun getCoordinatesBytes ()[B
+	public abstract fun getDstDiff ()D
+	public final fun getDstOffsetByte ()B
+	public abstract fun getDstRules ()B
+	public abstract fun getIdentifier ()S
+	public final fun getIdentifierBytes ()[B
+	public abstract fun getOffset ()D
+	public final fun getOffsetByte ()B
+	public final fun getRadioId ()I
+	public final fun getRadioIdByte ()B
+	public abstract fun getTimeZone ()Ljava/lang/String;
+	public final fun isExpectedDst (Lkotlin/time/Instant;)Z
+	public static synthetic fun isExpectedDst$default (Lxyz/d1n0/kasio/model/Timezone;Lkotlin/time/Instant;ILjava/lang/Object;)Z
+	public final fun offsetString (Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;)Ljava/lang/String;
+	public static synthetic fun offsetString$default (Lxyz/d1n0/kasio/model/Timezone;Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract class xyz/d1n0/kasio/model/ValidationException : java/lang/IllegalArgumentException {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class xyz/d1n0/kasio/model/ValueOutOfRangeException : xyz/d1n0/kasio/model/ValidationException {
+	public fun <init> (Lkotlin/ranges/IntRange;Ljava/lang/String;)V
+	public final fun getRange ()Lkotlin/ranges/IntRange;
+}
+
+public final class xyz/d1n0/kasio/model/Watch {
+	public static final field Companion Lxyz/d1n0/kasio/model/Watch$Companion;
+	public static final field DEMO_ID Ljava/lang/String;
+	public fun <init> (Lxyz/d1n0/kasio/connection/WatchPeripheral;Ljava/lang/String;Lxyz/d1n0/kasio/model/CustomWatchModel;Ljava/lang/String;)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/connection/WatchPeripheral;Ljava/lang/String;Lxyz/d1n0/kasio/model/CustomWatchModel;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun close ()V
+	public final fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAdvertisedName ()Ljava/lang/String;
+	public final fun getAlarms ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getClocks ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getErrors ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getHasBatchCharacteristics ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIdentity ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getInfo ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getIoDataObserverJob ()Lkotlinx/coroutines/Job;
+	public final fun getLog ()Lxyz/d1n0/kasio/KasioLog;
+	public final fun getModel ()Lxyz/d1n0/kasio/model/WatchFeatures;
+	public final fun getPackets ()Lkotlinx/coroutines/flow/SharedFlow;
+	public final fun getReminders ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getTimer ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun isDemo ()Z
+	public final fun query-8Mi8wO0 (Lxyz/d1n0/kasio/constant/OpCode;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun query-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/constant/OpCode;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun request (Lxyz/d1n0/kasio/constant/OpCode;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun request (Lxyz/d1n0/kasio/constant/OpCode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun requestBatch-BlKvXls (Ljava/util/List;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun requestBatch-BlKvXls$default (Lxyz/d1n0/kasio/model/Watch;Ljava/util/List;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun requestData-exY8QGI ([B[BJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun requestData-exY8QGI$default (Lxyz/d1n0/kasio/model/Watch;[B[BJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun useCustomModel (Lxyz/d1n0/kasio/model/CustomWatchModel;)V
+	public final fun useStoredAdvertisedName (Ljava/lang/String;Lxyz/d1n0/kasio/model/CustomWatchModel;)V
+	public final fun write ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun writeBatch (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun writeBatchOrThrow (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun writeOrThrow ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class xyz/d1n0/kasio/model/Watch$Companion {
+	public final fun demo ()Lxyz/d1n0/kasio/model/Watch;
+	public final fun demo (Lxyz/d1n0/kasio/model/DemoWatch;)Lxyz/d1n0/kasio/model/Watch;
+	public final fun getScanner ()Lxyz/d1n0/kasio/connection/WatchScanner;
+	public final fun idOf (Lxyz/d1n0/kasio/connection/WatchAdvertisement;)Ljava/lang/String;
+	public final fun idOf (Lxyz/d1n0/kasio/connection/WatchPeripheral;)Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchErrorPacket : java/lang/Exception {
+	public fun <init> ([B)V
+	public final fun getFailedOpCode ()Lxyz/d1n0/kasio/constant/OpCode;
+	public final fun getHex ()Ljava/lang/String;
+	public final fun getPacket ()[B
+}
+
+public final class xyz/d1n0/kasio/model/WatchExtensionsKt {
+	public static final fun adjustTime-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun adjustTime-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun endClockUpdateSession (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun handAdjuster (Lxyz/d1n0/kasio/model/Watch;)Lxyz/d1n0/kasio/model/HandAdjuster;
+	public static final fun handlePacket (Lxyz/d1n0/kasio/model/Watch;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readAlarms (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readClocks-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readClocks-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun readConnectionSettings (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readName (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readReminderConfigs-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readReminderConfigs-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun readReminderTitles-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readReminderTitles-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun readTimer (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun readWatchSettings (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestAlarms (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestAppInfo (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestClocks (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestConnectReason (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestConnectionSettings (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestName (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestReminderConfigs (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestReminderTitles (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestTimeZoneConfigs (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestTimeZoneCoordinatesAndRadioId (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestTimeZoneNames (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestTimer (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestWatchCondition (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestWatchSettings (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun requestWatchStatus (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun startClockUpdateSession (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeAlarms (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/AlarmsSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeAppInfo (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/AppInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeClocks (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ClocksSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeClocksTimezones (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ClocksSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeConnectionSettings (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ConnectionSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeName (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/WatchName;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeReminderConfigs (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/RemindersSettings;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeReminderConfigs$default (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/RemindersSettings;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun writeReminderTitles (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/RemindersSettings;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeReminderTitles$default (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/RemindersSettings;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun writeTime-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeTime-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun writeTimeZoneConfigs (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ClocksSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeTimeZoneCoordinatesAndRadioId (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ClocksSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeTimeZoneNames (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/ClocksSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeTimer (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/Timer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun writeWatchSettings (Lxyz/d1n0/kasio/model/Watch;Lxyz/d1n0/kasio/model/WatchSettings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class xyz/d1n0/kasio/model/WatchFeatures {
+	public abstract fun getCanAdjustHands ()Z
+	public abstract fun getClockCount ()I
+	public abstract fun getHasFontStyle ()Z
+	public abstract fun getHasShortCityNames ()Z
+	public abstract fun getHasSnoozeAlarm ()Z
+	public abstract fun getHasTimeZoneLocation ()Z
+	public abstract fun getHasWeekdayLanguage ()Z
+	public abstract fun getReminderCount ()I
+}
+
+public final class xyz/d1n0/kasio/model/WatchIdentity {
+	public fun <init> (Ljava/lang/String;Lxyz/d1n0/kasio/model/WatchFeatures;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lxyz/d1n0/kasio/model/WatchFeatures;
+	public final fun copy (Ljava/lang/String;Lxyz/d1n0/kasio/model/WatchFeatures;)Lxyz/d1n0/kasio/model/WatchIdentity;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchIdentity;Ljava/lang/String;Lxyz/d1n0/kasio/model/WatchFeatures;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchIdentity;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdvertisedName ()Ljava/lang/String;
+	public final fun getModel ()Lxyz/d1n0/kasio/model/WatchFeatures;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchInfo {
+	public fun <init> ()V
+	public fun <init> (Lxyz/d1n0/kasio/model/WatchName;Ljava/lang/String;Lxyz/d1n0/kasio/constant/ConnectReason;Lxyz/d1n0/kasio/model/AppInfo;Lxyz/d1n0/kasio/model/WatchSettings;Lxyz/d1n0/kasio/model/ConnectionSettings;Lxyz/d1n0/kasio/model/WatchStatus;)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/model/WatchName;Ljava/lang/String;Lxyz/d1n0/kasio/constant/ConnectReason;Lxyz/d1n0/kasio/model/AppInfo;Lxyz/d1n0/kasio/model/WatchSettings;Lxyz/d1n0/kasio/model/ConnectionSettings;Lxyz/d1n0/kasio/model/WatchStatus;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/WatchName;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lxyz/d1n0/kasio/constant/ConnectReason;
+	public final fun component4 ()Lxyz/d1n0/kasio/model/AppInfo;
+	public final fun component5 ()Lxyz/d1n0/kasio/model/WatchSettings;
+	public final fun component6 ()Lxyz/d1n0/kasio/model/ConnectionSettings;
+	public final fun component7 ()Lxyz/d1n0/kasio/model/WatchStatus;
+	public final fun copy (Lxyz/d1n0/kasio/model/WatchName;Ljava/lang/String;Lxyz/d1n0/kasio/constant/ConnectReason;Lxyz/d1n0/kasio/model/AppInfo;Lxyz/d1n0/kasio/model/WatchSettings;Lxyz/d1n0/kasio/model/ConnectionSettings;Lxyz/d1n0/kasio/model/WatchStatus;)Lxyz/d1n0/kasio/model/WatchInfo;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchInfo;Lxyz/d1n0/kasio/model/WatchName;Ljava/lang/String;Lxyz/d1n0/kasio/constant/ConnectReason;Lxyz/d1n0/kasio/model/AppInfo;Lxyz/d1n0/kasio/model/WatchSettings;Lxyz/d1n0/kasio/model/ConnectionSettings;Lxyz/d1n0/kasio/model/WatchStatus;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getAppInfo ()Lxyz/d1n0/kasio/model/AppInfo;
+	public final fun getConnectReason ()Lxyz/d1n0/kasio/constant/ConnectReason;
+	public final fun getConnectionSettings ()Lxyz/d1n0/kasio/model/ConnectionSettings;
+	public final fun getName ()Lxyz/d1n0/kasio/model/WatchName;
+	public final fun getWatchSettings ()Lxyz/d1n0/kasio/model/WatchSettings;
+	public final fun getWatchStatus ()Lxyz/d1n0/kasio/model/WatchStatus;
+	public fun hashCode ()I
+	public final fun parseAppInfoPacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public final fun parseConnectReasonPacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public final fun parseConnectionSettingsPacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public final fun parseNamePacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public final fun parseWatchSettingsPacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public final fun parseWatchStatusPacket ([B)Lxyz/d1n0/kasio/model/WatchInfo;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchModel : java/lang/Enum, xyz/d1n0/kasio/model/WatchFeatures {
+	public static final field CASIOAK Lxyz/d1n0/kasio/model/WatchModel;
+	public static final field CLASSIC_SQUARE Lxyz/d1n0/kasio/model/WatchModel;
+	public static final field Companion Lxyz/d1n0/kasio/model/WatchModel$Companion;
+	public static final field DW_SQUARE Lxyz/d1n0/kasio/model/WatchModel;
+	public static final field MIP_SQUARE Lxyz/d1n0/kasio/model/WatchModel;
+	public fun getCanAdjustHands ()Z
+	public fun getClockCount ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getHasFontStyle ()Z
+	public fun getHasShortCityNames ()Z
+	public fun getHasSnoozeAlarm ()Z
+	public fun getHasTimeZoneLocation ()Z
+	public fun getHasWeekdayLanguage ()Z
+	public fun getReminderCount ()I
+	public static fun valueOf (Ljava/lang/String;)Lxyz/d1n0/kasio/model/WatchModel;
+	public static fun values ()[Lxyz/d1n0/kasio/model/WatchModel;
+}
+
+public final class xyz/d1n0/kasio/model/WatchModel$Companion {
+	public final fun fromAdvertisedName (Ljava/lang/String;)Lxyz/d1n0/kasio/model/WatchModel;
+}
+
+public final class xyz/d1n0/kasio/model/WatchName {
+	public static final field Companion Lxyz/d1n0/kasio/model/WatchName$Companion;
+	public static final field MAX_LENGTH I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lxyz/d1n0/kasio/model/WatchName;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchName;Ljava/lang/String;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchName;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPacket ()[B
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchName$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/WatchName;
+}
+
+public final class xyz/d1n0/kasio/model/WatchPreferences {
+	public static final field Companion Lxyz/d1n0/kasio/model/WatchPreferences$Companion;
+	public fun <init> (ZZZZ)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (ZZZZ)Lxyz/d1n0/kasio/model/WatchPreferences;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchPreferences;ZZZZILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchPreferences;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoBacklight ()Z
+	public final fun getByte ()B
+	public final fun getPowerSaving ()Z
+	public fun hashCode ()I
+	public final fun is24HourTime ()Z
+	public final fun isToneMuted ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchPreferences$Companion {
+	public final fun fromByte (B)Lxyz/d1n0/kasio/model/WatchPreferences;
+}
+
+public final class xyz/d1n0/kasio/model/WatchSettings {
+	public static final field Companion Lxyz/d1n0/kasio/model/WatchSettings$Companion;
+	public fun <init> (Lxyz/d1n0/kasio/model/WatchPreferences;Lxyz/d1n0/kasio/constant/BacklightDuration;Lxyz/d1n0/kasio/constant/DateFormat;Lxyz/d1n0/kasio/constant/WeekdayLanguage;Lxyz/d1n0/kasio/constant/FontStyle;)V
+	public synthetic fun <init> (Lxyz/d1n0/kasio/model/WatchPreferences;Lxyz/d1n0/kasio/constant/BacklightDuration;Lxyz/d1n0/kasio/constant/DateFormat;Lxyz/d1n0/kasio/constant/WeekdayLanguage;Lxyz/d1n0/kasio/constant/FontStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/WatchPreferences;
+	public final fun component2 ()Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public final fun component3 ()Lxyz/d1n0/kasio/constant/DateFormat;
+	public final fun component4 ()Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public final fun component5 ()Lxyz/d1n0/kasio/constant/FontStyle;
+	public final fun copy (Lxyz/d1n0/kasio/model/WatchPreferences;Lxyz/d1n0/kasio/constant/BacklightDuration;Lxyz/d1n0/kasio/constant/DateFormat;Lxyz/d1n0/kasio/constant/WeekdayLanguage;Lxyz/d1n0/kasio/constant/FontStyle;)Lxyz/d1n0/kasio/model/WatchSettings;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchSettings;Lxyz/d1n0/kasio/model/WatchPreferences;Lxyz/d1n0/kasio/constant/BacklightDuration;Lxyz/d1n0/kasio/constant/DateFormat;Lxyz/d1n0/kasio/constant/WeekdayLanguage;Lxyz/d1n0/kasio/constant/FontStyle;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBacklightDuration ()Lxyz/d1n0/kasio/constant/BacklightDuration;
+	public final fun getDateFormat ()Lxyz/d1n0/kasio/constant/DateFormat;
+	public final fun getFontStyle ()Lxyz/d1n0/kasio/constant/FontStyle;
+	public final fun getPacket ()[B
+	public final fun getPreferences ()Lxyz/d1n0/kasio/model/WatchPreferences;
+	public final fun getWeekdayLanguage ()Lxyz/d1n0/kasio/constant/WeekdayLanguage;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchSettings$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/WatchSettings;
+}
+
+public final class xyz/d1n0/kasio/model/WatchStatus {
+	public static final field Companion Lxyz/d1n0/kasio/model/WatchStatus$Companion;
+	public fun <init> (Lkotlinx/datetime/LocalDateTime;Lxyz/d1n0/kasio/constant/BatteryLevel;)V
+	public final fun component1 ()Lkotlinx/datetime/LocalDateTime;
+	public final fun component2 ()Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public final fun copy (Lkotlinx/datetime/LocalDateTime;Lxyz/d1n0/kasio/constant/BatteryLevel;)Lxyz/d1n0/kasio/model/WatchStatus;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WatchStatus;Lkotlinx/datetime/LocalDateTime;Lxyz/d1n0/kasio/constant/BatteryLevel;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WatchStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBatteryLevel ()Lxyz/d1n0/kasio/constant/BatteryLevel;
+	public final fun getTimestamp ()Lkotlinx/datetime/LocalDateTime;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WatchStatus$Companion {
+	public final fun fromPacket ([B)Lxyz/d1n0/kasio/model/WatchStatus;
+	public final fun getEndPacket ()[B
+	public final fun getRequestPacket ()[B
+}
+
+public final class xyz/d1n0/kasio/model/WatchTimeoutException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class xyz/d1n0/kasio/model/WorldClock : xyz/d1n0/kasio/model/Clock {
+	public static final field Companion Lxyz/d1n0/kasio/model/WorldClock$Companion;
+	public fun <init> (Lxyz/d1n0/kasio/model/WorldTimezone;Lxyz/d1n0/kasio/model/DstSettings;)V
+	public final fun component1 ()Lxyz/d1n0/kasio/model/WorldTimezone;
+	public final fun component2 ()Lxyz/d1n0/kasio/model/DstSettings;
+	public final fun copy (Lxyz/d1n0/kasio/model/WorldTimezone;Lxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/WorldClock;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WorldClock;Lxyz/d1n0/kasio/model/WorldTimezone;Lxyz/d1n0/kasio/model/DstSettings;ILjava/lang/Object;)Lxyz/d1n0/kasio/model/WorldClock;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDstSettings ()Lxyz/d1n0/kasio/model/DstSettings;
+	public synthetic fun getTimeZone ()Lxyz/d1n0/kasio/model/Timezone;
+	public fun getTimeZone ()Lxyz/d1n0/kasio/model/WorldTimezone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/WorldClock$Companion {
+	public final fun fallback (Lxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/WorldClock;
+	public final fun fromTimeZoneId (SLxyz/d1n0/kasio/model/DstSettings;)Lxyz/d1n0/kasio/model/WorldClock;
+}
+
+public final class xyz/d1n0/kasio/model/WorldTimezone : xyz/d1n0/kasio/model/Timezone {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDLjava/lang/String;Ljava/lang/String;SDDB)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()D
+	public final fun component11 ()B
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()S
+	public final fun component9 ()D
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDLjava/lang/String;Ljava/lang/String;SDDB)Lxyz/d1n0/kasio/model/WorldTimezone;
+	public static synthetic fun copy$default (Lxyz/d1n0/kasio/model/WorldTimezone;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDLjava/lang/String;Ljava/lang/String;SDDBILjava/lang/Object;)Lxyz/d1n0/kasio/model/WorldTimezone;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCity ()Ljava/lang/String;
+	public fun getCityCode ()Ljava/lang/String;
+	public fun getCityName ()Ljava/lang/String;
+	public fun getCoordinatesBytes ()[B
+	public final fun getCountry ()Ljava/lang/String;
+	public fun getDstDiff ()D
+	public fun getDstRules ()B
+	public fun getIdentifier ()S
+	public final fun getLatitude ()D
+	public final fun getLongitude ()D
+	public fun getOffset ()D
+	public fun getTimeZone ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
