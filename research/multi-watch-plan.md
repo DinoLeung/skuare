@@ -157,6 +157,8 @@ Branch 3, `feat/select-connected-watch` (still one watch at a time):
       Disconnect action on connected cards
 - [ ] Remove both automatic openings and `pendingForegroundWatch`, a held watch is a `Ready`
       one. `WatchSyncService` waits for that watch to disconnect instead
+- [ ] `NavBarScaffold` opens only a `Ready` watch. After a process restore, background sync
+      may have connected the restored watch id again, and its session may still be running
 - [ ] The pairing screen stays on the back stack. Back from the watch screens returns to the
       list and keeps the connection, with a confirmation if there are unsaved changes
 - [ ] Until branch 4: the one notification opens the app on the list, also after a lower-left

@@ -65,7 +65,9 @@ fun NavBarScaffold(
 ) {
 	val connectionManager = koinInject<WatchConnectionManager>()
 	// gone e.g. when it disconnected while App settings covered these screens, or when the app is
-	// restored after its process was stopped, which drops every connection
+	// restored after its process was stopped. Found then only if something connected it again
+	// meanwhile, e.g. background sync, whose session may still be running: until a watch has a
+	// connection status, the screens open on it like they did with the one connected watch
 	val watch = remember(watchId) { watchId?.let(connectionManager::find) }
 	if (watch == null) {
 		LaunchedEffect(Unit) { onDisconnect() }
