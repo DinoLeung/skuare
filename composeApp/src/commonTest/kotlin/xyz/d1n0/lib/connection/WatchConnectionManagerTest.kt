@@ -8,10 +8,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PairedWatchDao
@@ -19,8 +15,6 @@ import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -61,16 +55,6 @@ class WatchConnectionManagerTest {
 		override fun savingLocation(watchId: String, connection: Any) {
 			events += "saving location:$watchId"
 		}
-	}
-
-	@BeforeTest
-	fun startLog() {
-		startKoin { modules(module { single { Log } }) }
-	}
-
-	@AfterTest
-	fun stopLog() {
-		stopKoin()
 	}
 
 	@Test

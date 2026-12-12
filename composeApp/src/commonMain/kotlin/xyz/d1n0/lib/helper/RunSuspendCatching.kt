@@ -2,7 +2,7 @@ package xyz.d1n0.lib.helper
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -32,7 +32,7 @@ internal suspend fun throwIfCallerCancelled(error: Throwable) {
 	try {
 		currentCoroutineContext().ensureActive()
 	} catch (cancellation: CancellationException) {
-		if (error !is CancellationException) Log.w(error) { "Failed after the caller was cancelled: ${error.message}" }
+		if (error !is CancellationException) KasioLog.w(error) { "Failed after the caller was cancelled: ${error.message}" }
 		throw cancellation
 	}
 }
