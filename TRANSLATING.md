@@ -8,6 +8,7 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| Danish | `da` | `values-da` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
 | Italian | `it` | `values-it` |
