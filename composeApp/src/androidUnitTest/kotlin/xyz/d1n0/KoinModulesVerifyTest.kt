@@ -8,7 +8,9 @@ import org.koin.dsl.module
 import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
+import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
@@ -34,10 +36,6 @@ class KoinModulesVerifyTest {
 			extraTypes = listOf(
 				// given by startKoin's androidContext
 				Context::class,
-				// passed by the definitions themselves rather than looked up, e.g. PhoneFinder's
-				// sound loaders and scope
-				Function1::class,
-				CoroutineScope::class,
 			),
 			injections = injectedParameters(
 				// the watch screens are opened for one watch, see NavBarScaffold
@@ -49,6 +47,9 @@ class KoinModulesVerifyTest {
 				definition<SettingsScreenViewModel>(Watch::class),
 				definition<PairingScreenViewModel>(Function1::class, PermissionsController::class),
 				definition<AppSettingsScreenViewModel>(PermissionRequester::class),
+				// passed by their definitions rather than looked up: the sound loaders and the scopes
+				definition<PhoneFinder>(Function1::class, CoroutineScope::class),
+				definition<WatchConnectionManager>(CoroutineScope::class),
 			),
 		)
 	}
