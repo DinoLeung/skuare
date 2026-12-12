@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Czech. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Zrušit</string>
+	<string name="common_close">Zavřít</string>
+	<string name="common_confirm">Potvrdit</string>
+	<string name="common_delete">Smazat</string>
+	<string name="common_disconnect">Odpojit</string>
+	<string name="common_more_options">Další možnosti</string>
+	<string name="common_others">Ostatní</string>
+	<string name="common_save">Uložit</string>
+	<string name="common_selected">Vybráno</string>
+	<string name="common_unknown_error">Neznámá chyba</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Změnit čas</string>
+	<string name="common_change_date">Změnit datum</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Pásma</string>
+	<string name="nav_alarms">Budíky</string>
+	<string name="nav_timer">Časovač</string>
+	<string name="nav_reminders">Připomínky</string>
+	<string name="nav_settings">Nastavení</string>
+	<string name="nav_adjust_watch_features">Upravit funkce hodinek</string>
+	<string name="nav_this_watch">Tyto hodinky</string>
+	<string name="nav_demo_watch">Ukázkové hodinky</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Přestat hledat</string>
+	<string name="pairing_pair_new_watch">Spárovat nové hodinky</string>
+	<string name="pairing_connect_demo_watch">Připojit ukázkové hodinky</string>
+	<string name="pairing_grant_permissions">Povolit oprávnění v nastavení aplikace</string>
+	<string name="pairing_no_watches">Žádné spárované hodinky</string>
+	<string name="pairing_no_watches_hint">Na hodinkách podržte tlačítko MODE (vlevo dole) a poté klepnutím na + hodinky spárujte.</string>
+	<string name="paired_watch_forget_button">Zapomenout hodinky</string>
+	<string name="paired_watch_forget_title">Zapomenout %1$s?</string>
+	<string name="paired_watch_forget_text">Dokud je znovu nespárujete, nebudou si na pozadí upravovat čas.</string>
+	<string name="paired_watch_forget_confirm">Zapomenout</string>
+	<string name="paired_watch_never_synced">Nikdy nesynchronizováno</string>
+	<string name="paired_watch_last_synced">Naposledy synchronizováno %1$s</string>
+	<string name="paired_watch_last_sync_failed">Poslední synchronizace selhala %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Smazat také zaznamenanou polohu</item>
+		<item quantity="few">Smazat také %1$d zaznamenané polohy</item>
+		<item quantity="many">Smazat také %1$d zaznamenané polohy</item>
+		<item quantity="other">Smazat také %1$d zaznamenaných poloh</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Nastavení aplikace</string>
+	<string name="app_settings_back">Zpět</string>
+	<string name="app_settings_location_title">Zaznamenávat polohu</string>
+	<string name="app_settings_location_switch">Uložit polohu telefonu po krátkém stisknutí tlačítka vpravo dole</string>
+	<string name="app_settings_location_description">Hodinky si synchronizují čas jako obvykle a Skuare uloží, kde se telefon nachází. Vyžaduje přesnou polohu povolenou neustále.</string>
+	<string name="app_settings_location_disclosure_title">Povolit polohu na pozadí?</string>
+	<string name="app_settings_location_disclosure_text">Skuare shromažďuje údaje o poloze, aby uložila, kde se telefon nachází, když krátce stisknete tlačítko vpravo dole na hodinkách, a to i když je Skuare zavřená nebo se nepoužívá. Polohy zůstávají v tomto telefonu, Skuare je nikam neodesílá. Poté povolte přesnou polohu a následně ji povolte neustále.</string>
+	<string name="app_settings_location_disclosure_continue">Pokračovat</string>
+	<string name="app_settings_location_permission_missing">Poloha není povolena neustále, proto se neukládají žádné polohy.</string>
+	<string name="app_settings_location_permission_denied">Poloha nebyla povolena. V nastavení systému povolte přesnou polohu neustále.</string>
+	<string name="app_settings_open_system_settings">Otevřít nastavení systému</string>
+	<string name="app_settings_location_unsupported">Na tomto zařízení zatím není dostupné, vyžaduje synchronizaci na pozadí.</string>
+	<string name="app_settings_find_phone_title">Hledání telefonu</string>
+	<string name="app_settings_find_phone_switch">Zvonit, když je podrženo tlačítko vpravo dole</string>
+	<string name="app_settings_find_phone_description">Podržte tlačítko vpravo dole na hodinkách a telefon začne zvonit jako budík, i v tichém režimu. Zastavíte to v oznámení nebo ve Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Zvonit s plnou hlasitostí budíku</string>
+	<string name="app_settings_find_phone_until_stopped">Zvonit, dokud se nezastaví</string>
+	<string name="app_settings_find_phone_ring_for">Doba zvonění</string>
+	<string name="app_settings_find_phone_ring_length_error">Alespoň 1 sekunda</string>
+	<string name="app_settings_find_phone_volume_note">Zvoní se současnou hlasitostí telefonu, aplikace ji v tomto systému nemohou zvýšit.</string>
+	<string name="app_settings_find_phone_notifications_missing">Oznámení jsou vypnutá, proto zvonění nemá v oznámení tlačítko Zastavit.</string>
+	<string name="app_settings_find_phone_notifications_denied">Oznámení nebyla povolena. Pro tlačítko Zastavit je povolte v nastavení systému.</string>
+	<string name="app_settings_find_phone_unsupported">Na tomto zařízení zatím není dostupné, vyžaduje synchronizaci na pozadí.</string>
+	<string name="app_settings_find_phone_sound">Zvuk: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Vestavěný tón</string>
+	<string name="app_settings_find_phone_sound_choose">Vybrat</string>
+	<string name="app_settings_find_phone_sound_reset">Použít vestavěný tón</string>
+	<string name="app_settings_find_phone_sound_play">Přehrát zvuk</string>
+	<string name="app_settings_find_phone_sound_missing">Kopie vašeho zvuku chybí, místo ní zvoní vestavěný tón. Vyberte zvuk znovu.</string>
+	<string name="app_settings_find_phone_sound_too_large">Tento soubor je větší než %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Tento telefon tento soubor nepřehraje.</string>
+	<string name="app_settings_find_phone_sound_failed">Tento soubor se nepodařilo přečíst.</string>
+
+	<!-- Find phone -->
+	<string name="find_phone_ringing_title">Váš telefon zvoní</string>
+	<string name="find_phone_ringing_text">Vaše hodinky hledají tento telefon.</string>
+	<string name="find_phone_stop">Zastavit</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Zaznamenané polohy</string>
+	<string name="locations_empty">Zatím nejsou zaznamenány žádné polohy</string>
+	<string name="locations_empty_hint_off">Zapněte Zaznamenávat polohu v nastavení aplikace a poté krátce stiskněte tlačítko vpravo dole na hodinkách.</string>
+	<string name="locations_empty_hint_on">Krátce stiskněte tlačítko vpravo dole na hodinkách a zaznamenejte, kde se telefon nachází.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Žádná aplikace tuto polohu nezobrazí</string>
+	<string name="locations_deleted">Poloha smazána</string>
+	<string name="locations_undo">Zpět</string>
+	<string name="locations_rename">Přejmenovat</string>
+	<string name="locations_rename_title">Přejmenovat polohu</string>
+	<string name="locations_name">Název</string>
+	<string name="locations_name_hint">Nechte prázdné pro použití data a času</string>
+	<string name="locations_delete_all">Smazat všechny polohy</string>
+	<string name="locations_delete_all_title">Smazat všechny polohy?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Zaznamenaná poloha bude smazána. Tuto akci nelze vrátit zpět.</item>
+		<item quantity="few">Všechny %1$d zaznamenané polohy budou smazány. Tuto akci nelze vrátit zpět.</item>
+		<item quantity="many">Všech %1$d zaznamenané polohy bude smazáno. Tuto akci nelze vrátit zpět.</item>
+		<item quantity="other">Všech %1$d zaznamenaných poloh bude smazáno. Tuto akci nelze vrátit zpět.</item>
+	</plurals>
+	<string name="locations_delete_older">Smazat starší polohy</string>
+	<string name="locations_older_than_week">Starší než 1 týden</string>
+	<string name="locations_older_than_month">Starší než 1 měsíc</string>
+	<string name="locations_older_than_three_months">Starší než 3 měsíce</string>
+	<string name="locations_older_than_six_months">Starší než 6 měsíců</string>
+	<string name="locations_older_than_year">Starší než 1 rok</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Smazat %1$d polohu</item>
+		<item quantity="few">Smazat %1$d polohy</item>
+		<item quantity="many">Smazat %1$d polohy</item>
+		<item quantity="other">Smazat %1$d poloh</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Vybrat domácí časové pásmo</string>
+	<string name="timezones_select_world">Vybrat světové časové pásmo</string>
+	<string name="clock_home_time">Domácí čas</string>
+	<string name="clock_world_time">Světový čas</string>
+	<string name="clock_dst">Letní čas</string>
+	<string name="clock_pin">Připnout</string>
+	<string name="timezone_picker_title">Vybrat časové pásmo</string>
+	<string name="timezone_picker_search">Časové pásmo</string>
+	<string name="timezone_picker_clear_search">Smazat hledání</string>
+	<string name="timezone_picker_dst">Letní čas</string>
+	<string name="timezone_picker_no_results">Žádná odpovídající časová pásma</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Zap.</string>
+	<string name="dst_off">Vyp.</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Budíky</string>
+	<string name="alarms_alarm">Budík %1$d</string>
+	<string name="alarms_snooze_alarm">Opakovaný budík</string>
+	<string name="alarms_hourly_signal">Hodinový signál</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Časovač</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Název</string>
+	<string name="reminder_recurrence">Opakování</string>
+	<string name="reminder_date_on">Dne</string>
+	<string name="reminder_from">Od</string>
+	<string name="reminder_to">Do</string>
+	<string name="reminder_days_on">V</string>
+	<string name="reminder_every_day">Každý den</string>
+	<string name="reminder_never">Nikdy</string>
+	<string name="reminder_starts_on">Začíná</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Displej</string>
+	<string name="settings_24_hour_format">24hodinový formát</string>
+	<string name="settings_date_format">Formát data</string>
+	<string name="settings_weekday_language">Jazyk dnů v týdnu</string>
+	<string name="settings_font_style">Styl písma</string>
+	<string name="settings_backlight">Podsvícení</string>
+	<string name="settings_auto_backlight">Automatické podsvícení</string>
+	<string name="settings_backlight_duration">Doba podsvícení</string>
+	<string name="settings_time_adjustment">Úprava času</string>
+	<string name="settings_auto_time_adjustment">Automatická úprava času</string>
+	<string name="settings_minutes_past_hour">Minuty po celé hodině</string>
+	<string name="settings_auto_time_adjustment_schedule">Hodinky si upravují čas v 00:%1$s, 06:%1$s, 12:%1$s a 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Hodinky si nebudou upravovat čas automaticky</string>
+	<string name="settings_watch_name">Název hodinek</string>
+	<string name="settings_power_saving_mode">Úsporný režim</string>
+	<string name="settings_mute_button_tone">Ztlumit tón tlačítek</string>
+	<string name="settings_connection_timeout">Časový limit připojení</string>
+	<string name="settings_adjust_hands">Nastavit ručičky</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Nastavit ručičky</string>
+	<string name="hand_adjust_moving">Ručičky se pohybují…</string>
+	<string name="hand_adjust_moving_to_position">Ručičky se přesouvají do nastavovací polohy…</string>
+	<string name="hand_adjust_steps">Kroky</string>
+	<string name="hand_adjust_anticlockwise">Proti směru hodin</string>
+	<string name="hand_adjust_clockwise">Po směru hodin</string>
+	<string name="hand_adjust_set">Nastavit</string>
+	<string name="hand_adjust_finish">Dokončit</string>
+	<string name="hand_adjust_clock_step_hint">3 kroky jsou 1 minuta</string>
+	<string name="hand_adjust_mode_step_hint">90 kroků je půl otáčky</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Chyba hodinek</string>
+	<string name="watch_error_clocks">Hodinky nemohly odeslat své hodiny. Odesílají je jen jednou po připojení, další požadavek, např. po změně funkcí hodinek, vrací tuto chybu až do opětovného připojení. Chybu vrací i požadavek na více hodin, než hodinky mají.</string>
+	<string name="watch_error_clocks_check_features">Zkontrolujte ve funkcích hodinek počet hodin, které mají. Uložení hodinky odpojí. Pokud je počet již správný, odpojte je. Poté je znovu připojte z hodinek.</string>
+	<string name="watch_error_clocks_reconnect">Odpojte je a poté je znovu připojte z hodinek.</string>
+	<string name="watch_error_request">Hodinky nemohly požadavek dokončit, vše, co se nenačetlo, zůstává vypnuté.</string>
+	<string name="watch_error_keeps_happening">Pokud se to opakuje, odpojte hodinky a znovu je připojte z hodinek.</string>
+	<string name="watch_error_adjust_features">Upravit funkce</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Odpojit hodinky?</string>
+	<string name="disconnect_unsaved_changes">Neuložené změny v části %1$s budou zahozeny. Chcete-li je zachovat, nejdříve je uložte.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Funkce hodinek %1$s</string>
+	<string name="custom_model_clocks">Hodiny</string>
+	<string name="custom_model_clocks_hint">Domácí čas a světové časy, které vaše hodinky zobrazují.</string>
+	<string name="custom_model_reminders">Připomínky</string>
+	<string name="custom_model_reminders_hint">0, pokud je vaše hodinky nemají, vyšší číslo přidá kartu Připomínky.</string>
+	<string name="custom_model_font_style">Styl písma</string>
+	<string name="custom_model_font_style_hint">Vaše hodinky mají nastavení písma displeje.</string>
+	<string name="custom_model_short_city_names">Krátké názvy měst</string>
+	<string name="custom_model_short_city_names_hint">Vaše hodinky zobrazují 3písmenné kódy měst, např. TYO.</string>
+	<string name="custom_model_weekday_language">Jazyk dnů v týdnu</string>
+	<string name="custom_model_weekday_language_hint">Den v týdnu lze zobrazit v jiných jazycích.</string>
+	<string name="custom_model_snooze_alarm">Opakovaný budík</string>
+	<string name="custom_model_snooze_alarm_hint">Pátý budík vašich hodinek je opakovaný budík, vypněte, pokud je to běžný budík.</string>
+	<string name="custom_model_time_zone_location">Poloha časového pásma</string>
+	<string name="custom_model_time_zone_location_hint">S časovým pásmem odešle také polohu a rádiovou stanici každého města.</string>
+	<string name="custom_model_hand_adjustment">Nastavení ručiček</string>
+	<string name="custom_model_hand_adjustment_hint">Vaše hodinky mají ručičky k nastavení, hodinovou ručičku a ručičku režimu jako GA-B2100.</string>
+	<string name="custom_model_warning">Zapnutí funkce, kterou vaše hodinky nemají, může způsobit selhání synchronizace. Pokud synchronizace času začne selhávat, funkci znovu vypněte.</string>
+	<string name="custom_model_disconnects_on_save">Hodinky vrátily chybu, uložení je odpojí, aby se mohly zotavit. Poté je znovu připojte z hodinek.</string>
+	<string name="custom_model_unsaved_other_tabs">Neuložené změny na ostatních kartách budou zahozeny.</string>
+	<string name="custom_model_intro_title">%1$s zatím nejsou plně podporovány</string>
+	<string name="custom_model_intro_text">Zapnuto je jen to základní: domácí hodiny a jedny světové hodiny. V nabídce v záhlaví zvolte Upravit funkce hodinek a zapněte funkce, které vaše hodinky mají.</string>
+	<string name="custom_model_intro_adjust">Upravit</string>
+	<string name="custom_model_intro_later">Později</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Nespuštěno</string>
+	<string name="timer_status_active">Aktivní</string>
+	<string name="timer_status_suspended">Pozastaveno</string>
+	<string name="hand_group_clock">Hodinové ručičky</string>
+	<string name="hand_group_mode">Ručička režimu</string>
+	<string name="font_style_standard">Standardní</string>
+	<string name="font_style_classic">Klasické</string>
+	<string name="backlight_duration_short">Krátká</string>
+	<string name="backlight_duration_long">Dlouhá</string>
+	<string name="reminder_recurrence_once">Jednou</string>
+	<string name="reminder_recurrence_daily">Denně</string>
+	<string name="reminder_recurrence_weekly">Týdně</string>
+	<string name="reminder_recurrence_monthly">Měsíčně</string>
+	<string name="reminder_recurrence_yearly">Ročně</string>
+	<string name="weekday_language_english">Angličtina</string>
+	<string name="weekday_language_spanish">Španělština</string>
+	<string name="weekday_language_french">Francouzština</string>
+	<string name="weekday_language_german">Němčina</string>
+	<string name="weekday_language_italian">Italština</string>
+	<string name="weekday_language_russian">Ruština</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Nejvýše %1$d znak</item>
+		<item quantity="few">Nejvýše %1$d znaky</item>
+		<item quantity="many">Nejvýše %1$d znaku</item>
+		<item quantity="other">Nejvýše %1$d znaků</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Musí být kratší než %1$d hodina</item>
+		<item quantity="few">Musí být kratší než %1$d hodiny</item>
+		<item quantity="many">Musí být kratší než %1$d hodiny</item>
+		<item quantity="other">Musí být kratší než %1$d hodin</item>
+	</plurals>
+	<string name="error_value_out_of_range">Musí být mezi %1$d a %2$d</string>
+	<string name="error_watch_replied">Hodinky vrátily chybu: %1$s</string>
+	<string name="error_watch_timeout">Hodinky neodpověděly včas</string>
+	<string name="error_connection_lost">Připojení k hodinkám bylo ztraceno</string>
+	<string name="error_unexpected">Něco se pokazilo: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minuta</item>
+		<item quantity="few">%1$d minuty</item>
+		<item quantity="many">%1$d minuty</item>
+		<item quantity="other">%1$d minut</item>
+	</plurals>
+</resources>
