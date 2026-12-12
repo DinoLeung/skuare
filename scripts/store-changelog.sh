@@ -10,7 +10,7 @@ source scripts/release-range.sh
 out=fastlane/metadata/android/en-US/changelogs/$code.txt
 mkdir -p "$(dirname "$out")"
 
-feats=$(grep -E '^\S+ feat(\(.+\))?!?: ' <<<"$subjects" | sed -E 's/^\S+ feat(\(.+\))?!?: (.)/- \u\2/' || true)
+feats=$(grep -vE '^\S+ feat\(kasio\)' <<<"$subjects" | grep -E '^\S+ feat(\(.+\))?!?: ' | sed -E 's/^\S+ feat(\(.+\))?!?: (.)/- \u\2/' || true)
 fixes=$(grep -cE '^\S+ fix(\(.+\))?!?: ' <<<"$subjects" || true)
 
 fix_line="- Bug fixes"

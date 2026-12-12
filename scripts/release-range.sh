@@ -9,6 +9,6 @@ code=$(grep -oP 'versionCode = \K[0-9]+' composeApp/build.gradle.kts)
 # version's own tag is skipped too, so this gives the same answer before and after tagging.
 exclude=(--exclude="$name")
 [[ "$name" == *-rc* ]] || exclude+=(--exclude='*-rc*')
-prev=$(git describe --tags --abbrev=0 "${exclude[@]}" HEAD 2>/dev/null || true)
+prev=$(git describe --tags --match '[0-9]*' --abbrev=0 "${exclude[@]}" HEAD 2>/dev/null || true)
 
 subjects=$(git log --no-merges --format='%h %s' "${prev:+$prev..}HEAD")
