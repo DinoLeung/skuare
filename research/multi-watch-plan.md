@@ -146,19 +146,29 @@ Branch 2, `refactor/connection-registry` (#89, no behaviour change):
 
 Branch 3, `feat/select-connected-watch` (still one watch at a time):
 
-- [ ] Connection status per watch: `Connecting`, `Syncing` (a session is running), `Ready`
-- [ ] `PairedWatchCard` shows the status, matched by address. A `Ready` card opens the watch
-      screens, a `Syncing` one doesn't, the background session disconnects it when done.
-      Disconnect action on connected cards
-- [ ] Remove both automatic openings and `pendingForegroundWatch`, a held watch is a `Ready`
+- [x] Connection status per watch: `Connecting`, `Syncing` (a session is running), `Ready`.
+      `WatchSessionHandler.connections` from `WatchConnectionManager.connecting`, the sessions
+      the handler counts per id (from before connecting until disconnected or kept) and the
+      watches the manager is letting go, which show nothing. No Kable `State`
+- [x] `PairedWatchCard` shows the status, matched by peripheral id, then by address (as the id
+      for a row from before v10, or the one the watch reported). A `Ready` card has Open and
+      Disconnect buttons, the card itself isn't clickable (the user's call). A `Syncing` one
+      can't be opened, the background session disconnects it when done
+- [x] Remove both automatic openings and `pendingForegroundWatch`, a held watch is a `Ready`
       one. `WatchSyncService` waits for that watch to disconnect instead
-- [ ] `NavBarScaffold` opens only a `Ready` watch. After a process restore, background sync
-      may have connected the restored watch id again, and its session may still be running
-- [ ] The pairing screen stays on the back stack. Back from the watch screens returns to the
-      list and keeps the connection, with a confirmation if there are unsaved changes
-- [ ] Until branch 4: the one notification opens the app on the list, also after a lower-left
+- [x] `NavBarScaffold` opens only a `Ready` watch (`findReady`). After a process restore,
+      background sync may have connected the restored watch id again, and its session may
+      still be running
+- [x] The pairing screen stays on the back stack. Back from the watch screens returns to the
+      list and keeps the connection, with a confirmation if there are unsaved changes. Also a
+      back arrow in their title bar. The demo watch has no card, it still opens straight away
+      and back disconnects it
+- [x] Until branch 4: the one notification opens the app on the list, also after a lower-left
       long press with the app closed, and connecting another watch from the list still
       disconnects the connected one
+- [x] A new watch that fails to pair, or whose pairing is cancelled, is disconnected: it has no
+      card to do it from. No error is shown, nor a card while a new watch pairs (the user's
+      call)
 - [ ] Device check (user): connect and stay on the list, open, back and open again, unsaved
       changes confirmation, disconnect from the card, forget a connected watch, lower-left
       long press with the app closed
