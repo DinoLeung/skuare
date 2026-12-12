@@ -43,18 +43,30 @@ internal class ConnectionRegistry<K, T>(
 	 * Resources held for other ids are left alone.
 	 */
 	suspend fun connect(id: K, connect: suspend () -> T): T = lockFor(id).withLock {
-		_values.value[id]?.let { previous ->
-			// a failed disconnect still replaces it, a cancelled one stops before connecting. Then
-			// nothing replaces it, so its end is reported like an observed disconnect
-			try {
-				runSuspendCatching { disconnect(previous) }
-			} catch (e: Throwable) {
-				if (release(id, previous)) onDisconnected(id)
-				throw e
-			}
-			release(id, previous)
-		}
+		evictLocked(id)
 		connect().also { hold(id, it) }
+	}
+
+	/**
+	 * Disconnects and closes the resource held for [id], if any, without reporting it to
+	 * `onDisconnected`: the caller reports its end, e.g. a connection taking its place does.
+	 *
+	 * A failed disconnect still releases it. A cancelled one releases it too, and then reports it,
+	 * nothing takes its place.
+	 */
+	suspend fun evict(id: K) {
+		lockFor(id).withLock { evictLocked(id) }
+	}
+
+	private suspend fun evictLocked(id: K) {
+		val previous = _values.value[id] ?: return
+		try {
+			runSuspendCatching { disconnect(previous) }
+		} catch (e: Throwable) {
+			if (release(id, previous)) onDisconnected(id)
+			throw e
+		}
+		release(id, previous)
 	}
 
 	/**

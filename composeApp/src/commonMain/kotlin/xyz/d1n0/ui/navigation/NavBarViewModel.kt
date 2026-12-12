@@ -120,7 +120,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 
 	/** Disconnects the watch, [disconnectEvents] follows once it is disconnected. */
 	fun disconnect() {
-		viewModelScope.launch { connectionManager.disconnect() }
+		viewModelScope.launch { connectionManager.disconnect(watch.id) }
 	}
 
 	/**
@@ -172,7 +172,7 @@ class NavBarViewModel : ViewModel(), KoinComponent {
 			}
 			if (disconnect) {
 				log.i { "Disconnecting to recover from a watch error, $model is used on reconnect" }
-				connectionManager.disconnect()
+				connectionManager.disconnect(watch.id)
 				return@launch
 			}
 			// last, the change of model rebuilds the screens, which clears this view model

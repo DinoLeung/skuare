@@ -8,6 +8,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -61,8 +62,56 @@ class WatchConnectionManagerTest {
 		// replace releases the first watch before its wait resumes, so only connectDemo reports its end
 		assertEquals(listOf("ended", "ended"), notifier.events)
 		assertTrue(second.isDemo)
-		assertEquals(second, manager.watch.value)
+		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
 		assertTrue(first != second)
+	}
+
+	@Test
+	fun findsConnectedWatchById() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		assertNull(manager.find(Watch.DEMO_ID))
+
+		val demo = manager.connectDemo()
+
+		assertTrue(manager.find(Watch.DEMO_ID) === demo)
+		assertNull(manager.find("ED:A1:AF:D5:A2:40"))
+	}
+
+	@Test
+	fun findByAddressIgnoresWatchThatHasNotReportedIt() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		manager.connectDemo()
+
+		// the demo watch hasn't answered a connect reason query, so its address is unknown
+		assertNull(manager.findByAddress("ED:A1:AF:D5:A2:40"))
+	}
+
+	@Test
+	fun disconnectDropsWatchAndEndsItsConnection() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val demo = manager.connectDemo()
+		runCurrent()
+
+		manager.disconnect(Watch.DEMO_ID)
+		runCurrent()
+
+		assertEquals(emptyMap(), manager.watches.value)
+		assertNull(manager.find(demo.id))
+		// connectDemo's, then the observed disconnect's
+		assertEquals(listOf("ended", "ended"), notifier.events)
+	}
+
+	@Test
+	fun disconnectOfAnotherIdLeavesWatchConnected() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val demo = manager.connectDemo()
+		runCurrent()
+
+		manager.disconnect("ED:A1:AF:D5:A2:40")
+		runCurrent()
+
+		assertEquals(mapOf(Watch.DEMO_ID to demo), manager.watches.value)
 	}
 
 	private fun stored(displayName: String) = PairedWatch(

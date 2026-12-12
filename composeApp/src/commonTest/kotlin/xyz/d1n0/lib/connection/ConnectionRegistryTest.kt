@@ -252,6 +252,39 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
+	fun evictDisconnectsAndReleasesWithoutReporting() = runTest {
+		val a = FakeConnection()
+		val b = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = registry { observed += it }
+		registry.connect("a") { a }
+		registry.connect("b") { b }
+
+		registry.evict("a")
+
+		assertEquals(1, a.disconnectCalls)
+		assertEquals(1, a.closeCalls)
+		assertEquals(setOf("b"), registry.values.value.keys)
+
+		// its disconnect showing up later isn't reported either
+		a.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(emptyList(), observed)
+	}
+
+	@Test
+	fun evictOfUnknownIdDoesNothing() = runTest {
+		val a = FakeConnection()
+		val registry = registry()
+		registry.connect("a") { a }
+
+		registry.evict("b")
+
+		assertEquals(0, a.disconnectCalls)
+		assertTrue(registry.values.value["a"] === a)
+	}
+
+	@Test
 	fun failedDisconnectStillReplacesPreviousValue() = runTest {
 		val first = FakeConnection()
 		val second = FakeConnection()

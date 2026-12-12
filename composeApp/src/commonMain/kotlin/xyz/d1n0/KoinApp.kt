@@ -65,8 +65,11 @@ val coreModule = module {
 			scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 		)
 	}
-	// Resolved on every injection, so screens get the currently connected watch
-	factory { get<WatchConnectionManager>().requireWatch() }
+	// Resolved on every injection, so screens get the currently connected watch. Only one watch is
+	// connected at a time for now
+	factory {
+		checkNotNull(get<WatchConnectionManager>().watches.value.values.singleOrNull()) { "No watch connected" }
+	}
 }
 
 val uiModule = module {
