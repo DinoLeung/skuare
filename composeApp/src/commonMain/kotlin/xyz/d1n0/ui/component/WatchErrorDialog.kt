@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.WatchErrorPacket
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.WatchErrorPacket
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*

@@ -32,7 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.kasio.constant.HandGroup
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.StringResource
@@ -58,7 +58,7 @@ data class HandAdjustUiState(
 ) {
 	/**
 	 * The largest move either way. A whole turn or more would be sent as 0, the move to the
-	 * adjusting position, see [xyz.d1n0.lib.model.HandAdjust.movePacket].
+	 * adjusting position, see [xyz.d1n0.kasio.model.HandAdjust.movePacket].
 	 */
 	val maxSteps: Int get() = group.stepModulus - 1
 

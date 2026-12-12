@@ -1,7 +1,7 @@
 package xyz.d1n0.ui.text
 
-import xyz.d1n0.lib.constant.HomeTimezoneData
-import xyz.d1n0.lib.constant.WorldTimezoneData
+import xyz.d1n0.kasio.constant.HomeTimezoneData
+import xyz.d1n0.kasio.constant.WorldTimezoneData
 import xyz.d1n0.resources.Res
 import xyz.d1n0.resources.allStringResources
 import kotlin.test.Test

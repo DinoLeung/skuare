@@ -9,10 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.constant.WeekdayLanguage
 import xyz.d1n0.ui.text.joinLocalized
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.theme.SkuareTheme
