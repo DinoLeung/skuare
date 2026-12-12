@@ -12,6 +12,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.SkuareDatabase
 import xyz.d1n0.data.database.buildSkuareDatabase
 import xyz.d1n0.data.repository.AppSettingsRepository
@@ -19,7 +20,6 @@ import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.KasioLog
-import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
