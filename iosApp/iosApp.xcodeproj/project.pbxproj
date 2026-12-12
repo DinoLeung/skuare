@@ -140,6 +140,7 @@
 				ja,
 				ko,
 				"pt-BR",
+				rop,
 				ru,
 				th,
 				"zh-CN",

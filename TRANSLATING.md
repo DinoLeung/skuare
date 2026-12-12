@@ -13,6 +13,7 @@ Languages so far:
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
+| Kriol (Australia), partial | `rop` | `values-rop` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
 | Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
@@ -28,6 +29,11 @@ Settings > Apps > skuare > Language, iOS: Settings > skuare > Language).
 
 Anything that isn't translated falls back to English, so a partial translation is fine and can be
 completed later.
+
+Some languages have few written resources, for example First Nations languages such as Kriol.
+Their translation can be small and can have errors. It is in the app to include the people who
+speak the language and to show respect for it. If you speak one of these languages, please
+correct the text or add strings. The XML file of the language starts with a note about its state.
 
 Dates, month names and weekday names come from the phone's own locale data, so they need no
 translation.
