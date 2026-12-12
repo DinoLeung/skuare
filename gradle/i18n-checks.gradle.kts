@@ -250,9 +250,15 @@ tasks.register("checkTranslations") {
 			}
 		}
 
-		fun languagesOf(resourceDir: File) = resourceDir.listFiles().orEmpty()
-			.mapNotNull { languageFolder.matchEntire(it.name)?.groupValues?.get(1)?.replace("-r", "-") }
-			.toSet()
+		// Android still reports Indonesian with its old code "in", iOS with "id", so Indonesian has a
+		// values-in folder for Android and a values-id one for iOS, both declared as "id"
+		val legacyCodes = mapOf("in" to "id")
+
+		fun languageFolders(resourceDir: File) = resourceDir.listFiles().orEmpty()
+			.mapNotNull { dir -> languageFolder.matchEntire(dir.name)?.let { dir to it.groupValues[1].replace("-r", "-") } }
+
+		fun languagesOf(resourceDir: File) =
+			languageFolders(resourceDir).map { (_, language) -> legacyCodes[language] ?: language }.toSet()
 
 		// Compose resources: every values-<lang> file against the values/ file of the same name
 		val baseDir = composeResources.dir("values").asFile
@@ -308,8 +314,8 @@ tasks.register("checkTranslations") {
 		val androidBase = androidResources.file("values/strings.xml").asFile
 		checkStyle(androidBase, apostrophes = false)
 		val androidEnglish = strings(androidBase) - untranslatableKeys(androidBase)
-		languagesOf(androidResources.asFile).forEach { language ->
-			val file = androidResources.file("values-${language.replace("-", "-r")}/strings.xml").asFile
+		languageFolders(androidResources.asFile).forEach { (dir, _) ->
+			val file = File(dir, "strings.xml")
 			val translated = if (file.exists()) strings(file).also { checkStyle(file, apostrophes = false) } else emptyMap()
 			(androidEnglish.keys - translated.keys).forEach { problems += "$file: $it isn't translated" }
 			translated.forEach { (key, text) ->
