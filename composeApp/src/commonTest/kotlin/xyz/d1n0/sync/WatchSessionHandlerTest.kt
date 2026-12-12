@@ -50,7 +50,6 @@ import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.resolveWatchModel
-import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -172,7 +171,9 @@ class WatchSessionHandlerTest {
 
 		override fun useCustomModel(customModel: CustomWatchModel) {
 			customModelsUsed += customModel
-			if (shouldSwitchToCustomModel(model, customModel)) model = customModel
+			// like shouldSwitchToCustomModel
+			check(model is CustomWatchModel) { "$model is a known model, its features can't be changed" }
+			if (model != customModel) model = customModel
 		}
 
 		// like Watch.useStoredAdvertisedName
@@ -1970,7 +1971,8 @@ class WatchSessionHandlerTest {
 		assertNull(seen.last().single().address)
 
 		// reported partway through the session, e.g. after the app info was read
-		demo._info.value = WatchInfo(address = ADDRESS)
+		demo.write("1040A2D5AFA1ED7F01030FFFFFFFFF27000000".hexToByteArray())
+		demo.request(OpCode.CONNECT_REASON)
 		runCurrent()
 
 		assertEquals(ADDRESS, seen.last().single().address)

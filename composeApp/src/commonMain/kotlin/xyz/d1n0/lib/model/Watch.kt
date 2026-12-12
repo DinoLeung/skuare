@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
+import xyz.d1n0.lib.DelicateKasioApi
 import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.constant.BleUuid
 import xyz.d1n0.lib.constant.OpCode
@@ -81,14 +82,17 @@ class Watch private constructor(
 	@OptIn(ExperimentalUuidApi::class)
 	companion object {
 		/**
-		 * A watch to try the app without one. It uses no Bluetooth: writes are kept in memory and
+		 * A watch to try an app, or to test one, without a real watch. It uses no Bluetooth: writes are kept in memory and
 		 * requests are answered from them, see [DemoWatch]. It has every feature, see
 		 * [DemoWatch.model], and no advertised name. Not connected until [connect].
 		 */
 		fun demo(): Watch = demo(DemoWatch())
 
-		/** The demo watch on [demo], for tests that set it up first, e.g. [DemoWatch.ignoredWrites]. */
-		internal fun demo(demo: DemoWatch): Watch = Watch(
+		/**
+		 * The demo watch on [demo], for tests that set it up first, e.g. [DemoWatch.ignoredWrites].
+		 * Each [DemoWatch] belongs to one watch.
+		 */
+		fun demo(demo: DemoWatch): Watch = Watch(
 			blePeripheral = null,
 			advertisedName = null,
 			storedAdvertisedName = null,
@@ -148,7 +152,7 @@ class Watch private constructor(
 		}
 	}
 
-	val log: KasioLog = KasioLog
+	internal val log: KasioLog = KasioLog
 
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
@@ -221,7 +225,7 @@ class Watch private constructor(
 	 *
 	 * @throws IllegalStateException if the watch is a known [WatchModel], its features are fixed.
 	 */
-	internal fun useCustomModel(customModel: CustomWatchModel) {
+	fun useCustomModel(customModel: CustomWatchModel) {
 		if (!shouldSwitchToCustomModel(model, customModel)) return
 		switchIdentity(WatchIdentity(advertisedName, customModel))
 	}
@@ -234,11 +238,15 @@ class Watch private constructor(
 	 * reminders are resized like in [useCustomModel]. Does nothing if the platform gave the watch
 	 * its advertised name, which decided its model, or for the demo watch.
 	 *
+	 * This overrides the advertised name that the model is decided by. A name from another watch
+	 * gives the wrong model, and nothing fails. Use it only with a name stored for this watch.
+	 *
 	 * @param advertisedName The stored advertised name, null if the watch was paired without one.
 	 * @param customModel The custom model stored for the watch, used if [advertisedName] isn't a
 	 *        known [WatchModel].
 	 */
-	internal fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
+	@DelicateKasioApi
+	fun useStoredAdvertisedName(advertisedName: String?, customModel: CustomWatchModel?) {
 		if (hasAdvertisedNameFromPlatform || isDemo) return
 		val next = WatchIdentity(advertisedName, resolveWatchModel(advertisedName, customModel))
 		if (next != _identity.value) switchIdentity(next)
@@ -274,7 +282,8 @@ class Watch private constructor(
 	private val _packets = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
 
 	/**
-	 * Packets received on the IO characteristic, emitted after [handlePacket] has processed them.
+	 * Packets received on the IO characteristic, emitted after the watch's state has been updated
+	 * from them.
 	 */
 	val packets: SharedFlow<ByteArray> = _packets.asSharedFlow()
 
@@ -290,7 +299,7 @@ class Watch private constructor(
 	 * A coroutine Job that continuously observes the peripheral’s IO characteristic.
 	 *
 	 * This job is launched in the [peripheral]'s coroutine scope and collects data packets emitted by the IO characteristic.
-	 * Each received packet is processed by the [handlePacket] function, then emitted to [packets].
+	 * Each received packet updates the watch's state, then is emitted to [packets].
 	 * The job will automatically be cancelled when the peripheral's scope is cancelled. Null on
 	 * the demo watch, its replies are handled where they are made, see [receive].
 	 */
@@ -381,7 +390,7 @@ class Watch private constructor(
 
 	/**
 	 * Sends a request and waits for the reply, for when the caller needs the reply before it can
-	 * continue. The reply is also processed by [handlePacket] as usual.
+	 * continue. The reply also updates the watch's state as usual.
 	 *
 	 * @param opCode The command to be sent to the peripheral.
 	 * @param timeout How long to wait for the reply.
@@ -455,8 +464,8 @@ class Watch private constructor(
 	 * see [BatchPacket]. Like the official app, notifications on the batch transfer characteristic are
 	 * enabled for the request, but only while it waits, so watches without it are never affected.
 	 *
-	 * Each record of the reply is processed by [handlePacket] and emitted to [packets], the same as
-	 * a reply on the IO characteristic, so waits on [packets] work either way.
+	 * Each record of the reply updates the watch's state and is emitted to [packets], the same as a
+	 * reply on the IO characteristic, so waits on [packets] work either way.
 	 *
 	 * @param requests Opcode and index of each record, e.g. [OpCode.CLOCK] to 0.
 	 * @param timeout How long to wait for the reply.

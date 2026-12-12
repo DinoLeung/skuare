@@ -8,10 +8,12 @@ import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.TimerStatus
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -180,6 +182,16 @@ class DemoWatchTest {
 		val saved = watch.writeName(WatchName("MY WATCH")).getOrThrow()
 
 		assertEquals(read, saved)
+	}
+
+	@Test
+	fun aRejectedHandAdjustGetsNoAck() = runTest {
+		val demo = DemoWatch()
+		assertContentEquals(HandAdjust.ACK, demo.write(HandAdjust.openPacket))
+
+		demo.ignoredWrites = setOf(OpCode.HAND_ADJUST)
+
+		assertNull(demo.write(HandAdjust.openPacket))
 	}
 
 	@Test

@@ -50,6 +50,13 @@ class AlarmsScreenViewModelTest {
 		return viewModel
 	}
 
+	/** What a demo watch replies before anything is written to it. */
+	private suspend fun initialPacket(opCode: OpCode): ByteArray {
+		val untouched = Watch.demo()
+		untouched.connect()
+		return untouched.query(opCode).also { untouched.close() }
+	}
+
 	@Test
 	fun showsTheAlarmsReadFromTheWatch() = runTest {
 		val viewModel = loadedViewModel()
@@ -147,12 +154,11 @@ class AlarmsScreenViewModelTest {
 		val saved = viewModel.uiState.value
 		assertFalse(saved.isAlarmsInitialized)
 		demo.erroredRequests = emptySet()
-		val before = demo.reply(OpCode.ALARM_B, position = null, clockCount = 6)
 
 		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
 		viewModel.save()
 
-		assertContentEquals(before, demo.reply(OpCode.ALARM_B, position = null, clockCount = 6))
+		assertContentEquals(initialPacket(OpCode.ALARM_B), watch.query(OpCode.ALARM_B))
 		assertEquals(!saved.savedHourlySignal.enable, watch.alarms.value.hourlySignal?.enable)
 	}
 
@@ -165,12 +171,11 @@ class AlarmsScreenViewModelTest {
 		val saved = viewModel.uiState.value
 		assertFalse(saved.isHourlySignalInitialized)
 		demo.erroredRequests = emptySet()
-		val before = demo.reply(OpCode.ALARM_A, position = null, clockCount = 6)
 
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
 		viewModel.save()
 
-		assertContentEquals(before, demo.reply(OpCode.ALARM_A, position = null, clockCount = 6))
+		assertContentEquals(initialPacket(OpCode.ALARM_A), watch.query(OpCode.ALARM_A))
 		assertEquals(!saved.savedSnoozeAlarm.enable, watch.alarms.value.snoozeAlarm?.enable)
 	}
 
