@@ -257,6 +257,13 @@
 	<!-- %1$s: the tabs with unsaved changes, e.g. "Alarms, Settings" -->
 	<string name="disconnect_unsaved_changes">Unsaved changes on %1$s will be discarded. Save them first to keep them.</string>
 
+	<!-- Leaving the watch screens for the paired watch list, the watch stays connected -->
+	<string name="watch_back">Back to paired watches</string>
+	<string name="leave_title">Leave with unsaved changes?</string>
+	<!-- %1$s: the tabs with unsaved changes, e.g. "Alarms, Settings" -->
+	<string name="leave_unsaved_changes">Unsaved changes on %1$s will be discarded. The watch stays connected.</string>
+	<string name="leave_confirm">Leave</string>
+
 	<!-- Watch features dialog, for watches the app doesn't know yet -->
 	<!-- %1$s: the watch's model name, e.g. CASIO GBD-H2000 -->
 	<string name="custom_model_title">%1$s features</string>

@@ -95,9 +95,25 @@ class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 	 */
 	val watchError: StateFlow<WatchErrorPacket?> = _watchError.asStateFlow()
 
+	/**
+	 * Whether these screens can't use the watch anymore: it disconnected, or
+	 * [WatchConnectionManager] let it go without it showing as disconnected, e.g. closed it after a
+	 * disconnect that never got there.
+	 */
+	val isGone: Boolean
+		get() = watchState.value is PeripheralState.Disconnected || connectionManager.find(watch.id) !== watch
+
 	init {
-		watchState
-			.filterIsInstance<PeripheralState.Disconnected>()
+		merge(
+			watchState.filterIsInstance<PeripheralState.Disconnected>(),
+			// held when these screens opened, see NavBarScaffold
+			connectionManager.watches
+				.map { it[watch.id] === watch }
+				.dropWhile { !it }
+				.filter { !it },
+		)
+			// gone for good, a watch let go is closed
+			.take(1)
 			.onEach { _disconnectEvents.emit(Unit) }
 			.launchIn(viewModelScope)
 

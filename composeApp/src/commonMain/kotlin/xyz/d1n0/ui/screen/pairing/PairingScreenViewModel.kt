@@ -218,7 +218,8 @@ class PairingScreenViewModel(
 	}
 
 	/**
-	 * Asks once per visit of this screen, so denying it doesn't bring the dialog back on every resume.
+	 * Asks once while this view model lives, so denying it doesn't bring the dialog back on every
+	 * resume, nor after coming back from the watch screens, which keep it on the back stack.
 	 */
 	private suspend fun requestNotificationPermission() {
 		hasRequestedNotificationPermission = true

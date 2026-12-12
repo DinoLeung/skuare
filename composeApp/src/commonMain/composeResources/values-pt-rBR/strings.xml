@@ -201,6 +201,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">Desconectar o relógio?</string>
 	<string name="disconnect_unsaved_changes">As alterações não salvas em %1$s serão descartadas. Salve-as antes para mantê-las.</string>
+	<string name="watch_back">Voltar aos relógios pareados</string>
+	<string name="leave_title">Sair com alterações não salvas?</string>
+	<string name="leave_unsaved_changes">As alterações não salvas em %1$s serão descartadas. O relógio continua conectado.</string>
+	<string name="leave_confirm">Sair</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">Recursos do %1$s</string>

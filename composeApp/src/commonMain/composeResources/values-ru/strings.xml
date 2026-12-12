@@ -204,6 +204,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">Отключить часы?</string>
 	<string name="disconnect_unsaved_changes">Несохранённые изменения на вкладках %1$s будут потеряны. Сохраните их, чтобы не потерять.</string>
+	<string name="watch_back">Назад к сопряжённым часам</string>
+	<string name="leave_title">Выйти без сохранения?</string>
+	<string name="leave_unsaved_changes">Несохранённые изменения на вкладках %1$s будут потеряны. Часы останутся подключёнными.</string>
+	<string name="leave_confirm">Выйти</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">Функции %1$s</string>

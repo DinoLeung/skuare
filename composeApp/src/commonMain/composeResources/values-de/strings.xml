@@ -198,6 +198,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">Uhr trennen?</string>
 	<string name="disconnect_unsaved_changes">Nicht gespeicherte Änderungen in %1$s werden verworfen. Speichere sie zuerst, um sie zu behalten.</string>
+	<string name="watch_back">Zurück zu den gekoppelten Uhren</string>
+	<string name="leave_title">Mit nicht gespeicherten Änderungen verlassen?</string>
+	<string name="leave_unsaved_changes">Nicht gespeicherte Änderungen in %1$s werden verworfen. Die Uhr bleibt verbunden.</string>
+	<string name="leave_confirm">Verlassen</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">Funktionen der %1$s</string>

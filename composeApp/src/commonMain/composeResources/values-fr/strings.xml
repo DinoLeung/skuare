@@ -201,6 +201,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">Déconnecter la montre ?</string>
 	<string name="disconnect_unsaved_changes">Les modifications non enregistrées dans %1$s seront perdues. Enregistrez-les d'abord pour les conserver.</string>
+	<string name="watch_back">Retour aux montres associées</string>
+	<string name="leave_title">Quitter sans enregistrer ?</string>
+	<string name="leave_unsaved_changes">Les modifications non enregistrées dans %1$s seront perdues. La montre reste connectée.</string>
+	<string name="leave_confirm">Quitter</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">Fonctions de %1$s</string>

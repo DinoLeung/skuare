@@ -195,6 +195,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">ตัดการเชื่อมต่อนาฬิกาใช่ไหม</string>
 	<string name="disconnect_unsaved_changes">การเปลี่ยนแปลงที่ยังไม่บันทึกใน %1$s จะถูกยกเลิก โปรดบันทึกก่อนหากต้องการเก็บไว้</string>
+	<string name="watch_back">กลับไปที่นาฬิกาที่จับคู่ไว้</string>
+	<string name="leave_title">ออกโดยไม่บันทึกการเปลี่ยนแปลงใช่ไหม</string>
+	<string name="leave_unsaved_changes">การเปลี่ยนแปลงที่ยังไม่บันทึกใน %1$s จะถูกยกเลิก นาฬิกายังคงเชื่อมต่ออยู่</string>
+	<string name="leave_confirm">ออก</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">ฟีเจอร์ของ %1$s</string>

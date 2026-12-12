@@ -195,6 +195,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">ウォッチの接続を解除しますか？</string>
 	<string name="disconnect_unsaved_changes">%1$s の未保存の変更は破棄されます。残す場合は先に保存してください。</string>
+	<string name="watch_back">ペアリング済みのウォッチに戻る</string>
+	<string name="leave_title">未保存の変更を破棄して戻りますか？</string>
+	<string name="leave_unsaved_changes">%1$s の未保存の変更は破棄されます。ウォッチの接続は維持されます。</string>
+	<string name="leave_confirm">戻る</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">%1$s の機能</string>

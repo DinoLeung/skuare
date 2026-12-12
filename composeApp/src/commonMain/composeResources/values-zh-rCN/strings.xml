@@ -192,6 +192,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">要中断与手表的连接吗？</string>
 	<string name="disconnect_unsaved_changes">%1$s中未保存的更改将会丢弃。请先保存以保留更改。</string>
+	<string name="watch_back">返回已配对的手表</string>
+	<string name="leave_title">有未保存的更改，要离开吗？</string>
+	<string name="leave_unsaved_changes">%1$s中未保存的更改将会丢弃。手表会保持连接。</string>
+	<string name="leave_confirm">离开</string>
 
 	<!-- Watch features dialog, for watches the app doesn't know yet -->
 	<string name="custom_model_title">%1$s 的功能</string>

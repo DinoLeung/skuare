@@ -195,6 +195,10 @@
 	<!-- Disconnect dialog -->
 	<string name="disconnect_title">시계 연결을 해제할까요?</string>
 	<string name="disconnect_unsaved_changes">%1$s의 저장되지 않은 변경사항은 삭제됩니다. 유지하려면 먼저 저장하세요.</string>
+	<string name="watch_back">페어링된 시계로 돌아가기</string>
+	<string name="leave_title">저장하지 않고 나갈까요?</string>
+	<string name="leave_unsaved_changes">%1$s의 저장되지 않은 변경사항은 삭제됩니다. 시계 연결은 유지됩니다.</string>
+	<string name="leave_confirm">나가기</string>
 
 	<!-- Watch features dialog -->
 	<string name="custom_model_title">%1$s 기능</string>

@@ -7,6 +7,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.sharp.ArrowBack
 import androidx.compose.material.icons.sharp.Build
 import androidx.compose.material.icons.sharp.LinkOff
 import androidx.compose.material.icons.sharp.MoreVert
@@ -24,9 +25,15 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -37,6 +44,7 @@ import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
 import xyz.d1n0.ui.component.CustomWatchModelIntroDialog
 import xyz.d1n0.ui.component.DisconnectDialog
+import xyz.d1n0.ui.component.LeaveDialog
 import xyz.d1n0.ui.component.SaveFab
 import xyz.d1n0.ui.component.WatchErrorDialog
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
@@ -47,10 +55,12 @@ import xyz.d1n0.ui.screen.timer.TimerScreenViewModel
 import com.juul.kable.State as PeripheralState
 
 /**
- * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onDisconnect] is called
+ * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onClose] is called
  *        instead if it isn't [xyz.d1n0.sync.ConnectionStatus.Ready].
  * @param startRoute Route of the tab to open on, e.g. the one the user was on before a reload.
  *        Timezones if null or the watch has no such tab.
+ * @param onClose Back to the paired watch list, after the watch disconnected or when the user
+ *        leaves it connected.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +68,7 @@ import com.juul.kable.State as PeripheralState
 fun NavBarScaffold(
 	watchId: String?,
 	startRoute: String?,
-	onDisconnect: () -> Unit,
+	onClose: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
@@ -70,7 +80,7 @@ fun NavBarScaffold(
 	// opens it from the list once it is
 	val watch = remember(watchId) { watchId?.let(sessionHandler::findReady) }
 	if (watch == null) {
-		LaunchedEffect(Unit) { onDisconnect() }
+		LaunchedEffect(Unit) { onClose() }
 		return
 	}
 	// the view models are built for this watch, see uiModule. Only read when one is created
@@ -123,8 +133,8 @@ fun NavBarScaffold(
 	LaunchedEffect(viewModel.disconnectEvents) {
 		// disconnectEvents drops a disconnect nobody collected, e.g. while App settings covered
 		// these screens, so the state is checked when they're shown again
-		if (viewModel.watchState.value is PeripheralState.Disconnected) onDisconnect()
-		else viewModel.disconnectEvents.collect { onDisconnect() }
+		if (viewModel.isGone) onClose()
+		else viewModel.disconnectEvents.collect { onClose() }
 	}
 
 	LaunchedEffect(viewModel.reloadEvents) {
@@ -204,12 +214,53 @@ fun NavBarScaffold(
 		)
 	}
 
+	var showLeaveDialog by remember { mutableStateOf(false) }
+	if (showLeaveDialog) {
+		LeaveDialog(
+			unsavedTabs = unsavedTabs,
+			onLeave = {
+				showLeaveDialog = false
+				onClose()
+			},
+			onDismiss = { showLeaveDialog = false },
+		)
+	}
+
+	// back leaves the watch connected. The demo watch has no card to open it again from, so back
+	// disconnects it. Leaving mid-save could leave a write session half done, so back does nothing
+	// then, like the disabled back button
+	val onBack: () -> Unit = {
+		when {
+			isSaving -> Unit
+			viewModel.isDemo -> if (unsavedTabs.isEmpty()) viewModel.disconnect() else showDisconnectDialog = true
+			unsavedTabs.isEmpty() -> onClose()
+			else -> showLeaveDialog = true
+		}
+	}
+	// only while these screens are on top: not while App settings or Locations comes in over them,
+	// nor while they leave, a back then is the root NavHost's. Nor while they come in, back goes
+	// straight to the list then: nothing is unsaved yet, and a demo watch left connected is let go
+	// once the list is shown, see PairingScreenViewModel.onListShown
+	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+	// composed before the tabs' NavHost, whose own back handler then goes first while it has a tab
+	// to go back from
+	NavigationBackHandler(
+		state = rememberNavigationEventState(NavigationEventInfo.None),
+		isBackEnabled = lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
+		onBackCompleted = onBack,
+	)
+
 	Scaffold(
 		topBar = {
 			TopAppBar(
 				title = {
 					val tab = navBarItems.find { it.route == currentBottomNavBarRoute }
 					Text(stringResource(tab?.title ?: Res.string.app_name))
+				},
+				navigationIcon = {
+					IconButton(onClick = onBack, enabled = !isSaving) {
+						Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = stringResource(Res.string.watch_back))
+					}
 				},
 				actions = {
 					IconButton(

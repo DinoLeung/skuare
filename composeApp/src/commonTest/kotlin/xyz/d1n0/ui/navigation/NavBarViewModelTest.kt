@@ -7,8 +7,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import com.juul.kable.State
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -27,11 +29,13 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class) // setMain, UnconfinedTestDispatcher, runCurrent
 class NavBarViewModelTest {
 	// holds the view model like a screen does, clearing it cancels its scope
 	private val viewModelStore = ViewModelStore()
+	private val manager = WatchConnectionManager()
 	private lateinit var watch: Watch
 
 	@BeforeTest
@@ -42,7 +46,7 @@ class NavBarViewModelTest {
 				module {
 					single { Log }
 					single { PairedWatchRepository(FakePairedWatchDao()) }
-					single { WatchConnectionManager() }
+					single { manager }
 				}
 			)
 		}
@@ -78,6 +82,22 @@ class NavBarViewModelTest {
 
 		assertEquals(3, watch.model.clockCount)
 		assertEquals(1, reloads.size)
+	}
+
+	@Test
+	fun aWatchClosedWithoutShowingAsDisconnectedClosesTheScreens() = runTest {
+		watch.close()
+		watch = manager.connectDemo(DemoWatch().apply { ignoresDisconnect = true })
+		val (viewModel, _) = viewModel()
+		val closes = mutableListOf<Unit>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.disconnectEvents.collect { closes += it } }
+
+		viewModel.disconnect()
+		advanceTimeBy(6.seconds)
+
+		assertTrue(watch.state.value is State.Connected)
+		assertTrue(viewModel.isGone)
+		assertEquals(1, closes.size)
 	}
 
 	@Test
