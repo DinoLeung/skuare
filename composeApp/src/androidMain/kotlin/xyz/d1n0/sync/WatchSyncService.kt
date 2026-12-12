@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.lib.connection.watchBluetoothDevice
 import xyz.d1n0.phone.PhoneFinder
 import java.util.concurrent.ConcurrentHashMap
