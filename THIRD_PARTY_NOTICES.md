@@ -18,6 +18,7 @@ the following license:
 - Spanish: `values-es/`
 - Thai: `values-th/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
+- Vietnamese: `values-vi/`
 
 ```
 UNICODE LICENSE V3

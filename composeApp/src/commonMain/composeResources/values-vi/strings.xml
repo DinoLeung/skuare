@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vietnamese. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Hủy</string>
+	<string name="common_close">Đóng</string>
+	<string name="common_confirm">Xác nhận</string>
+	<string name="common_delete">Xóa</string>
+	<string name="common_disconnect">Ngắt kết nối</string>
+	<string name="common_more_options">Thêm tùy chọn</string>
+	<string name="common_others">Khác</string>
+	<string name="common_save">Lưu</string>
+	<string name="common_selected">Đã chọn</string>
+	<string name="common_unknown_error">Lỗi không xác định</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Đổi giờ</string>
+	<string name="common_change_date">Đổi ngày</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Múi giờ</string>
+	<string name="nav_alarms">Báo thức</string>
+	<string name="nav_timer">Hẹn giờ</string>
+	<string name="nav_reminders">Nhắc nhở</string>
+	<string name="nav_settings">Cài đặt</string>
+	<string name="nav_adjust_watch_features">Chỉnh tính năng đồng hồ</string>
+	<string name="nav_this_watch">Đồng hồ này</string>
+	<string name="nav_demo_watch">Đồng hồ demo</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Dừng tìm kiếm</string>
+	<string name="pairing_pair_new_watch">Ghép nối đồng hồ mới</string>
+	<string name="pairing_connect_demo_watch">Kết nối với đồng hồ demo</string>
+	<string name="pairing_grant_permissions">Cấp quyền trong cài đặt ứng dụng</string>
+	<string name="pairing_no_watches">Chưa ghép nối đồng hồ nào</string>
+	<string name="pairing_no_watches_hint">Nhấn giữ nút MODE (phía dưới bên trái) trên đồng hồ, rồi nhấn + để ghép nối.</string>
+	<string name="paired_watch_forget_button">Quên đồng hồ</string>
+	<string name="paired_watch_forget_title">Quên %1$s?</string>
+	<string name="paired_watch_forget_text">Đồng hồ sẽ không tự chỉnh giờ ở chế độ nền cho đến khi bạn ghép nối lại.</string>
+	<string name="paired_watch_forget_confirm">Quên</string>
+	<string name="paired_watch_never_synced">Chưa đồng bộ lần nào</string>
+	<string name="paired_watch_last_synced">Đồng bộ lần cuối %1$s</string>
+	<string name="paired_watch_last_sync_failed">Đồng bộ lần cuối thất bại %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="other">Xóa cả %1$d vị trí đã ghi</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Cài đặt ứng dụng</string>
+	<string name="app_settings_back">Quay lại</string>
+	<string name="app_settings_location_title">Ghi vị trí</string>
+	<string name="app_settings_location_switch">Lưu vị trí của điện thoại khi nhấn nhanh nút phía dưới bên phải</string>
+	<string name="app_settings_location_description">Đồng hồ vẫn đồng bộ giờ như thường lệ, và Skuare lưu vị trí của điện thoại. Cần quyền vị trí chính xác, được phép mọi lúc.</string>
+	<string name="app_settings_location_disclosure_title">Cho phép vị trí ở chế độ nền?</string>
+	<string name="app_settings_location_disclosure_text">Skuare thu thập dữ liệu vị trí để lưu nơi điện thoại của bạn đang ở khi bạn nhấn nhanh nút phía dưới bên phải trên đồng hồ, kể cả khi Skuare đã đóng hoặc không được sử dụng. Vị trí chỉ lưu trên điện thoại này, Skuare không bao giờ gửi chúng đi đâu. Tiếp theo, hãy cho phép vị trí chính xác, rồi cho phép mọi lúc.</string>
+	<string name="app_settings_location_disclosure_continue">Tiếp tục</string>
+	<string name="app_settings_location_permission_missing">Vị trí không được phép mọi lúc, nên sẽ không có vị trí nào được lưu.</string>
+	<string name="app_settings_location_permission_denied">Vị trí chưa được cho phép. Hãy cho phép vị trí chính xác mọi lúc trong cài đặt hệ thống.</string>
+	<string name="app_settings_open_system_settings">Mở cài đặt hệ thống</string>
+	<string name="app_settings_location_unsupported">Chưa hỗ trợ trên thiết bị này, vì cần đồng bộ ở chế độ nền.</string>
+	<string name="app_settings_find_phone_title">Tìm điện thoại</string>
+	<string name="app_settings_find_phone_switch">Đổ chuông điện thoại khi nhấn giữ nút phía dưới bên phải</string>
+	<string name="app_settings_find_phone_description">Nhấn giữ nút phía dưới bên phải trên đồng hồ và điện thoại sẽ đổ chuông như báo thức, kể cả ở chế độ im lặng. Tắt chuông từ thông báo hoặc trong Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Đổ chuông với âm lượng báo thức tối đa</string>
+	<string name="app_settings_find_phone_until_stopped">Đổ chuông đến khi tắt</string>
+	<string name="app_settings_find_phone_ring_for">Đổ chuông trong</string>
+	<string name="app_settings_find_phone_ring_length_error">Tối thiểu 1 giây</string>
+	<string name="app_settings_find_phone_volume_note">Đổ chuông với âm lượng hiện tại của điện thoại, ứng dụng không thể tăng âm lượng trên hệ thống này.</string>
+	<string name="app_settings_find_phone_notifications_missing">Thông báo đang tắt, nên chuông sẽ không có nút Dừng trong thông báo.</string>
+	<string name="app_settings_find_phone_notifications_denied">Thông báo chưa được cho phép. Hãy cho phép trong cài đặt hệ thống để có nút Dừng.</string>
+	<string name="app_settings_find_phone_unsupported">Chưa hỗ trợ trên thiết bị này, vì cần đồng bộ ở chế độ nền.</string>
+	<string name="app_settings_find_phone_sound">Âm thanh: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Âm có sẵn</string>
+	<string name="app_settings_find_phone_sound_choose">Chọn</string>
+	<string name="app_settings_find_phone_sound_reset">Dùng âm có sẵn</string>
+	<string name="app_settings_find_phone_sound_play">Phát âm thanh</string>
+	<string name="app_settings_find_phone_sound_missing">Bản sao âm thanh của bạn bị mất, nên sẽ phát âm có sẵn. Hãy chọn lại.</string>
+	<string name="app_settings_find_phone_sound_too_large">Tệp này lớn hơn %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Điện thoại này không phát được tệp này.</string>
+	<string name="app_settings_find_phone_sound_failed">Không đọc được tệp này.</string>
+
+	<string name="find_phone_ringing_title">Điện thoại của bạn đang đổ chuông</string>
+	<string name="find_phone_ringing_text">Đồng hồ của bạn đang tìm điện thoại này.</string>
+	<string name="find_phone_stop">Dừng</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Vị trí đã ghi</string>
+	<string name="locations_empty">Chưa ghi vị trí nào</string>
+	<string name="locations_empty_hint_off">Bật Ghi vị trí trong Cài đặt ứng dụng, rồi nhấn nhanh nút phía dưới bên phải trên đồng hồ.</string>
+	<string name="locations_empty_hint_on">Nhấn nhanh nút phía dưới bên phải trên đồng hồ để ghi vị trí điện thoại của bạn.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Không có ứng dụng nào hiển thị được vị trí này</string>
+	<string name="locations_deleted">Đã xóa vị trí</string>
+	<string name="locations_undo">Hoàn tác</string>
+	<string name="locations_rename">Đổi tên</string>
+	<string name="locations_rename_title">Đổi tên vị trí</string>
+	<string name="locations_name">Tên</string>
+	<string name="locations_name_hint">Để trống để dùng ngày và giờ</string>
+	<string name="locations_delete_all">Xóa tất cả vị trí</string>
+	<string name="locations_delete_all_title">Xóa tất cả vị trí?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="other">Tất cả %1$d vị trí đã ghi sẽ bị xóa. Không thể hoàn tác thao tác này.</item>
+	</plurals>
+	<string name="locations_delete_older">Xóa các vị trí cũ</string>
+	<string name="locations_older_than_week">Cũ hơn 1 tuần</string>
+	<string name="locations_older_than_month">Cũ hơn 1 tháng</string>
+	<string name="locations_older_than_three_months">Cũ hơn 3 tháng</string>
+	<string name="locations_older_than_six_months">Cũ hơn 6 tháng</string>
+	<string name="locations_older_than_year">Cũ hơn 1 năm</string>
+	<plurals name="locations_delete_count">
+		<item quantity="other">Xóa %1$d vị trí</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Chọn múi giờ nhà</string>
+	<string name="timezones_select_world">Chọn múi giờ thế giới</string>
+	<string name="clock_home_time">Giờ nhà</string>
+	<string name="clock_world_time">Giờ thế giới</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Ghim</string>
+	<string name="timezone_picker_title">Chọn múi giờ</string>
+	<string name="timezone_picker_search">Múi giờ</string>
+	<string name="timezone_picker_clear_search">Xóa tìm kiếm</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Không có múi giờ phù hợp</string>
+	<string name="dst_auto">Tự động</string>
+	<string name="dst_on">Bật</string>
+	<string name="dst_off">Tắt</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Báo thức</string>
+	<string name="alarms_alarm">Báo thức %1$d</string>
+	<string name="alarms_snooze_alarm">Báo lại</string>
+	<string name="alarms_hourly_signal">Báo giờ</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Hẹn giờ</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Tiêu đề</string>
+	<string name="reminder_recurrence">Lặp lại</string>
+	<string name="reminder_date_on">Vào</string>
+	<string name="reminder_from">Từ</string>
+	<string name="reminder_to">Đến</string>
+	<string name="reminder_days_on">Vào</string>
+	<string name="reminder_every_day">Mỗi ngày</string>
+	<string name="reminder_never">Không bao giờ</string>
+	<string name="reminder_starts_on">Bắt đầu vào</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Hiển thị</string>
+	<string name="settings_24_hour_format">Định dạng 24 giờ</string>
+	<string name="settings_date_format">Định dạng ngày</string>
+	<string name="settings_weekday_language">Ngôn ngữ thứ</string>
+	<string name="settings_font_style">Kiểu chữ</string>
+	<string name="settings_backlight">Đèn nền</string>
+	<string name="settings_auto_backlight">Đèn nền tự động</string>
+	<string name="settings_backlight_duration">Thời gian đèn nền</string>
+	<string name="settings_time_adjustment">Chỉnh giờ</string>
+	<string name="settings_auto_time_adjustment">Tự động chỉnh giờ</string>
+	<string name="settings_minutes_past_hour">Phút sau giờ chẵn</string>
+	<string name="settings_auto_time_adjustment_schedule">Đồng hồ chỉnh giờ lúc 00:%1$s, 06:%1$s, 12:%1$s và 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Đồng hồ sẽ không tự động chỉnh giờ</string>
+	<string name="settings_watch_name">Tên đồng hồ</string>
+	<string name="settings_power_saving_mode">Chế độ tiết kiệm pin</string>
+	<string name="settings_mute_button_tone">Tắt tiếng phím</string>
+	<string name="settings_connection_timeout">Thời gian chờ kết nối</string>
+	<string name="settings_adjust_hands">Chỉnh kim</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Chỉnh kim</string>
+	<string name="hand_adjust_moving">Đang di chuyển kim…</string>
+	<string name="hand_adjust_moving_to_position">Đang di chuyển kim đến vị trí chỉnh…</string>
+	<string name="hand_adjust_steps">Số bước</string>
+	<string name="hand_adjust_anticlockwise">Ngược chiều kim đồng hồ</string>
+	<string name="hand_adjust_clockwise">Theo chiều kim đồng hồ</string>
+	<string name="hand_adjust_set">Đặt</string>
+	<string name="hand_adjust_finish">Hoàn tất</string>
+	<string name="hand_adjust_clock_step_hint">3 bước là 1 phút</string>
+	<string name="hand_adjust_mode_step_hint">90 bước là nửa vòng</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Lỗi đồng hồ</string>
+	<string name="watch_error_clocks">Đồng hồ không gửi được các đồng hồ giờ của nó. Nó chỉ gửi một lần sau khi kết nối, nên hỏi lại, ví dụ sau khi đổi tính năng đồng hồ, sẽ trả về lỗi này cho đến khi kết nối lại. Hỏi nhiều đồng hồ giờ hơn số nó có cũng trả về lỗi này.</string>
+	<string name="watch_error_clocks_check_features">Kiểm tra số đồng hồ giờ của đồng hồ trong phần tính năng, việc lưu sẽ ngắt kết nối đồng hồ. Nếu số đã đúng, hãy ngắt kết nối. Sau đó kết nối lại từ đồng hồ.</string>
+	<string name="watch_error_clocks_reconnect">Ngắt kết nối, rồi kết nối lại từ đồng hồ.</string>
+	<string name="watch_error_request">Đồng hồ không hoàn thành được yêu cầu, phần nào chưa tải được sẽ vẫn bị vô hiệu hóa.</string>
+	<string name="watch_error_keeps_happening">Nếu lỗi cứ lặp lại, hãy ngắt kết nối rồi kết nối lại từ đồng hồ.</string>
+	<string name="watch_error_adjust_features">Chỉnh tính năng</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Ngắt kết nối đồng hồ?</string>
+	<string name="disconnect_unsaved_changes">Các thay đổi chưa lưu ở %1$s sẽ bị bỏ. Hãy lưu trước để giữ lại.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Tính năng của %1$s</string>
+	<string name="custom_model_clocks">Đồng hồ giờ</string>
+	<string name="custom_model_clocks_hint">Giờ nhà cộng với các giờ thế giới mà đồng hồ của bạn hiển thị.</string>
+	<string name="custom_model_reminders">Nhắc nhở</string>
+	<string name="custom_model_reminders_hint">0 nếu đồng hồ không có, lớn hơn 0 sẽ thêm tab Nhắc nhở.</string>
+	<string name="custom_model_font_style">Kiểu chữ</string>
+	<string name="custom_model_font_style_hint">Đồng hồ của bạn có cài đặt phông chữ hiển thị.</string>
+	<string name="custom_model_short_city_names">Tên thành phố viết tắt</string>
+	<string name="custom_model_short_city_names_hint">Đồng hồ của bạn hiển thị mã thành phố 3 chữ cái, ví dụ TYO.</string>
+	<string name="custom_model_weekday_language">Ngôn ngữ thứ</string>
+	<string name="custom_model_weekday_language_hint">Thứ có thể hiển thị bằng các ngôn ngữ khác.</string>
+	<string name="custom_model_snooze_alarm">Báo lại</string>
+	<string name="custom_model_snooze_alarm_hint">Báo thức thứ năm của đồng hồ là báo lại, tắt nếu đó là báo thức thường.</string>
+	<string name="custom_model_time_zone_location">Vị trí múi giờ</string>
+	<string name="custom_model_time_zone_location_hint">Gửi thêm vị trí và đài phát sóng của từng thành phố cùng múi giờ của nó.</string>
+	<string name="custom_model_hand_adjustment">Chỉnh kim</string>
+	<string name="custom_model_hand_adjustment_hint">Đồng hồ của bạn có kim để chỉnh, một kim đồng hồ và một kim chế độ như GA-B2100.</string>
+	<string name="custom_model_warning">Bật một tính năng mà đồng hồ của bạn không có có thể làm việc đồng bộ bị lỗi. Nếu đồng bộ giờ bắt đầu lỗi, hãy tắt tính năng đó.</string>
+	<string name="custom_model_disconnects_on_save">Đồng hồ đã trả về lỗi, việc lưu sẽ ngắt kết nối để nó phục hồi. Sau đó hãy kết nối lại từ đồng hồ.</string>
+	<string name="custom_model_unsaved_other_tabs">Các thay đổi chưa lưu ở các tab khác sẽ bị bỏ.</string>
+	<string name="custom_model_intro_title">%1$s chưa được hỗ trợ đầy đủ</string>
+	<string name="custom_model_intro_text">Mới chỉ bật các tính năng cơ bản: một đồng hồ giờ nhà và một đồng hồ giờ thế giới. Chọn Chỉnh tính năng đồng hồ trong menu của thanh tiêu đề để bật các tính năng mà đồng hồ của bạn có.</string>
+	<string name="custom_model_intro_adjust">Chỉnh</string>
+	<string name="custom_model_intro_later">Để sau</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Chưa bắt đầu</string>
+	<string name="timer_status_active">Đang chạy</string>
+	<string name="timer_status_suspended">Đã tạm dừng</string>
+	<string name="hand_group_clock">Kim đồng hồ</string>
+	<string name="hand_group_mode">Kim chế độ</string>
+	<string name="font_style_standard">Tiêu chuẩn</string>
+	<string name="font_style_classic">Cổ điển</string>
+	<string name="backlight_duration_short">Ngắn</string>
+	<string name="backlight_duration_long">Dài</string>
+	<string name="reminder_recurrence_once">Một lần</string>
+	<string name="reminder_recurrence_daily">Hằng ngày</string>
+	<string name="reminder_recurrence_weekly">Hằng tuần</string>
+	<string name="reminder_recurrence_monthly">Hằng tháng</string>
+	<string name="reminder_recurrence_yearly">Hằng năm</string>
+	<string name="weekday_language_english">Tiếng Anh</string>
+	<string name="weekday_language_spanish">Tiếng Tây Ban Nha</string>
+	<string name="weekday_language_french">Tiếng Pháp</string>
+	<string name="weekday_language_german">Tiếng Đức</string>
+	<string name="weekday_language_italian">Tiếng Ý</string>
+	<string name="weekday_language_russian">Tiếng Nga</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="other">Tối đa %1$d ký tự</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="other">Phải ngắn hơn %1$d giờ</item>
+	</plurals>
+	<string name="error_value_out_of_range">Phải nằm trong khoảng từ %1$d đến %2$d</string>
+	<string name="error_watch_replied">Đồng hồ trả về lỗi: %1$s</string>
+	<string name="error_watch_timeout">Đồng hồ không phản hồi kịp</string>
+	<string name="error_connection_lost">Mất kết nối với đồng hồ</string>
+	<string name="error_unexpected">Đã xảy ra lỗi: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="other">%1$d phút</item>
+	</plurals>
+</resources>
