@@ -39,6 +39,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.resources.*
@@ -53,7 +54,6 @@ import xyz.d1n0.ui.screen.timezones.TimezonesScreenViewModel
 import xyz.d1n0.ui.screen.reminders.RemindersScreenViewModel
 import xyz.d1n0.ui.screen.settings.SettingsScreenViewModel
 import xyz.d1n0.ui.screen.timer.TimerScreenViewModel
-import com.juul.kable.State as PeripheralState
 
 /**
  * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onClose] is called
@@ -288,7 +288,7 @@ fun NavBarScaffold(
 							else showDisconnectDialog = true
 						},
 						// disconnecting mid-save could leave a write session half done
-						enabled = !isSaving && watchConnectionState.value is PeripheralState.Connected,
+						enabled = !isSaving && watchConnectionState.value is ConnectionState.Connected,
 					) {
 						Icon(Icons.Sharp.LinkOff, contentDescription = stringResource(Res.string.common_disconnect))
 					}
@@ -312,7 +312,7 @@ fun NavBarScaffold(
 										menuExpanded = false
 										openCustomModelDialog(false)
 									},
-									enabled = !isSaving && watchConnectionState.value is PeripheralState.Connected,
+									enabled = !isSaving && watchConnectionState.value is ConnectionState.Connected,
 								)
 							}
 							DropdownMenuItem(
@@ -358,7 +358,7 @@ fun NavBarScaffold(
 		floatingActionButton = {
 			SaveFab(
 				visible = isSaving == false &&
-					watchConnectionState.value is PeripheralState.Connected &&
+					watchConnectionState.value is ConnectionState.Connected &&
 					saveStates.values.any { it.canSave },
 				onClick = { viewModel.saveAll(saveableScreens.values) },
 			)
@@ -371,7 +371,7 @@ fun NavBarScaffold(
 				.consumeWindowInsets(scaffoldPadding)
 				.imePadding()
 		) {
-			if (watchConnectionState.value is PeripheralState.Connected)
+			if (watchConnectionState.value is ConnectionState.Connected)
 				NavGraph(
 					navHostController = navHostController,
 					startDestination = startDestination,

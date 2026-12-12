@@ -1,8 +1,5 @@
 package xyz.d1n0.connection
 
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
-import com.juul.kable.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,9 +16,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 import xyz.d1n0.lib.KasioLog
+import xyz.d1n0.lib.connection.ConnectionState
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
@@ -59,7 +58,7 @@ class WatchConnectionManager(
 	private val registry = ConnectionRegistry<String, Watch>(
 		scope = scope,
 		disconnect = Watch::disconnect,
-		awaitDisconnected = { watch -> watch.state.first { it is State.Disconnected } },
+		awaitDisconnected = { watch -> watch.state.first { it is ConnectionState.Disconnected } },
 		close = Watch::close,
 		evictTimeout = RELEASE_TIMEOUT,
 		onDisconnected = { id, watch ->
@@ -138,7 +137,7 @@ class WatchConnectionManager(
 	 *        one, see [Watch.useStoredAdvertisedName].
 	 * @return The connected watch.
 	 */
-	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch =
+	suspend fun connect(peripheral: WatchPeripheral, advertisedName: String? = null): Watch =
 		checkNotNull(connectOrNull(peripheral, advertisedName, replaceHeld = true))
 
 	/**
@@ -151,12 +150,11 @@ class WatchConnectionManager(
 	 * @param advertisedName See [connect].
 	 * @return The connected watch, or null if the watch was connected already.
 	 */
-	suspend fun connectUnlessHeld(peripheral: Peripheral, advertisedName: String? = null): Watch? =
+	suspend fun connectUnlessHeld(peripheral: WatchPeripheral, advertisedName: String? = null): Watch? =
 		connectOrNull(peripheral, advertisedName, replaceHeld = false)
 
-	@OptIn(ExperimentalKableApi::class)
 	private suspend fun connectOrNull(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		advertisedName: String?,
 		replaceHeld: Boolean,
 	): Watch? = try {
@@ -178,7 +176,7 @@ class WatchConnectionManager(
 
 	/**
 	 * [connect] for the watch [id], with [newWatch] making the watch from the stored row, so tests
-	 * can connect without a [Peripheral].
+	 * can connect without a [WatchPeripheral].
 	 *
 	 * @param advertisedName The name the connecting notification shows if the stored row has none.
 	 */
@@ -190,7 +188,7 @@ class WatchConnectionManager(
 
 	/**
 	 * [connectUnlessHeld] for the watch [id], like [connectWatch]: only tests call it, so they can
-	 * connect without a [Peripheral].
+	 * connect without a [WatchPeripheral].
 	 *
 	 * @return The connected watch, or null if the watch was connected already.
 	 */
@@ -272,8 +270,7 @@ class WatchConnectionManager(
 	 *        right model either way.
 	 * @return The connected watch, or null if the watch is already connected.
 	 */
-	@OptIn(ExperimentalKableApi::class)
-	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? = try {
+	suspend fun connectIfIdle(peripheral: WatchPeripheral, stored: PairedWatch? = null): Watch? = try {
 		connectIfIdleWatch(
 			id = Watch.idOf(peripheral),
 			advertisedName = peripheral.name,
@@ -296,7 +293,7 @@ class WatchConnectionManager(
 
 	/**
 	 * [connectIfIdle] for the watch [id], with [newWatch] making the watch from [stored], so tests
-	 * can connect without a [Peripheral].
+	 * can connect without a [WatchPeripheral].
 	 *
 	 * @param advertisedName The name the connecting notification shows if [stored] has none.
 	 * @param onPresent Called if the watch is connected, it isn't connected again.

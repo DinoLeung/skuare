@@ -1,9 +1,9 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertSame
@@ -38,7 +38,7 @@ class TimeWriteFailureTest {
 	@Test
 	fun linkGoneBeforeTheWriteIsNotUnanswered() = runTest {
 		// Kable throws this before sending when the link is already down, the watch is disconnected
-		val notConnected = NotConnectedException("Disconnected")
+		val notConnected = WatchNotConnectedException("Disconnected")
 		assertSame(notConnected, timeWriteFailure(notConnected) {})
 	}
 }

@@ -9,7 +9,6 @@ import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +24,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
 import xyz.d1n0.connection.WatchConnectionManager
+import xyz.d1n0.lib.connection.WatchPeripheral
 import xyz.d1n0.lib.connection.watchBluetoothDevice
 import xyz.d1n0.phone.PhoneFinder
 import java.util.concurrent.ConcurrentHashMap
@@ -243,7 +243,7 @@ class WatchSyncService : Service(), KoinComponent {
 		// remains through the connection, see WatchConnectionNotifier, and opens the app on it once it
 		// is Ready. The service stays while it is connected, see isServiceIdle, and
 		// ACTION_CONNECTION_ENDED stops it after.
-		watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
+		watchSessionHandler.runBackground(WatchPeripheral(watchBluetoothDevice(address)))
 	}
 
 	/**
