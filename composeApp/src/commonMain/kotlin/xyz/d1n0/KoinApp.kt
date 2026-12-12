@@ -18,6 +18,7 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
@@ -97,6 +98,8 @@ val uiModule = module {
  */
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 	if (KoinPlatform.getKoinOrNull() != null) return
+	// Same writers and severity as the app's Log, so the library's lines reach the same places
+	KasioLog.logger = Logger(config = Log.config, tag = KasioLog.logger.tag)
 	startKoin {
 		logger(KermitKoinLogger(Logger.withTag("koin")))
 		appDeclaration()

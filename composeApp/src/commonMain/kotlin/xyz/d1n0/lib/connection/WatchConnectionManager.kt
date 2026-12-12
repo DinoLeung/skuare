@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -32,7 +32,7 @@ class WatchConnectionManager(
 	private val pairedWatchRepository: PairedWatchRepository? = null,
 	scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
-	private val log = Log
+	private val log = KasioLog
 
 	// held around both connects, so only one watch is connected at a time
 	private val connecting = Mutex()
