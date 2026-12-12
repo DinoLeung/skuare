@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Malay. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Batal</string>
+	<string name="common_close">Tutup</string>
+	<string name="common_confirm">Sahkan</string>
+	<string name="common_delete">Padam</string>
+	<string name="common_disconnect">Putuskan sambungan</string>
+	<string name="common_more_options">Lagi pilihan</string>
+	<string name="common_others">Lain-lain</string>
+	<string name="common_save">Simpan</string>
+	<string name="common_selected">Dipilih</string>
+	<string name="common_unknown_error">Ralat tidak diketahui</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Tukar masa</string>
+	<string name="common_change_date">Tukar tarikh</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Zon masa</string>
+	<string name="nav_alarms">Penggera</string>
+	<string name="nav_timer">Pemasa</string>
+	<string name="nav_reminders">Peringatan</string>
+	<string name="nav_settings">Tetapan</string>
+	<string name="nav_adjust_watch_features">Laraskan ciri jam</string>
+	<string name="nav_this_watch">Jam ini</string>
+	<string name="nav_demo_watch">Jam tunjuk cara</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Henti mencari</string>
+	<string name="pairing_pair_new_watch">Pasangkan jam baharu</string>
+	<string name="pairing_connect_demo_watch">Sambung ke jam tunjuk cara</string>
+	<string name="pairing_grant_permissions">Beri kebenaran daripada tetapan apl</string>
+	<string name="pairing_no_watches">Tiada jam dipasangkan</string>
+	<string name="pairing_no_watches_hint">Tekan dan tahan butang MODE (kiri bawah) pada jam anda, kemudian ketik + untuk memasangkannya.</string>
+	<string name="paired_watch_forget_button">Lupakan jam</string>
+	<string name="paired_watch_forget_title">Lupakan %1$s?</string>
+	<string name="paired_watch_forget_text">Jam ini tidak akan melaraskan masanya di latar belakang sehingga anda memasangkannya semula.</string>
+	<string name="paired_watch_forget_confirm">Lupakan</string>
+	<string name="paired_watch_never_synced">Tidak pernah disegerakkan</string>
+	<string name="paired_watch_last_synced">Disegerakkan kali terakhir %1$s</string>
+	<string name="paired_watch_last_sync_failed">Penyegerakan terakhir gagal %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="other">Padam juga %1$d lokasi yang dirakam</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Tetapan apl</string>
+	<string name="app_settings_back">Kembali</string>
+	<string name="app_settings_location_title">Rakam lokasi</string>
+	<string name="app_settings_location_switch">Simpan lokasi telefon apabila butang kanan bawah ditekan sekejap</string>
+	<string name="app_settings_location_description">Jam menyegerakkan masanya seperti biasa, dan Skuare menyimpan lokasi telefon anda. Memerlukan lokasi tepat, dibenarkan sepanjang masa.</string>
+	<string name="app_settings_location_disclosure_title">Benarkan lokasi di latar belakang?</string>
+	<string name="app_settings_location_disclosure_text">Skuare mengumpul data lokasi untuk menyimpan lokasi telefon anda apabila anda menekan butang kanan bawah pada jam anda sekejap, walaupun Skuare ditutup atau tidak digunakan. Lokasi kekal pada telefon ini dan Skuare tidak pernah menghantarnya ke mana-mana. Seterusnya, benarkan lokasi tepat, kemudian benarkan sepanjang masa.</string>
+	<string name="app_settings_location_disclosure_continue">Teruskan</string>
+	<string name="app_settings_location_permission_missing">Lokasi tidak dibenarkan sepanjang masa, jadi tiada lokasi disimpan.</string>
+	<string name="app_settings_location_permission_denied">Lokasi tidak dibenarkan. Benarkan lokasi tepat sepanjang masa dalam tetapan sistem.</string>
+	<string name="app_settings_open_system_settings">Buka tetapan sistem</string>
+	<string name="app_settings_location_unsupported">Belum tersedia pada peranti ini, kerana memerlukan penyegerakan latar belakang.</string>
+	<string name="app_settings_find_phone_title">Pencari telefon</string>
+	<string name="app_settings_find_phone_switch">Deringkan telefon apabila butang kanan bawah ditahan</string>
+	<string name="app_settings_find_phone_description">Tahan butang kanan bawah pada jam anda dan telefon berdering seperti penggera, juga dalam mod senyap. Hentikannya daripada pemberitahuan atau dalam Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Dering pada kelantangan penggera penuh</string>
+	<string name="app_settings_find_phone_until_stopped">Dering sehingga dihentikan</string>
+	<string name="app_settings_find_phone_ring_for">Dering selama</string>
+	<string name="app_settings_find_phone_ring_length_error">Sekurang-kurangnya 1 saat</string>
+	<string name="app_settings_find_phone_volume_note">Berdering pada kelantangan semasa telefon, apl tidak boleh menaikkannya pada sistem ini.</string>
+	<string name="app_settings_find_phone_notifications_missing">Pemberitahuan dimatikan, jadi dering tidak mempunyai butang Henti dalam pemberitahuan.</string>
+	<string name="app_settings_find_phone_notifications_denied">Pemberitahuan tidak dibenarkan. Benarkannya dalam tetapan sistem untuk butang Henti.</string>
+	<string name="app_settings_find_phone_unsupported">Belum tersedia pada peranti ini, kerana memerlukan penyegerakan latar belakang.</string>
+	<string name="app_settings_find_phone_sound">Bunyi: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Nada terbina dalam</string>
+	<string name="app_settings_find_phone_sound_choose">Pilih</string>
+	<string name="app_settings_find_phone_sound_reset">Guna nada terbina dalam</string>
+	<string name="app_settings_find_phone_sound_play">Mainkan bunyi</string>
+	<string name="app_settings_find_phone_sound_missing">Salinan bunyi anda tiada, nada terbina dalam berdering sebaliknya. Pilihnya semula.</string>
+	<string name="app_settings_find_phone_sound_too_large">Fail ini lebih besar daripada %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Telefon ini tidak dapat memainkan fail ini.</string>
+	<string name="app_settings_find_phone_sound_failed">Fail ini tidak dapat dibaca.</string>
+
+	<!-- Over every screen while find phone rings -->
+	<string name="find_phone_ringing_title">Telefon anda sedang berdering</string>
+	<string name="find_phone_ringing_text">Jam anda sedang mencari telefon ini.</string>
+	<string name="find_phone_stop">Henti</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Lokasi yang dirakam</string>
+	<string name="locations_empty">Belum ada lokasi dirakam</string>
+	<string name="locations_empty_hint_off">Hidupkan Rakam lokasi dalam Tetapan apl, kemudian tekan butang kanan bawah pada jam anda sekejap.</string>
+	<string name="locations_empty_hint_on">Tekan butang kanan bawah pada jam anda sekejap untuk merakam lokasi telefon anda.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Tiada apl yang boleh memaparkan lokasi ini</string>
+	<string name="locations_deleted">Lokasi dipadam</string>
+	<string name="locations_undo">Buat asal</string>
+	<string name="locations_rename">Namakan semula</string>
+	<string name="locations_rename_title">Namakan semula lokasi</string>
+	<string name="locations_name">Nama</string>
+	<string name="locations_name_hint">Biarkan kosong untuk menggunakan tarikh dan masa</string>
+	<string name="locations_delete_all">Padam semua lokasi</string>
+	<string name="locations_delete_all_title">Padam semua lokasi?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="other">Semua %1$d lokasi yang dirakam akan dipadam. Tindakan ini tidak boleh dibuat asal.</item>
+	</plurals>
+	<string name="locations_delete_older">Padam lokasi yang lebih lama</string>
+	<string name="locations_older_than_week">Lebih lama daripada 1 minggu</string>
+	<string name="locations_older_than_month">Lebih lama daripada 1 bulan</string>
+	<string name="locations_older_than_three_months">Lebih lama daripada 3 bulan</string>
+	<string name="locations_older_than_six_months">Lebih lama daripada 6 bulan</string>
+	<string name="locations_older_than_year">Lebih lama daripada 1 tahun</string>
+	<plurals name="locations_delete_count">
+		<item quantity="other">Padam %1$d lokasi</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Pilih zon masa rumah</string>
+	<string name="timezones_select_world">Pilih zon masa dunia</string>
+	<string name="clock_home_time">Masa Rumah</string>
+	<string name="clock_world_time">Masa Dunia</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Semat</string>
+	<string name="timezone_picker_title">Pilih zon masa</string>
+	<string name="timezone_picker_search">Zon masa</string>
+	<string name="timezone_picker_clear_search">Kosongkan carian</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Tiada zon masa yang sepadan</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Hidup</string>
+	<string name="dst_off">Mati</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Penggera</string>
+	<string name="alarms_alarm">Penggera %1$d</string>
+	<string name="alarms_snooze_alarm">Penggera Tunda</string>
+	<string name="alarms_hourly_signal">Isyarat Setiap Jam</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Pemasa</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Tajuk</string>
+	<string name="reminder_recurrence">Pengulangan</string>
+	<string name="reminder_date_on">Pada</string>
+	<string name="reminder_from">Daripada</string>
+	<string name="reminder_to">Hingga</string>
+	<string name="reminder_days_on">Pada</string>
+	<string name="reminder_every_day">Setiap hari</string>
+	<string name="reminder_never">Tidak pernah</string>
+	<string name="reminder_starts_on">Bermula Pada</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Paparan</string>
+	<string name="settings_24_hour_format">Format 24 jam</string>
+	<string name="settings_date_format">Format Tarikh</string>
+	<string name="settings_weekday_language">Bahasa Hari</string>
+	<string name="settings_font_style">Gaya fon</string>
+	<string name="settings_backlight">Lampu Latar</string>
+	<string name="settings_auto_backlight">Lampu Latar Auto</string>
+	<string name="settings_backlight_duration">Tempoh Lampu Latar</string>
+	<string name="settings_time_adjustment">Pelarasan Masa</string>
+	<string name="settings_auto_time_adjustment">Pelarasan Masa Auto</string>
+	<string name="settings_minutes_past_hour">Minit selepas jam</string>
+	<string name="settings_auto_time_adjustment_schedule">Jam melaraskan masanya pada 00:%1$s, 06:%1$s, 12:%1$s dan 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Jam tidak akan melaraskan masanya secara automatik</string>
+	<string name="settings_watch_name">Nama Jam</string>
+	<string name="settings_power_saving_mode">Mod Jimat Kuasa</string>
+	<string name="settings_mute_button_tone">Senyapkan Nada Butang</string>
+	<string name="settings_connection_timeout">Tamat Masa Sambungan</string>
+	<string name="settings_adjust_hands">Laraskan Jarum</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Laraskan Jarum</string>
+	<string name="hand_adjust_moving">Menggerakkan jarum…</string>
+	<string name="hand_adjust_moving_to_position">Menggerakkan jarum ke kedudukan pelarasan…</string>
+	<string name="hand_adjust_steps">Langkah</string>
+	<string name="hand_adjust_anticlockwise">Lawan arah jam</string>
+	<string name="hand_adjust_clockwise">Ikut arah jam</string>
+	<string name="hand_adjust_set">Tetapkan</string>
+	<string name="hand_adjust_finish">Selesai</string>
+	<string name="hand_adjust_clock_step_hint">3 langkah ialah 1 minit</string>
+	<string name="hand_adjust_mode_step_hint">90 langkah ialah setengah pusingan</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Ralat jam</string>
+	<string name="watch_error_clocks">Jam tidak dapat menghantar jam-jamnya. Jam hanya menghantarnya sekali selepas bersambung, meminta lagi, contohnya selepas menukar ciri jam, mengembalikan ralat ini sehingga ia bersambung semula. Meminta lebih banyak jam daripada yang dimilikinya juga mengembalikan ralat ini.</string>
+	<string name="watch_error_clocks_check_features">Semak bilangan jam yang ada pada jam anda dalam cirinya, menyimpan akan memutuskan sambungan jam. Jika sudah betul, putuskan sambungan. Kemudian sambungkannya semula daripada jam.</string>
+	<string name="watch_error_clocks_reconnect">Putuskan sambungan, kemudian sambungkannya semula daripada jam.</string>
+	<string name="watch_error_request">Jam tidak dapat melengkapkan permintaan, apa-apa yang tidak dimuatkan kekal dilumpuhkan.</string>
+	<string name="watch_error_keeps_happening">Jika ia berterusan, putuskan sambungan dan sambungkannya semula daripada jam.</string>
+	<string name="watch_error_adjust_features">Laraskan ciri</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Putuskan sambungan jam?</string>
+	<string name="disconnect_unsaved_changes">Perubahan yang belum disimpan pada %1$s akan dibuang. Simpan dahulu untuk mengekalkannya.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Ciri %1$s</string>
+	<string name="custom_model_clocks">Jam</string>
+	<string name="custom_model_clocks_hint">Masa rumah ditambah masa dunia yang dipaparkan jam anda.</string>
+	<string name="custom_model_reminders">Peringatan</string>
+	<string name="custom_model_reminders_hint">0 jika jam anda tiada, apa-apa nilai lebih tinggi menambah tab Peringatan.</string>
+	<string name="custom_model_font_style">Gaya fon</string>
+	<string name="custom_model_font_style_hint">Jam anda mempunyai tetapan fon paparan.</string>
+	<string name="custom_model_short_city_names">Nama bandar pendek</string>
+	<string name="custom_model_short_city_names_hint">Jam anda memaparkan kod bandar 3 huruf, cth. TYO.</string>
+	<string name="custom_model_weekday_language">Bahasa hari</string>
+	<string name="custom_model_weekday_language_hint">Nama hari boleh dipaparkan dalam bahasa lain.</string>
+	<string name="custom_model_snooze_alarm">Penggera tunda</string>
+	<string name="custom_model_snooze_alarm_hint">Penggera kelima jam anda ialah penggera tunda, matikan jika ia penggera biasa.</string>
+	<string name="custom_model_time_zone_location">Lokasi zon masa</string>
+	<string name="custom_model_time_zone_location_hint">Juga menghantar lokasi dan stesen radio setiap bandar bersama zon masanya.</string>
+	<string name="custom_model_hand_adjustment">Pelarasan jarum</string>
+	<string name="custom_model_hand_adjustment_hint">Jam anda mempunyai jarum untuk dilaraskan, jarum jam dan jarum mod seperti GA-B2100.</string>
+	<string name="custom_model_warning">Menghidupkan sesuatu yang tiada pada jam anda boleh menyebabkan penyegerakan gagal. Jika penyegerakan masa mula gagal, matikannya semula.</string>
+	<string name="custom_model_disconnects_on_save">Jam mengembalikan ralat, menyimpan akan memutuskan sambungannya supaya ia dapat pulih. Sambungkannya semula daripada jam selepas itu.</string>
+	<string name="custom_model_unsaved_other_tabs">Perubahan yang belum disimpan pada tab lain akan dibuang.</string>
+	<string name="custom_model_intro_title">%1$s belum disokong sepenuhnya</string>
+	<string name="custom_model_intro_text">Hanya asas yang dihidupkan: satu jam rumah dan satu jam dunia. Pilih Laraskan ciri jam dalam menu bar tajuk untuk menghidupkan ciri yang ada pada jam anda.</string>
+	<string name="custom_model_intro_adjust">Laraskan</string>
+	<string name="custom_model_intro_later">Nanti</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Belum Dimulakan</string>
+	<string name="timer_status_active">Aktif</string>
+	<string name="timer_status_suspended">Digantung</string>
+	<string name="hand_group_clock">Jarum jam</string>
+	<string name="hand_group_mode">Jarum mod</string>
+	<string name="font_style_standard">Standard</string>
+	<string name="font_style_classic">Klasik</string>
+	<string name="backlight_duration_short">Pendek</string>
+	<string name="backlight_duration_long">Panjang</string>
+	<string name="reminder_recurrence_once">Sekali</string>
+	<string name="reminder_recurrence_daily">Setiap hari</string>
+	<string name="reminder_recurrence_weekly">Setiap minggu</string>
+	<string name="reminder_recurrence_monthly">Setiap bulan</string>
+	<string name="reminder_recurrence_yearly">Setiap tahun</string>
+	<string name="weekday_language_english">Inggeris</string>
+	<string name="weekday_language_spanish">Sepanyol</string>
+	<string name="weekday_language_french">Perancis</string>
+	<string name="weekday_language_german">Jerman</string>
+	<string name="weekday_language_italian">Itali</string>
+	<string name="weekday_language_russian">Rusia</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="other">Paling banyak %1$d aksara</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="other">Mesti kurang daripada %1$d jam</item>
+	</plurals>
+	<string name="error_value_out_of_range">Mesti antara %1$d dan %2$d</string>
+	<string name="error_watch_replied">Jam mengembalikan ralat: %1$s</string>
+	<string name="error_watch_timeout">Jam tidak membalas dalam masa yang ditetapkan</string>
+	<string name="error_connection_lost">Sambungan ke jam terputus</string>
+	<string name="error_unexpected">Sesuatu telah berlaku: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="other">%1$d minit</item>
+	</plurals>
+</resources>

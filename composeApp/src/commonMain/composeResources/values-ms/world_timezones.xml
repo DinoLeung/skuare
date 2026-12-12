@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Malay names of the cities in values/world_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (ms, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Berlin or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="world_tz_18">Asunción</string>
+	<string name="world_tz_36">Bandar Belize</string>
+	<string name="world_tz_41">Bogotá</string>
+	<string name="world_tz_52">Kaherah</string>
+	<string name="world_tz_63">Kepulauan Chatham</string>
+	<string name="world_tz_68">Chișinău</string>
+	<string name="world_tz_79">Damsyik</string>
+	<string name="world_tz_94">Pulau Easter</string>
+	<string name="world_tz_104">Kepulauan Galápagos</string>
+	<string name="world_tz_111">Bandar Guatemala</string>
+	<string name="world_tz_120">Bandar Ho Chi Minh</string>
+	<string name="world_tz_125">Khovd</string>
+	<string name="world_tz_134">Baitulmuqaddis</string>
+	<string name="world_tz_151">Bandar Kuwait</string>
+	<string name="world_tz_179">Mazatlán</string>
+	<string name="world_tz_180">Mekah</string>
+	<string name="world_tz_184">Ciudad de México</string>
+	<string name="world_tz_205">Nouméa</string>
+	<string name="world_tz_217">Bandar Panama</string>
+	<string name="world_tz_243">Rom</string>
+	<string name="world_tz_260">São Paulo</string>
+	<string name="world_tz_265">Singapura</string>
+	<string name="world_tz_311">Pulau Lord Howe</string>
+	<string name="world_tz_312">Pulau Norfolk</string>
+	<string name="world_tz_313">Pulau Baker</string>
+	<string name="world_tz_314">Kepulauan Marquesas</string>
+</resources>
