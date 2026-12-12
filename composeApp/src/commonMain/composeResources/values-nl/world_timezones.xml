@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Dutch names of the cities in values/world_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (nl, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Amsterdam or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="world_tz_4">Addis Abeba</string>
+	<string name="world_tz_15">Asjchabad</string>
+	<string name="world_tz_18">Asunción</string>
+	<string name="world_tz_19">Athene</string>
+	<string name="world_tz_23">Bagdad</string>
+	<string name="world_tz_24">Bakoe</string>
+	<string name="world_tz_33">Peking</string>
+	<string name="world_tz_34">Beiroet</string>
+	<string name="world_tz_35">Belgrado</string>
+	<string name="world_tz_36">Belize-Stad</string>
+	<string name="world_tz_37">Berlijn</string>
+	<string name="world_tz_39">Bisjkek</string>
+	<string name="world_tz_41">Bogotá</string>
+	<string name="world_tz_44">Brasília</string>
+	<string name="world_tz_48">Brussel</string>
+	<string name="world_tz_49">Boekarest</string>
+	<string name="world_tz_50">Boedapest</string>
+	<string name="world_tz_52">Caïro</string>
+	<string name="world_tz_55">Kaapstad</string>
+	<string name="world_tz_63">Chathameilanden</string>
+	<string name="world_tz_64">Tsjeljabinsk</string>
+	<string name="world_tz_68">Chișinău</string>
+	<string name="world_tz_69">Tsjita</string>
+	<string name="world_tz_74">Kopenhagen</string>
+	<string name="world_tz_93">Doesjanbe</string>
+	<string name="world_tz_94">Paaseiland</string>
+	<string name="world_tz_104">Galápagoseilanden</string>
+	<string name="world_tz_105">Genève</string>
+	<string name="world_tz_106">Genua</string>
+	<string name="world_tz_111">Guatemala-Stad</string>
+	<string name="world_tz_120">Ho Chi Minhstad</string>
+	<string name="world_tz_122">Hongkong</string>
+	<string name="world_tz_128">Irkoetsk</string>
+	<string name="world_tz_130">Istanboel</string>
+	<string name="world_tz_131">Izjevsk</string>
+	<string name="world_tz_133">Djedda</string>
+	<string name="world_tz_134">Jeruzalem</string>
+	<string name="world_tz_141">Chabarovsk</string>
+	<string name="world_tz_142">Charkiv</string>
+	<string name="world_tz_143">Khartoem</string>
+	<string name="world_tz_148">Calcutta</string>
+	<string name="world_tz_149">Krasnojarsk</string>
+	<string name="world_tz_151">Koeweit-Stad</string>
+	<string name="world_tz_158">Lissabon</string>
+	<string name="world_tz_160">Londen</string>
+	<string name="world_tz_166">Luxemburg</string>
+	<string name="world_tz_172">Malé</string>
+	<string name="world_tz_176">Manilla</string>
+	<string name="world_tz_179">Mazatlán</string>
+	<string name="world_tz_180">Mekka</string>
+	<string name="world_tz_184">Mexico-Stad</string>
+	<string name="world_tz_187">Milaan</string>
+	<string name="world_tz_194">Moskou</string>
+	<string name="world_tz_196">München</string>
+	<string name="world_tz_200">Napels</string>
+	<string name="world_tz_205">Nouméa</string>
+	<string name="world_tz_217">Panama-Stad</string>
+	<string name="world_tz_220">Parijs</string>
+	<string name="world_tz_223">Petropavlovsk-Kamtsjatski</string>
+	<string name="world_tz_232">Praag</string>
+	<string name="world_tz_242">Riyad</string>
+	<string name="world_tz_247">Sint-Petersburg</string>
+	<string name="world_tz_257">Sanaa</string>
+	<string name="world_tz_260">São Paulo</string>
+	<string name="world_tz_263">Sjanghai</string>
+	<string name="world_tz_275">Tasjkent</string>
+	<string name="world_tz_278">Teheran</string>
+	<string name="world_tz_281">Tokio</string>
+	<string name="world_tz_293">Wenen</string>
+	<string name="world_tz_296">Wolgograd</string>
+	<string name="world_tz_297">Warschau</string>
+	<string name="world_tz_301">Jakoetsk</string>
+	<string name="world_tz_303">Rangoon</string>
+	<string name="world_tz_304">Yaoundé</string>
+	<string name="world_tz_305">Jekaterinenburg</string>
+	<string name="world_tz_306">Jerevan</string>
+	<string name="world_tz_307">Joezjno-Sachalinsk</string>
+	<string name="world_tz_309">Zürich</string>
+	<string name="world_tz_311">Lord Howe-eiland</string>
+	<string name="world_tz_312">Norfolkeiland</string>
+	<string name="world_tz_313">Bakereiland</string>
+	<string name="world_tz_314">Marquesaseilanden</string>
+</resources>

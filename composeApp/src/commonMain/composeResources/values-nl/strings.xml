@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Annuleren</string>
+	<string name="common_close">Sluiten</string>
+	<string name="common_confirm">Bevestigen</string>
+	<string name="common_delete">Verwijderen</string>
+	<string name="common_disconnect">Verbinding verbreken</string>
+	<string name="common_more_options">Meer opties</string>
+	<string name="common_others">Overige</string>
+	<string name="common_save">Opslaan</string>
+	<string name="common_selected">Geselecteerd</string>
+	<string name="common_unknown_error">Onbekende fout</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Tijd wijzigen</string>
+	<string name="common_change_date">Datum wijzigen</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Tijdzones</string>
+	<string name="nav_alarms">Alarmen</string>
+	<string name="nav_timer">Timer</string>
+	<string name="nav_reminders">Herinneringen</string>
+	<string name="nav_settings">Instellingen</string>
+	<string name="nav_adjust_watch_features">Horlogefuncties aanpassen</string>
+	<string name="nav_this_watch">Dit horloge</string>
+	<string name="nav_demo_watch">Demohorloge</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Stoppen met zoeken</string>
+	<string name="pairing_pair_new_watch">Nieuw horloge koppelen</string>
+	<string name="pairing_connect_demo_watch">Verbinden met een demohorloge</string>
+	<string name="pairing_grant_permissions">Rechten verlenen via de app-instellingen</string>
+	<string name="pairing_no_watches">Geen gekoppelde horloges</string>
+	<string name="pairing_no_watches_hint">Houd de MODE-knop (linksonder) op je horloge ingedrukt en tik dan op + om het te koppelen.</string>
+	<string name="paired_watch_forget_button">Horloge vergeten</string>
+	<string name="paired_watch_forget_title">%1$s vergeten?</string>
+	<string name="paired_watch_forget_text">De tijd wordt niet meer op de achtergrond aangepast totdat je het horloge opnieuw koppelt.</string>
+	<string name="paired_watch_forget_confirm">Vergeten</string>
+	<string name="paired_watch_never_synced">Nog nooit gesynchroniseerd</string>
+	<string name="paired_watch_last_synced">Laatst gesynchroniseerd: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Laatste synchronisatie mislukt: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Ook de opgeslagen locatie verwijderen</item>
+		<item quantity="other">Ook de %1$d opgeslagen locaties verwijderen</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">App-instellingen</string>
+	<string name="app_settings_back">Terug</string>
+	<string name="app_settings_location_title">Locatie opslaan</string>
+	<string name="app_settings_location_switch">De locatie van de telefoon opslaan als de knop rechtsonder kort wordt ingedrukt</string>
+	<string name="app_settings_location_description">Het horloge synchroniseert zijn tijd zoals gewoonlijk en Skuare slaat op waar je telefoon is. Vereist een nauwkeurige locatie, altijd toegestaan.</string>
+	<string name="app_settings_location_disclosure_title">Locatie op de achtergrond toestaan?</string>
+	<string name="app_settings_location_disclosure_text">Skuare verzamelt locatiegegevens om op te slaan waar je telefoon is wanneer je kort op de knop rechtsonder op je horloge drukt, ook als Skuare gesloten is of niet wordt gebruikt. Locaties blijven op deze telefoon, Skuare verstuurt ze nergens naartoe. Sta hierna een nauwkeurige locatie toe en sta die daarna altijd toe.</string>
+	<string name="app_settings_location_disclosure_continue">Doorgaan</string>
+	<string name="app_settings_location_permission_missing">Locatie is niet altijd toegestaan, dus er worden geen locaties opgeslagen.</string>
+	<string name="app_settings_location_permission_denied">Locatie is niet toegestaan. Sta in de systeeminstellingen altijd een nauwkeurige locatie toe.</string>
+	<string name="app_settings_open_system_settings">Systeeminstellingen openen</string>
+	<string name="app_settings_location_unsupported">Nog niet beschikbaar op dit apparaat, hiervoor is synchronisatie op de achtergrond nodig.</string>
+	<string name="app_settings_find_phone_title">Telefoon zoeken</string>
+	<string name="app_settings_find_phone_switch">De telefoon laten overgaan als de knop rechtsonder wordt ingedrukt gehouden</string>
+	<string name="app_settings_find_phone_description">Houd de knop rechtsonder op je horloge ingedrukt en de telefoon gaat af als een wekker, ook in de stille modus. Stop het via de melding of in Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Overgaan op maximaal alarmvolume</string>
+	<string name="app_settings_find_phone_until_stopped">Overgaan tot gestopt</string>
+	<string name="app_settings_find_phone_ring_for">Overgaan gedurende</string>
+	<string name="app_settings_find_phone_ring_length_error">Minimaal 1 seconde</string>
+	<string name="app_settings_find_phone_volume_note">Gaat over op het huidige volume van de telefoon, apps kunnen het op dit systeem niet verhogen.</string>
+	<string name="app_settings_find_phone_notifications_missing">Meldingen staan uit, dus er staat geen stopknop in een melding als de telefoon overgaat.</string>
+	<string name="app_settings_find_phone_notifications_denied">Meldingen zijn niet toegestaan. Sta ze toe in de systeeminstellingen voor de stopknop.</string>
+	<string name="app_settings_find_phone_unsupported">Nog niet beschikbaar op dit apparaat, hiervoor is synchronisatie op de achtergrond nodig.</string>
+	<string name="app_settings_find_phone_sound">Geluid: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Ingebouwde toon</string>
+	<string name="app_settings_find_phone_sound_choose">Kiezen</string>
+	<string name="app_settings_find_phone_sound_reset">De ingebouwde toon gebruiken</string>
+	<string name="app_settings_find_phone_sound_play">Geluid afspelen</string>
+	<string name="app_settings_find_phone_sound_missing">De kopie van je geluid ontbreekt, in plaats daarvan klinkt de ingebouwde toon. Kies het opnieuw.</string>
+	<string name="app_settings_find_phone_sound_too_large">Dit bestand is groter dan %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Deze telefoon kan dit bestand niet afspelen.</string>
+	<string name="app_settings_find_phone_sound_failed">Dit bestand kon niet worden gelezen.</string>
+
+	<!-- Find phone -->
+	<string name="find_phone_ringing_title">Je telefoon gaat over</string>
+	<string name="find_phone_ringing_text">Je horloge zoekt deze telefoon.</string>
+	<string name="find_phone_stop">Stoppen</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Opgeslagen locaties</string>
+	<string name="locations_empty">Nog geen locaties opgeslagen</string>
+	<string name="locations_empty_hint_off">Zet Locatie opslaan aan in App-instellingen en druk dan kort op de knop rechtsonder op je horloge.</string>
+	<string name="locations_empty_hint_on">Druk kort op de knop rechtsonder op je horloge om op te slaan waar je telefoon is.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Geen app kan deze locatie tonen</string>
+	<string name="locations_deleted">Locatie verwijderd</string>
+	<string name="locations_undo">Ongedaan maken</string>
+	<string name="locations_rename">Naam wijzigen</string>
+	<string name="locations_rename_title">Naam van locatie wijzigen</string>
+	<string name="locations_name">Naam</string>
+	<string name="locations_name_hint">Laat leeg om de datum en tijd te gebruiken</string>
+	<string name="locations_delete_all">Alle locaties verwijderen</string>
+	<string name="locations_delete_all_title">Alle locaties verwijderen?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">De opgeslagen locatie wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
+		<item quantity="other">Alle %1$d opgeslagen locaties worden verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
+	</plurals>
+	<string name="locations_delete_older">Oudere locaties verwijderen</string>
+	<string name="locations_older_than_week">Ouder dan 1 week</string>
+	<string name="locations_older_than_month">Ouder dan 1 maand</string>
+	<string name="locations_older_than_three_months">Ouder dan 3 maanden</string>
+	<string name="locations_older_than_six_months">Ouder dan 6 maanden</string>
+	<string name="locations_older_than_year">Ouder dan 1 jaar</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">%1$d locatie verwijderen</item>
+		<item quantity="other">%1$d locaties verwijderen</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Thuistijdzone kiezen</string>
+	<string name="timezones_select_world">Wereldtijdzone kiezen</string>
+	<string name="clock_home_time">Thuistijd</string>
+	<string name="clock_world_time">Wereldtijd</string>
+	<string name="clock_dst">Zomertijd</string>
+	<string name="clock_pin">Vastzetten</string>
+	<string name="timezone_picker_title">Tijdzone kiezen</string>
+	<string name="timezone_picker_search">Tijdzone</string>
+	<string name="timezone_picker_clear_search">Zoekopdracht wissen</string>
+	<string name="timezone_picker_dst">Zomertijd</string>
+	<string name="timezone_picker_no_results">Geen overeenkomende tijdzones</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Aan</string>
+	<string name="dst_off">Uit</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarmen</string>
+	<string name="alarms_alarm">Alarm %1$d</string>
+	<string name="alarms_snooze_alarm">Snooze-alarm</string>
+	<string name="alarms_hourly_signal">Uursignaal</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Timer</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Titel</string>
+	<string name="reminder_recurrence">Herhaling</string>
+	<string name="reminder_date_on">Op</string>
+	<string name="reminder_from">Van</string>
+	<string name="reminder_to">Tot</string>
+	<string name="reminder_days_on">Op</string>
+	<string name="reminder_every_day">Elke dag</string>
+	<string name="reminder_never">Nooit</string>
+	<string name="reminder_starts_on">Begint op</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Weergave</string>
+	<string name="settings_24_hour_format">24-uursnotatie</string>
+	<string name="settings_date_format">Datumnotatie</string>
+	<string name="settings_weekday_language">Taal van weekdag</string>
+	<string name="settings_font_style">Lettertype</string>
+	<string name="settings_backlight">Verlichting</string>
+	<string name="settings_auto_backlight">Automatische verlichting</string>
+	<string name="settings_backlight_duration">Duur van verlichting</string>
+	<string name="settings_time_adjustment">Tijdaanpassing</string>
+	<string name="settings_auto_time_adjustment">Automatische tijdaanpassing</string>
+	<string name="settings_minutes_past_hour">Minuten na het hele uur</string>
+	<string name="settings_auto_time_adjustment_schedule">Het horloge past zijn tijd aan om 00:%1$s, 06:%1$s, 12:%1$s en 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Het horloge past zijn tijd niet automatisch aan</string>
+	<string name="settings_watch_name">Naam van horloge</string>
+	<string name="settings_power_saving_mode">Stroombesparing</string>
+	<string name="settings_mute_button_tone">Bedieningstoon uit</string>
+	<string name="settings_connection_timeout">Time-out van verbinding</string>
+	<string name="settings_adjust_hands">Wijzers aanpassen</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Wijzers aanpassen</string>
+	<string name="hand_adjust_moving">De wijzers bewegen…</string>
+	<string name="hand_adjust_moving_to_position">De wijzers bewegen naar de aanpassingspositie…</string>
+	<string name="hand_adjust_steps">Stappen</string>
+	<string name="hand_adjust_anticlockwise">Linksom</string>
+	<string name="hand_adjust_clockwise">Rechtsom</string>
+	<string name="hand_adjust_set">Instellen</string>
+	<string name="hand_adjust_finish">Voltooien</string>
+	<string name="hand_adjust_clock_step_hint">3 stappen is 1 minuut</string>
+	<string name="hand_adjust_mode_step_hint">90 stappen is een halve slag</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Horlogefout</string>
+	<string name="watch_error_clocks">Het horloge kon zijn klokken niet versturen. Het verstuurt ze maar één keer na het verbinden. Opnieuw vragen, bijvoorbeeld na het wijzigen van de horlogefuncties, geeft deze fout totdat het opnieuw verbindt. Vragen om meer klokken dan het heeft, geeft deze fout ook.</string>
+	<string name="watch_error_clocks_check_features">Controleer het aantal klokken van je horloge bij de functies, opslaan verbreekt de verbinding met het horloge. Als het al klopt, verbreek dan de verbinding. Verbind het daarna opnieuw vanaf het horloge.</string>
+	<string name="watch_error_clocks_reconnect">Verbreek de verbinding en verbind het daarna opnieuw vanaf het horloge.</string>
+	<string name="watch_error_request">Het horloge kon het verzoek niet voltooien, alles wat niet is geladen, blijft uitgeschakeld.</string>
+	<string name="watch_error_keeps_happening">Als dit blijft gebeuren, verbreek dan de verbinding en verbind het opnieuw vanaf het horloge.</string>
+	<string name="watch_error_adjust_features">Functies aanpassen</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Verbinding met het horloge verbreken?</string>
+	<string name="disconnect_unsaved_changes">Niet-opgeslagen wijzigingen op %1$s gaan verloren. Sla ze eerst op om ze te bewaren.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Functies van %1$s</string>
+	<string name="custom_model_clocks">Klokken</string>
+	<string name="custom_model_clocks_hint">Thuistijd plus de wereldtijden die je horloge toont.</string>
+	<string name="custom_model_reminders">Herinneringen</string>
+	<string name="custom_model_reminders_hint">0 als je horloge er geen heeft, elk hoger getal voegt het tabblad Herinneringen toe.</string>
+	<string name="custom_model_font_style">Lettertype</string>
+	<string name="custom_model_font_style_hint">Je horloge heeft een instelling voor het lettertype van het scherm.</string>
+	<string name="custom_model_short_city_names">Korte plaatsnamen</string>
+	<string name="custom_model_short_city_names_hint">Je horloge toont plaatscodes van 3 letters, bijvoorbeeld TYO.</string>
+	<string name="custom_model_weekday_language">Taal van weekdag</string>
+	<string name="custom_model_weekday_language_hint">De weekdag kan in andere talen worden getoond.</string>
+	<string name="custom_model_snooze_alarm">Snooze-alarm</string>
+	<string name="custom_model_snooze_alarm_hint">Het vijfde alarm van je horloge is een snooze-alarm, uit als het een normaal alarm is.</string>
+	<string name="custom_model_time_zone_location">Locatie van tijdzone</string>
+	<string name="custom_model_time_zone_location_hint">Verstuurt met de tijdzone ook de locatie en het radiostation van elke plaats.</string>
+	<string name="custom_model_hand_adjustment">Wijzers aanpassen</string>
+	<string name="custom_model_hand_adjustment_hint">Je horloge heeft wijzers om aan te passen, een klokwijzer en een moduswijzer zoals de GA-B2100.</string>
+	<string name="custom_model_warning">Iets aanzetten wat je horloge niet heeft, kan de synchronisatie laten mislukken. Als de tijdsynchronisatie begint te mislukken, zet het dan weer uit.</string>
+	<string name="custom_model_disconnects_on_save">Het horloge gaf een fout, opslaan verbreekt de verbinding zodat het zich kan herstellen. Verbind het daarna opnieuw vanaf het horloge.</string>
+	<string name="custom_model_unsaved_other_tabs">Niet-opgeslagen wijzigingen op andere tabbladen gaan verloren.</string>
+	<string name="custom_model_intro_title">%1$s wordt nog niet volledig ondersteund</string>
+	<string name="custom_model_intro_text">Alleen de basis staat aan: een thuisklok en één wereldklok. Kies Horlogefuncties aanpassen in het menu van de titelbalk om de functies van je horloge aan te zetten.</string>
+	<string name="custom_model_intro_adjust">Aanpassen</string>
+	<string name="custom_model_intro_later">Later</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Niet gestart</string>
+	<string name="timer_status_active">Actief</string>
+	<string name="timer_status_suspended">Gepauzeerd</string>
+	<string name="hand_group_clock">Klokwijzers</string>
+	<string name="hand_group_mode">Moduswijzer</string>
+	<string name="font_style_standard">Standaard</string>
+	<string name="font_style_classic">Klassiek</string>
+	<string name="backlight_duration_short">Kort</string>
+	<string name="backlight_duration_long">Lang</string>
+	<string name="reminder_recurrence_once">Eenmalig</string>
+	<string name="reminder_recurrence_daily">Dagelijks</string>
+	<string name="reminder_recurrence_weekly">Wekelijks</string>
+	<string name="reminder_recurrence_monthly">Maandelijks</string>
+	<string name="reminder_recurrence_yearly">Jaarlijks</string>
+	<string name="weekday_language_english">Engels</string>
+	<string name="weekday_language_spanish">Spaans</string>
+	<string name="weekday_language_french">Frans</string>
+	<string name="weekday_language_german">Duits</string>
+	<string name="weekday_language_italian">Italiaans</string>
+	<string name="weekday_language_russian">Russisch</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Maximaal %1$d teken</item>
+		<item quantity="other">Maximaal %1$d tekens</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Moet korter zijn dan %1$d uur</item>
+		<item quantity="other">Moet korter zijn dan %1$d uur</item>
+	</plurals>
+	<string name="error_value_out_of_range">Moet tussen %1$d en %2$d liggen</string>
+	<string name="error_watch_replied">Het horloge gaf een fout: %1$s</string>
+	<string name="error_watch_timeout">Het horloge reageerde niet op tijd</string>
+	<string name="error_connection_lost">De verbinding met het horloge is verbroken</string>
+	<string name="error_unexpected">Er is iets misgegaan: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minuut</item>
+		<item quantity="other">%1$d minuten</item>
+	</plurals>
+</resources>
