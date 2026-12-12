@@ -12,11 +12,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import xyz.d1n0.lib.constant.BacklightDuration
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.DateFormat
-import xyz.d1n0.lib.constant.FontStyle
-import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.kasio.constant.BacklightDuration
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.DateFormat
+import xyz.d1n0.kasio.constant.FontStyle
+import xyz.d1n0.kasio.constant.WeekdayLanguage
 import xyz.d1n0.ui.component.*
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.userMessage
