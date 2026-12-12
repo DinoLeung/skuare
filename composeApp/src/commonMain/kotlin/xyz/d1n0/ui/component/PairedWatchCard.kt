@@ -43,6 +43,8 @@ import xyz.d1n0.resources.*
  * @param status The watch's connection status, null if it isn't connecting or connected.
  * @param locationCount Locations recorded with this watch. With any, the forget dialog asks
  *        whether to delete them too, unchecked by default since it can't be undone.
+ * @param canOpen Whether the Open button is enabled, e.g. not while the list slides in, when
+ *        nothing would open the watch screens yet.
  * @param onOpen Opens the watch screens, only called while the watch is Ready.
  * @param onDisconnect Disconnects the watch, only called while it is Ready.
  * @param onForget Called with whether to delete the watch's locations too.
@@ -53,6 +55,7 @@ fun PairedWatchCard(
 	status: ConnectionStatus?,
 	locationCount: Int,
 	onOpen: () -> Unit,
+	canOpen: Boolean = true,
 	onDisconnect: () -> Unit,
 	onForget: (deleteLocations: Boolean) -> Unit,
 	modifier: Modifier = Modifier,
@@ -76,7 +79,7 @@ fun PairedWatchCard(
 			watch.lastSyncFailureMessage?.let { ErrorText(it) }
 			FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 				if (isReady) {
-					TextButton(onClick = onOpen) { Text(stringResource(Res.string.paired_watch_open)) }
+					TextButton(onClick = onOpen, enabled = canOpen) { Text(stringResource(Res.string.paired_watch_open)) }
 					TextButton(onClick = onDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
 				}
 				TextButton(onClick = { showForgetDialog = true }) {

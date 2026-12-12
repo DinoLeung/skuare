@@ -23,8 +23,9 @@ fun RootNavGraph() {
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
-	// already shown stays as it is. Another watch, e.g. a request that arrived while the list was
-	// leaving, gets a new back stack entry, so no view model built for the previous watch is reused
+	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
+	// a new back stack entry, so no view model built for the previous watch is reused. The list
+	// takes requests only while it is on top, see PairingScreen, so none lands on App settings
 	val onOpen = { id: String ->
 		val shown = rootNavHostController.currentDestination?.route == RootNavRoute.Watch.route
 		if (!shown || id != watchId) {

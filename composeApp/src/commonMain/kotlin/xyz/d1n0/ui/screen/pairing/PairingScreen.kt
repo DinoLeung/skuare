@@ -29,16 +29,20 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.icerock.moko.permissions.PermissionState
 import dev.icerock.moko.permissions.compose.BindEffect
@@ -67,9 +71,26 @@ fun PairingScreen(
 	val permissionsController =
 		remember(permissionsControllerFactory) { permissionsControllerFactory.createPermissionsController() }
 	val viewModel = koinViewModel<PairingScreenViewModel>(
-		parameters = { parametersOf(onOpen, permissionsController) }
+		parameters = { parametersOf(permissionsController) }
 	)
 	val state by viewModel.state.collectAsStateWithLifecycle()
+	// this composition's onOpen, the view model outlives the one it was created in
+	val currentOnOpen by rememberUpdatedState(onOpen)
+	val lifecycleOwner = LocalLifecycleOwner.current
+	// only while the list is the screen on top: one animating away, e.g. to App settings, would open
+	// the watch screens over it. A request meanwhile waits, or is dropped, see openRequests. Each
+	// time it is on top again, e.g. back from the watch screens or App settings, or the app coming
+	// back to the front, onListShown runs, and onListHidden once it isn't on top anymore
+	LaunchedEffect(viewModel, lifecycleOwner) {
+		lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+			viewModel.onListShown()
+			try {
+				viewModel.openRequests.collect { currentOnOpen(it) }
+			} finally {
+				viewModel.onListHidden()
+			}
+		}
+	}
 	val watchPicker = rememberWatchPicker { viewModel.onEvent(PairingUiEvent.Connect(it)) }
 
 	BindEffect(viewModel.permissionsController)
@@ -80,9 +101,11 @@ fun PairingScreen(
 	PairingScreenContent(
 		state = state,
 		onEvent = { event ->
-			// platforms with a watch picker show it instead of searching
-			if (event == PairingUiEvent.Search && watchPicker != null) watchPicker()
-			else viewModel.onEvent(event)
+			// platforms with a watch picker show it instead of searching, not while the watch screens
+			// open, see PairingUiState.isOpening. Read now, a tap may come before the next frame
+			if (event == PairingUiEvent.Search && watchPicker != null) {
+				if (!viewModel.state.value.isOpening) watchPicker()
+			} else viewModel.onEvent(event)
 		},
 		onOpenSettings = viewModel.permissionsController::openAppSettings,
 		onOpenAppSettings = onOpenAppSettings,
@@ -210,6 +233,7 @@ private fun PairingScreenContent(
 						watch = watch,
 						status = connection?.status,
 						locationCount = state.locationCounts[watch.address] ?: 0,
+						canOpen = state.canOpen,
 						onOpen = { connection?.let { onEvent(PairingUiEvent.Open(it.id)) } },
 						onDisconnect = { connection?.let { onEvent(PairingUiEvent.Disconnect(it.id)) } },
 						onForget = { deleteLocations -> onEvent(PairingUiEvent.Forget(watch.address, deleteLocations)) },
@@ -228,6 +252,7 @@ private fun PairingScreenPreview() {
 		PairingScreenContent(
 			state = PairingUiState(
 				isSearching = false,
+				isShown = true,
 				pairedWatches = listOf(
 					PairedWatch(
 						address = "AA:BB:CC:DD:EE:FF",
