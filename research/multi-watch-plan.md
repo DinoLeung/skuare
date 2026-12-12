@@ -7,24 +7,19 @@ connects. Needed before the GBD-H2000, which is expected to keep its connection 
 Branch 1 is merged (PR #56), its device checks are still open. Branch 2 was written once
 (2026-11-16, never run on a device) and discarded, so the peripheral id column could go in first.
 It was written again on 2026-12-12 (`refactor/connection-registry`, #89), ahead of kasio, and
-waits for its device check.
+merged the same day (PR #108), its device check is still open. Branches 3 and 4 wait for kasio.
 
 ## What blocks it today
 
-- `WatchConnectionManager` wraps `SingleConnectionSlot`: a connect from the app disconnects the
-  current watch, and a background connect returns `Busy` if any watch is connected.
-- `KoinApp.kt` has `factory { requireWatch() }`, the five screen view models and
-  `NavBarViewModel` inject that one "current watch".
+- `WatchConnectionManager` holds one connection per id in `ConnectionRegistry`, but still
+  connects one watch at a time: a connect from the app disconnects the other watches, and a
+  background connect returns `Busy` if any watch is connected.
 - `PairingScreenViewModel.connect()` calls `onConnect()` right after the session, and so does
   its collector of `pendingForegroundWatch` (a watch held after a lower-left long press while
   the app was closed).
 - `WatchSyncService` has one `session` job, `AndroidWatchConnectionNotifier` one
   `connectionActive` flag and one notification.
 - `RootNavGraph` pops the pairing screen when the watch screens open, so back exits the app.
-- Common code on main assumes the peripheral identifier is the watch's BLE address:
-  `resolveInitialNotificationName` looks the paired watch up by it, and
-  `runBackground(peripheral, address)` needs the address before connecting. Branch 1 replaces
-  both, see below.
 
 `Watch` has no shared state, several instances can run side by side.
 
@@ -144,7 +139,7 @@ Branch 2, `refactor/connection-registry` (#89, no behaviour change):
 - [x] `pendingForegroundWatch` and the automatic opening stay as they are
 - [ ] Device check (user): connect, save, disconnect, background sync, lower-left long press
       with the app closed, the watch screens after the process was stopped
-- [ ] Once #108 is merged: update kasio issue #103 (branch 2 of `library-module-plan.md`) to
+- [x] Once #108 is merged: update kasio issue #103 (branch 2 of `library-module-plan.md`) to
       move `ConnectionRegistry.kt` and `ConnectionRegistryTest` instead of
       `SingleConnectionSlot.kt` and `SingleConnectionSlotTest`. If kasio branch 2 lands first,
       rebase #108 onto its app package instead
