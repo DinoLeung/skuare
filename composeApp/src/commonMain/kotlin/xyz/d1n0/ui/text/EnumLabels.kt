@@ -4,15 +4,15 @@ import androidx.compose.runtime.Composable
 import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
-import xyz.d1n0.lib.constant.BacklightDuration
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.DateFormat
-import xyz.d1n0.lib.constant.FontStyle
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.constant.TimerStatus
-import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.kasio.constant.BacklightDuration
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.DateFormat
+import xyz.d1n0.kasio.constant.FontStyle
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.constant.TimerStatus
+import xyz.d1n0.kasio.constant.WeekdayLanguage
 import xyz.d1n0.resources.*
 
 // Display names of the protocol enums, so lib/constant holds no UI text. The `when`s are

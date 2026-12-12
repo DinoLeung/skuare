@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -19,20 +18,21 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.constant.ConnectReason
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.AppInfo
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.TimeWriteUnansweredException
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.constant.ConnectReason
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.AppInfo
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.TimeWriteUnansweredException
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.phone.LocationProvider
 import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
@@ -241,7 +241,7 @@ class WatchSessionHandler(
 	 *        its own limit.
 	 */
 	suspend fun runBackground(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		timeout: Duration = 60.seconds,
 	): BackgroundSessionResult {
 		var handedOver = false
@@ -602,7 +602,7 @@ class WatchSessionHandler(
 
 	/**
 	 * Stores the default [CustomWatchModel] for an unrecognised watch stored without one, e.g. one
-	 * paired while its model was known. The watch already uses it, see [xyz.d1n0.lib.model.resolveWatchModel], and
+	 * paired while its model was known. The watch already uses it, see [xyz.d1n0.kasio.model.resolveWatchModel], and
 	 * the Adjust button and intro only show once it is stored. Only the custom model columns are
 	 * written, an upsert of [stored] would bring back a row forgotten meanwhile. [pair] does the
 	 * same when connecting from the app.
@@ -615,7 +615,7 @@ class WatchSessionHandler(
 
 	/**
 	 * Clears the custom model stored while the watch wasn't recognised, and its intro flag, for a
-	 * watch that is a known [xyz.d1n0.lib.model.WatchModel] now, e.g. after an update added it.
+	 * watch that is a known [xyz.d1n0.kasio.model.WatchModel] now, e.g. after an update added it.
 	 * Nothing can edit it then, the Adjust button only shows for custom watches. [pair] does the
 	 * same when connecting from the app.
 	 */

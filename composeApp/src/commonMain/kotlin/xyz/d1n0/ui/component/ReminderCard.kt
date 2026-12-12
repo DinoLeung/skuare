@@ -9,11 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.model.Reminder
-import xyz.d1n0.lib.model.ReminderConfig
-import xyz.d1n0.lib.model.ReminderTitle
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.model.Reminder
+import xyz.d1n0.kasio.model.ReminderConfig
+import xyz.d1n0.kasio.model.ReminderTitle
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme

@@ -11,13 +11,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.model.Alarm
-import xyz.d1n0.lib.model.AlarmsSettings
-import xyz.d1n0.lib.model.HourlySignal
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestAlarms
-import xyz.d1n0.lib.model.writeAlarms
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.model.Alarm
+import xyz.d1n0.kasio.model.AlarmsSettings
+import xyz.d1n0.kasio.model.HourlySignal
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestAlarms
+import xyz.d1n0.kasio.model.writeAlarms
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
@@ -25,7 +25,7 @@ import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
 data class AlarmsUiState(
-	// Without it the fifth alarm is shown with the others, see [xyz.d1n0.lib.model.WatchFeatures.hasSnoozeAlarm]
+	// Without it the fifth alarm is shown with the others, see [xyz.d1n0.kasio.model.WatchFeatures.hasSnoozeAlarm]
 	val hasSnoozeAlarm: Boolean = true,
 
 	val isHourlySignalInitialized: Boolean = false,

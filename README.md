@@ -22,6 +22,11 @@ An alternative companion app that connects G-Shock watches via BLE.
 - On Android, Skuare adjusts the watch time in the background when the watch connects.
 - Skuare works with square and round watches. See [Compatibility](#compatibility).
 
+## Library
+
+The Bluetooth protocol code is in [kasio](kasio/README.md), a separate Kotlin library in this
+repository. Other projects can use it to talk to G-Shock watches.
+
 ## Install
 
 Skuare needs Android 13 or later.
