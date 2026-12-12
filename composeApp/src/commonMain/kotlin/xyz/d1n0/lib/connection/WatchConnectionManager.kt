@@ -152,6 +152,9 @@ class WatchConnectionManager(
 				peripheral.close()
 				return@withLock null
 			}
+			// the check above already returned for any connected watch, so onPresent can't run
+			// yet. It does once background sync is busy only for the same watch, branch 4 of the
+			// multi-watch plan
 			registry.connectIfAbsent(
 				id = Watch.idOf(peripheral),
 				onPresent = peripheral::close,
