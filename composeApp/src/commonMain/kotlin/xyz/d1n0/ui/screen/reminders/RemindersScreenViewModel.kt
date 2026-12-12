@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import xyz.d1n0.lib.constant.ReminderDayOfWeek
 import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.helper.replaceAt
@@ -85,8 +83,7 @@ sealed interface RemindersUiEvent {
 		RemindersUiEvent
 }
 
-class RemindersScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
-	private val watch: Watch by inject()
+class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
 	private val remindersSettings: StateFlow<RemindersSettings> = watch.reminders
 
 	private val _uiState = MutableStateFlow(ReminderUiState())

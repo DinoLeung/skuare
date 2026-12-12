@@ -10,8 +10,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.model.Clock
 import xyz.d1n0.lib.model.ClocksSettings
@@ -57,8 +55,7 @@ sealed interface TimezonesUiEvent {
 	data class PinClock(val index: Int) : TimezonesUiEvent
 }
 
-class TimezonesScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
-	private val watch: Watch by inject()
+class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
 	private val clocks: StateFlow<ClocksSettings> = watch.clocks
 
 	private val _uiState = MutableStateFlow(

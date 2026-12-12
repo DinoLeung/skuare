@@ -30,6 +30,8 @@ import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.ParametersDefinition
+import org.koin.core.parameter.parametersOf
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
@@ -69,16 +71,18 @@ fun NavBarScaffold(
 		LaunchedEffect(Unit) { onDisconnect() }
 		return
 	}
+	// the view models are built for this watch, see uiModule. Only read when one is created
+	val watchParameters: ParametersDefinition = { parametersOf(watch) }
 
-	val viewModel = koinViewModel<NavBarViewModel>()
+	val viewModel = koinViewModel<NavBarViewModel>(parameters = watchParameters)
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
 	// so pending changes survive switching tabs and can be saved from the shared FAB
-	val timezonesViewModel = koinViewModel<TimezonesScreenViewModel>()
-	val alarmsViewModel = koinViewModel<AlarmsScreenViewModel>()
-	val timerViewModel = koinViewModel<TimerScreenViewModel>()
-	val remindersViewModel = koinViewModel<RemindersScreenViewModel>()
-	val settingsViewModel = koinViewModel<SettingsScreenViewModel>()
+	val timezonesViewModel = koinViewModel<TimezonesScreenViewModel>(parameters = watchParameters)
+	val alarmsViewModel = koinViewModel<AlarmsScreenViewModel>(parameters = watchParameters)
+	val timerViewModel = koinViewModel<TimerScreenViewModel>(parameters = watchParameters)
+	val remindersViewModel = koinViewModel<RemindersScreenViewModel>(parameters = watchParameters)
+	val settingsViewModel = koinViewModel<SettingsScreenViewModel>(parameters = watchParameters)
 
 	val navBarItems = viewModel.navBarItems
 	val advertisedName by viewModel.watchName.collectAsStateWithLifecycle()

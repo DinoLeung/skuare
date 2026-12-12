@@ -118,8 +118,7 @@ sealed interface SettingsUiEvent {
 	object HandAdjustFinish : SettingsUiEvent
 }
 
-class SettingsScreenViewModel : ViewModel(), KoinComponent, SaveableScreen {
-	private val watch: Watch by inject()
+class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinComponent, SaveableScreen {
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val log: Log by inject()
 	private val watchInfo: StateFlow<WatchInfo> = watch.info

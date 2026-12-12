@@ -38,7 +38,7 @@ class RemindersScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log }; single { watch } }) }
+		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -53,7 +53,7 @@ class RemindersScreenViewModelTest {
 	/** The view model with every reminder read from the watch, like the screen on open. */
 	private suspend fun loadedViewModel(): RemindersScreenViewModel {
 		watch.connect()
-		viewModel = RemindersScreenViewModel()
+		viewModel = RemindersScreenViewModel(watch)
 		watch.requestReminderTitles()
 		watch.requestReminderConfigs()
 		assertTrue(viewModel.uiState.value.isInitialized)

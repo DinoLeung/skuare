@@ -41,7 +41,7 @@ class TimerScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log }; single { watch } }) }
+		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -56,7 +56,7 @@ class TimerScreenViewModelTest {
 	/** The view model with the timer read from the watch, like the screen on open. */
 	private suspend fun loadedViewModel(): TimerScreenViewModel {
 		watch.connect()
-		viewModel = TimerScreenViewModel()
+		viewModel = TimerScreenViewModel(watch)
 		watch.requestTimer()
 		return viewModel
 	}

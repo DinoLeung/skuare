@@ -16,8 +16,7 @@ import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchErrorPacket
 import com.juul.kable.State as PeripheralState
 
-class NavBarViewModel : ViewModel(), KoinComponent {
-	private val watch: Watch by inject()
+class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val connectionManager: WatchConnectionManager by inject()
 	private val log: Log by inject()
