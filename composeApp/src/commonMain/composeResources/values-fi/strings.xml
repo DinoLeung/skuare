@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finnish. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Peruuta</string>
+	<string name="common_close">Sulje</string>
+	<string name="common_confirm">Vahvista</string>
+	<string name="common_delete">Poista</string>
+	<string name="common_disconnect">Katkaise yhteys</string>
+	<string name="common_more_options">Lisää vaihtoehtoja</string>
+	<string name="common_others">Muut</string>
+	<string name="common_save">Tallenna</string>
+	<string name="common_selected">Valittu</string>
+	<string name="common_unknown_error">Tuntematon virhe</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Muuta kellonaikaa</string>
+	<string name="common_change_date">Muuta päivämäärää</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Vyöhykkeet</string>
+	<string name="nav_alarms">Herätykset</string>
+	<string name="nav_timer">Ajastin</string>
+	<string name="nav_reminders">Muistutukset</string>
+	<string name="nav_settings">Asetukset</string>
+	<string name="nav_adjust_watch_features">Säädä kellon ominaisuudet</string>
+	<string name="nav_this_watch">Tämä kello</string>
+	<string name="nav_demo_watch">Esittelykello</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Lopeta haku</string>
+	<string name="pairing_pair_new_watch">Yhdistä uusi kello</string>
+	<string name="pairing_connect_demo_watch">Yhdistä esittelykelloon</string>
+	<string name="pairing_grant_permissions">Myönnä käyttöoikeudet sovelluksen asetuksissa</string>
+	<string name="pairing_no_watches">Ei yhdistettyjä kelloja</string>
+	<string name="pairing_no_watches_hint">Pidä kellosi MODE-painiketta (vasemmalla alhaalla) painettuna ja yhdistä kello napauttamalla +.</string>
+	<string name="paired_watch_forget_button">Unohda kello</string>
+	<string name="paired_watch_forget_title">Unohdetaanko %1$s?</string>
+	<string name="paired_watch_forget_text">Kello ei säädä aikaansa taustalla, ennen kuin se yhdistetään uudelleen.</string>
+	<string name="paired_watch_forget_confirm">Unohda</string>
+	<string name="paired_watch_never_synced">Ei koskaan synkronoitu</string>
+	<string name="paired_watch_last_synced">Viimeksi synkronoitu %1$s</string>
+	<string name="paired_watch_last_sync_failed">Viimeinen synkronointi epäonnistui %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Poista myös sen tallennettu sijainti</item>
+		<item quantity="other">Poista myös sen %1$d tallennettua sijaintia</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Sovelluksen asetukset</string>
+	<string name="app_settings_back">Takaisin</string>
+	<string name="app_settings_location_title">Tallenna sijainti</string>
+	<string name="app_settings_location_switch">Tallenna puhelimen sijainti, kun oikeaa alapainiketta painetaan lyhyesti</string>
+	<string name="app_settings_location_description">Kello synkronoi aikansa kuten ennenkin, ja Skuare tallentaa puhelimesi sijainnin. Vaatii tarkan sijainnin, sallittuna koko ajan.</string>
+	<string name="app_settings_location_disclosure_title">Sallitaanko sijainti taustalla?</string>
+	<string name="app_settings_location_disclosure_text">Skuare kerää sijaintitietoja tallentaakseen puhelimesi sijainnin, kun painat kellosi oikeaa alapainiketta lyhyesti, myös silloin, kun Skuare on suljettu tai sitä ei käytetä. Sijainnit pysyvät tässä puhelimessa, eikä Skuare lähetä niitä minnekään. Salli seuraavaksi tarkka sijainti ja salli se sitten koko ajan.</string>
+	<string name="app_settings_location_disclosure_continue">Jatka</string>
+	<string name="app_settings_location_permission_missing">Sijainti ei ole sallittu koko ajan, joten sijainteja ei tallenneta.</string>
+	<string name="app_settings_location_permission_denied">Sijaintia ei sallittu. Salli tarkka sijainti koko ajan järjestelmän asetuksissa.</string>
+	<string name="app_settings_open_system_settings">Avaa järjestelmän asetukset</string>
+	<string name="app_settings_location_unsupported">Ei vielä käytettävissä tällä laitteella, se tarvitsee taustasynkronoinnin.</string>
+	<string name="app_settings_find_phone_title">Puhelimen etsintä</string>
+	<string name="app_settings_find_phone_switch">Soita puhelinta, kun oikeaa alapainiketta pidetään painettuna</string>
+	<string name="app_settings_find_phone_description">Pidä kellosi oikeaa alapainiketta painettuna, niin puhelin soi kuin herätys, myös äänettömällä. Pysäytä soitto ilmoituksesta tai Skuaressa.</string>
+	<string name="app_settings_find_phone_max_volume">Soita herätyksen täydellä äänenvoimakkuudella</string>
+	<string name="app_settings_find_phone_until_stopped">Soita, kunnes pysäytetään</string>
+	<string name="app_settings_find_phone_ring_for">Soittoaika</string>
+	<string name="app_settings_find_phone_ring_length_error">Vähintään 1 sekunti</string>
+	<string name="app_settings_find_phone_volume_note">Soi puhelimen nykyisellä äänenvoimakkuudella, sovellukset eivät voi nostaa sitä tässä järjestelmässä.</string>
+	<string name="app_settings_find_phone_notifications_missing">Ilmoitukset ovat pois päältä, joten soittoilmoituksessa ei ole Pysäytä-painiketta.</string>
+	<string name="app_settings_find_phone_notifications_denied">Ilmoituksia ei sallittu. Salli ne järjestelmän asetuksissa, jotta Pysäytä-painike toimii.</string>
+	<string name="app_settings_find_phone_unsupported">Ei vielä käytettävissä tällä laitteella, se tarvitsee taustasynkronoinnin.</string>
+	<string name="app_settings_find_phone_sound">Ääni: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Sisäänrakennettu ääni</string>
+	<string name="app_settings_find_phone_sound_choose">Valitse</string>
+	<string name="app_settings_find_phone_sound_reset">Käytä sisäänrakennettua ääntä</string>
+	<string name="app_settings_find_phone_sound_play">Toista ääni</string>
+	<string name="app_settings_find_phone_sound_missing">Äänesi kopio puuttuu, joten sisäänrakennettu ääni soi sen sijaan. Valitse se uudelleen.</string>
+	<string name="app_settings_find_phone_sound_too_large">Tiedosto on suurempi kuin %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Tämä puhelin ei voi toistaa tätä tiedostoa.</string>
+	<string name="app_settings_find_phone_sound_failed">Tiedostoa ei voitu lukea.</string>
+
+	<string name="find_phone_ringing_title">Puhelimesi soi</string>
+	<string name="find_phone_ringing_text">Kellosi etsii tätä puhelinta.</string>
+	<string name="find_phone_stop">Pysäytä</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Tallennetut sijainnit</string>
+	<string name="locations_empty">Sijainteja ei ole vielä tallennettu</string>
+	<string name="locations_empty_hint_off">Ota Tallenna sijainti käyttöön sovelluksen asetuksissa ja paina sitten lyhyesti kellosi oikeaa alapainiketta.</string>
+	<string name="locations_empty_hint_on">Paina lyhyesti kellosi oikeaa alapainiketta tallentaaksesi puhelimesi sijainnin.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Mikään sovellus ei voi näyttää tätä sijaintia</string>
+	<string name="locations_deleted">Sijainti poistettu</string>
+	<string name="locations_undo">Kumoa</string>
+	<string name="locations_rename">Nimeä uudelleen</string>
+	<string name="locations_rename_title">Nimeä sijainti uudelleen</string>
+	<string name="locations_name">Nimi</string>
+	<string name="locations_name_hint">Jätä tyhjäksi, jos haluat käyttää päivämäärää ja kellonaikaa</string>
+	<string name="locations_delete_all">Poista kaikki sijainnit</string>
+	<string name="locations_delete_all_title">Poistetaanko kaikki sijainnit?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Tallennettu sijainti poistetaan. Tätä ei voi kumota.</item>
+		<item quantity="other">Kaikki %1$d tallennettua sijaintia poistetaan. Tätä ei voi kumota.</item>
+	</plurals>
+	<string name="locations_delete_older">Poista vanhemmat sijainnit</string>
+	<string name="locations_older_than_week">Yli viikon vanhat</string>
+	<string name="locations_older_than_month">Yli kuukauden vanhat</string>
+	<string name="locations_older_than_three_months">Yli 3 kuukauden vanhat</string>
+	<string name="locations_older_than_six_months">Yli 6 kuukauden vanhat</string>
+	<string name="locations_older_than_year">Yli vuoden vanhat</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Poista %1$d sijainti</item>
+		<item quantity="other">Poista %1$d sijaintia</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Valitse kotiaikavyöhyke</string>
+	<string name="timezones_select_world">Valitse maailmanaikavyöhyke</string>
+	<string name="clock_home_time">Kotiaika</string>
+	<string name="clock_world_time">Maailmanaika</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Kiinnitä</string>
+	<string name="timezone_picker_title">Valitse aikavyöhyke</string>
+	<string name="timezone_picker_search">Aikavyöhyke</string>
+	<string name="timezone_picker_clear_search">Tyhjennä haku</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Ei vastaavia aikavyöhykkeitä</string>
+	<string name="dst_auto">Automaattinen</string>
+	<string name="dst_on">Päällä</string>
+	<string name="dst_off">Pois</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Herätykset</string>
+	<string name="alarms_alarm">Herätys %1$d</string>
+	<string name="alarms_snooze_alarm">Torkkuherätys</string>
+	<string name="alarms_hourly_signal">Tuntimerkki</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Ajastin</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Otsikko</string>
+	<string name="reminder_recurrence">Toistuvuus</string>
+	<string name="reminder_date_on">Päivänä</string>
+	<string name="reminder_from">Alkaen</string>
+	<string name="reminder_to">Asti</string>
+	<string name="reminder_days_on">Päivinä</string>
+	<string name="reminder_every_day">Joka päivä</string>
+	<string name="reminder_never">Ei koskaan</string>
+	<string name="reminder_starts_on">Alkaa</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Näyttö</string>
+	<string name="settings_24_hour_format">24 tunnin kello</string>
+	<string name="settings_date_format">Päivämäärän muoto</string>
+	<string name="settings_weekday_language">Viikonpäivän kieli</string>
+	<string name="settings_font_style">Fontin tyyli</string>
+	<string name="settings_backlight">Taustavalo</string>
+	<string name="settings_auto_backlight">Automaattinen taustavalo</string>
+	<string name="settings_backlight_duration">Taustavalon kesto</string>
+	<string name="settings_time_adjustment">Ajan säätö</string>
+	<string name="settings_auto_time_adjustment">Automaattinen ajan säätö</string>
+	<string name="settings_minutes_past_hour">Minuutit tasatunnin jälkeen</string>
+	<string name="settings_auto_time_adjustment_schedule">Kello säätää aikansa kello 00:%1$s, 06:%1$s, 12:%1$s ja 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Kello ei säädä aikaansa automaattisesti</string>
+	<string name="settings_watch_name">Kellon nimi</string>
+	<string name="settings_power_saving_mode">Virransäästötila</string>
+	<string name="settings_mute_button_tone">Mykistä painikeäänet</string>
+	<string name="settings_connection_timeout">Yhteyden aikakatkaisu</string>
+	<string name="settings_adjust_hands">Säädä viisarit</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Säädä viisarit</string>
+	<string name="hand_adjust_moving">Viisareita siirretään…</string>
+	<string name="hand_adjust_moving_to_position">Viisareita siirretään säätöasentoon…</string>
+	<string name="hand_adjust_steps">Askeleet</string>
+	<string name="hand_adjust_anticlockwise">Vastapäivään</string>
+	<string name="hand_adjust_clockwise">Myötäpäivään</string>
+	<string name="hand_adjust_set">Aseta</string>
+	<string name="hand_adjust_finish">Valmis</string>
+	<string name="hand_adjust_clock_step_hint">3 askelta on 1 minuutti</string>
+	<string name="hand_adjust_mode_step_hint">90 askelta on puoli kierrosta</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Kellon virhe</string>
+	<string name="watch_error_clocks">Kello ei voinut lähettää kellonaikojaan. Se lähettää ne vain kerran yhdistämisen jälkeen, ja uudelleen pyytäminen, esimerkiksi kellon ominaisuuksien muuttamisen jälkeen, palauttaa tämän virheen, kunnes yhteys muodostetaan uudelleen. Myös useamman kellonajan pyytäminen kuin kellossa on palauttaa sen.</string>
+	<string name="watch_error_clocks_check_features">Tarkista kellosi ominaisuuksista, kuinka monta kellonaikaa siinä on, sillä tallentaminen katkaisee kellon yhteyden. Jos määrä on jo oikein, katkaise yhteys. Yhdistä sitten kello uudelleen kellosta.</string>
+	<string name="watch_error_clocks_reconnect">Katkaise yhteys ja yhdistä kello sitten uudelleen kellosta.</string>
+	<string name="watch_error_request">Kello ei voinut suorittaa pyyntöä, ja kaikki lataamatta jäänyt pysyy poissa käytöstä.</string>
+	<string name="watch_error_keeps_happening">Jos virhe toistuu, katkaise yhteys ja yhdistä kello uudelleen kellosta.</string>
+	<string name="watch_error_adjust_features">Säädä ominaisuudet</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Katkaistaanko kellon yhteys?</string>
+	<string name="disconnect_unsaved_changes">Tallentamattomat muutokset kohdissa %1$s hylätään. Tallenna ne ensin, jos haluat säilyttää ne.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">%1$s: ominaisuudet</string>
+	<string name="custom_model_clocks">Kellonajat</string>
+	<string name="custom_model_clocks_hint">Kotiaika sekä kellosi näyttämät maailmanajat.</string>
+	<string name="custom_model_reminders">Muistutukset</string>
+	<string name="custom_model_reminders_hint">0, jos kellossasi ei ole muistutuksia, suurempi luku lisää Muistutukset-välilehden.</string>
+	<string name="custom_model_font_style">Fontin tyyli</string>
+	<string name="custom_model_font_style_hint">Kellossasi on näytön fontin asetus.</string>
+	<string name="custom_model_short_city_names">Lyhyet kaupunkien nimet</string>
+	<string name="custom_model_short_city_names_hint">Kellosi näyttää 3-kirjaimiset kaupunkikoodit, esim. TYO.</string>
+	<string name="custom_model_weekday_language">Viikonpäivän kieli</string>
+	<string name="custom_model_weekday_language_hint">Viikonpäivä voidaan näyttää muilla kielillä.</string>
+	<string name="custom_model_snooze_alarm">Torkkuherätys</string>
+	<string name="custom_model_snooze_alarm_hint">Kellosi viides herätys on torkkuherätys, pois päältä, jos se on tavallinen herätys.</string>
+	<string name="custom_model_time_zone_location">Aikavyöhykkeen sijainti</string>
+	<string name="custom_model_time_zone_location_hint">Lähettää aikavyöhykkeen mukana myös kunkin kaupungin sijainnin ja radiolähettimen.</string>
+	<string name="custom_model_hand_adjustment">Viisarien säätö</string>
+	<string name="custom_model_hand_adjustment_hint">Kellossasi on säädettävät viisarit, kellon viisari ja tilaviisari kuten GA-B2100:ssa.</string>
+	<string name="custom_model_warning">Jos otat käyttöön jotain, mitä kellossasi ei ole, synkronointi voi epäonnistua. Jos ajan synkronointi alkaa epäonnistua, ota se takaisin pois käytöstä.</string>
+	<string name="custom_model_disconnects_on_save">Kello palautti virheen, ja tallentaminen katkaisee sen yhteyden, jotta se voi toipua. Yhdistä kello sen jälkeen uudelleen kellosta.</string>
+	<string name="custom_model_unsaved_other_tabs">Muiden välilehtien tallentamattomat muutokset hylätään.</string>
+	<string name="custom_model_intro_title">%1$s ei ole vielä täysin tuettu</string>
+	<string name="custom_model_intro_text">Vain perusasiat ovat käytössä: kotikello ja yksi maailmankello. Valitse otsikkopalkin valikosta Säädä kellon ominaisuudet ja ota käyttöön kellosi ominaisuudet.</string>
+	<string name="custom_model_intro_adjust">Säädä</string>
+	<string name="custom_model_intro_later">Myöhemmin</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Ei aloitettu</string>
+	<string name="timer_status_active">Käynnissä</string>
+	<string name="timer_status_suspended">Keskeytetty</string>
+	<string name="hand_group_clock">Kellon viisarit</string>
+	<string name="hand_group_mode">Tilaviisari</string>
+	<string name="font_style_standard">Vakio</string>
+	<string name="font_style_classic">Klassinen</string>
+	<string name="backlight_duration_short">Lyhyt</string>
+	<string name="backlight_duration_long">Pitkä</string>
+	<string name="reminder_recurrence_once">Kerran</string>
+	<string name="reminder_recurrence_daily">Päivittäin</string>
+	<string name="reminder_recurrence_weekly">Viikoittain</string>
+	<string name="reminder_recurrence_monthly">Kuukausittain</string>
+	<string name="reminder_recurrence_yearly">Vuosittain</string>
+	<string name="weekday_language_english">englanti</string>
+	<string name="weekday_language_spanish">espanja</string>
+	<string name="weekday_language_french">ranska</string>
+	<string name="weekday_language_german">saksa</string>
+	<string name="weekday_language_italian">italia</string>
+	<string name="weekday_language_russian">venäjä</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Enintään %1$d merkki</item>
+		<item quantity="other">Enintään %1$d merkkiä</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Pitää olla lyhyempi kuin %1$d tunti</item>
+		<item quantity="other">Pitää olla lyhyempi kuin %1$d tuntia</item>
+	</plurals>
+	<string name="error_value_out_of_range">Arvon pitää olla välillä %1$d–%2$d</string>
+	<string name="error_watch_replied">Kello palautti virheen: %1$s</string>
+	<string name="error_watch_timeout">Kello ei vastannut ajoissa</string>
+	<string name="error_connection_lost">Yhteys kelloon katkesi</string>
+	<string name="error_unexpected">Jokin meni pieleen: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minuutti</item>
+		<item quantity="other">%1$d minuuttia</item>
+	</plurals>
+</resources>

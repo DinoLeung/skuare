@@ -135,6 +135,7 @@
 				Base,
 				de,
 				es,
+				fi,
 				fr,
 				it,
 				ja,
