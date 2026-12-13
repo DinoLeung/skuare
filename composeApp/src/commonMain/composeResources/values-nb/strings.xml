@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Norwegian Bokmål. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Avbryt</string>
+	<string name="common_close">Lukk</string>
+	<string name="common_confirm">Bekreft</string>
+	<string name="common_delete">Slett</string>
+	<string name="common_disconnect">Koble fra</string>
+	<string name="common_more_options">Flere alternativer</string>
+	<string name="common_others">Andre</string>
+	<string name="common_save">Lagre</string>
+	<string name="common_selected">Valgt</string>
+	<string name="common_unknown_error">Ukjent feil</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Endre klokkeslett</string>
+	<string name="common_change_date">Endre dato</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Tidssoner</string>
+	<string name="nav_alarms">Alarmer</string>
+	<string name="nav_timer">Tidtaker</string>
+	<string name="nav_reminders">Påminnelser</string>
+	<string name="nav_settings">Innstillinger</string>
+	<string name="nav_adjust_watch_features">Juster klokkefunksjoner</string>
+	<string name="nav_this_watch">Denne klokken</string>
+	<string name="nav_demo_watch">Demoklokke</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Stopp søket</string>
+	<string name="pairing_pair_new_watch">Koble til en ny klokke</string>
+	<string name="pairing_connect_demo_watch">Koble til en demoklokke</string>
+	<string name="pairing_grant_permissions">Gi tillatelser i appinnstillingene</string>
+	<string name="pairing_no_watches">Ingen tilkoblede klokker</string>
+	<string name="pairing_no_watches_hint">Hold inne MODE-knappen (nede til venstre) på klokken, og trykk deretter på + for å koble den til.</string>
+	<string name="paired_watch_forget_button">Glem klokken</string>
+	<string name="paired_watch_forget_title">Glemme %1$s?</string>
+	<string name="paired_watch_forget_text">Den stiller ikke tiden i bakgrunnen før du kobler den til igjen.</string>
+	<string name="paired_watch_forget_confirm">Glem</string>
+	<string name="paired_watch_never_synced">Aldri synkronisert</string>
+	<string name="paired_watch_last_synced">Sist synkronisert %1$s</string>
+	<string name="paired_watch_last_sync_failed">Siste synkronisering mislyktes %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Slett også den registrerte posisjonen</item>
+		<item quantity="other">Slett også de %1$d registrerte posisjonene</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Appinnstillinger</string>
+	<string name="app_settings_back">Tilbake</string>
+	<string name="app_settings_location_title">Registrer posisjon</string>
+	<string name="app_settings_location_switch">Lagre telefonens posisjon når knappen nede til høyre trykkes kort</string>
+	<string name="app_settings_location_description">Klokken synkroniserer tiden som vanlig, og Skuare lagrer hvor telefonen er. Krever nøyaktig posisjon, tillatt hele tiden.</string>
+	<string name="app_settings_location_disclosure_title">Tillate posisjon i bakgrunnen?</string>
+	<string name="app_settings_location_disclosure_text">Skuare samler inn posisjonsdata for å lagre hvor telefonen er når du trykker kort på knappen nede til høyre på klokken, også når Skuare er lukket eller ikke er i bruk. Posisjonene blir på denne telefonen, Skuare sender dem aldri noe sted. Tillat deretter nøyaktig posisjon, og tillat den så hele tiden.</string>
+	<string name="app_settings_location_disclosure_continue">Fortsett</string>
+	<string name="app_settings_location_permission_missing">Posisjon er ikke tillatt hele tiden, så ingen posisjoner lagres.</string>
+	<string name="app_settings_location_permission_denied">Posisjon ble ikke tillatt. Tillat nøyaktig posisjon hele tiden i systeminnstillingene.</string>
+	<string name="app_settings_open_system_settings">Åpne systeminnstillinger</string>
+	<string name="app_settings_location_unsupported">Ikke tilgjengelig på denne enheten ennå, det krever synkronisering i bakgrunnen.</string>
+	<string name="app_settings_find_phone_title">Finn telefonen</string>
+	<string name="app_settings_find_phone_switch">Ring telefonen når knappen nede til høyre holdes inne</string>
+	<string name="app_settings_find_phone_description">Hold inne knappen nede til høyre på klokken, så ringer telefonen som en alarm, også i stille modus. Stopp den fra varselet eller i Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Ring med full alarmvolum</string>
+	<string name="app_settings_find_phone_until_stopped">Ring til den stoppes</string>
+	<string name="app_settings_find_phone_ring_for">Ring i</string>
+	<string name="app_settings_find_phone_ring_length_error">Minst 1 sekund</string>
+	<string name="app_settings_find_phone_volume_note">Ringer med telefonens gjeldende volum, apper kan ikke øke det på dette systemet.</string>
+	<string name="app_settings_find_phone_notifications_missing">Varsler er slått av, så ringingen har ingen Stopp-knapp i et varsel.</string>
+	<string name="app_settings_find_phone_notifications_denied">Varsler ble ikke tillatt. Tillat dem i systeminnstillingene for å få Stopp-knappen.</string>
+	<string name="app_settings_find_phone_unsupported">Ikke tilgjengelig på denne enheten ennå, det krever synkronisering i bakgrunnen.</string>
+	<string name="app_settings_find_phone_sound">Lyd: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Innebygd lyd</string>
+	<string name="app_settings_find_phone_sound_choose">Velg</string>
+	<string name="app_settings_find_phone_sound_reset">Bruk den innebygde lyden</string>
+	<string name="app_settings_find_phone_sound_play">Spill av lyd</string>
+	<string name="app_settings_find_phone_sound_missing">Kopien av lyden din mangler, så den innebygde lyden ringer i stedet. Velg den på nytt.</string>
+	<string name="app_settings_find_phone_sound_too_large">Denne filen er større enn %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Denne telefonen kan ikke spille av denne filen.</string>
+	<string name="app_settings_find_phone_sound_failed">Filen kunne ikke leses.</string>
+
+	<string name="find_phone_ringing_title">Telefonen din ringer</string>
+	<string name="find_phone_ringing_text">Klokken din leter etter denne telefonen.</string>
+	<string name="find_phone_stop">Stopp</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Registrerte posisjoner</string>
+	<string name="locations_empty">Ingen posisjoner registrert ennå</string>
+	<string name="locations_empty_hint_off">Slå på Registrer posisjon i appinnstillingene, og trykk deretter kort på knappen nede til høyre på klokken.</string>
+	<string name="locations_empty_hint_on">Trykk kort på knappen nede til høyre på klokken for å registrere hvor telefonen er.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Ingen app kan vise denne posisjonen</string>
+	<string name="locations_deleted">Posisjonen er slettet</string>
+	<string name="locations_undo">Angre</string>
+	<string name="locations_rename">Gi nytt navn</string>
+	<string name="locations_rename_title">Gi posisjonen nytt navn</string>
+	<string name="locations_name">Navn</string>
+	<string name="locations_name_hint">La stå tomt for å bruke dato og klokkeslett</string>
+	<string name="locations_delete_all">Slett alle posisjoner</string>
+	<string name="locations_delete_all_title">Slette alle posisjoner?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Den registrerte posisjonen blir slettet. Dette kan ikke angres.</item>
+		<item quantity="other">Alle de %1$d registrerte posisjonene blir slettet. Dette kan ikke angres.</item>
+	</plurals>
+	<string name="locations_delete_older">Slett eldre posisjoner</string>
+	<string name="locations_older_than_week">Eldre enn 1 uke</string>
+	<string name="locations_older_than_month">Eldre enn 1 måned</string>
+	<string name="locations_older_than_three_months">Eldre enn 3 måneder</string>
+	<string name="locations_older_than_six_months">Eldre enn 6 måneder</string>
+	<string name="locations_older_than_year">Eldre enn 1 år</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Slett %1$d posisjon</item>
+		<item quantity="other">Slett %1$d posisjoner</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Velg hjemmetidssone</string>
+	<string name="timezones_select_world">Velg verdenstidssone</string>
+	<string name="clock_home_time">Hjemmetid</string>
+	<string name="clock_world_time">Verdenstid</string>
+	<string name="clock_dst">Sommertid</string>
+	<string name="clock_pin">Fest</string>
+	<string name="timezone_picker_title">Velg tidssone</string>
+	<string name="timezone_picker_search">Tidssone</string>
+	<string name="timezone_picker_clear_search">Tøm søket</string>
+	<string name="timezone_picker_dst">Sommertid</string>
+	<string name="timezone_picker_no_results">Ingen samsvarende tidssoner</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">På</string>
+	<string name="dst_off">Av</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarmer</string>
+	<string name="alarms_alarm">Alarm %1$d</string>
+	<string name="alarms_snooze_alarm">Slumrealarm</string>
+	<string name="alarms_hourly_signal">Timesignal</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Tidtaker</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Tittel</string>
+	<string name="reminder_recurrence">Gjentakelse</string>
+	<string name="reminder_date_on">Den</string>
+	<string name="reminder_from">Fra</string>
+	<string name="reminder_to">Til</string>
+	<string name="reminder_days_on">På</string>
+	<string name="reminder_every_day">Hver dag</string>
+	<string name="reminder_never">Aldri</string>
+	<string name="reminder_starts_on">Starter</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Skjerm</string>
+	<string name="settings_24_hour_format">24-timersformat</string>
+	<string name="settings_date_format">Datoformat</string>
+	<string name="settings_weekday_language">Ukedagsspråk</string>
+	<string name="settings_font_style">Skriftstil</string>
+	<string name="settings_backlight">Bakgrunnslys</string>
+	<string name="settings_auto_backlight">Automatisk bakgrunnslys</string>
+	<string name="settings_backlight_duration">Lysvarighet</string>
+	<string name="settings_time_adjustment">Tidsjustering</string>
+	<string name="settings_auto_time_adjustment">Automatisk tidsjustering</string>
+	<string name="settings_minutes_past_hour">Minutter over hel time</string>
+	<string name="settings_auto_time_adjustment_schedule">Klokken justerer tiden kl. 00:%1$s, 06:%1$s, 12:%1$s og 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Klokken justerer ikke tiden automatisk</string>
+	<string name="settings_watch_name">Klokkenavn</string>
+	<string name="settings_power_saving_mode">Strømsparingsmodus</string>
+	<string name="settings_mute_button_tone">Demp knappelyd</string>
+	<string name="settings_connection_timeout">Tidsavbrudd for tilkobling</string>
+	<string name="settings_adjust_hands">Juster visere</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Juster visere</string>
+	<string name="hand_adjust_moving">Flytter viserne …</string>
+	<string name="hand_adjust_moving_to_position">Flytter viserne til justeringsposisjonen …</string>
+	<string name="hand_adjust_steps">Steg</string>
+	<string name="hand_adjust_anticlockwise">Mot klokken</string>
+	<string name="hand_adjust_clockwise">Med klokken</string>
+	<string name="hand_adjust_set">Sett</string>
+	<string name="hand_adjust_finish">Fullfør</string>
+	<string name="hand_adjust_clock_step_hint">3 steg er 1 minutt</string>
+	<string name="hand_adjust_mode_step_hint">90 steg er en halv omdreining</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Klokkefeil</string>
+	<string name="watch_error_clocks">Klokken kunne ikke sende tidene sine. Den sender dem bare én gang etter tilkobling, og en ny forespørsel, for eksempel etter at klokkefunksjonene er endret, gir denne feilen til den kobles til igjen. Å be om flere tider enn klokken har gir den også.</string>
+	<string name="watch_error_clocks_check_features">Kontroller hvor mange tider klokken har i funksjonene, lagring kobler fra klokken. Hvis det allerede stemmer, koble fra. Koble den deretter til igjen fra klokken.</string>
+	<string name="watch_error_clocks_reconnect">Koble fra, og koble den deretter til igjen fra klokken.</string>
+	<string name="watch_error_request">Klokken kunne ikke fullføre forespørselen, alt som ikke ble lastet forblir deaktivert.</string>
+	<string name="watch_error_keeps_happening">Hvis det fortsetter, koble fra og koble den til igjen fra klokken.</string>
+	<string name="watch_error_adjust_features">Juster funksjoner</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Koble fra klokken?</string>
+	<string name="disconnect_unsaved_changes">Ulagrede endringer i %1$s forkastes. Lagre dem først for å beholde dem.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Funksjoner for %1$s</string>
+	<string name="custom_model_clocks">Tider</string>
+	<string name="custom_model_clocks_hint">Hjemmetid pluss verdenstidene klokken viser.</string>
+	<string name="custom_model_reminders">Påminnelser</string>
+	<string name="custom_model_reminders_hint">0 hvis klokken ikke har noen, alt over 0 legger til fanen Påminnelser.</string>
+	<string name="custom_model_font_style">Skriftstil</string>
+	<string name="custom_model_font_style_hint">Klokken har en innstilling for skjermskrift.</string>
+	<string name="custom_model_short_city_names">Korte bynavn</string>
+	<string name="custom_model_short_city_names_hint">Klokken viser bykoder på 3 bokstaver, for eksempel TYO.</string>
+	<string name="custom_model_weekday_language">Ukedagsspråk</string>
+	<string name="custom_model_weekday_language_hint">Ukedagen kan vises på andre språk.</string>
+	<string name="custom_model_snooze_alarm">Slumrealarm</string>
+	<string name="custom_model_snooze_alarm_hint">Klokkens femte alarm er en slumrealarm, av hvis den er en vanlig alarm.</string>
+	<string name="custom_model_time_zone_location">Plassering av tidssone</string>
+	<string name="custom_model_time_zone_location_hint">Sender også posisjonen og radiostasjonen til hver by sammen med tidssonen.</string>
+	<string name="custom_model_hand_adjustment">Viserjustering</string>
+	<string name="custom_model_hand_adjustment_hint">Klokken har visere som kan justeres, en klokkeviser og en modusviser som på GA-B2100.</string>
+	<string name="custom_model_warning">Hvis du slår på noe klokken ikke har, kan synkroniseringen mislykkes. Slå det av igjen hvis tidssynkroniseringen begynner å mislykkes.</string>
+	<string name="custom_model_disconnects_on_save">Klokken returnerte en feil, lagring kobler den fra slik at den kan komme seg. Koble den til igjen fra klokken etterpå.</string>
+	<string name="custom_model_unsaved_other_tabs">Ulagrede endringer i andre faner forkastes.</string>
+	<string name="custom_model_intro_title">%1$s støttes ikke fullt ut ennå</string>
+	<string name="custom_model_intro_text">Bare det grunnleggende er slått på: en hjemmetid og én verdenstid. Velg Juster klokkefunksjoner i menyen i tittellinjen for å slå på funksjonene klokken har.</string>
+	<string name="custom_model_intro_adjust">Juster</string>
+	<string name="custom_model_intro_later">Senere</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Ikke startet</string>
+	<string name="timer_status_active">Aktiv</string>
+	<string name="timer_status_suspended">Pauset</string>
+	<string name="hand_group_clock">Klokkevisere</string>
+	<string name="hand_group_mode">Modusviser</string>
+	<string name="font_style_standard">Standard</string>
+	<string name="font_style_classic">Klassisk</string>
+	<string name="backlight_duration_short">Kort</string>
+	<string name="backlight_duration_long">Lang</string>
+	<string name="reminder_recurrence_once">Én gang</string>
+	<string name="reminder_recurrence_daily">Daglig</string>
+	<string name="reminder_recurrence_weekly">Ukentlig</string>
+	<string name="reminder_recurrence_monthly">Månedlig</string>
+	<string name="reminder_recurrence_yearly">Årlig</string>
+	<string name="weekday_language_english">Engelsk</string>
+	<string name="weekday_language_spanish">Spansk</string>
+	<string name="weekday_language_french">Fransk</string>
+	<string name="weekday_language_german">Tysk</string>
+	<string name="weekday_language_italian">Italiensk</string>
+	<string name="weekday_language_russian">Russisk</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Maksimalt %1$d tegn</item>
+		<item quantity="other">Maksimalt %1$d tegn</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Må være kortere enn %1$d time</item>
+		<item quantity="other">Må være kortere enn %1$d timer</item>
+	</plurals>
+	<string name="error_value_out_of_range">Må være mellom %1$d og %2$d</string>
+	<string name="error_watch_replied">Klokken returnerte en feil: %1$s</string>
+	<string name="error_watch_timeout">Klokken svarte ikke i tide</string>
+	<string name="error_connection_lost">Forbindelsen til klokken ble brutt</string>
+	<string name="error_unexpected">Noe gikk galt: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minutt</item>
+		<item quantity="other">%1$d minutter</item>
+	</plurals>
+</resources>
