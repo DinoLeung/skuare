@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Swedish. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Avbryt</string>
+	<string name="common_close">Stäng</string>
+	<string name="common_confirm">Bekräfta</string>
+	<string name="common_delete">Radera</string>
+	<string name="common_disconnect">Koppla från</string>
+	<string name="common_more_options">Fler alternativ</string>
+	<string name="common_others">Övrigt</string>
+	<string name="common_save">Spara</string>
+	<string name="common_selected">Vald</string>
+	<string name="common_unknown_error">Okänt fel</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Ändra tid</string>
+	<string name="common_change_date">Ändra datum</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Tidszoner</string>
+	<string name="nav_alarms">Alarm</string>
+	<string name="nav_timer">Timer</string>
+	<string name="nav_reminders">Påminn.</string>
+	<string name="nav_settings">Inställn.</string>
+	<string name="nav_adjust_watch_features">Anpassa klockans funktioner</string>
+	<string name="nav_this_watch">Den här klockan</string>
+	<string name="nav_demo_watch">Demoklocka</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Sluta söka</string>
+	<string name="pairing_pair_new_watch">Para ihop en ny klocka</string>
+	<string name="pairing_connect_demo_watch">Anslut till en demoklocka</string>
+	<string name="pairing_grant_permissions">Ge behörigheter i appens inställningar</string>
+	<string name="pairing_no_watches">Inga ihopparade klockor</string>
+	<string name="pairing_no_watches_hint">Håll in MODE-knappen (nere till vänster) på klockan och tryck sedan på + för att para ihop den.</string>
+	<string name="paired_watch_forget_button">Glöm klockan</string>
+	<string name="paired_watch_forget_title">Glöm %1$s?</string>
+	<string name="paired_watch_forget_text">Den justerar inte sin tid i bakgrunden förrän du parar ihop den igen.</string>
+	<string name="paired_watch_forget_confirm">Glöm</string>
+	<string name="paired_watch_never_synced">Aldrig synkroniserad</string>
+	<string name="paired_watch_last_synced">Senast synkroniserad %1$s</string>
+	<string name="paired_watch_last_sync_failed">Senaste synkroniseringen misslyckades %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Radera även den sparade platsen</item>
+		<item quantity="other">Radera även de %1$d sparade platserna</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Appinställningar</string>
+	<string name="app_settings_back">Tillbaka</string>
+	<string name="app_settings_location_title">Spara plats</string>
+	<string name="app_settings_location_switch">Spara telefonens plats när du trycker kort på knappen nere till höger</string>
+	<string name="app_settings_location_description">Klockan synkroniserar sin tid som vanligt och Skuare sparar var din telefon befinner sig. Kräver exakt plats, tillåten hela tiden.</string>
+	<string name="app_settings_location_disclosure_title">Tillåt plats i bakgrunden?</string>
+	<string name="app_settings_location_disclosure_text">Skuare samlar in platsdata för att spara var din telefon befinner sig när du trycker kort på knappen nere till höger på klockan, även när Skuare är stängd eller inte används. Platserna stannar på den här telefonen, Skuare skickar dem aldrig någon annanstans. Tillåt sedan exakt plats och därefter plats hela tiden.</string>
+	<string name="app_settings_location_disclosure_continue">Fortsätt</string>
+	<string name="app_settings_location_permission_missing">Plats är inte tillåten hela tiden, så inga platser sparas.</string>
+	<string name="app_settings_location_permission_denied">Plats tilläts inte. Tillåt exakt plats hela tiden i systeminställningarna.</string>
+	<string name="app_settings_open_system_settings">Öppna systeminställningarna</string>
+	<string name="app_settings_location_unsupported">Inte tillgängligt på den här enheten ännu, det kräver bakgrundssynkronisering.</string>
+	<string name="app_settings_find_phone_title">Hitta telefonen</string>
+	<string name="app_settings_find_phone_switch">Ring på telefonen när knappen nere till höger hålls in</string>
+	<string name="app_settings_find_phone_description">Håll in knappen nere till höger på klockan så ringer telefonen som ett alarm, även i tyst läge. Stoppa den från aviseringen eller i Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Ring med full alarmvolym</string>
+	<string name="app_settings_find_phone_until_stopped">Ring tills den stoppas</string>
+	<string name="app_settings_find_phone_ring_for">Ring i</string>
+	<string name="app_settings_find_phone_ring_length_error">Minst 1 sekund</string>
+	<string name="app_settings_find_phone_volume_note">Ringer med telefonens aktuella volym, appar kan inte höja den på det här systemet.</string>
+	<string name="app_settings_find_phone_notifications_missing">Aviseringar är avstängda, så ringningen har ingen stoppknapp i en avisering.</string>
+	<string name="app_settings_find_phone_notifications_denied">Aviseringar tilläts inte. Tillåt dem i systeminställningarna för att få stoppknappen.</string>
+	<string name="app_settings_find_phone_unsupported">Inte tillgängligt på den här enheten ännu, det kräver bakgrundssynkronisering.</string>
+	<string name="app_settings_find_phone_sound">Ljud: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Inbyggd signal</string>
+	<string name="app_settings_find_phone_sound_choose">Välj</string>
+	<string name="app_settings_find_phone_sound_reset">Använd den inbyggda signalen</string>
+	<string name="app_settings_find_phone_sound_play">Spela upp ljud</string>
+	<string name="app_settings_find_phone_sound_missing">Kopian av ditt ljud saknas, den inbyggda signalen ringer i stället. Välj ljudet igen.</string>
+	<string name="app_settings_find_phone_sound_too_large">Filen är större än %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Telefonen kan inte spela upp den här filen.</string>
+	<string name="app_settings_find_phone_sound_failed">Filen kunde inte läsas.</string>
+
+	<!-- Find phone -->
+	<string name="find_phone_ringing_title">Din telefon ringer</string>
+	<string name="find_phone_ringing_text">Din klocka letar efter den här telefonen.</string>
+	<string name="find_phone_stop">Stoppa</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Sparade platser</string>
+	<string name="locations_empty">Inga platser sparade ännu</string>
+	<string name="locations_empty_hint_off">Slå på Spara plats i appinställningarna och tryck sedan kort på knappen nere till höger på klockan.</string>
+	<string name="locations_empty_hint_on">Tryck kort på knappen nere till höger på klockan för att spara var din telefon befinner sig.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Ingen app kan visa den här platsen</string>
+	<string name="locations_deleted">Platsen raderades</string>
+	<string name="locations_undo">Ångra</string>
+	<string name="locations_rename">Byt namn</string>
+	<string name="locations_rename_title">Byt namn på platsen</string>
+	<string name="locations_name">Namn</string>
+	<string name="locations_name_hint">Lämna tomt för att använda datum och tid</string>
+	<string name="locations_delete_all">Radera alla platser</string>
+	<string name="locations_delete_all_title">Radera alla platser?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Den sparade platsen raderas. Det går inte att ångra.</item>
+		<item quantity="other">Alla %1$d sparade platser raderas. Det går inte att ångra.</item>
+	</plurals>
+	<string name="locations_delete_older">Radera äldre platser</string>
+	<string name="locations_older_than_week">Äldre än 1 vecka</string>
+	<string name="locations_older_than_month">Äldre än 1 månad</string>
+	<string name="locations_older_than_three_months">Äldre än 3 månader</string>
+	<string name="locations_older_than_six_months">Äldre än 6 månader</string>
+	<string name="locations_older_than_year">Äldre än 1 år</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Radera %1$d plats</item>
+		<item quantity="other">Radera %1$d platser</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Välj hemmatidszon</string>
+	<string name="timezones_select_world">Välj världstidszon</string>
+	<string name="clock_home_time">Hemmatid</string>
+	<string name="clock_world_time">Världstid</string>
+	<string name="clock_dst">Sommartid</string>
+	<string name="clock_pin">Fäst</string>
+	<string name="timezone_picker_title">Välj tidszon</string>
+	<string name="timezone_picker_search">Tidszon</string>
+	<string name="timezone_picker_clear_search">Rensa sökningen</string>
+	<string name="timezone_picker_dst">Sommartid</string>
+	<string name="timezone_picker_no_results">Inga matchande tidszoner</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">På</string>
+	<string name="dst_off">Av</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarm</string>
+	<string name="alarms_alarm">Alarm %1$d</string>
+	<string name="alarms_snooze_alarm">Snoozealarm</string>
+	<string name="alarms_hourly_signal">Timsignal</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Timer</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Titel</string>
+	<string name="reminder_recurrence">Upprepning</string>
+	<string name="reminder_date_on">Den</string>
+	<string name="reminder_from">Från</string>
+	<string name="reminder_to">Till</string>
+	<string name="reminder_days_on">Dagar</string>
+	<string name="reminder_every_day">Varje dag</string>
+	<string name="reminder_never">Aldrig</string>
+	<string name="reminder_starts_on">Börjar den</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Display</string>
+	<string name="settings_24_hour_format">24-timmarsformat</string>
+	<string name="settings_date_format">Datumformat</string>
+	<string name="settings_weekday_language">Språk för veckodagar</string>
+	<string name="settings_font_style">Teckensnitt</string>
+	<string name="settings_backlight">Belysning</string>
+	<string name="settings_auto_backlight">Automatisk belysning</string>
+	<string name="settings_backlight_duration">Belysningens längd</string>
+	<string name="settings_time_adjustment">Tidsjustering</string>
+	<string name="settings_auto_time_adjustment">Automatisk tidsjustering</string>
+	<string name="settings_minutes_past_hour">Minuter över hel timme</string>
+	<string name="settings_auto_time_adjustment_schedule">Klockan justerar sin tid kl. 00:%1$s, 06:%1$s, 12:%1$s och 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Klockan justerar inte sin tid automatiskt</string>
+	<string name="settings_watch_name">Klockans namn</string>
+	<string name="settings_power_saving_mode">Strömsparläge</string>
+	<string name="settings_mute_button_tone">Tysta knappljud</string>
+	<string name="settings_connection_timeout">Tidsgräns för anslutning</string>
+	<string name="settings_adjust_hands">Justera visarna</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Justera visarna</string>
+	<string name="hand_adjust_moving">Flyttar visarna…</string>
+	<string name="hand_adjust_moving_to_position">Flyttar visarna till justeringsläget…</string>
+	<string name="hand_adjust_steps">Steg</string>
+	<string name="hand_adjust_anticlockwise">Moturs</string>
+	<string name="hand_adjust_clockwise">Medurs</string>
+	<string name="hand_adjust_set">Ställ in</string>
+	<string name="hand_adjust_finish">Klar</string>
+	<string name="hand_adjust_clock_step_hint">3 steg är 1 minut</string>
+	<string name="hand_adjust_mode_step_hint">90 steg är ett halvt varv</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Klockfel</string>
+	<string name="watch_error_clocks">Klockan kunde inte skicka sina tider. Den skickar dem bara en gång efter anslutningen, och om du frågar igen, till exempel efter att du ändrat klockans funktioner, ger den det här felet tills den ansluter på nytt. Det gäller också om du ber om fler tider än klockan har.</string>
+	<string name="watch_error_clocks_check_features">Kontrollera antalet tider som klockan har bland dess funktioner, när du sparar kopplas klockan från. Om det redan stämmer, koppla från. Anslut den sedan på nytt från klockan.</string>
+	<string name="watch_error_clocks_reconnect">Koppla från och anslut den sedan på nytt från klockan.</string>
+	<string name="watch_error_request">Klockan kunde inte slutföra begäran, allt som inte lästes in förblir inaktiverat.</string>
+	<string name="watch_error_keeps_happening">Om det fortsätter, koppla från och anslut den på nytt från klockan.</string>
+	<string name="watch_error_adjust_features">Anpassa funktioner</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Koppla från klockan?</string>
+	<string name="disconnect_unsaved_changes">Osparade ändringar i %1$s går förlorade. Spara dem först om du vill behålla dem.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Funktioner för %1$s</string>
+	<string name="custom_model_clocks">Tider</string>
+	<string name="custom_model_clocks_hint">Hemmatid plus de världstider som klockan visar.</string>
+	<string name="custom_model_reminders">Påminnelser</string>
+	<string name="custom_model_reminders_hint">0 om klockan inte har några, ett högre värde lägger till fliken Påminnelser.</string>
+	<string name="custom_model_font_style">Teckensnitt</string>
+	<string name="custom_model_font_style_hint">Klockan har en inställning för displayens teckensnitt.</string>
+	<string name="custom_model_short_city_names">Korta stadsnamn</string>
+	<string name="custom_model_short_city_names_hint">Klockan visar stadskoder med 3 bokstäver, till exempel TYO.</string>
+	<string name="custom_model_weekday_language">Språk för veckodagar</string>
+	<string name="custom_model_weekday_language_hint">Veckodagen kan visas på andra språk.</string>
+	<string name="custom_model_snooze_alarm">Snoozealarm</string>
+	<string name="custom_model_snooze_alarm_hint">Klockans femte alarm är ett snoozealarm, av om det är ett vanligt alarm.</string>
+	<string name="custom_model_time_zone_location">Tidszonens plats</string>
+	<string name="custom_model_time_zone_location_hint">Skickar också varje stads plats och radiostation tillsammans med dess tidszon.</string>
+	<string name="custom_model_hand_adjustment">Visarjustering</string>
+	<string name="custom_model_hand_adjustment_hint">Klockan har visare som kan justeras, en klockvisare och en lägesvisare som på GA-B2100.</string>
+	<string name="custom_model_warning">Om du slår på något som klockan inte har kan synkroniseringen misslyckas. Om tidssynkroniseringen börjar misslyckas, slå av det igen.</string>
+	<string name="custom_model_disconnects_on_save">Klockan returnerade ett fel, när du sparar kopplas den från så att den kan återhämta sig. Anslut den på nytt från klockan efteråt.</string>
+	<string name="custom_model_unsaved_other_tabs">Osparade ändringar på andra flikar går förlorade.</string>
+	<string name="custom_model_intro_title">%1$s stöds inte fullt ut ännu</string>
+	<string name="custom_model_intro_text">Bara grunderna är påslagna: en hemmatid och en världstid. Välj Anpassa klockans funktioner i titelradens meny för att slå på klockans funktioner.</string>
+	<string name="custom_model_intro_adjust">Anpassa</string>
+	<string name="custom_model_intro_later">Senare</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Inte startad</string>
+	<string name="timer_status_active">Aktiv</string>
+	<string name="timer_status_suspended">Pausad</string>
+	<string name="hand_group_clock">Klockvisare</string>
+	<string name="hand_group_mode">Lägesvisare</string>
+	<string name="font_style_standard">Standard</string>
+	<string name="font_style_classic">Klassisk</string>
+	<string name="backlight_duration_short">Kort</string>
+	<string name="backlight_duration_long">Lång</string>
+	<string name="reminder_recurrence_once">En gång</string>
+	<string name="reminder_recurrence_daily">Dagligen</string>
+	<string name="reminder_recurrence_weekly">Varje vecka</string>
+	<string name="reminder_recurrence_monthly">Varje månad</string>
+	<string name="reminder_recurrence_yearly">Varje år</string>
+	<string name="weekday_language_english">Engelska</string>
+	<string name="weekday_language_spanish">Spanska</string>
+	<string name="weekday_language_french">Franska</string>
+	<string name="weekday_language_german">Tyska</string>
+	<string name="weekday_language_italian">Italienska</string>
+	<string name="weekday_language_russian">Ryska</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Högst %1$d tecken</item>
+		<item quantity="other">Högst %1$d tecken</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Måste vara kortare än %1$d timme</item>
+		<item quantity="other">Måste vara kortare än %1$d timmar</item>
+	</plurals>
+	<string name="error_value_out_of_range">Måste vara mellan %1$d och %2$d</string>
+	<string name="error_watch_replied">Klockan returnerade ett fel: %1$s</string>
+	<string name="error_watch_timeout">Klockan svarade inte i tid</string>
+	<string name="error_connection_lost">Anslutningen till klockan bröts</string>
+	<string name="error_unexpected">Något gick fel: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d minut</item>
+		<item quantity="other">%1$d minuter</item>
+	</plurals>
+</resources>
