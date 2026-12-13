@@ -3,7 +3,6 @@ package xyz.d1n0.sync
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Keeps the foreground-service notification aligned with the shared connection lifecycle.
@@ -24,11 +23,11 @@ class AndroidWatchConnectionNotifier(
 	private val applicationContext = context.applicationContext
 	private val mainThread = Handler(Looper.getMainLooper())
 
-	// the ids of the watches whose connection is active, read on the main thread and the sessions' threads
-	private val activeConnections: MutableSet<String> = ConcurrentHashMap.newKeySet()
+	// read on the main thread too, see showConnected
+	private val activeConnections = ActiveConnections()
 
 	override fun connectionStarted(watchId: String, name: String?) {
-		activeConnections += watchId
+		activeConnections.started(watchId)
 		WatchSyncService.showConnected(applicationContext, name)
 	}
 
@@ -43,10 +42,8 @@ class AndroidWatchConnectionNotifier(
 	override fun timeSyncFinished(watchId: String, name: String?) = showConnected(watchId, name)
 
 	override fun connectionEnded(watchId: String) {
-		if (!activeConnections.remove(watchId)) return
 		// one notification and one service state for now, they end with the last connection
-		if (activeConnections.isNotEmpty()) return
-		WatchSyncService.connectionEnded(applicationContext)
+		if (activeConnections.ended(watchId)) WatchSyncService.connectionEnded(applicationContext)
 	}
 
 	// Not gated on activeConnections: the watch disconnected already. WatchSyncService keeps

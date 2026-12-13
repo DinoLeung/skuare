@@ -134,33 +134,13 @@ class WatchConnectionManager(
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
-		connectLock.withLock {
-			val id = Watch.idOf(peripheral)
-			// connecting before the others are let go, so nothing waiting for them to disconnect,
-			// e.g. a kept watch's background session, finds no watch at all meanwhile
-			markConnecting(id) {
-				// the same id is let go by registry.connect
-				replacingOthers(id) {
-					registry.connect(id) {
-						val stored = try {
-							pairedWatchRepository?.findByPeripheralId(id)
-						} catch (e: Throwable) {
-							// no new connection started, so the notification would still show the
-							// one with this id that registry.connect let go, if any. Ended here,
-							// while this call holds the lock: once it is let go, the notification
-							// may be another connection's, e.g. a background sync's.
-							// connectPeripheral ends it itself if connecting fails
-							connectionNotifier.connectionEnded(id)
-							throw e
-						}
-						connectPeripheral(
-							peripheral = peripheral,
-							advertisedName = advertisedName ?: peripheral.name,
-							stored = stored,
-						)
-					}
-				}
-			}
+		connectWatch(Watch.idOf(peripheral), advertisedName ?: peripheral.name) { stored ->
+			Watch(
+				peripheral = peripheral,
+				advertisedName = advertisedName ?: peripheral.name,
+				customModel = stored?.customModel,
+				storedAdvertisedName = stored?.knownAdvertisedName,
+			)
 		}
 	} catch (e: Throwable) {
 		// failed or cancelled before connectPeripheral closed it, e.g. while waiting for the lock
@@ -168,6 +148,40 @@ class WatchConnectionManager(
 		// alone, it may already be another connection's
 		peripheral.close()
 		throw e
+	}
+
+	/**
+	 * [connect] for the watch [id], with [newWatch] making the watch from the stored row, so tests
+	 * can connect without a [Peripheral].
+	 *
+	 * @param advertisedName The name the connecting notification shows if the stored row has none.
+	 */
+	internal suspend fun connectWatch(
+		id: String,
+		advertisedName: String?,
+		newWatch: (stored: PairedWatch?) -> Watch,
+	): Watch = connectLock.withLock {
+		// connecting before the others are let go, so nothing waiting for them to disconnect,
+		// e.g. a kept watch's background session, finds no watch at all meanwhile
+		markConnecting(id) {
+			// the same id is let go by registry.connect
+			replacingOthers(id) {
+				registry.connect(id) {
+					val stored = try {
+						pairedWatchRepository?.findByPeripheralId(id)
+					} catch (e: Throwable) {
+						// no new connection started, so the notification would still show the
+						// one with this id that registry.connect let go, if any. Ended here,
+						// while this call holds the lock: once it is let go, the notification
+						// may be another connection's, e.g. a background sync's.
+						// connectPeripheral ends it itself if connecting fails
+						connectionNotifier.connectionEnded(id)
+						throw e
+					}
+					connectPeripheral(advertisedName, stored, newWatch)
+				}
+			}
+		}
 	}
 
 	/**
@@ -216,11 +230,14 @@ class WatchConnectionManager(
 					id = id,
 					onPresent = peripheral::close,
 					connect = {
-						connectPeripheral(
-							peripheral = peripheral,
-							advertisedName = peripheral.name,
-							stored = stored,
-						)
+						connectPeripheral(peripheral.name, stored) {
+							Watch(
+								peripheral = peripheral,
+								advertisedName = peripheral.name,
+								customModel = stored?.customModel,
+								storedAdvertisedName = stored?.knownAdvertisedName,
+							)
+						}
 					},
 				)
 			}
@@ -232,18 +249,12 @@ class WatchConnectionManager(
 		throw e
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	private suspend fun connectPeripheral(
-		peripheral: Peripheral,
-		advertisedName: String? = peripheral.name,
-		stored: PairedWatch? = null,
+		advertisedName: String?,
+		stored: PairedWatch?,
+		newWatch: (stored: PairedWatch?) -> Watch,
 	): Watch {
-		val watch = Watch(
-			peripheral = peripheral,
-			advertisedName = advertisedName,
-			customModel = stored?.customModel,
-			storedAdvertisedName = stored?.knownAdvertisedName,
-		)
+		val watch = newWatch(stored)
 		connectionNotifier.connectionStarted(watch.id, initialNotificationName(stored, advertisedName))
 		runCatching { watch.connect() }
 			.onFailure {

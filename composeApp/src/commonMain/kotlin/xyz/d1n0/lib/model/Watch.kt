@@ -154,7 +154,7 @@ class Watch private constructor(
 	 * a UUID iOS assigns per phone. Not the same as [WatchInfo.address], which iOS only learns from
 	 * the watch after connecting. [DEMO_ID] for the demo watch.
 	 */
-	val id: String = blePeripheral?.let { idOf(it) } ?: DEMO_ID
+	val id: String = blePeripheral?.let { idOf(it) } ?: demo?.id ?: DEMO_ID
 
 	/** Only used once [demo] has been ruled out. */
 	private val peripheral: Peripheral
