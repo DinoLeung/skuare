@@ -20,6 +20,7 @@ Languages so far:
 | Thai | `th` | `values-th` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
+| Ukrainian | `uk` | `values-uk` |
 
 ## How the app picks a language
 
