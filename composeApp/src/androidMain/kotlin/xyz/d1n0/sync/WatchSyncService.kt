@@ -84,6 +84,13 @@ class WatchSyncService : Service(), KoinComponent {
 	@Volatile
 	private var connectionActive = false
 
+	/**
+	 * The id of the latest start command this service handled. Every stop goes through
+	 * [stopIfNoLaterStart], so a start the system has issued but not delivered yet keeps the service.
+	 */
+	@Volatile
+	private var latestStartId = 0
+
 	override fun onBind(intent: Intent?): IBinder? = null
 
 	override fun onCreate() {
@@ -102,6 +109,7 @@ class WatchSyncService : Service(), KoinComponent {
 	}
 
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		latestStartId = startId
 		when (intent?.action) {
 			ACTION_RUN_BACKGROUND_SYNC -> {
 				// started in the foreground every time, so the notification is shown again, see
@@ -124,14 +132,14 @@ class WatchSyncService : Service(), KoinComponent {
 				connectionActive = false
 				// A failed connect ends its connection before the manager clears its id from
 				// connecting, so this may come while it still counts, see stopWhenIdle
-				stopWhenIdle(startId)
+				stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
 				// started by the notification after the ringing ended on its own, nothing else to do
-				if (isIdle()) stopSelf()
+				if (isIdle()) stopIfNoLaterStart()
 			}
-			else -> stopSelfResult(startId)
+			else -> stopIfNoLaterStart()
 		}
 		return START_NOT_STICKY
 	}
@@ -190,7 +198,7 @@ class WatchSyncService : Service(), KoinComponent {
 
 	/** Back to the connection notification while a watch is still connected, else done. */
 	private fun ringingStopped() {
-		if (isIdle()) stopSelf()
+		if (isIdle()) stopIfNoLaterStart()
 		else showConnected(WatchNotifications.lastConnectedName)
 	}
 
@@ -207,23 +215,30 @@ class WatchSyncService : Service(), KoinComponent {
 	 * Stops the service if it is idle. One only kept from stopping by a watch still connecting is
 	 * checked again once none is, a connection that ends then sends no command if its notification
 	 * isn't active, see AndroidWatchConnectionNotifier.connectionEnded. A watch that connected
-	 * meanwhile keeps the service. Stops [startId]'s start only if given: a later start keeps the
-	 * service.
+	 * meanwhile keeps the service, and so does a later start, see [stopIfNoLaterStart].
 	 *
 	 * The first check runs on the caller's thread, the main one for a start command and the
 	 * session's for its end. What [isIdle] reads is volatile or a state flow, so any thread may
 	 * ask. The later check is on the main thread, after the start commands queued meanwhile, which
-	 * set it.
+	 * set it. It reads the latest start id when it stops, not when it was asked to.
 	 */
-	private fun stopWhenIdle(startId: Int? = null) {
-		fun stop() = if (startId == null) stopSelf() else stopSelfResult(startId).let { }
-		if (isIdle()) stop()
+	private fun stopWhenIdle() {
+		if (isIdle()) stopIfNoLaterStart()
 		// not only while connecting isn't empty: it may clear between the check and a read of it, and
 		// first returns at once when it is empty, to check the rest again
 		else scope.launch(Dispatchers.Main) {
 			watchConnectionManager.connecting.first { it.isEmpty() }
-			if (isIdle()) stop()
+			if (isIdle()) stopIfNoLaterStart()
 		}
+	}
+
+	/**
+	 * Stops the service unless the system has issued a start after the latest one handled, which
+	 * `stopSelfResult` refuses. That start is on its way to [onStartCommand] and decides what the
+	 * service does next. Any thread may call this.
+	 */
+	private fun stopIfNoLaterStart() {
+		stopSelfResult(latestStartId)
 	}
 
 	private fun startBackgroundSession(address: String?) {
@@ -232,7 +247,7 @@ class WatchSyncService : Service(), KoinComponent {
 			session?.isActive == true -> log.d { "Background session already running, ignoring $address" }
 			address == null -> {
 				connectionActive = false
-				stopSelf()
+				stopIfNoLaterStart()
 			}
 			else -> session = scope.launch {
 				try {
