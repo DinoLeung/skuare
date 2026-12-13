@@ -54,7 +54,19 @@ internal class DemoWatch {
 	 */
 	var hangsDisconnect: Boolean = false
 
+	/**
+	 * The [Watch.id] of the watch, a real peripheral's identifier for tests that stand in for one.
+	 * [Watch.DEMO_ID] in the app.
+	 */
+	var id: String = Watch.DEMO_ID
+
+	/**
+	 * Connecting throws this, like a peripheral that fails to connect. For tests, null in the app.
+	 */
+	var connectFailure: Throwable? = null
+
 	fun connect() {
+		connectFailure?.let { throw it }
 		state.value = State.Connected(scope)
 	}
 

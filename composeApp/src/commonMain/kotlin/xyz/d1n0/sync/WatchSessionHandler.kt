@@ -435,7 +435,7 @@ class WatchSessionHandler(
 		}
 		val read = locationRead ?: return@coroutineScope result
 		// the watch is gone, the notification shouldn't say it's still connected meanwhile
-		if (read.fix.isActive) connectionNotifier.savingLocation()
+		if (read.fix.isActive) connectionNotifier.savingLocation(peripheralId)
 		val location = finishLocationRead(read)
 		// the kind only, a Fix holds the phone's position, which doesn't belong in the system log
 		log.i { "Location after the button press: ${location::class.simpleName}" }
@@ -665,11 +665,11 @@ class WatchSessionHandler(
 		acceptUnansweredTimeWrite: Boolean = false,
 	): Throwable? {
 		val connectionName = watchConnectionName(watch, address)
-		connectionNotifier.timeSyncStarted()
+		connectionNotifier.timeSyncStarted(watch.id)
 		val adjustError = try {
 			watch.adjustTime().exceptionOrNull()
 		} finally {
-			connectionNotifier.timeSyncFinished(connectionName)
+			connectionNotifier.timeSyncFinished(watch.id, connectionName)
 		}
 		val error = if (acceptUnansweredTimeWrite && adjustError is TimeWriteUnansweredException) {
 			log.w { "$address disconnected without answering the time write, counted as synced" }
@@ -796,7 +796,7 @@ class WatchSessionHandler(
 	private suspend fun ConnectedWatch.queryName() {
 		runSuspendCatching { query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read watch name: ${it.message}" } }
-		connectionNotifier.connectionNameUpdated(watchConnectionName(this, info.value.address))
+		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, info.value.address))
 	}
 
 	/**

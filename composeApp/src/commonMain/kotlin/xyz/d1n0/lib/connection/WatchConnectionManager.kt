@@ -57,7 +57,7 @@ class WatchConnectionManager(
 		close = Watch::close,
 		evictTimeout = RELEASE_TIMEOUT,
 		onDisconnected = { id ->
-			connectionNotifier.connectionEnded()
+			connectionNotifier.connectionEnded(id)
 			log.d { "Watch $id disconnected" }
 		},
 	)
@@ -134,32 +134,13 @@ class WatchConnectionManager(
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
-		connectLock.withLock {
-			val id = Watch.idOf(peripheral)
-			// connecting before the others are let go, so nothing waiting for them to disconnect,
-			// e.g. a kept watch's background session, finds no watch at all meanwhile
-			markConnecting(id) {
-				// the same id is let go by registry.connect
-				evictAllExcept(id)
-				registry.connect(id) {
-					val stored = try {
-						pairedWatchRepository?.findByPeripheralId(id)
-					} catch (e: Throwable) {
-						// the watches let go above aren't reported, like in connectDemo, and no new
-						// connection started, so the notification would still show one. Ended here,
-						// while this call holds the lock: once it is let go, the notification may be
-						// another connection's, e.g. a background sync's. connectPeripheral ends it
-						// itself if connecting fails
-						connectionNotifier.connectionEnded()
-						throw e
-					}
-					connectPeripheral(
-						peripheral = peripheral,
-						advertisedName = advertisedName ?: peripheral.name,
-						stored = stored,
-					)
-				}
-			}
+		connectWatch(Watch.idOf(peripheral), advertisedName ?: peripheral.name) { stored ->
+			Watch(
+				peripheral = peripheral,
+				advertisedName = advertisedName ?: peripheral.name,
+				customModel = stored?.customModel,
+				storedAdvertisedName = stored?.knownAdvertisedName,
+			)
 		}
 	} catch (e: Throwable) {
 		// failed or cancelled before connectPeripheral closed it, e.g. while waiting for the lock
@@ -167,6 +148,40 @@ class WatchConnectionManager(
 		// alone, it may already be another connection's
 		peripheral.close()
 		throw e
+	}
+
+	/**
+	 * [connect] for the watch [id], with [newWatch] making the watch from the stored row, so tests
+	 * can connect without a [Peripheral].
+	 *
+	 * @param advertisedName The name the connecting notification shows if the stored row has none.
+	 */
+	internal suspend fun connectWatch(
+		id: String,
+		advertisedName: String?,
+		newWatch: (stored: PairedWatch?) -> Watch,
+	): Watch = connectLock.withLock {
+		// connecting before the others are let go, so nothing waiting for them to disconnect,
+		// e.g. a kept watch's background session, finds no watch at all meanwhile
+		markConnecting(id) {
+			// the same id is let go by registry.connect
+			replacingOthers(id) {
+				registry.connect(id) {
+					val stored = try {
+						pairedWatchRepository?.findByPeripheralId(id)
+					} catch (e: Throwable) {
+						// no new connection started, so the notification would still show the
+						// one with this id that registry.connect let go, if any. Ended here,
+						// while this call holds the lock: once it is let go, the notification
+						// may be another connection's, e.g. a background sync's.
+						// connectPeripheral ends it itself if connecting fails
+						connectionNotifier.connectionEnded(id)
+						throw e
+					}
+					connectPeripheral(advertisedName, stored, newWatch)
+				}
+			}
+		}
 	}
 
 	/**
@@ -180,12 +195,10 @@ class WatchConnectionManager(
 
 	/** [connectDemo] with [demo], for tests that set it up first, e.g. [DemoWatch.ignoresDisconnect]. */
 	internal suspend fun connectDemo(demo: DemoWatch): Watch = connectLock.withLock {
-		evictAllExcept(Watch.DEMO_ID)
-		registry.connect(Watch.DEMO_ID) {
-			// the watches let go aren't reported, and the demo watch starts no connection to update
-			// the notification, so end it here
-			connectionNotifier.connectionEnded()
-			Watch.demo(demo).also { it.connect() }
+		// the demo watch starts no connection, the watches let go are ended by replacingOthers.
+		// Keyed by its id, [Watch.DEMO_ID] but for tests
+		replacingOthers(demo.id) {
+			registry.connect(demo.id) { Watch.demo(demo).also { it.connect() } }
 		}
 	}
 
@@ -218,11 +231,14 @@ class WatchConnectionManager(
 					id = id,
 					onPresent = peripheral::close,
 					connect = {
-						connectPeripheral(
-							peripheral = peripheral,
-							advertisedName = peripheral.name,
-							stored = stored,
-						)
+						connectPeripheral(peripheral.name, stored) {
+							Watch(
+								peripheral = peripheral,
+								advertisedName = peripheral.name,
+								customModel = stored?.customModel,
+								storedAdvertisedName = stored?.knownAdvertisedName,
+							)
+						}
 					},
 				)
 			}
@@ -234,22 +250,16 @@ class WatchConnectionManager(
 		throw e
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	private suspend fun connectPeripheral(
-		peripheral: Peripheral,
-		advertisedName: String? = peripheral.name,
-		stored: PairedWatch? = null,
+		advertisedName: String?,
+		stored: PairedWatch?,
+		newWatch: (stored: PairedWatch?) -> Watch,
 	): Watch {
-		val watch = Watch(
-			peripheral = peripheral,
-			advertisedName = advertisedName,
-			customModel = stored?.customModel,
-			storedAdvertisedName = stored?.knownAdvertisedName,
-		)
-		connectionNotifier.connectionStarted(initialNotificationName(stored, advertisedName))
+		val watch = newWatch(stored)
+		connectionNotifier.connectionStarted(watch.id, initialNotificationName(stored, advertisedName))
 		runCatching { watch.connect() }
 			.onFailure {
-				connectionNotifier.connectionEnded()
+				connectionNotifier.connectionEnded(watch.id)
 				watch.close()
 			}
 			.getOrThrow()
@@ -270,14 +280,40 @@ class WatchConnectionManager(
 	}
 
 	/**
-	 * Lets every connected watch but [id] go without reporting it, the caller's connect takes
-	 * their place. Until several watches can be connected at once.
+	 * Lets every connected watch but [id] go, then runs [connect]. The registry doesn't report
+	 * them, the caller's connect takes their place, so their ends are reported here once [connect]
+	 * is over, however it ends: the notifier keeps each watch's connection apart, and one never
+	 * ended would keep it showing a connection. After [connect], so the notification is the new
+	 * watch's by then, and not hidden between the two. Also reported when this is cancelled while
+	 * letting them go, for the ones let go until then. Until several watches can be connected at
+	 * once.
 	 */
-	private suspend fun evictAllExcept(id: String) {
+	private suspend fun <T> replacingOthers(id: String, connect: suspend () -> T): T {
+		val released = mutableListOf<String>()
+		try {
+			evictAllExcept(id, released)
+			return connect()
+		} finally {
+			released.forEach(connectionNotifier::connectionEnded)
+		}
+	}
+
+	/** Adds the id of each watch but [id] to [released] as it is let go. */
+	private suspend fun evictAllExcept(id: String, released: MutableList<String>) {
 		// none is added meanwhile, every connect holds connectLock
 		val others = watches.value.filterKeys { it != id }.values.toList()
 		// evict releases each one before it returns
-		markDisconnecting(others) { others.forEach { registry.evict(it.id) } }
+		markDisconnecting(others) {
+			others.forEach {
+				try {
+					registry.evict(it.id)
+				} finally {
+					// a failed or cancelled evict released it too, a cancelled one is also reported by the
+					// registry, ending it twice does nothing
+					released += it.id
+				}
+			}
+		}
 	}
 
 	/**
