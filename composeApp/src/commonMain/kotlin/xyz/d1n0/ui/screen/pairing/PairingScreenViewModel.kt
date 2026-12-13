@@ -13,6 +13,8 @@ import dev.icerock.moko.permissions.RequestCanceledException
 import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_CONNECT
 import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -137,10 +139,17 @@ class PairingScreenViewModel(
 	 * the screen took it and stopped collecting before acting on it, e.g. the list paused right
 	 * then. The list stays, and a demo watch is let go: it has no card to open or disconnect it
 	 * from. Called synchronously wherever that happened.
+	 *
+	 * The disconnect starts atomically and isn't cancellable: the screen may have stopped collecting
+	 * because this view model was cleared, e.g. back left the app, and a plain launch on its
+	 * cancelled scope never runs. Nothing else would let the demo watch go then.
 	 */
+	@OptIn(DelicateCoroutinesApi::class) // CoroutineStart.ATOMIC
 	private fun onOpenRequestLost(watch: Watch) {
 		_state.update { it.copy(isOpening = false) }
-		if (watch.isDemo) viewModelScope.launch { disconnect(watch) }
+		if (watch.isDemo) viewModelScope.launch(start = CoroutineStart.ATOMIC) {
+			withContext(NonCancellable) { disconnect(watch) }
+		}
 	}
 
 	private var searchJob: Job? = null
@@ -217,6 +226,26 @@ class PairingScreenViewModel(
 		viewModelScope.launch {
 			watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
 		}
+	}
+
+	/**
+	 * Runs the [deferredForgets] still waiting: the list is never shown again once this view model
+	 * is cleared, e.g. the activity finished from the watch screens, and the user's forget would be
+	 * lost. Started atomically and not cancellable, [viewModelScope] is already cancelled here and a
+	 * plain launch on it never runs.
+	 */
+	@OptIn(DelicateCoroutinesApi::class) // CoroutineStart.ATOMIC
+	override fun onCleared() {
+		deferredForgets.toList().also { deferredForgets.clear() }.forEach { event ->
+			viewModelScope.launch(start = CoroutineStart.ATOMIC) {
+				withContext(NonCancellable) {
+					runSuspendCatching {
+						watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
+					}.onFailure { log.e { "Failed to forget ${event.address}: ${it.message}" } }
+				}
+			}
+		}
+		super.onCleared()
 	}
 
 	/**
@@ -298,9 +327,9 @@ class PairingScreenViewModel(
 			// another tap's demo may have taken its place meanwhile
 			if (sendingDemo === demo) sendingDemo = null
 			// also when this view model was cleared meanwhile, e.g. back left the app: nothing would
-			// let it go until the list is shown again. onOpenRequestLost lets a timed out send go too, but
-			// its viewModelScope launch never runs once cleared. Both can run, disconnecting a watch
-			// already let go does nothing
+			// let it go until the list is shown again. onOpenRequestLost lets a timed out send go too,
+			// and one the screen took but never acted on. Both can run, disconnecting a watch already
+			// let go does nothing
 			if (!sent) withContext(NonCancellable) { disconnect(demo) }
 		}
 	}
