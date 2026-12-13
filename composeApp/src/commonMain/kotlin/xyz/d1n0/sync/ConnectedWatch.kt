@@ -40,7 +40,7 @@ interface ConnectedWatch {
 	suspend fun awaitDisconnected()
 }
 
-internal class KableConnectedWatch(private val watch: Watch) : ConnectedWatch {
+internal class KableConnectedWatch(internal val watch: Watch) : ConnectedWatch {
 	override val id: String get() = watch.id
 	override val advertisedName: String? get() = watch.advertisedName
 	override val info: StateFlow<WatchInfo> get() = watch.info

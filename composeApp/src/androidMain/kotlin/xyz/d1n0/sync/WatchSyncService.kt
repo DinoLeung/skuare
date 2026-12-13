@@ -14,6 +14,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
@@ -39,6 +40,15 @@ class WatchSyncService : Service(), KoinComponent {
 		private const val ACTION_STOP_RINGING = "xyz.d1n0.action.STOP_RINGING"
 		private const val EXTRA_ADDRESS = "address"
 		private const val EXTRA_ADVERTISED_NAME = "advertised_name"
+
+		/**
+		 * Whether the service is created and not destroyed yet. Set on the main thread, so an update
+		 * posted there reads it after the service's own stop, and can skip a notification that
+		 * would outlive the service, ongoing and without anything to remove it.
+		 */
+		@Volatile
+		var isRunning = false
+			private set
 
 		/**
 		 * @param address BLE address of the watch, e.g. ED:A1:AF:D5:A2:40.
@@ -84,10 +94,18 @@ class WatchSyncService : Service(), KoinComponent {
 	@Volatile
 	private var connectionActive = false
 
+	/**
+	 * The id of the latest start command this service handled. Every stop goes through
+	 * [stopIfNoLaterStart], so a start the system has issued but not delivered yet keeps the service.
+	 */
+	@Volatile
+	private var latestStartId = 0
+
 	override fun onBind(intent: Intent?): IBinder? = null
 
 	override fun onCreate() {
 		super.onCreate()
+		isRunning = true
 		// Find phone rings outside any session, see PhoneFinder. While it rings, this service's
 		// notification is the ringing one and the service stays up, a long press session started it.
 		scope.launch(Dispatchers.Main) {
@@ -102,27 +120,43 @@ class WatchSyncService : Service(), KoinComponent {
 	}
 
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		latestStartId = startId
 		when (intent?.action) {
 			ACTION_RUN_BACKGROUND_SYNC -> {
-				showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
+				// started in the foreground every time, so the notification is shown again, see
+				// backgroundSyncNotice for what it shows
+				when (val notice = backgroundSyncNotice(
+					sessionRunning = session?.isActive == true,
+					ringing = phoneFinder.ringing.value,
+					connectedIds = watchConnectionManager.watches.value.keys,
+					connecting = watchConnectionManager.connecting.value,
+					incomingName = intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+					lastName = WatchNotifications.lastConnectedName,
+				)) {
+					BackgroundSyncNotice.KeepCurrent -> showCurrent()
+					is BackgroundSyncNotice.Connected -> showConnected(notice.name)
+				}
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
 			ACTION_SHOW_CONNECTED -> showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
 			ACTION_CONNECTION_ENDED -> {
 				connectionActive = false
-				if (session?.isActive != true && !phoneFinder.ringing.value) stopSelfResult(startId)
+				// A failed connect ends its connection before the manager clears its id from
+				// connecting, so this may come while it still counts, see stopWhenIdle
+				stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
 				// started by the notification after the ringing ended on its own, nothing else to do
-				if (isIdle()) stopSelf()
+				withContext(Dispatchers.Main) { stopIfIdle() }
 			}
-			else -> stopSelfResult(startId)
+			else -> stopIfNoLaterStart()
 		}
 		return START_NOT_STICKY
 	}
 
 	override fun onDestroy() {
+		isRunning = false
 		scope.cancel()
 		super.onDestroy()
 	}
@@ -130,9 +164,13 @@ class WatchSyncService : Service(), KoinComponent {
 	private suspend fun runSession(address: String) {
 		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
 		if (result is BackgroundSessionResult.OpenAppRequested) {
-			// Keep the connection available if the user opens the app themselves. The ongoing
-			// connection notification remains; no separate open-app prompt is posted.
-			watchSessionHandler.pendingForegroundWatch.first { it == null }
+			// The watch stays connected, Ready on the paired watch list, until it disconnects or the
+			// app lets it go for another watch, which may only close it. There is no timeout of our
+			// own (research/multi-watch-plan.md, Decisions): a watch nobody opens is let go once
+			// Kable reports its link lost, and if it never does, this waits and the session stays
+			// active, so no other watch is synced meanwhile. The ongoing connection notification
+			// remains and opens the app on the list; no separate open-app prompt is posted.
+			watchSessionHandler.awaitReleased(result.watch)
 		}
 	}
 
@@ -151,6 +189,17 @@ class WatchSyncService : Service(), KoinComponent {
 		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
 	}
 
+	/**
+	 * Answers a start in the foreground with the notification as it is, so another watch coming in
+	 * range doesn't replace Syncing or Saving location with Connected.
+	 */
+	private fun showCurrent() {
+		connectionActive = true
+		val notification = WatchNotifications.current()
+			?: WatchNotifications.connected(this, WatchNotifications.lastConnectedName)
+		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+	}
+
 	private fun showRinging(endsAt: Instant?) {
 		startForeground(
 			WatchNotifications.CONNECTION_ID,
@@ -161,14 +210,61 @@ class WatchSyncService : Service(), KoinComponent {
 
 	/** Back to the connection notification while a watch is still connected, else done. */
 	private fun ringingStopped() {
-		if (isIdle()) stopSelf()
-		else showConnected(WatchNotifications.lastConnectedName)
+		if (!stopIfIdle()) showConnected(WatchNotifications.lastConnectedName)
 	}
 
-	/** No background session, no watch connection and no ringing left to show. */
-	private fun isIdle() =
-		session?.isActive != true && !phoneFinder.ringing.value &&
-			(!connectionActive || watchConnectionManager.watches.value.isEmpty())
+	/** See [isServiceIdle]. */
+	private fun isIdle() = isServiceIdle(
+		sessionRunning = session?.isActive == true,
+		ringing = phoneFinder.ringing.value,
+		connectionActive = connectionActive,
+		connectedIds = watchConnectionManager.watches.value.keys,
+		connecting = watchConnectionManager.connecting.value,
+	)
+
+	/**
+	 * Stops the service if it is idle. One only kept from stopping by a watch still connecting is
+	 * checked again once none is, a connection that ends then sends no command if its notification
+	 * isn't active, see AndroidWatchConnectionNotifier.connectionEnded. A watch that connected
+	 * meanwhile keeps the service, and so does a later start, see [stopIfNoLaterStart].
+	 *
+	 * Any thread may call this, the checks run on the main thread, after the start commands queued
+	 * meanwhile, see [stopIfIdle].
+	 */
+	private fun stopWhenIdle() {
+		scope.launch(Dispatchers.Main) {
+			if (stopIfIdle()) return@launch
+			// not only while connecting isn't empty: it may clear between the check and a read of it,
+			// and first returns at once when it is empty, to check the rest again
+			watchConnectionManager.connecting.first { it.isEmpty() }
+			stopIfIdle()
+		}
+	}
+
+	/**
+	 * Stops the service if it is idle, and returns whether it was. Main thread only: a start
+	 * command sets [latestStartId] before it installs its session and connection state, so a check
+	 * on another thread could read that id while the state is still missing, stop the service with
+	 * it, and cancel the session the start is about to run. On the main thread it runs either
+	 * before the start, whose id isn't known yet, so a stop is refused, see [stopIfNoLaterStart],
+	 * or after it set everything up.
+	 */
+	private fun stopIfIdle(): Boolean {
+		val startId = latestStartId
+		val idle = isIdle()
+		if (idle) stopSelfResult(startId)
+		return idle
+	}
+
+	/**
+	 * Stops the service unless the system has issued a start after the latest one handled, which
+	 * `stopSelfResult` refuses. That start is on its way to [onStartCommand] and decides what the
+	 * service does next. Called without an idle check, or from the main thread where no start is
+	 * handled meanwhile, otherwise use [stopIfIdle].
+	 */
+	private fun stopIfNoLaterStart() {
+		stopSelfResult(latestStartId)
+	}
 
 	private fun startBackgroundSession(address: String?) {
 		when {
@@ -176,17 +272,17 @@ class WatchSyncService : Service(), KoinComponent {
 			session?.isActive == true -> log.d { "Background session already running, ignoring $address" }
 			address == null -> {
 				connectionActive = false
-				stopSelf()
+				stopIfNoLaterStart()
 			}
 			else -> session = scope.launch {
 				try {
 					runSession(address)
 				} finally {
 					session = null
-					// If the app accepted an open-app handoff, the watch is still connected and this
-					// service keeps showing its notification until that connection ends. A long press
-					// leaves the phone ringing, the service stays for that too.
-					if (isIdle()) stopSelf()
+					// A watch kept after a lower-left long press has disconnected by now, see
+					// runSession. Another watch the app connected meanwhile keeps the service and its
+					// notification. A long press leaves the phone ringing, the service stays for that too.
+					stopWhenIdle()
 				}
 			}
 		}

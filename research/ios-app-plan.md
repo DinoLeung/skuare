@@ -197,8 +197,8 @@ Things to sort out:
   force quit, which nobody has tested.
 - Lower-left long press: no notification on iOS (decided 2026-12-10). Android's ongoing
   connection notification is there because Google Play requires one for a connected-device
-  foreground service, the App Store has no such rule. `runBackground` adjusts the time and holds the
-  watch in `pendingForegroundWatch`, the pairing screen takes it when the user opens the app, as on
+  foreground service, the App Store has no such rule. `runBackground` adjusts the time and keeps the
+  watch connected, it shows as `Ready` on the paired watch list and the user opens it there, as on
   Android. Test how long the watch stays connected while the app is suspended.
 
 ## Location recording

@@ -291,6 +291,54 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
+	fun evictedValueDisconnectingBeforeEvictReturnsIsNotReported() = runTest {
+		val a = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = ConnectionRegistry<String, FakeConnection>(
+			scope = backgroundScope,
+			// the disconnect is observed while the eviction is still going on
+			disconnect = {
+				it.disconnectCalls++
+				it.disconnected.complete(Unit)
+				runCurrent()
+			},
+			awaitDisconnected = { it.disconnected.await() },
+			close = { it.closeCalls++ },
+			onDisconnected = { observed += it },
+		)
+		registry.connect("a") { a }
+
+		registry.evict("a")
+		runCurrent()
+
+		assertEquals(emptyList(), observed)
+		assertEquals(1, a.closeCalls)
+		assertEquals(emptyMap(), registry.values.value)
+	}
+
+	@Test
+	fun evictReleasesWithoutReportingWhenDisconnectNeverReturns() = runTest {
+		val a = FakeConnection()
+		val b = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = ConnectionRegistry<String, FakeConnection>(
+			scope = backgroundScope,
+			disconnect = { awaitCancellation() },
+			awaitDisconnected = { it.disconnected.await() },
+			close = { it.closeCalls++ },
+			onDisconnected = { observed += it },
+		)
+		registry.connect("a") { a }
+
+		// the connect behind it isn't held up for good, virtual time passes here
+		registry.connect("a") { b }
+
+		assertEquals(1, a.closeCalls)
+		assertTrue(registry.values.value["a"] === b)
+		assertEquals(emptyList(), observed)
+	}
+
+	@Test
 	fun evictOfUnknownIdDoesNothing() = runTest {
 		val a = FakeConnection()
 		val registry = registry()
@@ -300,6 +348,42 @@ class ConnectionRegistryTest {
 
 		assertEquals(0, a.disconnectCalls)
 		assertTrue(registry.values.value["a"] === a)
+	}
+
+	@Test
+	fun releaseIfHeldReleasesAndReportsWithoutObservedDisconnection() = runTest {
+		val a = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = registry { observed += it }
+		registry.connect("a") { a }
+
+		assertTrue(registry.releaseIfHeld("a", a))
+
+		assertEquals(1, a.closeCalls)
+		assertEquals(emptyMap(), registry.values.value)
+		assertEquals(listOf("a"), observed)
+
+		// its disconnect showing up later isn't released or reported again
+		a.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(1, a.closeCalls)
+		assertEquals(listOf("a"), observed)
+	}
+
+	@Test
+	fun releaseIfHeldLeavesAnotherValueHeldForThatId() = runTest {
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val observed = mutableListOf<String>()
+		val registry = registry { observed += it }
+		registry.connect("a") { first }
+		registry.connect("a") { second }
+
+		assertFalse(registry.releaseIfHeld("a", first))
+
+		assertEquals(0, second.closeCalls)
+		assertTrue(registry.values.value["a"] === second)
+		assertEquals(emptyList(), observed)
 	}
 
 	@Test

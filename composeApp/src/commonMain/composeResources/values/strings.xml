@@ -45,6 +45,8 @@
 	<string name="pairing_grant_permissions">Grant permissions from app settings</string>
 	<string name="pairing_no_watches">No paired watches</string>
 	<string name="pairing_no_watches_hint">Press and hold the MODE button (lower-left) on your watch, then tap + to pair it.</string>
+	<!-- %1$s: why it failed, e.g. the watch timed out. An unexpected error keeps its technical English description, see error_unexpected -->
+	<string name="pairing_connect_failed">Couldn't connect to the watch. %1$s</string>
 	<string name="paired_watch_forget_button">Forget watch</string>
 	<!-- %1$s: the watch's name -->
 	<string name="paired_watch_forget_title">Forget %1$s?</string>
@@ -55,6 +57,14 @@
 	<string name="paired_watch_last_synced">Last synced %1$s</string>
 	<!-- %1$s: date and time of the last sync -->
 	<string name="paired_watch_last_sync_failed">Last sync failed %1$s</string>
+	<!-- Connection status on a paired watch's card -->
+	<string name="paired_watch_connecting">Connecting…</string>
+	<!-- Connection status on a paired watch's card: pairing or adjusting the time, the watch can't be opened yet -->
+	<string name="paired_watch_syncing">Syncing…</string>
+	<!-- Connection status on a paired watch's card, the watch can be opened -->
+	<string name="paired_watch_connected">Connected</string>
+	<!-- Opens the watch screens for a connected watch -->
+	<string name="paired_watch_open">Open</string>
 	<!-- Checkbox in the forget dialog, unchecked by default. %1$d: how many locations the watch has -->
 	<plurals name="paired_watch_forget_delete_locations">
 		<item quantity="one">Also delete its recorded location</item>
@@ -248,6 +258,13 @@
 	<string name="disconnect_title">Disconnect the watch?</string>
 	<!-- %1$s: the tabs with unsaved changes, e.g. "Alarms, Settings" -->
 	<string name="disconnect_unsaved_changes">Unsaved changes on %1$s will be discarded. Save them first to keep them.</string>
+
+	<!-- Leaving the watch screens for the paired watch list, the watch stays connected -->
+	<string name="watch_back">Back to paired watches</string>
+	<string name="leave_title">Leave with unsaved changes?</string>
+	<!-- %1$s: the tabs with unsaved changes, e.g. "Alarms, Settings" -->
+	<string name="leave_unsaved_changes">Unsaved changes on %1$s will be discarded. The watch stays connected.</string>
+	<string name="leave_confirm">Leave</string>
 
 	<!-- Watch features dialog, for watches the app doesn't know yet -->
 	<!-- %1$s: the watch's model name, e.g. CASIO GBD-H2000 -->
