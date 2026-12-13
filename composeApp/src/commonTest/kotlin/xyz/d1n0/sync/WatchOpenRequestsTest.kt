@@ -183,6 +183,38 @@ class WatchOpenRequestsTest {
 	}
 
 	@Test
+	fun aCancelledRequestStillWaitingNeverOpens() = runTest {
+		connections.value = listOf(connection("a", ConnectionStatus.Syncing))
+		startHandling()
+		requests.request("a")
+		runCurrent()
+		// the user opened another watch meanwhile
+		requests.cancel()
+		runCurrent()
+		connections.value = listOf(connection("a", ConnectionStatus.Ready))
+		runCurrent()
+		assertOutcomes()
+
+		// the next request is taken as usual
+		requests.request("a")
+		runCurrent()
+		assertOutcomes(WatchOpenOutcome.Open("a"))
+	}
+
+	@Test
+	fun aRequestWaitingForTooLongIsDropped() = runTest {
+		connections.value = listOf(connection("a", ConnectionStatus.Syncing))
+		startHandling()
+		requests.request("a")
+		runCurrent()
+		advanceTimeBy(WatchOpenRequests.GIVE_UP_AFTER + 1.milliseconds)
+		runCurrent()
+		connections.value = listOf(connection("a", ConnectionStatus.Ready))
+		runCurrent()
+		assertOutcomes()
+	}
+
+	@Test
 	fun outcomesAreSeenByOthersAsTheyAreHandled() = runTest {
 		val seen = mutableListOf<WatchOpenOutcome>()
 		backgroundScope.launch { requests.outcomes.collect { seen += it } }

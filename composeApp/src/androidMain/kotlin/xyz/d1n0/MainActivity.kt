@@ -19,19 +19,22 @@ class MainActivity : ComponentActivity() {
 	private val openRequests: WatchOpenRequests by inject()
 
 	/**
-	 * The token of the last request taken from a notification intent, see
-	 * [WatchNotifications.EXTRA_OPEN_TOKEN], kept across a recreation: the system hands a restored
-	 * activity the intent it was started with again, which isn't asked for twice. A new tap isn't
-	 * that intent, and a tap while the app runs comes to [onNewIntent] anyway.
+	 * Tokens of the notification intents taken, see [WatchNotifications.EXTRA_OPEN_TOKEN], kept
+	 * across a recreation. The system hands a restored activity the intent it was started with
+	 * again, which isn't asked for twice: [startToken] is that one, [lastToken] the last one taken
+	 * in [onNewIntent], which doesn't replace it. A new tap is neither, and a tap while the app runs
+	 * comes to [onNewIntent] anyway.
 	 */
-	private var handledToken = 0L
+	private var startToken = 0L
+	private var lastToken = 0L
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 
-		handledToken = savedInstanceState?.getLong(STATE_HANDLED_TOKEN) ?: 0L
-		requestWatchFrom(intent, mayBeTaken = true)
+		startToken = savedInstanceState?.getLong(STATE_START_TOKEN) ?: 0L
+		lastToken = savedInstanceState?.getLong(STATE_LAST_TOKEN) ?: 0L
+		requestWatchFrom(intent, isStartIntent = true)
 
 		setContent {
 			// The activity handles uiMode changes itself rather than being recreated, so the system
@@ -57,14 +60,15 @@ class MainActivity : ComponentActivity() {
 
 	override fun onSaveInstanceState(outState: Bundle) {
 		super.onSaveInstanceState(outState)
-		outState.putLong(STATE_HANDLED_TOKEN, handledToken)
+		outState.putLong(STATE_START_TOKEN, startToken)
+		outState.putLong(STATE_LAST_TOKEN, lastToken)
 	}
 
 	// singleTop: a tap on a notification while the app is running comes here, not to onCreate
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		setIntent(intent)
-		requestWatchFrom(intent, mayBeTaken = false)
+		requestWatchFrom(intent, isStartIntent = false)
 	}
 
 	/**
@@ -72,17 +76,17 @@ class MainActivity : ComponentActivity() {
 	 * The launcher's intent carries none and shows the list. Taken out of the intent, so it is
 	 * asked for once.
 	 *
-	 * @param mayBeTaken Whether this is the intent the activity was started with, which a restored
+	 * @param isStartIntent Whether this is the intent the activity was started with, which a restored
 	 *        activity gets again. A tap delivered to [onNewIntent] is always new, also on a
 	 *        notification tapped twice.
 	 */
-	private fun requestWatchFrom(intent: Intent, mayBeTaken: Boolean) {
+	private fun requestWatchFrom(intent: Intent, isStartIntent: Boolean) {
 		val watchId = intent.getStringExtra(WatchNotifications.EXTRA_OPEN_WATCH_ID) ?: return
 		val token = intent.getLongExtra(WatchNotifications.EXTRA_OPEN_TOKEN, 0L)
 		intent.removeExtra(WatchNotifications.EXTRA_OPEN_WATCH_ID)
 		// the intent a restored activity was started with, taken before
-		if (mayBeTaken && token != 0L && token == handledToken) return
-		handledToken = token
+		if (isStartIntent && token != 0L && (token == startToken || token == lastToken)) return
+		if (isStartIntent) startToken = token else lastToken = token
 		// the app reopened from Recents is started with the intent of its first start, which was
 		// taken already
 		if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
@@ -90,7 +94,8 @@ class MainActivity : ComponentActivity() {
 	}
 
 	private companion object {
-		const val STATE_HANDLED_TOKEN = "handled_open_token"
+		const val STATE_START_TOKEN = "start_open_token"
+		const val STATE_LAST_TOKEN = "last_open_token"
 	}
 }
 

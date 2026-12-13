@@ -66,6 +66,8 @@ import com.juul.kable.State as PeripheralState
  * @param onWatchShown Called with the connection these screens are built for each time they are
  *        shown, also when restored or shown again. That is the one their view models hold, not
  *        necessarily the one connected for the id now.
+ * @param onUnsavedTabs Called with the names of the tabs with unsaved changes whenever they change,
+ *        for a request to open another watch to ask before it discards them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +77,7 @@ fun NavBarScaffold(
 	onClose: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
 	onWatchShown: (Watch) -> Unit,
+	onUnsavedTabs: (List<String>) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
@@ -207,6 +210,7 @@ fun NavBarScaffold(
 	val unsavedTabs = navBarItems
 		.filter { saveStates[it.route]?.hasUpdates == true }
 		.map { stringResource(it.title) }
+	LaunchedEffect(unsavedTabs) { onUnsavedTabs(unsavedTabs) }
 	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {

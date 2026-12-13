@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -53,6 +53,14 @@ class WatchOpenRequests {
 	}
 
 	/**
+	 * Drops the pending request, also one still waiting, e.g. once the user opened a watch
+	 * themselves: it mustn't open another over it later.
+	 */
+	fun cancel() {
+		pending.value = null
+	}
+
+	/**
 	 * Takes the pending request, waits for the watch's status to allow acting on it and hands
 	 * [onOutcome] what to do, once. Never returns, collect it for as long as the UI can act.
 	 *
@@ -60,34 +68,42 @@ class WatchOpenRequests {
 	 * [ConnectionStatus.Syncing] is waited for, a tap during a connect finds it so. One not in
 	 * [connections] is gone, once it has stayed away for [goneAfter]: a notification is shown a
 	 * moment before its connection starts, and a tap in between mustn't show the list. A request
-	 * that arrives while another waits replaces it.
+	 * that arrives while another waits replaces it, [cancel] drops it, and one still waiting after
+	 * [giveUpAfter] is dropped without an outcome: the user has moved on by then.
 	 */
 	@OptIn(ExperimentalCoroutinesApi::class) // transformLatest
 	suspend fun handle(
 		connections: Flow<List<WatchConnection>>,
 		goneAfter: Duration = GONE_AFTER,
+		giveUpAfter: Duration = GIVE_UP_AFTER,
 		onOutcome: (WatchOpenOutcome) -> Unit,
 	): Nothing {
-		pending.filterNotNull().collectLatest { id ->
-			val outcome = connections
-				.map { list -> list.firstOrNull { it.id == id }?.status }
-				// another watch changing mustn't restart the wait of one that is missing
-				.distinctUntilChanged()
-				.transformLatest { status ->
-					when (status) {
-						ConnectionStatus.Ready -> emit(WatchOpenOutcome.Open(id))
-						null -> {
-							delay(goneAfter)
-							emit(WatchOpenOutcome.ShowList(id))
+		// a null cancels the request being waited for
+		pending.collectLatest { id ->
+			if (id == null) return@collectLatest
+			val outcome = withTimeoutOrNull(giveUpAfter) {
+				connections
+					.map { list -> list.firstOrNull { it.id == id }?.status }
+					// another watch changing mustn't restart the wait of one that is missing
+					.distinctUntilChanged()
+					.transformLatest { status ->
+						when (status) {
+							ConnectionStatus.Ready -> emit(WatchOpenOutcome.Open(id))
+							null -> {
+								delay(goneAfter)
+								emit(WatchOpenOutcome.ShowList(id))
+							}
+							ConnectionStatus.Connecting, ConnectionStatus.Syncing -> Unit
 						}
-						ConnectionStatus.Connecting, ConnectionStatus.Syncing -> Unit
 					}
-				}
-				.first()
+					.first()
+			}
 			// consumed only if it is still this request, a newer one is handled on its own
 			if (pending.compareAndSet(id, null)) {
-				_outcomes.tryEmit(outcome)
-				onOutcome(outcome)
+				if (outcome != null) {
+					_outcomes.tryEmit(outcome)
+					onOutcome(outcome)
+				}
 			}
 		}
 		error("A StateFlow never completes")
@@ -96,5 +112,8 @@ class WatchOpenRequests {
 	companion object {
 		/** How long a watch not connecting or connected may be missing before it counts as gone. */
 		val GONE_AFTER = 3.seconds
+
+		/** How long a request may wait for its watch to be Ready, e.g. a long session on it. */
+		val GIVE_UP_AFTER = 60.seconds
 	}
 }

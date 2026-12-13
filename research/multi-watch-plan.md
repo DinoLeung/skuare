@@ -193,8 +193,9 @@ Branch 4, `feat/multi-watch-connections`:
       again when the activity is recreated
 - [x] An open request only opens a `Ready` watch, a `Syncing` one opens once it is `Ready`, a
       watch that is gone shows the list
-- [ ] Opening another watch while the open one has unsaved changes asks the same confirmation
-      as back
+- [x] Opening another watch while the open one has unsaved changes asks the same confirmation
+      as back (`LeaveDialog`). The list can't open one while the screens are on top, so it is
+      a request from outside, e.g. a notification tap, that asks. It waits for the answer
 - [ ] README: tick "Handle multiple paired watches are connect"
 - [ ] Device check (user): two watches connected, both notifications and tapping each (app
       open, in the background, and closed), opening each from the list in turn, a background
