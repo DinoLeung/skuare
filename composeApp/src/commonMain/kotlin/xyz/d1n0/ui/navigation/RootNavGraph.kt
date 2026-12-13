@@ -33,9 +33,9 @@ fun RootNavGraph() {
 	// the tab to open the watch screens on, the one the user was on before a reload
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
-	// the connection the watch screens were opened for. The same id may connect again meanwhile,
-	// e.g. while App settings covers them, and the screens hold on to the one they started with.
-	// Not kept across a reload of the process, which builds the screens again anyway
+	// the connection the watch screens are built for, reported by them each time they are shown,
+	// also when restored. The same id may connect again meanwhile, e.g. while App settings covers
+	// them, and the screens hold on to the one they started with. Null until they are shown
 	var openedWatch by remember { mutableStateOf<Watch?>(null) }
 
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
@@ -47,7 +47,6 @@ fun RootNavGraph() {
 		if (!shown || id != watchId) {
 			watchId = id
 			watchStartRoute = null
-			openedWatch = sessionHandler.findReady(id)
 			rootNavHostController.navigate(RootNavRoute.Watch.route) {
 				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
 			}
@@ -129,6 +128,7 @@ fun RootNavGraph() {
 				startRoute = watchStartRoute,
 				onClose = onClose,
 				onReload = onReload,
+				onWatchShown = { openedWatch = it },
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,
 			)
