@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Indonesian. See values/strings.xml for what each string is. The folder is values-in, the old
+    code Android still uses for Indonesian.
+-->
+<resources>
+    <string name="notification_channel_watch_connection">Koneksi jam</string>
+    <string name="notification_connected">Terhubung ke %1$s</string>
+    <string name="notification_connected_unnamed">Terhubung ke jam</string>
+    <string name="notification_syncing">Menyinkronkan waktu</string>
+    <string name="notification_saving_location">Menyimpan lokasi</string>
+    <string name="notification_channel_find_phone">Pencari ponsel</string>
+    <string name="notification_find_phone_title">Jam Anda sedang mencari ponsel ini</string>
+    <string name="notification_find_phone_stop">Hentikan</string>
+</resources>
