@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hungarian. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Mégse</string>
+	<string name="common_close">Bezárás</string>
+	<string name="common_confirm">Megerősítés</string>
+	<string name="common_delete">Törlés</string>
+	<string name="common_disconnect">Leválasztás</string>
+	<string name="common_more_options">További lehetőségek</string>
+	<string name="common_others">Egyéb</string>
+	<string name="common_save">Mentés</string>
+	<string name="common_selected">Kiválasztva</string>
+	<string name="common_unknown_error">Ismeretlen hiba</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Idő módosítása</string>
+	<string name="common_change_date">Dátum módosítása</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Időzónák</string>
+	<string name="nav_alarms">Ébresztők</string>
+	<string name="nav_timer">Időzítő</string>
+	<string name="nav_reminders">Teendők</string>
+	<string name="nav_settings">Beállítások</string>
+	<string name="nav_adjust_watch_features">Az óra funkcióinak beállítása</string>
+	<string name="nav_this_watch">Ez az óra</string>
+	<string name="nav_demo_watch">Demóóra</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Keresés leállítása</string>
+	<string name="pairing_pair_new_watch">Új óra párosítása</string>
+	<string name="pairing_connect_demo_watch">Csatlakozás demóórához</string>
+	<string name="pairing_grant_permissions">Engedélyek megadása az alkalmazás beállításaiban</string>
+	<string name="pairing_no_watches">Nincs párosított óra</string>
+	<string name="pairing_no_watches_hint">Tartsa lenyomva az óra MODE gombját (bal alsó), majd a párosításhoz koppintson a + gombra.</string>
+	<string name="paired_watch_forget_button">Óra elfelejtése</string>
+	<string name="paired_watch_forget_title">Elfelejti ezt: %1$s?</string>
+	<string name="paired_watch_forget_text">Az óra a háttérben nem igazítja az idejét, amíg újra nem párosítja.</string>
+	<string name="paired_watch_forget_confirm">Elfelejtés</string>
+	<string name="paired_watch_never_synced">Még nem volt szinkronizálva</string>
+	<string name="paired_watch_last_synced">Utolsó szinkronizálás: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Az utolsó szinkronizálás sikertelen: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">A rögzített helyének törlése is</item>
+		<item quantity="other">A rögzített %1$d helyének törlése is</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Alkalmazásbeállítások</string>
+	<string name="app_settings_back">Vissza</string>
+	<string name="app_settings_location_title">Helyadatok rögzítése</string>
+	<string name="app_settings_location_switch">A telefon helyének mentése, ha röviden megnyomja a jobb alsó gombot</string>
+	<string name="app_settings_location_description">Az óra a szokásos módon szinkronizálja az idejét, a Skuare pedig elmenti a telefon helyét. Pontos helymeghatározás szükséges, folyamatos engedéllyel.</string>
+	<string name="app_settings_location_disclosure_title">Engedélyezi a helyadatokat a háttérben?</string>
+	<string name="app_settings_location_disclosure_text">A Skuare helyadatokat gyűjt, hogy elmentse a telefon helyét, amikor röviden megnyomja az óra jobb alsó gombját, akkor is, ha a Skuare be van zárva vagy nincs használatban. A helyadatok ezen a telefonon maradnak, a Skuare sehová sem küldi el őket. Ezután engedélyezze a pontos helymeghatározást, majd engedélyezze folyamatosan.</string>
+	<string name="app_settings_location_disclosure_continue">Tovább</string>
+	<string name="app_settings_location_permission_missing">A helyadatok nincsenek folyamatosan engedélyezve, ezért nem készül helymentés.</string>
+	<string name="app_settings_location_permission_denied">A helyadatok nem lettek engedélyezve. Engedélyezze a pontos helymeghatározást folyamatosan a rendszerbeállításokban.</string>
+	<string name="app_settings_open_system_settings">Rendszerbeállítások megnyitása</string>
+	<string name="app_settings_location_unsupported">Ezen az eszközön még nem érhető el, mert háttérszinkronizálás szükséges hozzá.</string>
+	<string name="app_settings_find_phone_title">Telefonkereső</string>
+	<string name="app_settings_find_phone_switch">A telefon csörög, ha a jobb alsó gombot nyomva tartják</string>
+	<string name="app_settings_find_phone_description">Tartsa nyomva az óra jobb alsó gombját, és a telefon úgy csörög, mint egy ébresztő, néma módban is. Leállítható az értesítésből vagy a Skuare-ban.</string>
+	<string name="app_settings_find_phone_max_volume">Csörgés teljes ébresztőhangerővel</string>
+	<string name="app_settings_find_phone_until_stopped">Csörgés leállításig</string>
+	<string name="app_settings_find_phone_ring_for">Csörgés ideje</string>
+	<string name="app_settings_find_phone_ring_length_error">Legalább 1 másodperc</string>
+	<string name="app_settings_find_phone_volume_note">A telefon aktuális hangerején csörög, az alkalmazások ezen a rendszeren nem emelhetik meg.</string>
+	<string name="app_settings_find_phone_notifications_missing">Az értesítések ki vannak kapcsolva, ezért a csörgésnek nincs Leállítás gombja az értesítésben.</string>
+	<string name="app_settings_find_phone_notifications_denied">Az értesítések nem lettek engedélyezve. Engedélyezze őket a rendszerbeállításokban a Leállítás gombhoz.</string>
+	<string name="app_settings_find_phone_unsupported">Ezen az eszközön még nem érhető el, mert háttérszinkronizálás szükséges hozzá.</string>
+	<string name="app_settings_find_phone_sound">Hang: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Beépített hang</string>
+	<string name="app_settings_find_phone_sound_choose">Kiválasztás</string>
+	<string name="app_settings_find_phone_sound_reset">A beépített hang használata</string>
+	<string name="app_settings_find_phone_sound_play">Hang lejátszása</string>
+	<string name="app_settings_find_phone_sound_missing">A hang másolata hiányzik, ezért a beépített hang szól. Válassza ki újra.</string>
+	<string name="app_settings_find_phone_sound_too_large">Ez a fájl nagyobb, mint %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Ez a telefon nem tudja lejátszani ezt a fájlt.</string>
+	<string name="app_settings_find_phone_sound_failed">Ez a fájl nem olvasható.</string>
+
+	<string name="find_phone_ringing_title">A telefon csörög</string>
+	<string name="find_phone_ringing_text">Az órája ezt a telefont keresi.</string>
+	<string name="find_phone_stop">Leállítás</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Rögzített helyek</string>
+	<string name="locations_empty">Még nincs rögzített hely</string>
+	<string name="locations_empty_hint_off">Kapcsolja be a Helyadatok rögzítése funkciót az alkalmazásbeállításokban, majd nyomja meg röviden az óra jobb alsó gombját.</string>
+	<string name="locations_empty_hint_on">Nyomja meg röviden az óra jobb alsó gombját, hogy rögzítse a telefon helyét.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Egy alkalmazás sem tudja megjeleníteni ezt a helyet</string>
+	<string name="locations_deleted">Hely törölve</string>
+	<string name="locations_undo">Visszavonás</string>
+	<string name="locations_rename">Átnevezés</string>
+	<string name="locations_rename_title">Hely átnevezése</string>
+	<string name="locations_name">Név</string>
+	<string name="locations_name_hint">Hagyja üresen a dátum és az idő használatához</string>
+	<string name="locations_delete_all">Az összes hely törlése</string>
+	<string name="locations_delete_all_title">Törli az összes helyet?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">A rögzített hely törlődik. Ez nem vonható vissza.</item>
+		<item quantity="other">Mind a(z) %1$d rögzített hely törlődik. Ez nem vonható vissza.</item>
+	</plurals>
+	<string name="locations_delete_older">Régebbi helyek törlése</string>
+	<string name="locations_older_than_week">1 hétnél régebbiek</string>
+	<string name="locations_older_than_month">1 hónapnál régebbiek</string>
+	<string name="locations_older_than_three_months">3 hónapnál régebbiek</string>
+	<string name="locations_older_than_six_months">6 hónapnál régebbiek</string>
+	<string name="locations_older_than_year">1 évnél régebbiek</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">%1$d hely törlése</item>
+		<item quantity="other">%1$d hely törlése</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Otthoni időzóna kiválasztása</string>
+	<string name="timezones_select_world">Világidő-zóna kiválasztása</string>
+	<string name="clock_home_time">Otthoni idő</string>
+	<string name="clock_world_time">Világidő</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Kitűzés</string>
+	<string name="timezone_picker_title">Időzóna kiválasztása</string>
+	<string name="timezone_picker_search">Időzóna</string>
+	<string name="timezone_picker_clear_search">Keresés törlése</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Nincs egyező időzóna</string>
+	<string name="dst_auto">Auto</string>
+	<string name="dst_on">Be</string>
+	<string name="dst_off">Ki</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Ébresztők</string>
+	<string name="alarms_alarm">%1$d. ébresztő</string>
+	<string name="alarms_snooze_alarm">Szundi ébresztő</string>
+	<string name="alarms_hourly_signal">Óránkénti jelzés</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Időzítő</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Cím</string>
+	<string name="reminder_recurrence">Ismétlődés</string>
+	<string name="reminder_date_on">Napja</string>
+	<string name="reminder_from">Kezdete</string>
+	<string name="reminder_to">Vége</string>
+	<string name="reminder_days_on">Napjai</string>
+	<string name="reminder_every_day">Minden nap</string>
+	<string name="reminder_never">Soha</string>
+	<string name="reminder_starts_on">Kezdő nap</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Kijelző</string>
+	<string name="settings_24_hour_format">24 órás formátum</string>
+	<string name="settings_date_format">Dátumformátum</string>
+	<string name="settings_weekday_language">A hét napjainak nyelve</string>
+	<string name="settings_font_style">Betűstílus</string>
+	<string name="settings_backlight">Háttérvilágítás</string>
+	<string name="settings_auto_backlight">Automatikus háttérvilágítás</string>
+	<string name="settings_backlight_duration">A háttérvilágítás időtartama</string>
+	<string name="settings_time_adjustment">Időbeállítás</string>
+	<string name="settings_auto_time_adjustment">Automatikus időbeállítás</string>
+	<string name="settings_minutes_past_hour">Percek az óra után</string>
+	<string name="settings_auto_time_adjustment_schedule">Az óra 00:%1$s, 06:%1$s, 12:%1$s és 18:%1$s órakor igazítja az idejét</string>
+	<string name="settings_auto_time_adjustment_off">Az óra nem igazítja automatikusan az idejét</string>
+	<string name="settings_watch_name">Az óra neve</string>
+	<string name="settings_power_saving_mode">Energiatakarékos mód</string>
+	<string name="settings_mute_button_tone">Gombhang némítása</string>
+	<string name="settings_connection_timeout">Kapcsolat időkorlátja</string>
+	<string name="settings_adjust_hands">Mutatók beállítása</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Mutatók beállítása</string>
+	<string name="hand_adjust_moving">A mutatók mozgatása…</string>
+	<string name="hand_adjust_moving_to_position">A mutatók mozgatása a beállítási helyzetbe…</string>
+	<string name="hand_adjust_steps">Lépések</string>
+	<string name="hand_adjust_anticlockwise">Óramutató járásával ellentétesen</string>
+	<string name="hand_adjust_clockwise">Óramutató járásával megegyezően</string>
+	<string name="hand_adjust_set">Beállítás</string>
+	<string name="hand_adjust_finish">Befejezés</string>
+	<string name="hand_adjust_clock_step_hint">3 lépés 1 perc</string>
+	<string name="hand_adjust_mode_step_hint">90 lépés fél fordulat</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Az óra hibája</string>
+	<string name="watch_error_clocks">Az óra nem tudta elküldeni az óráit. Csak egyszer küldi el őket a csatlakozás után, ezért az ismételt kérés, például az óra funkcióinak módosítása után, ezt a hibát adja a következő újracsatlakozásig. Ha több órát kérnek, mint amennyivel az óra rendelkezik, szintén ezt a hibát adja.</string>
+	<string name="watch_error_clocks_check_features">Ellenőrizze az órafunkciók között az óra óráinak számát, a mentés leválasztja az órát. Ha már helyes, válassza le. Ezután csatlakoztassa újra az órán.</string>
+	<string name="watch_error_clocks_reconnect">Válassza le, majd csatlakoztassa újra az órán.</string>
+	<string name="watch_error_request">Az óra nem tudta teljesíteni a kérést, ami nem töltődött be, az letiltva marad.</string>
+	<string name="watch_error_keeps_happening">Ha továbbra is előfordul, válassza le, majd csatlakoztassa újra az órán.</string>
+	<string name="watch_error_adjust_features">Funkciók beállítása</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Leválasztja az órát?</string>
+	<string name="disconnect_unsaved_changes">A(z) %1$s lapon lévő mentetlen módosítások elvesznek. A megtartásukhoz előbb mentse őket.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">%1$s – funkciók</string>
+	<string name="custom_model_clocks">Órák</string>
+	<string name="custom_model_clocks_hint">Az otthoni idő, valamint az óra által mutatott világidők.</string>
+	<string name="custom_model_reminders">Emlékeztetők</string>
+	<string name="custom_model_reminders_hint">0, ha az órának nincs emlékeztetője, ennél több esetén megjelenik az Emlékeztetők lap.</string>
+	<string name="custom_model_font_style">Betűstílus</string>
+	<string name="custom_model_font_style_hint">Az óra rendelkezik kijelzőbetű-beállítással.</string>
+	<string name="custom_model_short_city_names">Rövid városnevek</string>
+	<string name="custom_model_short_city_names_hint">Az óra 3 betűs városkódokat mutat, pl. TYO.</string>
+	<string name="custom_model_weekday_language">A hét napjainak nyelve</string>
+	<string name="custom_model_weekday_language_hint">A hét napja más nyelveken is megjeleníthető.</string>
+	<string name="custom_model_snooze_alarm">Szundi ébresztő</string>
+	<string name="custom_model_snooze_alarm_hint">Az óra ötödik ébresztője szundi ébresztő, kikapcsolva pedig normál ébresztő.</string>
+	<string name="custom_model_time_zone_location">Időzóna helye</string>
+	<string name="custom_model_time_zone_location_hint">Az időzónával együtt elküldi az egyes városok helyét és rádióállomását is.</string>
+	<string name="custom_model_hand_adjustment">Mutatóbeállítás</string>
+	<string name="custom_model_hand_adjustment_hint">Az órának állítható mutatói vannak: óramutató és módmutató, mint a GA-B2100 esetében.</string>
+	<string name="custom_model_warning">Ha olyasmit kapcsol be, amivel az óra nem rendelkezik, a szinkronizálás meghiúsulhat. Ha az időszinkronizálás hibázni kezd, kapcsolja vissza.</string>
+	<string name="custom_model_disconnects_on_save">Az óra hibát jelzett, a mentés leválasztja, hogy helyreálljon. Utána csatlakoztassa újra az órán.</string>
+	<string name="custom_model_unsaved_other_tabs">A többi lapon lévő mentetlen módosítások elvesznek.</string>
+	<string name="custom_model_intro_title">A(z) %1$s támogatása még nem teljes</string>
+	<string name="custom_model_intro_text">Csak az alapok vannak bekapcsolva: egy otthoni óra és egy világóra. Az óra funkcióinak bekapcsolásához válassza az Az óra funkcióinak beállítása elemet a címsor menüjében.</string>
+	<string name="custom_model_intro_adjust">Beállítás</string>
+	<string name="custom_model_intro_later">Később</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Nincs elindítva</string>
+	<string name="timer_status_active">Aktív</string>
+	<string name="timer_status_suspended">Szüneteltetve</string>
+	<string name="hand_group_clock">Óramutatók</string>
+	<string name="hand_group_mode">Módmutató</string>
+	<string name="font_style_standard">Normál</string>
+	<string name="font_style_classic">Klasszikus</string>
+	<string name="backlight_duration_short">Rövid</string>
+	<string name="backlight_duration_long">Hosszú</string>
+	<string name="reminder_recurrence_once">Egyszeri</string>
+	<string name="reminder_recurrence_daily">Naponta</string>
+	<string name="reminder_recurrence_weekly">Hetente</string>
+	<string name="reminder_recurrence_monthly">Havonta</string>
+	<string name="reminder_recurrence_yearly">Évente</string>
+	<string name="weekday_language_english">Angol</string>
+	<string name="weekday_language_spanish">Spanyol</string>
+	<string name="weekday_language_french">Francia</string>
+	<string name="weekday_language_german">Német</string>
+	<string name="weekday_language_italian">Olasz</string>
+	<string name="weekday_language_russian">Orosz</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Legfeljebb %1$d karakter</item>
+		<item quantity="other">Legfeljebb %1$d karakter</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">%1$d óránál rövidebbnek kell lennie</item>
+		<item quantity="other">%1$d óránál rövidebbnek kell lennie</item>
+	</plurals>
+	<string name="error_value_out_of_range">%1$d és %2$d között kell lennie</string>
+	<string name="error_watch_replied">Az óra hibát jelzett: %1$s</string>
+	<string name="error_watch_timeout">Az óra nem válaszolt időben</string>
+	<string name="error_connection_lost">Megszakadt a kapcsolat az órával</string>
+	<string name="error_unexpected">Hiba történt: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d perc</item>
+		<item quantity="other">%1$d perc</item>
+	</plurals>
+</resources>

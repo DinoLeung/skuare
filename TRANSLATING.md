@@ -18,6 +18,7 @@ Languages so far:
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
 | Spanish | `es` | `values-es` |
 | Thai | `th` | `values-th` |
+| Hungarian | `hu` | `values-hu` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
 
