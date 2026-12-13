@@ -140,25 +140,25 @@ class WatchConnectionManager(
 			// e.g. a kept watch's background session, finds no watch at all meanwhile
 			markConnecting(id) {
 				// the same id is let go by registry.connect
-				val evicted = evictAllExcept(id)
-				registry.connect(id) {
-					val stored = try {
-						pairedWatchRepository?.findByPeripheralId(id)
-					} catch (e: Throwable) {
-						// the watches let go above aren't reported, like in connectDemo, and no new
-						// connection started, so the notification would still show one. Ended here,
-						// while this call holds the lock: once it is let go, the notification may be
-						// another connection's, e.g. a background sync's. connectPeripheral ends it
-						// itself if connecting fails. The watch let go with the same id isn't in
-						// evicted, registry.connect let it go
-						(evicted + id).forEach(connectionNotifier::connectionEnded)
-						throw e
+				replacingOthers(id) {
+					registry.connect(id) {
+						val stored = try {
+							pairedWatchRepository?.findByPeripheralId(id)
+						} catch (e: Throwable) {
+							// no new connection started, so the notification would still show the
+							// one with this id that registry.connect let go, if any. Ended here,
+							// while this call holds the lock: once it is let go, the notification
+							// may be another connection's, e.g. a background sync's.
+							// connectPeripheral ends it itself if connecting fails
+							connectionNotifier.connectionEnded(id)
+							throw e
+						}
+						connectPeripheral(
+							peripheral = peripheral,
+							advertisedName = advertisedName ?: peripheral.name,
+							stored = stored,
+						)
 					}
-					connectPeripheral(
-						peripheral = peripheral,
-						advertisedName = advertisedName ?: peripheral.name,
-						stored = stored,
-					)
 				}
 			}
 		}
@@ -181,12 +181,9 @@ class WatchConnectionManager(
 
 	/** [connectDemo] with [demo], for tests that set it up first, e.g. [DemoWatch.ignoresDisconnect]. */
 	internal suspend fun connectDemo(demo: DemoWatch): Watch = connectLock.withLock {
-		val evicted = evictAllExcept(Watch.DEMO_ID)
-		registry.connect(Watch.DEMO_ID) {
-			// the watches let go aren't reported, and the demo watch starts no connection to update
-			// the notification, so end them here
-			evicted.forEach(connectionNotifier::connectionEnded)
-			Watch.demo(demo).also { it.connect() }
+		// the demo watch starts no connection, the watches let go are ended by replacingOthers
+		replacingOthers(Watch.DEMO_ID) {
+			registry.connect(Watch.DEMO_ID) { Watch.demo(demo).also { it.connect() } }
 		}
 	}
 
@@ -271,15 +268,40 @@ class WatchConnectionManager(
 	}
 
 	/**
-	 * Lets every connected watch but [id] go without reporting it, the caller's connect takes
-	 * their place. Until several watches can be connected at once.
+	 * Lets every connected watch but [id] go, then runs [connect]. The registry doesn't report
+	 * them, the caller's connect takes their place, so their ends are reported here once [connect]
+	 * is over, however it ends: the notifier keeps each watch's connection apart, and one never
+	 * ended would keep it showing a connection. After [connect], so the notification is the new
+	 * watch's by then, and not hidden between the two. Also reported when this is cancelled while
+	 * letting them go, for the ones let go until then. Until several watches can be connected at
+	 * once.
 	 */
-	private suspend fun evictAllExcept(id: String): List<String> {
+	private suspend fun <T> replacingOthers(id: String, connect: suspend () -> T): T {
+		val released = mutableListOf<String>()
+		try {
+			evictAllExcept(id, released)
+			return connect()
+		} finally {
+			released.forEach(connectionNotifier::connectionEnded)
+		}
+	}
+
+	/** Adds the id of each watch but [id] to [released] as it is let go. */
+	private suspend fun evictAllExcept(id: String, released: MutableList<String>) {
 		// none is added meanwhile, every connect holds connectLock
 		val others = watches.value.filterKeys { it != id }.values.toList()
 		// evict releases each one before it returns
-		markDisconnecting(others) { others.forEach { registry.evict(it.id) } }
-		return others.map { it.id }
+		markDisconnecting(others) {
+			others.forEach {
+				try {
+					registry.evict(it.id)
+				} finally {
+					// a failed or cancelled evict released it too, a cancelled one is also reported by the
+					// registry, ending it twice does nothing
+					released += it.id
+				}
+			}
+		}
 	}
 
 	/**
