@@ -218,7 +218,9 @@ class WatchSyncService : Service(), KoinComponent {
 	private fun stopWhenIdle(startId: Int? = null) {
 		fun stop() = if (startId == null) stopSelf() else stopSelfResult(startId).let { }
 		if (isIdle()) stop()
-		else if (watchConnectionManager.connecting.value.isNotEmpty()) scope.launch(Dispatchers.Main) {
+		// not only while connecting isn't empty: it may clear between the check and a read of it, and
+		// first returns at once when it is empty, to check the rest again
+		else scope.launch(Dispatchers.Main) {
 			watchConnectionManager.connecting.first { it.isEmpty() }
 			if (isIdle()) stop()
 		}
