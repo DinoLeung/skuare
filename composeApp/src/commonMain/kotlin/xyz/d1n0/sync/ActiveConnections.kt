@@ -12,9 +12,6 @@ import kotlinx.coroutines.flow.update
 class ActiveConnections {
 	private val ids = MutableStateFlow<Set<String>>(emptySet())
 
-	/** Whether any connection is active. */
-	val isEmpty: Boolean get() = ids.value.isEmpty()
-
 	/** Adds [watchId], nothing changes if it is already active. */
 	fun started(watchId: String) = ids.update { it + watchId }
 

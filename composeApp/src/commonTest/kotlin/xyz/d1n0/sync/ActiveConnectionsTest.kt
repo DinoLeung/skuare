@@ -12,7 +12,7 @@ class ActiveConnectionsTest {
 
 		assertTrue("a" in connections)
 		assertTrue(connections.ended("a"))
-		assertTrue(connections.isEmpty)
+		assertFalse("a" in connections)
 	}
 
 	@Test

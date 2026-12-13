@@ -195,9 +195,10 @@ class WatchConnectionManager(
 
 	/** [connectDemo] with [demo], for tests that set it up first, e.g. [DemoWatch.ignoresDisconnect]. */
 	internal suspend fun connectDemo(demo: DemoWatch): Watch = connectLock.withLock {
-		// the demo watch starts no connection, the watches let go are ended by replacingOthers
-		replacingOthers(Watch.DEMO_ID) {
-			registry.connect(Watch.DEMO_ID) { Watch.demo(demo).also { it.connect() } }
+		// the demo watch starts no connection, the watches let go are ended by replacingOthers.
+		// Keyed by its id, [Watch.DEMO_ID] but for tests
+		replacingOthers(demo.id) {
+			registry.connect(demo.id) { Watch.demo(demo).also { it.connect() } }
 		}
 	}
 
