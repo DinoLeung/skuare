@@ -27,18 +27,18 @@ import kotlin.time.Instant
 class WatchConnectionManagerTest {
 	private class RecordingNotifier : WatchConnectionNotifier {
 		val events = mutableListOf<String>()
-		override fun connectionStarted(name: String?) {
-			events += "started"
+		override fun connectionStarted(watchId: String, name: String?) {
+			events += "started:$watchId"
 		}
-		override fun connectionNameUpdated(name: String?) = Unit
-		override fun timeSyncStarted() = Unit
-		override fun timeSyncFinished(name: String?) = Unit
-		override fun connectionEnded() {
-			events += "ended"
+		override fun connectionNameUpdated(watchId: String, name: String?) = Unit
+		override fun timeSyncStarted(watchId: String) = Unit
+		override fun timeSyncFinished(watchId: String, name: String?) = Unit
+		override fun connectionEnded(watchId: String) {
+			events += "ended:$watchId"
 		}
 
-		override fun savingLocation() {
-			events += "saving location"
+		override fun savingLocation(watchId: String) {
+			events += "saving location:$watchId"
 		}
 	}
 
@@ -53,7 +53,7 @@ class WatchConnectionManagerTest {
 	}
 
 	@Test
-	fun demoEndsTheConnectionItReplaces() = runTest {
+	fun demoReplacingDemoReportsNoEnd() = runTest {
 		val notifier = RecordingNotifier()
 		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
 		val first = manager.connectDemo()
@@ -64,9 +64,9 @@ class WatchConnectionManagerTest {
 		// not advanceUntilIdle, it leaves the background scope's tasks, the resumed wait among them
 		runCurrent()
 
-		// the registry's connect releases the first watch before its wait resumes, so only
-		// connectDemo reports its end
-		assertEquals(listOf("ended", "ended"), notifier.events)
+		// the registry's connect releases the first watch before its wait resumes, and a demo
+		// starts no connection to end. Only the watches let go would be reported, none here
+		assertEquals(emptyList(), notifier.events)
 		assertTrue(second.isDemo)
 		assertEquals(mapOf(Watch.DEMO_ID to second), manager.watches.value)
 		assertTrue(first != second)
@@ -104,8 +104,8 @@ class WatchConnectionManagerTest {
 
 		assertEquals(emptyMap(), manager.watches.value)
 		assertNull(manager.find(demo.id))
-		// connectDemo's, then the observed disconnect's
-		assertEquals(listOf("ended", "ended"), notifier.events)
+		// only the observed disconnect, by the demo watch's id
+		assertEquals(listOf("ended:${Watch.DEMO_ID}"), notifier.events)
 	}
 
 	@Test

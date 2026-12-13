@@ -105,27 +105,36 @@ class WatchSessionHandlerTest {
 	private class FakeConnectionNotifier : WatchConnectionNotifier {
 		val events = mutableListOf<String>()
 
-		override fun connectionStarted(name: String?) {
+		// the watch id of every call, in order
+		val watchIds = mutableListOf<String>()
+
+		override fun connectionStarted(watchId: String, name: String?) {
+			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun connectionNameUpdated(name: String?) {
+		override fun connectionNameUpdated(watchId: String, name: String?) {
+			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun timeSyncStarted() {
+		override fun timeSyncStarted(watchId: String) {
+			watchIds += watchId
 			events += "syncing"
 		}
 
-		override fun timeSyncFinished(name: String?) {
+		override fun timeSyncFinished(watchId: String, name: String?) {
+			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun connectionEnded() {
+		override fun connectionEnded(watchId: String) {
+			watchIds += watchId
 			events += "disconnected"
 		}
 
-		override fun savingLocation() {
+		override fun savingLocation(watchId: String) {
+			watchIds += watchId
 			events += "saving location"
 		}
 	}
@@ -916,6 +925,29 @@ class WatchSessionHandlerTest {
 
 		assertTrue(called)
 		assertNull(storedBeforeConnecting)
+	}
+
+	@Test
+	fun foregroundNotifiesWithThePeripheralIdNotTheAddress() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
+
+		fixture.handler.runForeground(watch)
+
+		// name update, time sync start and finish
+		assertEquals(listOf(IOS_PERIPHERAL_ID, IOS_PERIPHERAL_ID, IOS_PERIPHERAL_ID), fixture.connectionNotifier.watchIds)
+	}
+
+	@Test
+	fun backgroundNotifiesWithThePeripheralIdNotTheAddress() = runTest {
+		val fixture = Fixture()
+		fixture.pair(peripheralId = IOS_PERIPHERAL_ID)
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, connectReason = ConnectReason.MANUAL_SYNC)
+
+		fixture.handler.runBackground(IOS_PERIPHERAL_ID) { watch }
+
+		// name update, time sync start and finish
+		assertEquals(List(3) { IOS_PERIPHERAL_ID }, fixture.connectionNotifier.watchIds)
 	}
 
 	@Test
