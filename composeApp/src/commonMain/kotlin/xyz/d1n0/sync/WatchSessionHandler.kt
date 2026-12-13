@@ -7,6 +7,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -116,6 +118,12 @@ class WatchSessionHandler(
 		 * counting, for a watch [WatchConnectionManager] doesn't hold, which bounds its own wait.
 		 */
 		val RELEASE_TIMEOUT = 5.seconds
+
+		/**
+		 * How long [awaitReleased] waits for a kept watch before it logs that it still does. Only
+		 * a log: the wait has no timeout of its own, see there.
+		 */
+		val LONG_RELEASE_WAIT = 30.minutes
 	}
 
 	private val log = Log
@@ -204,11 +212,21 @@ class WatchSessionHandler(
 	 * manager doesn't hold, e.g. a test's, returns once it is disconnected.
 	 *
 	 * There is no timeout of our own: if the link is lost without Kable reporting it, this doesn't
-	 * return.
+	 * return. It logs a warning once after [LONG_RELEASE_WAIT], the session and the service stay
+	 * up meanwhile and no other watch is synced, so a report of that has something to go on.
 	 */
-	internal suspend fun awaitReleased(watch: ConnectedWatch) {
-		val held = (watch as? KableConnectedWatch)?.watch ?: return watch.awaitDisconnected()
-		connectionManager.watches.first { it[held.id] !== held }
+	internal suspend fun awaitReleased(watch: ConnectedWatch): Unit = coroutineScope {
+		val warning = launch {
+			delay(LONG_RELEASE_WAIT)
+			log.w { "Still waiting for the kept watch ${watch.id} to be released" }
+		}
+		try {
+			val held = (watch as? KableConnectedWatch)?.watch
+			if (held == null) watch.awaitDisconnected()
+			else connectionManager.watches.first { it[held.id] !== held }
+		} finally {
+			warning.cancel()
+		}
 	}
 
 	/**
