@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -70,6 +71,8 @@ class WatchOpenRequests {
 		pending.filterNotNull().collectLatest { id ->
 			val outcome = connections
 				.map { list -> list.firstOrNull { it.id == id }?.status }
+				// another watch changing mustn't restart the wait of one that is missing
+				.distinctUntilChanged()
 				.transformLatest { status ->
 					when (status) {
 						ConnectionStatus.Ready -> emit(WatchOpenOutcome.Open(id))

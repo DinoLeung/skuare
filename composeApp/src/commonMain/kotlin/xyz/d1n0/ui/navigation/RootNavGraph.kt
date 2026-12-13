@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -11,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import org.koin.compose.koinInject
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler
@@ -22,11 +24,19 @@ import xyz.d1n0.ui.screen.pairing.PairingScreen
 fun RootNavGraph() {
 	val rootNavHostController = rememberNavController()
 
+	val openRequests = koinInject<WatchOpenRequests>()
+	val sessionHandler = koinInject<WatchSessionHandler>()
+
 	// the watch the watch screens are open for, see Watch.id. Kept across a reload
 	var watchId by rememberSaveable { mutableStateOf<String?>(null) }
 
 	// the tab to open the watch screens on, the one the user was on before a reload
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
+
+	// the connection the watch screens were opened for. The same id may connect again meanwhile,
+	// e.g. while App settings covers them, and the screens hold on to the one they started with.
+	// Not kept across a reload of the process, which builds the screens again anyway
+	var openedWatch by remember { mutableStateOf<Watch?>(null) }
 
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
 	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
@@ -37,6 +47,7 @@ fun RootNavGraph() {
 		if (!shown || id != watchId) {
 			watchId = id
 			watchStartRoute = null
+			openedWatch = sessionHandler.findReady(id)
 			rootNavHostController.navigate(RootNavRoute.Watch.route) {
 				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
 			}
@@ -45,9 +56,8 @@ fun RootNavGraph() {
 
 	// a request from outside, e.g. a tap on the watch's notification. It may come while App settings
 	// or Locations is on top, which the list's own open requests never do: back to the watch screens
-	// if they are the watch asked for, else to the list, so none stays below the watch opened
-	val openRequests = koinInject<WatchOpenRequests>()
-	val sessionHandler = koinInject<WatchSessionHandler>()
+	// if they are the watch asked for and still on its connection, else to the list, so none stays
+	// below the watch opened
 	val currentOnOpen by rememberUpdatedState(onOpen)
 	LaunchedEffect(openRequests, sessionHandler) {
 		openRequests.handle(sessionHandler.connections) { outcome ->
@@ -57,6 +67,7 @@ fun RootNavGraph() {
 				is WatchOpenOutcome.Open -> {
 					if (overlay) {
 						val backOnWatch = outcome.watchId == watchId &&
+							openedWatch === sessionHandler.findReady(outcome.watchId) &&
 							rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
 						if (backOnWatch) return@handle
 						rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)

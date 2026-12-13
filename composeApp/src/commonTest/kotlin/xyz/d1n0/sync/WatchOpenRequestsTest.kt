@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WatchOpenRequestsTest {
@@ -165,6 +166,20 @@ class WatchOpenRequestsTest {
 		connections.value = listOf(connection("a", ConnectionStatus.Ready))
 		runCurrent()
 		assertOutcomes(WatchOpenOutcome.Open("a"))
+	}
+
+	@Test
+	fun anotherWatchChangingDoesNotRestartTheWaitForAMissingOne() = runTest {
+		connections.value = listOf(connection("b", ConnectionStatus.Ready))
+		startHandling()
+		requests.request("a")
+		runCurrent()
+		advanceTimeBy(1.seconds)
+		connections.value = listOf(connection("b", ConnectionStatus.Syncing))
+		runCurrent()
+		advanceTimeBy(WatchOpenRequests.GONE_AFTER - 1.seconds + 1.milliseconds)
+		runCurrent()
+		assertOutcomes(WatchOpenOutcome.ShowList("a"))
 	}
 
 	@Test
