@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">İptal</string>
+	<string name="common_close">Kapat</string>
+	<string name="common_confirm">Onayla</string>
+	<string name="common_delete">Sil</string>
+	<string name="common_disconnect">Bağlantıyı kes</string>
+	<string name="common_more_options">Diğer seçenekler</string>
+	<string name="common_others">Diğerleri</string>
+	<string name="common_save">Kaydet</string>
+	<string name="common_selected">Seçili</string>
+	<string name="common_unknown_error">Bilinmeyen hata</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Saati değiştir</string>
+	<string name="common_change_date">Tarihi değiştir</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Bölgeler</string>
+	<string name="nav_alarms">Alarmlar</string>
+	<string name="nav_timer">Sayaç</string>
+	<string name="nav_reminders">Hatırlatma</string>
+	<string name="nav_settings">Ayarlar</string>
+	<string name="nav_adjust_watch_features">Saat özelliklerini ayarla</string>
+	<string name="nav_this_watch">Bu saat</string>
+	<string name="nav_demo_watch">Demo saat</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Aramayı durdur</string>
+	<string name="pairing_pair_new_watch">Yeni saat eşle</string>
+	<string name="pairing_connect_demo_watch">Demo saate bağlan</string>
+	<string name="pairing_grant_permissions">İzinleri uygulama ayarlarından verin</string>
+	<string name="pairing_no_watches">Eşlenmiş saat yok</string>
+	<string name="pairing_no_watches_hint">Saatinizdeki MODE düğmesini (sol alt) basılı tutun, ardından eşlemek için + simgesine dokunun.</string>
+	<string name="paired_watch_forget_button">Saati unut</string>
+	<string name="paired_watch_forget_title">%1$s unutulsun mu?</string>
+	<string name="paired_watch_forget_text">Siz yeniden eşleyene kadar saat, arka planda zamanını ayarlamaz.</string>
+	<string name="paired_watch_forget_confirm">Unut</string>
+	<string name="paired_watch_never_synced">Hiç eşitlenmedi</string>
+	<string name="paired_watch_last_synced">Son eşitleme: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Son eşitleme başarısız: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Kaydedilen konumunu da sil</item>
+		<item quantity="other">Kaydedilen %1$d konumunu da sil</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Uygulama ayarları</string>
+	<string name="app_settings_back">Geri</string>
+	<string name="app_settings_location_title">Konum kaydet</string>
+	<string name="app_settings_location_switch">Sağ alt düğmeye kısa basıldığında telefonun konumunu kaydet</string>
+	<string name="app_settings_location_description">Saat, her zamanki gibi zamanını eşitler ve Skuare telefonunuzun nerede olduğunu kaydeder. Her zaman izin verilen hassas konum gerekir.</string>
+	<string name="app_settings_location_disclosure_title">Arka planda konuma izin verilsin mi?</string>
+	<string name="app_settings_location_disclosure_text">Skuare, saatinizdeki sağ alt düğmeye kısa bastığınızda telefonunuzun nerede olduğunu kaydetmek için konum verileri toplar. Skuare kapalıyken veya kullanılmıyorken bile bunu yapar. Konumlar bu telefonda kalır, Skuare bunları hiçbir yere göndermez. Sonraki adımda hassas konuma izin verin, ardından buna her zaman izin verin.</string>
+	<string name="app_settings_location_disclosure_continue">Devam</string>
+	<string name="app_settings_location_permission_missing">Konuma her zaman izin verilmiyor, bu nedenle konum kaydedilmiyor.</string>
+	<string name="app_settings_location_permission_denied">Konuma izin verilmedi. Sistem ayarlarından hassas konuma her zaman izin verin.</string>
+	<string name="app_settings_open_system_settings">Sistem ayarlarını aç</string>
+	<string name="app_settings_location_unsupported">Bu cihazda henüz kullanılamıyor, arka planda eşitleme gerekiyor.</string>
+	<string name="app_settings_find_phone_title">Telefon bulucu</string>
+	<string name="app_settings_find_phone_switch">Sağ alt düğme basılı tutulduğunda telefonu çaldır</string>
+	<string name="app_settings_find_phone_description">Saatinizdeki sağ alt düğmeyi basılı tutun, telefon sessiz moddayken bile alarm gibi çalar. Bildirimden veya Skuare içinden durdurun.</string>
+	<string name="app_settings_find_phone_max_volume">Tam alarm sesiyle çal</string>
+	<string name="app_settings_find_phone_until_stopped">Durdurulana kadar çal</string>
+	<string name="app_settings_find_phone_ring_for">Çalma süresi</string>
+	<string name="app_settings_find_phone_ring_length_error">En az 1 saniye</string>
+	<string name="app_settings_find_phone_volume_note">Telefonun geçerli ses düzeyinde çalar, bu sistemde uygulamalar sesi yükseltemez.</string>
+	<string name="app_settings_find_phone_notifications_missing">Bildirimler kapalı, bu nedenle çalarken bildirimde Durdur düğmesi olmaz.</string>
+	<string name="app_settings_find_phone_notifications_denied">Bildirimlere izin verilmedi. Durdur düğmesi için sistem ayarlarından izin verin.</string>
+	<string name="app_settings_find_phone_unsupported">Bu cihazda henüz kullanılamıyor, arka planda eşitleme gerekiyor.</string>
+	<string name="app_settings_find_phone_sound">Ses: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Yerleşik ton</string>
+	<string name="app_settings_find_phone_sound_choose">Seç</string>
+	<string name="app_settings_find_phone_sound_reset">Yerleşik tonu kullan</string>
+	<string name="app_settings_find_phone_sound_play">Sesi çal</string>
+	<string name="app_settings_find_phone_sound_missing">Sesinizin kopyası bulunamadı, bunun yerine yerleşik ton çalar. Sesi yeniden seçin.</string>
+	<string name="app_settings_find_phone_sound_too_large">Bu dosya %1$d MB sınırını aşıyor.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Bu telefon bu dosyayı çalamıyor.</string>
+	<string name="app_settings_find_phone_sound_failed">Bu dosya okunamadı.</string>
+
+	<!-- Find phone ringing -->
+	<string name="find_phone_ringing_title">Telefonunuz çalıyor</string>
+	<string name="find_phone_ringing_text">Saatiniz bu telefonu arıyor.</string>
+	<string name="find_phone_stop">Durdur</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Kaydedilen konumlar</string>
+	<string name="locations_empty">Henüz kaydedilen konum yok</string>
+	<string name="locations_empty_hint_off">Uygulama ayarlarında Konum kaydet seçeneğini açın, ardından saatinizdeki sağ alt düğmeye kısa basın.</string>
+	<string name="locations_empty_hint_on">Telefonunuzun nerede olduğunu kaydetmek için saatinizdeki sağ alt düğmeye kısa basın.</string>
+	<string name="locations_accuracy">± %1$d m</string>
+	<string name="locations_no_map_app">Bu konumu gösterebilecek uygulama yok</string>
+	<string name="locations_deleted">Konum silindi</string>
+	<string name="locations_undo">Geri al</string>
+	<string name="locations_rename">Yeniden adlandır</string>
+	<string name="locations_rename_title">Konumu yeniden adlandır</string>
+	<string name="locations_name">Ad</string>
+	<string name="locations_name_hint">Tarih ve saati kullanmak için boş bırakın</string>
+	<string name="locations_delete_all">Tüm konumları sil</string>
+	<string name="locations_delete_all_title">Tüm konumlar silinsin mi?</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Kaydedilen konum silinecek. Bu işlem geri alınamaz.</item>
+		<item quantity="other">Kaydedilen %1$d konumun tümü silinecek. Bu işlem geri alınamaz.</item>
+	</plurals>
+	<string name="locations_delete_older">Eski konumları sil</string>
+	<string name="locations_older_than_week">1 haftadan eski</string>
+	<string name="locations_older_than_month">1 aydan eski</string>
+	<string name="locations_older_than_three_months">3 aydan eski</string>
+	<string name="locations_older_than_six_months">6 aydan eski</string>
+	<string name="locations_older_than_year">1 yıldan eski</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">%1$d konumu sil</item>
+		<item quantity="other">%1$d konumu sil</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Yerel saat dilimini seçin</string>
+	<string name="timezones_select_world">Dünya saat dilimini seçin</string>
+	<string name="clock_home_time">Yerel saat</string>
+	<string name="clock_world_time">Dünya saati</string>
+	<string name="clock_dst">Yaz saati</string>
+	<string name="clock_pin">Sabitle</string>
+	<string name="timezone_picker_title">Saat dilimi seçin</string>
+	<string name="timezone_picker_search">Saat dilimi</string>
+	<string name="timezone_picker_clear_search">Aramayı temizle</string>
+	<string name="timezone_picker_dst">Yaz saati</string>
+	<string name="timezone_picker_no_results">Eşleşen saat dilimi yok</string>
+	<string name="dst_auto">Otomatik</string>
+	<string name="dst_on">Açık</string>
+	<string name="dst_off">Kapalı</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alarmlar</string>
+	<string name="alarms_alarm">Alarm %1$d</string>
+	<string name="alarms_snooze_alarm">Erteleme alarmı</string>
+	<string name="alarms_hourly_signal">Saat sinyali</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Sayaç</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Başlık</string>
+	<string name="reminder_recurrence">Tekrar</string>
+	<string name="reminder_date_on">Tarih</string>
+	<string name="reminder_from">Başlangıç</string>
+	<string name="reminder_to">Bitiş</string>
+	<string name="reminder_days_on">Günler</string>
+	<string name="reminder_every_day">Her gün</string>
+	<string name="reminder_never">Hiçbir zaman</string>
+	<string name="reminder_starts_on">Başlangıç tarihi</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Ekran</string>
+	<string name="settings_24_hour_format">24 saat biçimi</string>
+	<string name="settings_date_format">Tarih biçimi</string>
+	<string name="settings_weekday_language">Hafta günü dili</string>
+	<string name="settings_font_style">Yazı tipi stili</string>
+	<string name="settings_backlight">Arka ışık</string>
+	<string name="settings_auto_backlight">Otomatik arka ışık</string>
+	<string name="settings_backlight_duration">Arka ışık süresi</string>
+	<string name="settings_time_adjustment">Zaman düzeltme</string>
+	<string name="settings_auto_time_adjustment">Otomatik zaman düzeltme</string>
+	<string name="settings_minutes_past_hour">Saati geçen dakika</string>
+	<string name="settings_auto_time_adjustment_schedule">Saat, zamanını her gün şu saatlerde ayarlar: 00:%1$s, 06:%1$s, 12:%1$s ve 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Saat, zamanını otomatik olarak ayarlamaz</string>
+	<string name="settings_watch_name">Saat adı</string>
+	<string name="settings_power_saving_mode">Güç tasarrufu modu</string>
+	<string name="settings_mute_button_tone">Düğme tonunu kapat</string>
+	<string name="settings_connection_timeout">Bağlantı zaman aşımı</string>
+	<string name="settings_adjust_hands">İbreleri ayarla</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">İbreleri ayarla</string>
+	<string name="hand_adjust_moving">İbreler hareket ediyor…</string>
+	<string name="hand_adjust_moving_to_position">İbreler ayar konumuna getiriliyor…</string>
+	<string name="hand_adjust_steps">Adım</string>
+	<string name="hand_adjust_anticlockwise">Saat yönünün tersine</string>
+	<string name="hand_adjust_clockwise">Saat yönünde</string>
+	<string name="hand_adjust_set">Ayarla</string>
+	<string name="hand_adjust_finish">Bitir</string>
+	<string name="hand_adjust_clock_step_hint">3 adım 1 dakikadır</string>
+	<string name="hand_adjust_mode_step_hint">90 adım yarım turdur</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Saat hatası</string>
+	<string name="watch_error_clocks">Saat, zaman bilgilerini gönderemedi. Bunları bağlandıktan sonra yalnızca bir kez gönderir. Yeniden istemek, örneğin saat özelliklerini değiştirdikten sonra, saat yeniden bağlanana kadar bu hatayı verir. Saatte olandan fazla zaman bilgisi istemek de bu hatayı verir.</string>
+	<string name="watch_error_clocks_check_features">Saatinizin özelliklerindeki saat sayısını kontrol edin, kaydetmek saatin bağlantısını keser. Sayı zaten doğruysa bağlantıyı kesin. Ardından bağlantıyı saatin üzerinden yeniden kurun.</string>
+	<string name="watch_error_clocks_reconnect">Bağlantıyı kesin, ardından saatin üzerinden yeniden kurun.</string>
+	<string name="watch_error_request">Saat isteği tamamlayamadı, yüklenmeyen her şey devre dışı kalır.</string>
+	<string name="watch_error_keeps_happening">Sorun devam ederse bağlantıyı kesin ve saatin üzerinden yeniden kurun.</string>
+	<string name="watch_error_adjust_features">Özellikleri ayarla</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Saatin bağlantısı kesilsin mi?</string>
+	<string name="disconnect_unsaved_changes">%1$s üzerindeki kaydedilmemiş değişiklikler silinecek. Korumak için önce kaydedin.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">%1$s özellikleri</string>
+	<string name="custom_model_clocks">Saatler</string>
+	<string name="custom_model_clocks_hint">Yerel saat ve saatinizin gösterdiği dünya saatleri.</string>
+	<string name="custom_model_reminders">Hatırlatıcılar</string>
+	<string name="custom_model_reminders_hint">Saatinizde yoksa 0, daha büyük bir değer Hatırlatıcılar sekmesini ekler.</string>
+	<string name="custom_model_font_style">Yazı tipi stili</string>
+	<string name="custom_model_font_style_hint">Saatinizde ekran yazı tipi ayarı var.</string>
+	<string name="custom_model_short_city_names">Kısa şehir adları</string>
+	<string name="custom_model_short_city_names_hint">Saatiniz 3 harfli şehir kodları gösterir, örneğin TYO.</string>
+	<string name="custom_model_weekday_language">Hafta günü dili</string>
+	<string name="custom_model_weekday_language_hint">Hafta günü başka dillerde gösterilebilir.</string>
+	<string name="custom_model_snooze_alarm">Erteleme alarmı</string>
+	<string name="custom_model_snooze_alarm_hint">Saatinizin beşinci alarmı bir erteleme alarmıdır. Normal bir alarmsa bunu kapalı bırakın.</string>
+	<string name="custom_model_time_zone_location">Saat dilimi konumu</string>
+	<string name="custom_model_time_zone_location_hint">Her şehrin konumunu ve radyo istasyonunu da saat dilimiyle birlikte gönderir.</string>
+	<string name="custom_model_hand_adjustment">İbre ayarı</string>
+	<string name="custom_model_hand_adjustment_hint">Saatinizin ayarlanacak ibreleri var: GA-B2100 gibi bir saat ibresi ve bir mod ibresi.</string>
+	<string name="custom_model_warning">Saatinizde olmayan bir özelliği açmak eşitlemenin başarısız olmasına neden olabilir. Saat eşitlemesi başarısız olmaya başlarsa özelliği yeniden kapatın.</string>
+	<string name="custom_model_disconnects_on_save">Saat bir hata döndürdü, kurtarılabilmesi için kaydetmek saatin bağlantısını keser. Ardından bağlantıyı saatin üzerinden yeniden kurun.</string>
+	<string name="custom_model_unsaved_other_tabs">Diğer sekmelerdeki kaydedilmemiş değişiklikler silinecek.</string>
+	<string name="custom_model_intro_title">%1$s henüz tam olarak desteklenmiyor</string>
+	<string name="custom_model_intro_text">Yalnızca temel özellikler açık: bir yerel saat ve bir dünya saati. Saatinizdeki özellikleri açmak için başlık çubuğunun menüsünden Saat özelliklerini ayarla seçeneğini seçin.</string>
+	<string name="custom_model_intro_adjust">Ayarla</string>
+	<string name="custom_model_intro_later">Daha sonra</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Başlatılmadı</string>
+	<string name="timer_status_active">Çalışıyor</string>
+	<string name="timer_status_suspended">Duraklatıldı</string>
+	<string name="hand_group_clock">Saat ibreleri</string>
+	<string name="hand_group_mode">Mod ibresi</string>
+	<string name="font_style_standard">Standart</string>
+	<string name="font_style_classic">Klasik</string>
+	<string name="backlight_duration_short">Kısa</string>
+	<string name="backlight_duration_long">Uzun</string>
+	<string name="reminder_recurrence_once">Bir kez</string>
+	<string name="reminder_recurrence_daily">Günlük</string>
+	<string name="reminder_recurrence_weekly">Haftalık</string>
+	<string name="reminder_recurrence_monthly">Aylık</string>
+	<string name="reminder_recurrence_yearly">Yıllık</string>
+	<string name="weekday_language_english">İngilizce</string>
+	<string name="weekday_language_spanish">İspanyolca</string>
+	<string name="weekday_language_french">Fransızca</string>
+	<string name="weekday_language_german">Almanca</string>
+	<string name="weekday_language_italian">İtalyanca</string>
+	<string name="weekday_language_russian">Rusça</string>
+
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">En fazla %1$d karakter</item>
+		<item quantity="other">En fazla %1$d karakter</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">%1$d saatten kısa olmalı</item>
+		<item quantity="other">%1$d saatten kısa olmalı</item>
+	</plurals>
+	<string name="error_value_out_of_range">%1$d ile %2$d arasında olmalı</string>
+	<string name="error_watch_replied">Saat bir hata döndürdü: %1$s</string>
+	<string name="error_watch_timeout">Saat zamanında yanıt vermedi</string>
+	<string name="error_connection_lost">Saatle bağlantı kesildi</string>
+	<string name="error_unexpected">Bir sorun oluştu: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d dakika</item>
+		<item quantity="other">%1$d dakika</item>
+	</plurals>
+</resources>
