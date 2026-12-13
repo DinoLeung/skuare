@@ -19,6 +19,7 @@ import org.koin.core.component.inject
 import xyz.d1n0.Log
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.connection.watchBluetoothDevice
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.phone.PhoneFinder
 import kotlin.time.Instant
 
@@ -104,13 +105,33 @@ class WatchSyncService : Service(), KoinComponent {
 	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 		when (intent?.action) {
 			ACTION_RUN_BACKGROUND_SYNC -> {
-				showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
+				// started in the foreground every time, so the notification is shown again, see
+				// backgroundSyncNotice for what it shows
+				when (val notice = backgroundSyncNotice(
+					sessionRunning = session?.isActive == true,
+					ringing = phoneFinder.ringing.value,
+					connectedIds = watchConnectionManager.watches.value.keys,
+					connecting = watchConnectionManager.connecting.value,
+					incomingName = intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+					lastName = WatchNotifications.lastConnectedName,
+				)) {
+					BackgroundSyncNotice.KeepCurrent -> showCurrent()
+					is BackgroundSyncNotice.Connected -> showConnected(notice.name)
+				}
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
 			ACTION_SHOW_CONNECTED -> showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
 			ACTION_CONNECTION_ENDED -> {
 				connectionActive = false
-				if (session?.isActive != true && !phoneFinder.ringing.value) stopSelfResult(startId)
+				if (isIdle()) stopSelfResult(startId)
+				// A failed connect ends its connection before the manager clears its id from
+				// connecting, so this may come while it still counts. Check again once none does,
+				// nothing else would. On the main thread, where the start commands set what isIdle
+				// reads, and for this start only: a later one keeps the service
+				else if (watchConnectionManager.connecting.value.isNotEmpty()) scope.launch(Dispatchers.Main) {
+					watchConnectionManager.connecting.first { it.isEmpty() }
+					if (isIdle()) stopSelfResult(startId)
+				}
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
@@ -130,9 +151,13 @@ class WatchSyncService : Service(), KoinComponent {
 	private suspend fun runSession(address: String) {
 		val result = watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
 		if (result is BackgroundSessionResult.OpenAppRequested) {
-			// Keep the connection available if the user opens the app themselves. The ongoing
-			// connection notification remains; no separate open-app prompt is posted.
-			watchSessionHandler.pendingForegroundWatch.first { it == null }
+			// The watch stays connected, Ready on the paired watch list, until it disconnects or the
+			// app lets it go for another watch, which may only close it. There is no timeout of our
+			// own (research/multi-watch-plan.md, Decisions): a watch nobody opens is let go once
+			// Kable reports its link lost, and if it never does, this waits and the session stays
+			// active, so no other watch is synced meanwhile. The ongoing connection notification
+			// remains and opens the app on the list; no separate open-app prompt is posted.
+			watchSessionHandler.awaitReleased(result.watch)
 		}
 	}
 
@@ -151,6 +176,17 @@ class WatchSyncService : Service(), KoinComponent {
 		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
 	}
 
+	/**
+	 * Answers a start in the foreground with the notification as it is, so another watch coming in
+	 * range doesn't replace Syncing or Saving location with Connected.
+	 */
+	private fun showCurrent() {
+		connectionActive = true
+		val notification = WatchNotifications.current()
+			?: WatchNotifications.connected(this, WatchNotifications.lastConnectedName)
+		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+	}
+
 	private fun showRinging(endsAt: Instant?) {
 		startForeground(
 			WatchNotifications.CONNECTION_ID,
@@ -165,10 +201,15 @@ class WatchSyncService : Service(), KoinComponent {
 		else showConnected(WatchNotifications.lastConnectedName)
 	}
 
-	/** No background session, no watch connection and no ringing left to show. */
+	/**
+	 * No background session, no watch connection and no ringing left to show. A watch still
+	 * connecting counts as a connection, e.g. one the app connects while it lets a kept watch go.
+	 * The demo watch isn't one, it has no notification.
+	 */
 	private fun isIdle() =
 		session?.isActive != true && !phoneFinder.ringing.value &&
-			(!connectionActive || watchConnectionManager.watches.value.isEmpty())
+			(!connectionActive || watchConnectionManager.watches.value.keys.all { it == Watch.DEMO_ID }) &&
+			watchConnectionManager.connecting.value.isEmpty()
 
 	private fun startBackgroundSession(address: String?) {
 		when {
@@ -183,9 +224,9 @@ class WatchSyncService : Service(), KoinComponent {
 					runSession(address)
 				} finally {
 					session = null
-					// If the app accepted an open-app handoff, the watch is still connected and this
-					// service keeps showing its notification until that connection ends. A long press
-					// leaves the phone ringing, the service stays for that too.
+					// A watch kept after a lower-left long press has disconnected by now, see
+					// runSession. Another watch the app connected meanwhile keeps the service and its
+					// notification. A long press leaves the phone ringing, the service stays for that too.
 					if (isIdle()) stopSelf()
 				}
 			}

@@ -22,18 +22,24 @@ fun RootNavGraph() {
 	// the tab to open the watch screens on, the one the user was on before a reload
 	var watchStartRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
-	val onConnect = { id: String ->
-		watchId = id
-		watchStartRoute = null
-		rootNavHostController.navigate(RootNavRoute.Watch.route) {
-			popUpTo(RootNavRoute.Pairing.route) { inclusive = true }
+	// on top of the pairing screen, which stays below so back returns to the list. The same watch
+	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
+	// a new back stack entry, so no view model built for the previous watch is reused. The list
+	// takes requests only while it is on top, see PairingScreen, so none lands on App settings
+	val onOpen = { id: String ->
+		val shown = rootNavHostController.currentDestination?.route == RootNavRoute.Watch.route
+		if (!shown || id != watchId) {
+			watchId = id
+			watchStartRoute = null
+			rootNavHostController.navigate(RootNavRoute.Watch.route) {
+				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
+			}
 		}
 	}
 
-	val onDisconnect = {
-		rootNavHostController.navigate(RootNavRoute.Pairing.route) {
-			popUpTo(RootNavRoute.Watch.route) { inclusive = true }
-		}
+	// back to the list, whether the watch disconnected or the user left it connected
+	val onClose: () -> Unit = {
+		rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 	}
 
 	// a new back stack entry, so every watch screen view model is created again for the
@@ -65,7 +71,7 @@ fun RootNavGraph() {
 	) {
 		composable(RootNavRoute.Pairing.route) {
 			PairingScreen(
-				onConnect = onConnect,
+				onOpen = onOpen,
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,
 			)
@@ -74,7 +80,7 @@ fun RootNavGraph() {
 			NavBarScaffold(
 				watchId = watchId,
 				startRoute = watchStartRoute,
-				onDisconnect = onDisconnect,
+				onClose = onClose,
 				onReload = onReload,
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,

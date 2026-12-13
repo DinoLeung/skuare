@@ -20,6 +20,9 @@ object WatchNotifications {
 	@Volatile
 	var lastConnectedName: String? = null
 
+	@Volatile
+	private var lastConnection: Notification? = null
+
 	/**
 	 * Ongoing notification of [WatchSyncService]. Immediate foreground-service behavior prevents
 	 * Android from deferring its display during a short connection.
@@ -32,6 +35,12 @@ object WatchNotifications {
 				?: context.getString(R.string.notification_connected_unnamed),
 		)
 	}
+
+	/**
+	 * The connection notification built last, e.g. Syncing or Saving location, null if none was. To
+	 * show it again as it is. Every one built is shown, by the service or by an update.
+	 */
+	fun current(): Notification? = lastConnection
 
 	fun syncing(context: Context): Notification =
 		connectionNotification(context, context.getString(R.string.notification_syncing))
@@ -104,7 +113,7 @@ object WatchNotifications {
 			.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
 			.setOnlyAlertOnce(true)
 			.setOngoing(true)
-			.build()
+			.build().also { lastConnection = it }
 	}
 
 	private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(

@@ -1,19 +1,21 @@
 package xyz.d1n0.sync
 
 import com.juul.kable.Peripheral
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -66,8 +68,8 @@ sealed interface BackgroundSessionResult {
 	data class Synced(val error: Throwable?, val location: LocationResult? = null) : BackgroundSessionResult
 
 	/**
-	 * Lower-left long press. Time adjusted, or failed with [syncError], and still connected, held
-	 * in [WatchSessionHandler.pendingForegroundWatch] until the app opens.
+	 * Lower-left long press. Time adjusted, or failed with [syncError], and still connected: the
+	 * watch is [ConnectionStatus.Ready] on the paired watch list until it disconnects.
 	 */
 	data class OpenAppRequested(val watch: ConnectedWatch, val syncError: Throwable?) : BackgroundSessionResult
 
@@ -108,11 +110,15 @@ class WatchSessionHandler(
 
 		/** The oldest last known location that still counts as where the phone was at the press. */
 		val LOCATION_MAX_AGE = 2.minutes
+
+		/**
+		 * How long a session waits for its disconnected watch to be released before it stops
+		 * counting, for a watch [WatchConnectionManager] doesn't hold, which bounds its own wait.
+		 */
+		val RELEASE_TIMEOUT = 5.seconds
 	}
 
 	private val log = Log
-
-	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 	/**
 	 * Held while a location is stored and while a watch is forgotten, so a read still finishing
@@ -120,28 +126,151 @@ class WatchSessionHandler(
 	 */
 	private val locationStore = Mutex()
 
-	private val _pendingForegroundWatch = MutableStateFlow<ConnectedWatch?>(null)
+	/**
+	 * How many sessions run per watch id, see [inSession]. Counted, so a session ending doesn't
+	 * end another one's for the same id.
+	 */
+	private val sessions = MutableStateFlow<Map<String, Int>>(emptyMap())
 
 	/**
-	 * Watch connected in background after a lower-left long press, waiting for the app to open and
-	 * run [runForeground] on it. Cleared when the watch disconnects.
+	 * Ids of the watches with a session running, from before connecting until the watch is
+	 * disconnected and released, see [awaitReleased], or until the session is done with a watch it
+	 * leaves connected.
 	 */
-	val pendingForegroundWatch: StateFlow<ConnectedWatch?> = _pendingForegroundWatch.asStateFlow()
+	internal val sessionIds: Set<String> get() = sessions.value.keys
 
 	/**
-	 * Takes [pendingForegroundWatch], so only one caller runs the foreground session for it.
+	 * The address each connected watch has reported by id, null until it does. Follows each watch,
+	 * which reports it partway through its session: a card matched by address, e.g. on iOS for a
+	 * row without a peripheral id, shows the status once it is known.
 	 */
-	fun takePendingForegroundWatch(): ConnectedWatch? = _pendingForegroundWatch.getAndUpdate { null }
-
-	/**
-	 * Gives up on [pendingForegroundWatch] and disconnects it.
-	 */
-	suspend fun dropPendingForegroundWatch() {
-		takePendingForegroundWatch()?.let { runSuspendCatching { it.disconnect() } }
+	@OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
+	private val connectedAddresses: Flow<Map<String, String?>> = connectionManager.watches.flatMapLatest { watches ->
+		if (watches.isEmpty()) flowOf(emptyMap())
+		else combine(watches.map { (id, watch) -> watch.info.map { id to it.address }.distinctUntilChanged() }) { it.toMap() }
 	}
 
 	/**
-	 * Runs when the user connected from the app.
+	 * The watches connecting or connected, with their status, see [watchConnections].
+	 */
+	val connections: Flow<List<WatchConnection>> = combine(
+		connectionManager.connecting,
+		connectedAddresses,
+		connectionManager.disconnecting,
+		sessions,
+	) { connecting, connected, disconnecting, sessions ->
+		watchConnections(
+			connecting = connecting,
+			connected = connected,
+			disconnecting = disconnecting,
+			sessions = sessions.keys,
+		)
+	}
+
+	/**
+	 * The connected watch with [Watch.id] [id] if it is [ConnectionStatus.Ready], null if it isn't
+	 * connected, or still connecting, syncing or being let go.
+	 */
+	fun findReady(id: String): Watch? =
+		connectionManager.find(id)?.takeIf {
+			id !in connectionManager.connecting.value && id !in sessionIds && !connectionManager.isDisconnecting(id)
+		}
+
+	/**
+	 * Runs [block] counted in [sessions] for [id].
+	 */
+	private suspend fun <T> inSession(id: String, block: suspend () -> T): T {
+		sessions.update { it + (id to (it[id] ?: 0) + 1) }
+		try {
+			return block()
+		} finally {
+			sessions.update {
+				val count = (it[id] ?: 1) - 1
+				if (count > 0) it + (id to count) else it - id
+			}
+		}
+	}
+
+	/**
+	 * Returns once [WatchConnectionManager] no longer holds [watch]: its disconnection was observed,
+	 * or it was let go, e.g. for another watch's connect, which may only close it. A watch the
+	 * manager doesn't hold, e.g. a test's, returns once it is disconnected.
+	 *
+	 * There is no timeout of our own: if the link is lost without Kable reporting it, this doesn't
+	 * return.
+	 */
+	internal suspend fun awaitReleased(watch: ConnectedWatch) {
+		val held = (watch as? KableConnectedWatch)?.watch ?: return watch.awaitDisconnected()
+		connectionManager.watches.first { it[held.id] !== held }
+	}
+
+	/**
+	 * Disconnects [watch] and waits for its release, so its card goes from Syncing to nothing
+	 * rather than Ready while the manager still holds it. The manager drops one it holds even if
+	 * the release never comes, see [WatchConnectionManager.disconnect]. Another, e.g. a test's, is
+	 * waited for at most [RELEASE_TIMEOUT].
+	 */
+	private suspend fun disconnectAndAwaitRelease(watch: ConnectedWatch) {
+		val held = (watch as? KableConnectedWatch)?.watch
+		runSuspendCatching { held?.let { connectionManager.disconnect(it) } ?: watch.disconnect() }
+			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
+		if (held == null) withTimeoutOrNull(RELEASE_TIMEOUT) { watch.awaitDisconnected() }
+	}
+
+	/**
+	 * Connects to [peripheral] from the app and runs [runForeground] on it. The watch is
+	 * [ConnectionStatus.Syncing] until that is done, so the watch screens can't open before it
+	 * is paired.
+	 *
+	 * The watch is disconnected unless the session went through: if it was cancelled, e.g. the
+	 * search stopped or the app closed, and if pairing failed, unless a paired watch card matches
+	 * it and it reported its address, which the watch screens need.
+	 *
+	 * @param advertisedName See [WatchConnectionManager.connect].
+	 * @return See [runForeground]. A failed connect throws.
+	 */
+	suspend fun connectForeground(peripheral: Peripheral, advertisedName: String? = null): Result<Unit> =
+		connectForeground(Watch.idOf(peripheral)) {
+			KableConnectedWatch(connectionManager.connect(peripheral, advertisedName))
+		}
+
+	/**
+	 * @param connect Connects the watch, e.g. [WatchConnectionManager.connect].
+	 */
+	internal suspend fun connectForeground(
+		peripheralId: String,
+		connect: suspend () -> ConnectedWatch,
+	): Result<Unit> = inSession(peripheralId) {
+		val watch = connect()
+		var result: Result<Unit>? = null
+		try {
+			runForeground(watch).also { result = it }
+		} finally {
+			withContext(NonCancellable) {
+				// a watch with no card has nothing to open or disconnect it from, it would stay
+				// connected and keep background sync busy. One cut short didn't get its time adjusted,
+				// nor maybe its address, name or model
+				val keep = result?.let { it.isSuccess || hasPairedRow(watch) } ?: false
+				if (!keep) disconnectAndAwaitRelease(watch)
+			}
+		}
+	}
+
+	/**
+	 * Whether [watch] has a paired watch card: a row for the address it reported. Not a row found
+	 * by its peripheral id, which may be another watch's, see [runForeground]. False if it hasn't
+	 * reported its address, which the watch screens need, or if the lookup fails, no card is known
+	 * to match then.
+	 */
+	private suspend fun hasPairedRow(watch: ConnectedWatch): Boolean {
+		val address = watch.info.value.address ?: return false
+		return runSuspendCatching { pairedWatchRepository.find(address) != null }
+			.onFailure { log.e { "Failed to look up the stored watch: ${it.message}" } }
+			.getOrDefault(false)
+	}
+
+	/**
+	 * Runs when the user connected from the app, see [connectForeground].
 	 *
 	 * This function:
 	 * 1. Reads the app info, the connect reason (for the watch address) and the watch name.
@@ -162,8 +291,6 @@ class WatchSessionHandler(
 	 * @param watch A connected watch.
 	 * @return A [Result] that fails if the watch could not be paired.
 	 */
-	suspend fun runForeground(watch: Watch): Result<Unit> = runForeground(KableConnectedWatch(watch))
-
 	internal suspend fun runForeground(watch: ConnectedWatch): Result<Unit> {
 		val result = runSuspendCatching<Unit> {
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
@@ -225,14 +352,16 @@ class WatchSessionHandler(
 	 *      A watch that disconnects without answering the time write counts as synced, see
 	 *      [TimeWriteUnansweredException].
 	 *    - setup or default (lower-left long press): adjusts the time like a sync, then keeps the
-	 *      connection and holds the watch in [pendingForegroundWatch], the caller should ask the
-	 *      user to open the app.
+	 *      connection. The watch is [ConnectionStatus.Ready] once the session is done, the user
+	 *      opens it from the paired watch list.
 	 *    - find (lower-right long press): if the user turned on find phone, rings the phone for the
 	 *      length they set, or until stopped. The ringing goes on after the session, in
 	 *      [PhoneFinder], a long press while it rings restarts the timer. The time isn't adjusted.
-	 * 5. Disconnects, unless the watch is waiting for the app.
+	 * 5. Disconnects, unless the watch is kept for the app.
 	 * 6. Waits for the location read, if one started, so the watch isn't kept connected for it: up to
 	 *    10 s from the disconnect, then a recent last known location, see [finishLocationRead].
+	 *
+	 * The watch is [ConnectionStatus.Syncing] from step 2 until step 5 is done.
 	 *
 	 * @param peripheral The watch that wants to connect. Its identifier is used to look up its
 	 *        stored row before connecting, for its name in case the platform doesn't know the
@@ -246,6 +375,12 @@ class WatchSessionHandler(
 	): BackgroundSessionResult {
 		var handedOver = false
 		try {
+			// connectIfIdle decides, this only answers before a session is counted: one for a watch the
+			// app holds, e.g. after a repeated presence callback, would show it syncing meanwhile. Not
+			// while one connects, which may fail: the session waits for connectIfIdle's lock instead
+			if (connectionManager.watches.value.isNotEmpty()) {
+				return BackgroundSessionResult.Busy.also { log.i { "Background session: $it" } }
+			}
 			return runBackground(Watch.idOf(peripheral), timeout) { stored ->
 				handedOver = true
 				connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
@@ -267,8 +402,11 @@ class WatchSessionHandler(
 	): BackgroundSessionResult = coroutineScope {
 		// started in this scope rather than inside the timeout, so it outlives the watch session
 		var locationRead: LocationRead? = null
-		val result = runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
-			locationRead = LocationRead(request, async { readCurrentLocation() })
+		// the watch is syncing until it is disconnected, the location read after that isn't counted
+		val result = inSession(peripheralId) {
+			runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
+				locationRead = LocationRead(request, async { readCurrentLocation() })
+			}
 		}
 		val read = locationRead ?: return@coroutineScope result
 		// the watch is gone, the notification shouldn't say it's still connected meanwhile
@@ -309,8 +447,9 @@ class WatchSessionHandler(
 		} catch (e: Exception) {
 			return BackgroundSessionResult.Failed(e).also { log.e { "Background session failed: ${e.message}" } }
 		} finally {
+			// still counted as a session until released, so the card doesn't show it Ready meanwhile
 			if (!keepConnected) watch?.let {
-				withContext(NonCancellable) { runCatching { it.disconnect() } }
+				withContext(NonCancellable) { disconnectAndAwaitRelease(it) }
 			}
 		}
 	}
@@ -321,9 +460,9 @@ class WatchSessionHandler(
 	 * This function:
 	 * 1. Unregisters it from [WatchPresenceMonitor], so it no longer wakes the app.
 	 * 2. Deletes its [PairedWatch] row.
-	 * 3. Disconnects the watch if it is connected, found by address. This comes last,
-	 *    disconnecting sends the UI back to the pairing screen, which can cancel the caller's
-	 *    coroutine.
+	 * 3. Disconnects the watch if it is connected, found by address, and waits for its release, see
+	 *    [disconnectAndAwaitRelease]: with its card gone, nothing else could let it go. A failed
+	 *    disconnect is logged.
 	 *
 	 * The watch keeps our app info, connecting to it from the app pairs it again.
 	 *
@@ -355,8 +494,8 @@ class WatchSessionHandler(
 		}
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
 		findConnectedWatch()
-			?.takeIf { it.info.value.address == address }
-			?.let { runSuspendCatching { it.disconnect() } }
+			?.takeIf { it.info.value.address.equals(address, ignoreCase = true) }
+			?.let { disconnectAndAwaitRelease(it) }
 	}
 
 	private suspend fun backgroundSession(
@@ -404,12 +543,10 @@ class WatchSessionHandler(
 				BackgroundSessionResult.Synced(adjustTimeAndRecord(watch, address, acceptUnansweredTimeWrite = true))
 			}
 
-			ConnectReason.SETUP, ConnectReason.DEFAULT -> {
-				// before holding the watch, so the app can't take it while the time is still being written
-				val syncError = adjustTimeAndRecord(watch, address)
-				holdForApp(watch)
-				BackgroundSessionResult.OpenAppRequested(watch, syncError)
-			}
+			// the watch turns Ready once this session is done, the app can't open it while the time is
+			// still being written
+			ConnectReason.SETUP, ConnectReason.DEFAULT ->
+				BackgroundSessionResult.OpenAppRequested(watch, adjustTimeAndRecord(watch, address))
 
 			ConnectReason.FIND -> BackgroundSessionResult.FoundPhone(rang = ringIfEnabled())
 		}
@@ -654,12 +791,4 @@ class WatchSessionHandler(
 
 	/** The fresh fix for [request], started at the press. */
 	private class LocationRead(val request: LocationRequest, val fix: Deferred<LocationResult>)
-
-	private fun holdForApp(watch: ConnectedWatch) {
-		_pendingForegroundWatch.value = watch
-		scope.launch {
-			watch.awaitDisconnected()
-			_pendingForegroundWatch.compareAndSet(watch, null)
-		}
-	}
 }

@@ -4,6 +4,7 @@ import com.juul.kable.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -41,17 +42,34 @@ internal class DemoWatch {
 	 */
 	var erroredRequests: Set<OpCode> = emptySet()
 
+	/**
+	 * Disconnecting, and closing, leave it connected, like a peripheral whose disconnect never gets
+	 * there. For tests, false in the app.
+	 */
+	var ignoresDisconnect: Boolean = false
+
+	/**
+	 * Disconnecting never returns, like a peripheral whose disconnect call hangs. Closing still
+	 * works. For tests, false in the app.
+	 */
+	var hangsDisconnect: Boolean = false
+
 	fun connect() {
 		state.value = State.Connected(scope)
 	}
 
-	fun disconnect() {
-		state.value = State.Disconnected()
+	suspend fun disconnect() {
+		if (hangsDisconnect) awaitCancellation()
+		leave()
+	}
+
+	private fun leave() {
+		if (!ignoresDisconnect) state.value = State.Disconnected()
 	}
 
 	/** Disconnects and cancels [scope], like closing a peripheral. */
 	fun close() {
-		disconnect()
+		leave()
 		scope.cancel()
 	}
 

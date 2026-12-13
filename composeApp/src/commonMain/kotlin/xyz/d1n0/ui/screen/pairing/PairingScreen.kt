@@ -22,6 +22,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -29,16 +31,20 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.icerock.moko.permissions.PermissionState
 import dev.icerock.moko.permissions.compose.BindEffect
@@ -47,16 +53,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.sync.ConnectionStatus
+import xyz.d1n0.sync.WatchConnection
+import xyz.d1n0.sync.connectionIn
 import xyz.d1n0.ui.component.PairedWatchCard
 import xyz.d1n0.ui.component.appVersion
+import xyz.d1n0.ui.text.userMessage
 import kotlin.time.Instant
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.flow.onStart
 import xyz.d1n0.resources.*
 
 @Composable
 fun PairingScreen(
-	onConnect: (watchId: String) -> Unit,
+	onOpen: (watchId: String) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
@@ -64,9 +75,38 @@ fun PairingScreen(
 	val permissionsController =
 		remember(permissionsControllerFactory) { permissionsControllerFactory.createPermissionsController() }
 	val viewModel = koinViewModel<PairingScreenViewModel>(
-		parameters = { parametersOf(onConnect, permissionsController) }
+		parameters = { parametersOf(permissionsController) }
 	)
 	val state by viewModel.state.collectAsStateWithLifecycle()
+	// this composition's onOpen, the view model outlives the one it was created in
+	val currentOnOpen by rememberUpdatedState(onOpen)
+	val lifecycleOwner = LocalLifecycleOwner.current
+	// only while the list is the screen on top: one animating away, e.g. to App settings, would open
+	// the watch screens over it. A request meanwhile waits, or is dropped, see openRequests. Each
+	// time it is on top again, e.g. back from the watch screens or App settings, or the app coming
+	// back to the front, onListShown runs, and onListHidden once it isn't on top anymore
+	LaunchedEffect(viewModel, lifecycleOwner) {
+		lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+			try {
+				// shown as it starts to receive, so an Open tap enabled by it finds a receiver
+				viewModel.openRequests.onStart { viewModel.onListShown() }.collect { currentOnOpen(it) }
+			} finally {
+				viewModel.onListHidden()
+			}
+		}
+	}
+	val snackbarHostState = remember { SnackbarHostState() }
+	val connectError = state.connectError
+	val connectErrorMessage = connectError?.let { stringResource(Res.string.pairing_connect_failed, it.userMessage) }
+	// a failed connect or pairing, which would otherwise only be logged. A later one replaces it
+	LaunchedEffect(connectError) {
+		if (connectError != null && connectErrorMessage != null) {
+			// not when cancelled: the list leaving the screen, e.g. rotated, shows it again. Opening
+			// the watch screens clears it, see PairingScreenViewModel.onOpening
+			snackbarHostState.showSnackbar(connectErrorMessage)
+			viewModel.onEvent(PairingUiEvent.ConnectErrorShown(connectError))
+		}
+	}
 	val watchPicker = rememberWatchPicker { viewModel.onEvent(PairingUiEvent.Connect(it)) }
 
 	BindEffect(viewModel.permissionsController)
@@ -76,10 +116,13 @@ fun PairingScreen(
 
 	PairingScreenContent(
 		state = state,
+		snackbarHostState = snackbarHostState,
 		onEvent = { event ->
-			// platforms with a watch picker show it instead of searching
-			if (event == PairingUiEvent.Search && watchPicker != null) watchPicker()
-			else viewModel.onEvent(event)
+			// platforms with a watch picker show it instead of searching, not while the watch screens
+			// open, see PairingUiState.isOpening. Read now, a tap may come before the next frame
+			if (event == PairingUiEvent.Search && watchPicker != null) {
+				if (!viewModel.state.value.isOpening) watchPicker()
+			} else viewModel.onEvent(event)
 		},
 		onOpenSettings = viewModel.permissionsController::openAppSettings,
 		onOpenAppSettings = onOpenAppSettings,
@@ -91,12 +134,14 @@ fun PairingScreen(
 @Composable
 private fun PairingScreenContent(
 	state: PairingUiState,
+	snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 	onEvent: (PairingUiEvent) -> Unit,
 	onOpenSettings: () -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
 	Scaffold(
+		snackbarHost = { SnackbarHost(snackbarHostState) },
 		topBar = {
 			TopAppBar(
 				title = { Text(stringResource(Res.string.app_name)) },
@@ -202,9 +247,15 @@ private fun PairingScreenContent(
 				verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
 			) {
 				items(state.pairedWatches, key = { it.address }) { watch ->
+					val connection = watch.connectionIn(state.connections)
 					PairedWatchCard(
 						watch = watch,
+						status = connection?.status,
 						locationCount = state.locationCounts[watch.address] ?: 0,
+						canOpen = state.canOpen,
+						canDisconnect = state.canDisconnect,
+						onOpen = { connection?.let { onEvent(PairingUiEvent.Open(it.id)) } },
+						onDisconnect = { connection?.let { onEvent(PairingUiEvent.Disconnect(it.id)) } },
 						onForget = { deleteLocations -> onEvent(PairingUiEvent.Forget(watch.address, deleteLocations)) },
 						modifier = Modifier.fillMaxWidth(),
 					)
@@ -221,6 +272,7 @@ private fun PairingScreenPreview() {
 		PairingScreenContent(
 			state = PairingUiState(
 				isSearching = false,
+				isShown = true,
 				pairedWatches = listOf(
 					PairedWatch(
 						address = "AA:BB:CC:DD:EE:FF",
@@ -236,6 +288,9 @@ private fun PairingScreenPreview() {
 						pairedAt = Instant.fromEpochMilliseconds(1792220000000),
 						lastSyncAt = Instant.fromEpochMilliseconds(1792231646000),
 					),
+				),
+				connections = listOf(
+					WatchConnection(id = "AA:BB:CC:DD:EE:FF", address = "AA:BB:CC:DD:EE:FF", status = ConnectionStatus.Ready),
 				),
 				scanPermissionState = PermissionState.Granted,
 				connectPermissionState = PermissionState.Granted,

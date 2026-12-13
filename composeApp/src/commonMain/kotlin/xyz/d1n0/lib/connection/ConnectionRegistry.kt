@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.lib.helper.runSuspendCatching
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Owns at most one connected resource per id and releases each one when its disconnection is
@@ -21,6 +24,8 @@ import xyz.d1n0.lib.helper.runSuspendCatching
  * @param scope Where each held resource is awaited until it disconnects.
  * @param onDisconnected Called with the id of a resource that was released without another one
  *        taking its place, e.g. to end its notification.
+ * @param evictTimeout How long an eviction waits for a resource's [disconnect] to return, it is
+ *        released after that anyway.
  */
 internal class ConnectionRegistry<K, T>(
 	private val scope: CoroutineScope,
@@ -28,10 +33,14 @@ internal class ConnectionRegistry<K, T>(
 	private val awaitDisconnected: suspend (T) -> Unit,
 	private val close: (T) -> Unit,
 	private val onDisconnected: (K) -> Unit = {},
+	private val evictTimeout: Duration = 5.seconds,
 ) {
 	// one lock per id, kept once created: there are as few ids as paired watches
 	private val locks = MutableStateFlow<Map<K, Mutex>>(emptyMap())
 	private val _values = MutableStateFlow<Map<K, T>>(emptyMap())
+
+	// the resources an eviction is disconnecting, which it releases itself once that is done
+	private val evicting = MutableStateFlow<Map<K, T>>(emptyMap())
 
 	/**
 	 * The connected resources by id.
@@ -60,13 +69,20 @@ internal class ConnectionRegistry<K, T>(
 
 	private suspend fun evictLocked(id: K) {
 		val previous = _values.value[id] ?: return
+		evicting.update { it + (id to previous) }
 		try {
-			runSuspendCatching { disconnect(previous) }
-		} catch (e: Throwable) {
-			if (release(id, previous)) onDisconnected(id)
-			throw e
+			try {
+				// a disconnect that never returns is let go of after [evictTimeout], or it would hold the
+				// caller, and every connect waiting behind it, for good
+				withTimeoutOrNull(evictTimeout) { runSuspendCatching { disconnect(previous) } }
+			} catch (e: Throwable) {
+				if (release(id, previous)) onDisconnected(id)
+				throw e
+			}
+			release(id, previous)
+		} finally {
+			evicting.update { it - id }
 		}
-		release(id, previous)
 	}
 
 	/**
@@ -98,6 +114,15 @@ internal class ConnectionRegistry<K, T>(
 			?.let { disconnect(it) }
 	}
 
+	/**
+	 * Releases [expected] if it is still held for [id] and reports it, without waiting for its
+	 * disconnection to be observed, e.g. after a disconnect that never got there.
+	 *
+	 * @return true if [expected] was released here, false if it was already gone.
+	 */
+	fun releaseIfHeld(id: K, expected: T): Boolean =
+		release(id, expected).also { if (it) onDisconnected(id) }
+
 	private fun lockFor(id: K): Mutex =
 		locks.updateAndGet { if (id in it) it else it + (id to Mutex()) }.getValue(id)
 
@@ -105,6 +130,9 @@ internal class ConnectionRegistry<K, T>(
 		_values.update { it + (id to value) }
 		scope.launch {
 			awaitDisconnected(value)
+			// the disconnect of an eviction: it releases the resource itself, without reporting it.
+			// Racing it to release first would report a resource that a connection is replacing
+			if (evicting.value[id] === value) return@launch
 			if (release(id, value)) onDisconnected(id)
 		}
 	}

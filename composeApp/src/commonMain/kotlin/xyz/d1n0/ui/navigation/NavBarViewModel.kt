@@ -11,6 +11,7 @@ import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchErrorPacket
@@ -95,9 +96,25 @@ class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 	 */
 	val watchError: StateFlow<WatchErrorPacket?> = _watchError.asStateFlow()
 
+	/**
+	 * Whether these screens can't use the watch anymore: it disconnected, or
+	 * [WatchConnectionManager] let it go without it showing as disconnected, e.g. closed it after a
+	 * disconnect that never got there.
+	 */
+	val isGone: Boolean
+		get() = watchState.value is PeripheralState.Disconnected || connectionManager.find(watch.id) !== watch
+
 	init {
-		watchState
-			.filterIsInstance<PeripheralState.Disconnected>()
+		merge(
+			watchState.filterIsInstance<PeripheralState.Disconnected>(),
+			// held when these screens opened, see NavBarScaffold
+			connectionManager.watches
+				.map { it[watch.id] === watch }
+				.dropWhile { !it }
+				.filter { !it },
+		)
+			// gone for good, a watch let go is closed
+			.take(1)
 			.onEach { _disconnectEvents.emit(Unit) }
 			.launchIn(viewModelScope)
 
@@ -119,7 +136,13 @@ class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 
 	/** Disconnects the watch, [disconnectEvents] follows once it is disconnected. */
 	fun disconnect() {
-		viewModelScope.launch { connectionManager.disconnect(watch) }
+		viewModelScope.launch { disconnectWatch() }
+	}
+
+	/** Disconnects the watch, a failure is logged rather than thrown into [viewModelScope]. */
+	private suspend fun disconnectWatch() {
+		runSuspendCatching { connectionManager.disconnect(watch) }
+			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
 	}
 
 	/**
@@ -171,7 +194,7 @@ class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 			}
 			if (disconnect) {
 				log.i { "Disconnecting to recover from a watch error, $model is used on reconnect" }
-				connectionManager.disconnect(watch)
+				disconnectWatch()
 				return@launch
 			}
 			// last, the change of model rebuilds the screens, which clears this view model
