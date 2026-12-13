@@ -14,6 +14,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
@@ -147,7 +148,7 @@ class WatchSyncService : Service(), KoinComponent {
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
 				// started by the notification after the ringing ended on its own, nothing else to do
-				stopIfIdle()
+				withContext(Dispatchers.Main) { stopIfIdle() }
 			}
 			else -> stopIfNoLaterStart()
 		}
@@ -227,25 +228,26 @@ class WatchSyncService : Service(), KoinComponent {
 	 * isn't active, see AndroidWatchConnectionNotifier.connectionEnded. A watch that connected
 	 * meanwhile keeps the service, and so does a later start, see [stopIfNoLaterStart].
 	 *
-	 * The first check runs on the caller's thread, the main one for a start command and the
-	 * session's for its end. What [isIdle] reads is volatile or a state flow, so any thread may
-	 * ask. The later check is on the main thread, after the start commands queued meanwhile, which
-	 * set it.
+	 * Any thread may call this, the checks run on the main thread, after the start commands queued
+	 * meanwhile, see [stopIfIdle].
 	 */
 	private fun stopWhenIdle() {
-		// not only while connecting isn't empty: it may clear between the check and a read of it, and
-		// first returns at once when it is empty, to check the rest again
-		if (!stopIfIdle()) scope.launch(Dispatchers.Main) {
+		scope.launch(Dispatchers.Main) {
+			if (stopIfIdle()) return@launch
+			// not only while connecting isn't empty: it may clear between the check and a read of it,
+			// and first returns at once when it is empty, to check the rest again
 			watchConnectionManager.connecting.first { it.isEmpty() }
 			stopIfIdle()
 		}
 	}
 
 	/**
-	 * Stops the service if it is idle, and returns whether it was. The latest start id is read
-	 * before the check: a start delivered on the main thread after it, e.g. one that begins a
-	 * session while this runs on the session's thread, isn't the one stopped, see
-	 * [stopIfNoLaterStart]. Any thread may call this.
+	 * Stops the service if it is idle, and returns whether it was. Main thread only: a start
+	 * command sets [latestStartId] before it installs its session and connection state, so a check
+	 * on another thread could read that id while the state is still missing, stop the service with
+	 * it, and cancel the session the start is about to run. On the main thread it runs either
+	 * before the start, whose id isn't known yet, so a stop is refused, see [stopIfNoLaterStart],
+	 * or after it set everything up.
 	 */
 	private fun stopIfIdle(): Boolean {
 		val startId = latestStartId
