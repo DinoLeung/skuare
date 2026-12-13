@@ -7,6 +7,7 @@ The city names in these folders of `composeApp/src/commonMain/composeResources/`
 the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), version 49, under
 the following license:
 
+- Czech: `values-cs/`
 - French: `values-fr/`
 - German: `values-de/`
 - Italian: `values-it/`
