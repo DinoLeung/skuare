@@ -163,9 +163,13 @@ class PairingScreenViewModel(
 			watchSessionHandler.connections.collect { connections ->
 				// a watch turning Ready, e.g. one a background session kept for the app after a
 				// lower-left long press: a search still running would connect the watch it finds in
-				// its place. The search's own watch turns Ready once the search is done anyway
+				// its place. The search's own watch turns Ready once the search is done anyway.
+				// Only one still held counts, not one let go for the search's own a moment ago. Held,
+				// not Ready: a session or a connect that started since still keeps the search from
+				// connecting a second watch
 				val wasReady = _state.value.connections.readyIds()
-				if (!wasReady.containsAll(connections.readyIds())) stopSearching()
+				val turnedReady = connections.readyIds() - wasReady
+				if (turnedReady.any { watchConnectionManager.find(it) != null }) stopSearching()
 				_state.update { it.copy(connections = connections) }
 			}
 		}

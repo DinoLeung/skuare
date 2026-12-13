@@ -89,6 +89,14 @@ class WatchConnectionManager(
 	 */
 	val disconnecting: Flow<Set<String>> = combine(watches, _disconnecting, ::disconnectingIds)
 
+	/**
+	 * [watches] and [disconnecting] from one snapshot: the ids being let go are all in the watches
+	 * beside them. Two collected apart can disagree for a moment, e.g. a watch dropped from one
+	 * before the other, see [xyz.d1n0.sync.WatchSessionHandler.connections].
+	 */
+	val watchesAndDisconnecting: Flow<Pair<Map<String, Watch>, Set<String>>> =
+		combine(watches, _disconnecting) { watches, disconnecting -> watches to disconnectingIds(watches, disconnecting) }
+
 	/** Whether [id] is in [disconnecting]. */
 	fun isDisconnecting(id: String): Boolean = id in disconnectingIds(watches.value, _disconnecting.value)
 

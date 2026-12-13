@@ -1797,6 +1797,30 @@ class WatchSessionHandlerTest {
 		}
 	}
 
+	@Test
+	fun aWatchLetGoIsNeverReadyAgainOnItsWayOut() = runTest {
+		// a Watch logs through Koin
+		startKoin { modules(module { single { Log } }) }
+		try {
+			val fixture = Fixture()
+			val demo = fixture.connectionManager.connectDemo()
+			val seen = mutableListOf<List<WatchConnection>>()
+			backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { fixture.handler.connections.collect { seen += it } }
+			runCurrent()
+			assertEquals(ConnectionStatus.Ready, seen.last().single().status)
+			seen.clear()
+
+			fixture.connectionManager.disconnect(demo)
+			runCurrent()
+
+			// not marked as being let go and still connected, in one snapshot or the other
+			assertTrue(seen.none { connections -> connections.any { it.status == ConnectionStatus.Ready } })
+			assertEquals(emptyList(), seen.last())
+		} finally {
+			stopKoin()
+		}
+	}
+
 	private suspend fun TestScope.connectionsFollowTheReportedAddress() {
 		val fixture = Fixture()
 		val demo = fixture.connectionManager.connectDemo()

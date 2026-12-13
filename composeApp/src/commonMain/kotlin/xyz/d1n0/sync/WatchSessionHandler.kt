@@ -140,15 +140,23 @@ class WatchSessionHandler(
 	internal val sessionIds: Set<String> get() = sessions.value.keys
 
 	/**
-	 * The address each connected watch has reported by id, null until it does. Follows each watch,
-	 * which reports it partway through its session: a card matched by address, e.g. on iOS for a
-	 * row without a peripheral id, shows the status once it is known.
+	 * The address each connected watch has reported by id, null until it does, with the ids being
+	 * let go. Follows each watch, which reports its address partway through its session: a card
+	 * matched by address, e.g. on iOS for a row without a peripheral id, shows the status once it
+	 * is known.
+	 *
+	 * Both come from one snapshot of the manager's watches. Collected as separate flows they can
+	 * disagree for a moment: a watch dropped from the ids being let go before it is dropped from
+	 * the addresses would be Ready again, and the list stops the search connecting another watch.
 	 */
 	@OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
-	private val connectedAddresses: Flow<Map<String, String?>> = connectionManager.watches.flatMapLatest { watches ->
-		if (watches.isEmpty()) flowOf(emptyMap())
-		else combine(watches.map { (id, watch) -> watch.info.map { id to it.address }.distinctUntilChanged() }) { it.toMap() }
-	}
+	private val connectedAddresses: Flow<Pair<Map<String, String?>, Set<String>>> =
+		connectionManager.watchesAndDisconnecting.flatMapLatest { (watches, disconnecting) ->
+			if (watches.isEmpty()) flowOf(emptyMap<String, String?>() to disconnecting)
+			else combine(watches.map { (id, watch) -> watch.info.map { id to it.address }.distinctUntilChanged() }) {
+				it.toMap() to disconnecting
+			}
+		}
 
 	/**
 	 * The watches connecting or connected, with their status, see [watchConnections].
@@ -156,9 +164,8 @@ class WatchSessionHandler(
 	val connections: Flow<List<WatchConnection>> = combine(
 		connectionManager.connecting,
 		connectedAddresses,
-		connectionManager.disconnecting,
 		sessions,
-	) { connecting, connected, disconnecting, sessions ->
+	) { connecting, (connected, disconnecting), sessions ->
 		watchConnections(
 			connecting = connecting,
 			connected = connected,
