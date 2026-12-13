@@ -16,12 +16,14 @@ class BackgroundSyncNoticeTest {
 		connectedIds = connectedIds,
 		connecting = connecting,
 		incomingName = "B",
+		incomingId = "b",
 		lastName = "A",
+		lastId = "a",
 	)
 
 	@Test
 	fun aWatchComingInRangeWithNothingElseGoingOnShowsItsOwnName() {
-		assertEquals(BackgroundSyncNotice.Connected("B"), notice())
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice())
 	}
 
 	@Test
@@ -33,22 +35,22 @@ class BackgroundSyncNoticeTest {
 
 	@Test
 	fun aSessionRunningWhileFindPhoneRingsKeepsTheNameForTheRingingNotification() {
-		assertEquals(BackgroundSyncNotice.Connected("A"), notice(sessionRunning = true, ringing = true))
+		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(sessionRunning = true, ringing = true))
 	}
 
 	@Test
 	fun aWatchConnectedOrConnectingKeepsItsName() {
-		assertEquals(BackgroundSyncNotice.Connected("A"), notice(connectedIds = setOf("a")))
-		assertEquals(BackgroundSyncNotice.Connected("A"), notice(connecting = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connectedIds = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connecting = setOf("a")))
 	}
 
 	@Test
 	fun onlyTheDemoWatchConnectedShowsNoNameAsItHoldsTheIncomingWatchOffToo() {
-		assertEquals(BackgroundSyncNotice.Connected(null), notice(connectedIds = setOf(Watch.DEMO_ID)))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf(Watch.DEMO_ID)))
 	}
 
 	@Test
 	fun theDemoWatchDoesNotHideAnotherWatchConnectedWithIt() {
-		assertEquals(BackgroundSyncNotice.Connected("A"), notice(connectedIds = setOf(Watch.DEMO_ID, "a")))
+		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connectedIds = setOf(Watch.DEMO_ID, "a")))
 	}
 }
