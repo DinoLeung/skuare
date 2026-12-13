@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Vietnamese names of the cities in values/world_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (vi, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Berlin or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="world_tz_18">Asunción</string>
+	<string name="world_tz_28">Băng Cốc</string>
+	<string name="world_tz_33">Bắc Kinh</string>
+	<string name="world_tz_36">Thành phố Belize</string>
+	<string name="world_tz_41">Bogotá</string>
+	<string name="world_tz_44">Brasília</string>
+	<string name="world_tz_63">Quần đảo Chatham</string>
+	<string name="world_tz_68">Chișinău</string>
+	<string name="world_tz_94">Đảo Phục Sinh</string>
+	<string name="world_tz_99">Firenze</string>
+	<string name="world_tz_104">Galápagos</string>
+	<string name="world_tz_106">Genova</string>
+	<string name="world_tz_110">Quảng Châu</string>
+	<string name="world_tz_111">Thành phố Guatemala</string>
+	<string name="world_tz_112">Hải Khẩu</string>
+	<string name="world_tz_115">Hà Nội</string>
+	<string name="world_tz_117">La Habana</string>
+	<string name="world_tz_120">TP Hồ Chí Minh</string>
+	<string name="world_tz_122">Hồng Kông</string>
+	<string name="world_tz_125">Khovd</string>
+	<string name="world_tz_151">Thành phố Kuwait</string>
+	<string name="world_tz_152">Kiev</string>
+	<string name="world_tz_158">Lisboa</string>
+	<string name="world_tz_160">Luân Đôn</string>
+	<string name="world_tz_168">Ma Cao</string>
+	<string name="world_tz_179">Mazatlán</string>
+	<string name="world_tz_184">Ciudad de México</string>
+	<string name="world_tz_187">Milano</string>
+	<string name="world_tz_193">Montréal</string>
+	<string name="world_tz_194">Mát-xcơ-va</string>
+	<string name="world_tz_196">München</string>
+	<string name="world_tz_200">Napoli</string>
+	<string name="world_tz_205">Nouméa</string>
+	<string name="world_tz_217">Thành phố Panama</string>
+	<string name="world_tz_225">Phnôm Pênh</string>
+	<string name="world_tz_232">Praha</string>
+	<string name="world_tz_234">Bình Nhưỡng</string>
+	<string name="world_tz_239">Reykjavík</string>
+	<string name="world_tz_243">Roma</string>
+	<string name="world_tz_260">São Paulo</string>
+	<string name="world_tz_263">Thượng Hải</string>
+	<string name="world_tz_264">Thâm Quyến</string>
+	<string name="world_tz_272">Đài Bắc</string>
+	<string name="world_tz_279">Thiên Tân</string>
+	<string name="world_tz_285">Torino</string>
+	<string name="world_tz_287">Ulan Bator</string>
+	<string name="world_tz_293">Viên</string>
+	<string name="world_tz_297">Warszawa</string>
+	<string name="world_tz_309">Zürich</string>
+	<string name="world_tz_311">Đảo Lord Howe</string>
+	<string name="world_tz_312">Đảo Norfolk</string>
+	<string name="world_tz_313">Đảo Baker</string>
+	<string name="world_tz_314">Quần đảo Marquesas</string>
+</resources>
