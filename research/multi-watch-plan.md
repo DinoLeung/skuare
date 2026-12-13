@@ -163,7 +163,7 @@ Branch 3, `feat/select-connected-watch` (still one watch at a time):
       list and keeps the connection, with a confirmation if there are unsaved changes. Also a
       back arrow in their title bar. The demo watch has no card, it still opens straight away
       and back disconnects it
-- [x] Until branch 4: the one notification opens the app on the list, also after a lower-left
+- [x] Until branch 4b: the one notification opens the app on the list, also after a lower-left
       long press with the app closed, and connecting another watch from the list still
       disconnects the connected one
 - [x] A new watch that fails to pair, or whose pairing is cancelled, is disconnected: it has no
@@ -181,13 +181,17 @@ Branch 4, `feat/multi-watch-connections`:
 - [ ] Android: one job per watch in `WatchSyncService`, stopped only when no watch is
       connected. One ongoing notification per connected watch, the service's own notification
       moves to another watch when its watch disconnects
-- [ ] Each notification has its own `PendingIntent` request code and carries its watch id,
-      otherwise Android reuses one intent and every notification opens the same watch
-- [ ] Common open requests: hold the last "open this watch id" until `RootNavGraph` collects
-      it, consumed once. `MainActivity` feeds it from `onNewIntent` (`singleTop`) and from
+- [x] Each notification has its own `PendingIntent` and carries its watch id, otherwise Android
+      reuses one intent and every notification opens the same watch. Matched by data, not a
+      request code made from the id, so two ids never share one. It is an explicit intent with
+      its own action, not the launcher's: that one only brings the task to the front and never
+      reaches `onNewIntent`. Today's single notification carries
+      the id of the watch it shows; the find phone one still opens the list
+- [x] Common open requests (`WatchOpenRequests`): hold the last "open this watch id" until
+      `RootNavGraph` collects it, consumed once. `MainActivity` feeds it from `onNewIntent` (`singleTop`) and from
       `onCreate`, the cold start after a lower-left long press with the app closed, but not
       again when the activity is recreated
-- [ ] An open request only opens a `Ready` watch, a `Syncing` one opens once it is `Ready`, a
+- [x] An open request only opens a `Ready` watch, a `Syncing` one opens once it is `Ready`, a
       watch that is gone shows the list
 - [ ] Opening another watch while the open one has unsaved changes asks the same confirmation
       as back

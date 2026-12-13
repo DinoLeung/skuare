@@ -40,6 +40,8 @@ import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.sync.WatchConnection
+import xyz.d1n0.sync.WatchOpenOutcome
+import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
 import kotlin.time.Duration.Companion.seconds
@@ -119,6 +121,7 @@ class PairingScreenViewModel(
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val pressedLocationRepository: PressedLocationRepository by inject()
 	private val presenceMonitor: WatchPresenceMonitor by inject()
+	private val watchOpenRequests: WatchOpenRequests by inject()
 
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
@@ -166,6 +169,14 @@ class PairingScreenViewModel(
 			pressedLocationRepository.observeCounts().collect { counts ->
 				_state.update { it.copy(locationCounts = counts) }
 			}
+		}
+
+		// a request from outside, e.g. a notification tap, opens a watch over the list without going
+		// through onOpening: a scan left running behind it would find a watch and connect it in place
+		// of the one opened. Only once the watch opens, not for a request that shows the list. A watch
+		// the scan found already is being paired, which isn't cancelled
+		viewModelScope.launch {
+			watchOpenRequests.outcomes.collect { if (it is WatchOpenOutcome.Open) stopScanning() }
 		}
 
 		viewModelScope.launch {
@@ -258,14 +269,25 @@ class PairingScreenViewModel(
 	}
 
 	private fun startSearching() {
+		isScanning = true
 		searchJob = viewModelScope.launch {
 			_state.update { it.copy(isSearching = true) }
 			// TODO: what if there are more than 1 peripheral found
-			Watch.scanner.advertisements.firstOrNull()?.let {
+			val found = Watch.scanner.advertisements.firstOrNull()
+			isScanning = false
+			found?.let {
 				connect(Peripheral(it), advertisedName = it.name)
 				stopSearching()
 			}
 		}
+	}
+
+	/** Whether [searchJob] is still scanning, not yet connecting the watch it found. */
+	private var isScanning = false
+
+	/** Stops [searchJob] while it scans, a pairing of the watch it found carries on. */
+	private fun stopScanning() {
+		if (isScanning) stopSearching()
 	}
 
 	/**
@@ -371,6 +393,7 @@ class PairingScreenViewModel(
 		filter { it.status == ConnectionStatus.Ready }.mapTo(mutableSetOf()) { it.id }
 
 	private fun stopSearching() {
+		isScanning = false
 		searchJob?.cancel().also {
 			_state.update { it.copy(isSearching = false) }
 		}

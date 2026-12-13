@@ -1,13 +1,19 @@
 package xyz.d1n0.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import org.koin.compose.koinInject
+import xyz.d1n0.sync.WatchOpenOutcome
+import xyz.d1n0.sync.WatchOpenRequests
+import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreen
 import xyz.d1n0.ui.screen.locations.LocationsScreen
 import xyz.d1n0.ui.screen.pairing.PairingScreen
@@ -33,6 +39,36 @@ fun RootNavGraph() {
 			watchStartRoute = null
 			rootNavHostController.navigate(RootNavRoute.Watch.route) {
 				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
+			}
+		}
+	}
+
+	// a request from outside, e.g. a tap on the watch's notification. It may come while App settings
+	// or Locations is on top, which the list's own open requests never do: back to the watch screens
+	// if they are the watch asked for, else to the list, so none stays below the watch opened
+	val openRequests = koinInject<WatchOpenRequests>()
+	val sessionHandler = koinInject<WatchSessionHandler>()
+	val currentOnOpen by rememberUpdatedState(onOpen)
+	LaunchedEffect(openRequests, sessionHandler) {
+		openRequests.handle(sessionHandler.connections) { outcome ->
+			val route = rootNavHostController.currentDestination?.route
+			val overlay = route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route
+			when (outcome) {
+				is WatchOpenOutcome.Open -> {
+					if (overlay) {
+						val backOnWatch = outcome.watchId == watchId &&
+							rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
+						if (backOnWatch) return@handle
+						rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
+					}
+					currentOnOpen(outcome.watchId)
+				}
+				// not away from another watch's screens, which may hold unsaved changes
+				is WatchOpenOutcome.ShowList -> {
+					val otherWatchOpen = outcome.watchId != watchId &&
+						runCatching { rootNavHostController.getBackStackEntry(RootNavRoute.Watch.route) }.isSuccess
+					if (!otherWatchOpen) rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
+				}
 			}
 		}
 	}

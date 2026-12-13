@@ -39,6 +39,7 @@ class WatchSyncService : Service(), KoinComponent {
 		private const val ACTION_CONNECTION_ENDED = "xyz.d1n0.action.CONNECTION_ENDED"
 		private const val ACTION_STOP_RINGING = "xyz.d1n0.action.STOP_RINGING"
 		private const val EXTRA_ADDRESS = "address"
+		private const val EXTRA_WATCH_ID = "watch_id"
 		private const val EXTRA_ADVERTISED_NAME = "advertised_name"
 
 		/**
@@ -62,10 +63,11 @@ class WatchSyncService : Service(), KoinComponent {
 			)
 		}
 
-		fun showConnected(context: Context, advertisedName: String?) {
+		fun showConnected(context: Context, watchId: String, advertisedName: String?) {
 			context.startForegroundService(
 				Intent(context, WatchSyncService::class.java)
 					.setAction(ACTION_SHOW_CONNECTED)
+					.putExtra(EXTRA_WATCH_ID, watchId)
 					.putExtra(EXTRA_ADVERTISED_NAME, advertisedName)
 			)
 		}
@@ -131,14 +133,20 @@ class WatchSyncService : Service(), KoinComponent {
 					connectedIds = watchConnectionManager.watches.value.keys,
 					connecting = watchConnectionManager.connecting.value,
 					incomingName = intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+					// the id on Android is the address
+					incomingId = intent.getStringExtra(EXTRA_ADDRESS),
 					lastName = WatchNotifications.lastConnectedName,
+					lastId = WatchNotifications.lastConnectedWatchId,
 				)) {
 					BackgroundSyncNotice.KeepCurrent -> showCurrent()
-					is BackgroundSyncNotice.Connected -> showConnected(notice.name)
+					is BackgroundSyncNotice.Connected -> showConnected(notice.watchId, notice.name)
 				}
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
-			ACTION_SHOW_CONNECTED -> showConnected(intent.getStringExtra(EXTRA_ADVERTISED_NAME))
+			ACTION_SHOW_CONNECTED -> showConnected(
+				intent.getStringExtra(EXTRA_WATCH_ID),
+				intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+			)
 			ACTION_CONNECTION_ENDED -> {
 				connectionActive = false
 				// A failed connect ends its connection before the manager clears its id from
@@ -169,22 +177,22 @@ class WatchSyncService : Service(), KoinComponent {
 			// own (research/multi-watch-plan.md, Decisions): a watch nobody opens is let go once
 			// Kable reports its link lost, and if it never does, this waits and the session stays
 			// active, so no other watch is synced meanwhile. The ongoing connection notification
-			// remains and opens the app on the list; no separate open-app prompt is posted.
+			// remains and opens the app on this watch once it is Ready; no separate open-app prompt is posted.
 			watchSessionHandler.awaitReleased(result.watch)
 		}
 	}
 
-	private fun showConnected(advertisedName: String?) {
+	private fun showConnected(watchId: String?, advertisedName: String?) {
 		connectionActive = true
 		// Every startForegroundService call is answered immediately, including updates while the
 		// activity is visible. While find phone rings, its notification stays, a watch connecting
 		// meanwhile, e.g. for another long press, doesn't replace it.
 		val notification =
 			if (phoneFinder.ringing.value) {
-				WatchNotifications.lastConnectedName = advertisedName
+				WatchNotifications.rememberConnected(watchId, advertisedName)
 				WatchNotifications.ringing(this, phoneFinder.ringEndsAt.value)
 			} else {
-				WatchNotifications.connected(this, advertisedName)
+				WatchNotifications.connected(this, watchId, advertisedName)
 			}
 		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
 	}
@@ -196,7 +204,7 @@ class WatchSyncService : Service(), KoinComponent {
 	private fun showCurrent() {
 		connectionActive = true
 		val notification = WatchNotifications.current()
-			?: WatchNotifications.connected(this, WatchNotifications.lastConnectedName)
+			?: WatchNotifications.connected(this, WatchNotifications.lastConnectedWatchId, WatchNotifications.lastConnectedName)
 		startForeground(WatchNotifications.CONNECTION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
 	}
 
@@ -210,7 +218,7 @@ class WatchSyncService : Service(), KoinComponent {
 
 	/** Back to the connection notification while a watch is still connected, else done. */
 	private fun ringingStopped() {
-		if (!stopIfIdle()) showConnected(WatchNotifications.lastConnectedName)
+		if (!stopIfIdle()) showConnected(WatchNotifications.lastConnectedWatchId, WatchNotifications.lastConnectedName)
 	}
 
 	/** See [isServiceIdle]. */

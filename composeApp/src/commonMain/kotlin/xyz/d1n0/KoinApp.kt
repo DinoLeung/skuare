@@ -22,6 +22,7 @@ import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
+import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
@@ -53,6 +54,7 @@ val coreModule = module {
 	// not singleOf, it would ask Koin for the scope too
 	single { WatchConnectionManager(connectionNotifier = get(), pairedWatchRepository = get()) }
 	singleOf(::WatchSessionHandler)
+	singleOf(::WatchOpenRequests)
 	single { FindPhoneSounds(store = get(), appSettingsRepository = get(), ringer = get()) }
 	// rings outside any screen or session, for as long as the process lives
 	single {
