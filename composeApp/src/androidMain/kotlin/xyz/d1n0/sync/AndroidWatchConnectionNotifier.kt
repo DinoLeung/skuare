@@ -48,10 +48,12 @@ class AndroidWatchConnectionNotifier(
 	}
 
 	// Not gated on connectionActive: the watch disconnected already. WatchSyncService keeps
-	// running, with this notification, until the background session that calls this ends.
+	// running, with this notification, until the background session that calls this ends. Gated on
+	// the service running instead: posted after it stopped, the ongoing notification would stay
+	// with nothing to remove it.
 	override fun savingLocation() {
 		mainThread.post {
-			if (!isRinging()) WatchNotifications.updateSavingLocation(applicationContext)
+			if (WatchSyncService.isRunning && !isRinging()) WatchNotifications.updateSavingLocation(applicationContext)
 		}
 	}
 

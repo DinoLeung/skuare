@@ -41,6 +41,15 @@ class WatchSyncService : Service(), KoinComponent {
 		private const val EXTRA_ADVERTISED_NAME = "advertised_name"
 
 		/**
+		 * Whether the service is created and not destroyed yet. Set on the main thread, so an update
+		 * posted there reads it after the service's own stop, and can skip a notification that
+		 * would outlive the service, ongoing and without anything to remove it.
+		 */
+		@Volatile
+		var isRunning = false
+			private set
+
+		/**
 		 * @param address BLE address of the watch, e.g. ED:A1:AF:D5:A2:40.
 		 */
 		fun start(context: Context, address: String, advertisedName: String?) {
@@ -95,6 +104,7 @@ class WatchSyncService : Service(), KoinComponent {
 
 	override fun onCreate() {
 		super.onCreate()
+		isRunning = true
 		// Find phone rings outside any session, see PhoneFinder. While it rings, this service's
 		// notification is the ringing one and the service stays up, a long press session started it.
 		scope.launch(Dispatchers.Main) {
@@ -137,7 +147,7 @@ class WatchSyncService : Service(), KoinComponent {
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
 				// started by the notification after the ringing ended on its own, nothing else to do
-				if (isIdle()) stopIfNoLaterStart()
+				stopIfIdle()
 			}
 			else -> stopIfNoLaterStart()
 		}
@@ -145,6 +155,7 @@ class WatchSyncService : Service(), KoinComponent {
 	}
 
 	override fun onDestroy() {
+		isRunning = false
 		scope.cancel()
 		super.onDestroy()
 	}
@@ -198,8 +209,7 @@ class WatchSyncService : Service(), KoinComponent {
 
 	/** Back to the connection notification while a watch is still connected, else done. */
 	private fun ringingStopped() {
-		if (isIdle()) stopIfNoLaterStart()
-		else showConnected(WatchNotifications.lastConnectedName)
+		if (!stopIfIdle()) showConnected(WatchNotifications.lastConnectedName)
 	}
 
 	/** See [isServiceIdle]. */
@@ -220,22 +230,35 @@ class WatchSyncService : Service(), KoinComponent {
 	 * The first check runs on the caller's thread, the main one for a start command and the
 	 * session's for its end. What [isIdle] reads is volatile or a state flow, so any thread may
 	 * ask. The later check is on the main thread, after the start commands queued meanwhile, which
-	 * set it. It reads the latest start id when it stops, not when it was asked to.
+	 * set it.
 	 */
 	private fun stopWhenIdle() {
-		if (isIdle()) stopIfNoLaterStart()
 		// not only while connecting isn't empty: it may clear between the check and a read of it, and
 		// first returns at once when it is empty, to check the rest again
-		else scope.launch(Dispatchers.Main) {
+		if (!stopIfIdle()) scope.launch(Dispatchers.Main) {
 			watchConnectionManager.connecting.first { it.isEmpty() }
-			if (isIdle()) stopIfNoLaterStart()
+			stopIfIdle()
 		}
+	}
+
+	/**
+	 * Stops the service if it is idle, and returns whether it was. The latest start id is read
+	 * before the check: a start delivered on the main thread after it, e.g. one that begins a
+	 * session while this runs on the session's thread, isn't the one stopped, see
+	 * [stopIfNoLaterStart]. Any thread may call this.
+	 */
+	private fun stopIfIdle(): Boolean {
+		val startId = latestStartId
+		val idle = isIdle()
+		if (idle) stopSelfResult(startId)
+		return idle
 	}
 
 	/**
 	 * Stops the service unless the system has issued a start after the latest one handled, which
 	 * `stopSelfResult` refuses. That start is on its way to [onStartCommand] and decides what the
-	 * service does next. Any thread may call this.
+	 * service does next. Called without an idle check, or from the main thread where no start is
+	 * handled meanwhile, otherwise use [stopIfIdle].
 	 */
 	private fun stopIfNoLaterStart() {
 		stopSelfResult(latestStartId)
