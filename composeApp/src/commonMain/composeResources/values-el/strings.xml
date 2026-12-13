@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Greek. See values/strings.xml for what each string is. -->
+<resources>
+	<!-- Shared -->
+	<string name="common_cancel">Ακύρωση</string>
+	<string name="common_close">Κλείσιμο</string>
+	<string name="common_confirm">Επιβεβαίωση</string>
+	<string name="common_delete">Διαγραφή</string>
+	<string name="common_disconnect">Αποσύνδεση</string>
+	<string name="common_more_options">Περισσότερες επιλογές</string>
+	<string name="common_others">Άλλα</string>
+	<string name="common_save">Αποθήκευση</string>
+	<string name="common_selected">Επιλεγμένο</string>
+	<string name="common_unknown_error">Άγνωστο σφάλμα</string>
+	<string name="common_list_join">%1$s, %2$s</string>
+	<string name="common_change_time">Αλλαγή ώρας</string>
+	<string name="common_change_date">Αλλαγή ημερομηνίας</string>
+
+	<!-- Tabs and title bar -->
+	<string name="nav_timezones">Ζώνες ώρας</string>
+	<string name="nav_alarms">Ξυπνητήρια</string>
+	<string name="nav_timer">Χρονόμετρο</string>
+	<string name="nav_reminders">Υπενθυμ.</string>
+	<string name="nav_settings">Ρυθμίσεις</string>
+	<string name="nav_adjust_watch_features">Προσαρμογή λειτουργιών ρολογιού</string>
+	<string name="nav_this_watch">Αυτό το ρολόι</string>
+	<string name="nav_demo_watch">Ρολόι επίδειξης</string>
+
+	<!-- Pairing -->
+	<string name="pairing_stop_searching">Διακοπή αναζήτησης</string>
+	<string name="pairing_pair_new_watch">Σύζευξη νέου ρολογιού</string>
+	<string name="pairing_connect_demo_watch">Σύνδεση με ρολόι επίδειξης</string>
+	<string name="pairing_grant_permissions">Παραχώρηση αδειών από τις ρυθμίσεις της εφαρμογής</string>
+	<string name="pairing_no_watches">Κανένα ζευγαρωμένο ρολόι</string>
+	<string name="pairing_no_watches_hint">Κρατήστε πατημένο το κουμπί MODE (κάτω αριστερά) στο ρολόι σας και μετά πατήστε + για να το ζευγαρώσετε.</string>
+	<string name="paired_watch_forget_button">Διαγραφή ρολογιού</string>
+	<string name="paired_watch_forget_title">Διαγραφή του %1$s;</string>
+	<string name="paired_watch_forget_text">Δεν θα ρυθμίζει την ώρα του στο παρασκήνιο μέχρι να το ζευγαρώσετε ξανά.</string>
+	<string name="paired_watch_forget_confirm">Διαγραφή</string>
+	<string name="paired_watch_never_synced">Δεν έχει συγχρονιστεί ποτέ</string>
+	<string name="paired_watch_last_synced">Τελευταίος συγχρονισμός: %1$s</string>
+	<string name="paired_watch_last_sync_failed">Ο τελευταίος συγχρονισμός απέτυχε: %1$s</string>
+	<plurals name="paired_watch_forget_delete_locations">
+		<item quantity="one">Διαγραφή και της καταγεγραμμένης τοποθεσίας του</item>
+		<item quantity="other">Διαγραφή και των %1$d καταγεγραμμένων τοποθεσιών του</item>
+	</plurals>
+
+	<!-- App settings -->
+	<string name="app_settings_title">Ρυθμίσεις εφαρμογής</string>
+	<string name="app_settings_back">Πίσω</string>
+	<string name="app_settings_location_title">Καταγραφή τοποθεσίας</string>
+	<string name="app_settings_location_switch">Αποθήκευση της τοποθεσίας του τηλεφώνου όταν πατιέται σύντομα το κάτω δεξιά κουμπί</string>
+	<string name="app_settings_location_description">Το ρολόι συγχρονίζει την ώρα του όπως συνήθως και το Skuare αποθηκεύει πού βρίσκεται το τηλέφωνό σας. Απαιτείται ακριβής τοποθεσία, επιτρεπτή συνεχώς.</string>
+	<string name="app_settings_location_disclosure_title">Να επιτρέπεται η τοποθεσία στο παρασκήνιο;</string>
+	<string name="app_settings_location_disclosure_text">Το Skuare συλλέγει δεδομένα τοποθεσίας για να αποθηκεύει πού βρίσκεται το τηλέφωνό σας όταν πατάτε σύντομα το κάτω δεξιά κουμπί του ρολογιού σας, ακόμη και όταν το Skuare είναι κλειστό ή δεν χρησιμοποιείται. Οι τοποθεσίες παραμένουν σε αυτό το τηλέφωνο και το Skuare δεν τις στέλνει πουθενά. Στη συνέχεια, επιτρέψτε την ακριβή τοποθεσία και έπειτα επιτρέψτε την συνεχώς.</string>
+	<string name="app_settings_location_disclosure_continue">Συνέχεια</string>
+	<string name="app_settings_location_permission_missing">Η τοποθεσία δεν επιτρέπεται συνεχώς, οπότε δεν αποθηκεύονται τοποθεσίες.</string>
+	<string name="app_settings_location_permission_denied">Η τοποθεσία δεν επιτράπηκε. Επιτρέψτε την ακριβή τοποθεσία συνεχώς στις ρυθμίσεις του συστήματος.</string>
+	<string name="app_settings_open_system_settings">Άνοιγμα ρυθμίσεων συστήματος</string>
+	<string name="app_settings_location_unsupported">Δεν είναι ακόμη διαθέσιμο σε αυτή τη συσκευή, απαιτεί συγχρονισμό στο παρασκήνιο.</string>
+	<string name="app_settings_find_phone_title">Εύρεση τηλεφώνου</string>
+	<string name="app_settings_find_phone_switch">Κουδούνισμα του τηλεφώνου όταν κρατιέται πατημένο το κάτω δεξιά κουμπί</string>
+	<string name="app_settings_find_phone_description">Κρατήστε πατημένο το κάτω δεξιά κουμπί του ρολογιού σας και το τηλέφωνο χτυπά σαν ξυπνητήρι, ακόμη και σε αθόρυβη λειτουργία. Σταματήστε το από την ειδοποίηση ή από το Skuare.</string>
+	<string name="app_settings_find_phone_max_volume">Κουδούνισμα στη μέγιστη ένταση ξυπνητηριού</string>
+	<string name="app_settings_find_phone_until_stopped">Κουδούνισμα μέχρι να σταματήσει</string>
+	<string name="app_settings_find_phone_ring_for">Διάρκεια κουδουνίσματος</string>
+	<string name="app_settings_find_phone_ring_length_error">Τουλάχιστον 1 δευτερόλεπτο</string>
+	<string name="app_settings_find_phone_volume_note">Χτυπά στην τρέχουσα ένταση του τηλεφώνου, οι εφαρμογές δεν μπορούν να την αυξήσουν σε αυτό το σύστημα.</string>
+	<string name="app_settings_find_phone_notifications_missing">Οι ειδοποιήσεις είναι απενεργοποιημένες, οπότε το κουδούνισμα δεν έχει κουμπί διακοπής σε ειδοποίηση.</string>
+	<string name="app_settings_find_phone_notifications_denied">Οι ειδοποιήσεις δεν επιτράπηκαν. Επιτρέψτε τις στις ρυθμίσεις του συστήματος για το κουμπί διακοπής.</string>
+	<string name="app_settings_find_phone_unsupported">Δεν είναι ακόμη διαθέσιμο σε αυτή τη συσκευή, απαιτεί συγχρονισμό στο παρασκήνιο.</string>
+	<string name="app_settings_find_phone_sound">Ήχος: %1$s</string>
+	<string name="app_settings_find_phone_sound_default">Ενσωματωμένος ήχος</string>
+	<string name="app_settings_find_phone_sound_choose">Επιλογή</string>
+	<string name="app_settings_find_phone_sound_reset">Χρήση του ενσωματωμένου ήχου</string>
+	<string name="app_settings_find_phone_sound_play">Αναπαραγωγή ήχου</string>
+	<string name="app_settings_find_phone_sound_missing">Το αντίγραφο του ήχου σας λείπει, οπότε χτυπά ο ενσωματωμένος ήχος. Επιλέξτε τον ξανά.</string>
+	<string name="app_settings_find_phone_sound_too_large">Αυτό το αρχείο είναι μεγαλύτερο από %1$d MB.</string>
+	<string name="app_settings_find_phone_sound_unplayable">Αυτό το τηλέφωνο δεν μπορεί να αναπαραγάγει αυτό το αρχείο.</string>
+	<string name="app_settings_find_phone_sound_failed">Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου.</string>
+
+	<!-- Find phone -->
+	<string name="find_phone_ringing_title">Το τηλέφωνό σας χτυπά</string>
+	<string name="find_phone_ringing_text">Το ρολόι σας ψάχνει αυτό το τηλέφωνο.</string>
+	<string name="find_phone_stop">Διακοπή</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_title">Καταγεγραμμένες τοποθεσίες</string>
+	<string name="locations_empty">Δεν υπάρχουν ακόμη καταγεγραμμένες τοποθεσίες</string>
+	<string name="locations_empty_hint_off">Ενεργοποιήστε την Καταγραφή τοποθεσίας στις Ρυθμίσεις εφαρμογής και μετά πατήστε σύντομα το κάτω δεξιά κουμπί του ρολογιού σας.</string>
+	<string name="locations_empty_hint_on">Πατήστε σύντομα το κάτω δεξιά κουμπί του ρολογιού σας για να καταγραφεί πού βρίσκεται το τηλέφωνό σας.</string>
+	<string name="locations_accuracy">± %1$d μ.</string>
+	<string name="locations_no_map_app">Καμία εφαρμογή δεν μπορεί να εμφανίσει αυτή την τοποθεσία</string>
+	<string name="locations_deleted">Η τοποθεσία διαγράφηκε</string>
+	<string name="locations_undo">Αναίρεση</string>
+	<string name="locations_rename">Μετονομασία</string>
+	<string name="locations_rename_title">Μετονομασία τοποθεσίας</string>
+	<string name="locations_name">Όνομα</string>
+	<string name="locations_name_hint">Αφήστε κενό για χρήση της ημερομηνίας και ώρας</string>
+	<string name="locations_delete_all">Διαγραφή όλων των τοποθεσιών</string>
+	<string name="locations_delete_all_title">Διαγραφή όλων των τοποθεσιών;</string>
+	<plurals name="locations_delete_all_text">
+		<item quantity="one">Η καταγεγραμμένη τοποθεσία θα διαγραφεί. Αυτό δεν μπορεί να αναιρεθεί.</item>
+		<item quantity="other">Και οι %1$d καταγεγραμμένες τοποθεσίες θα διαγραφούν. Αυτό δεν μπορεί να αναιρεθεί.</item>
+	</plurals>
+	<string name="locations_delete_older">Διαγραφή παλαιότερων τοποθεσιών</string>
+	<string name="locations_older_than_week">Παλαιότερες από 1 εβδομάδα</string>
+	<string name="locations_older_than_month">Παλαιότερες από 1 μήνα</string>
+	<string name="locations_older_than_three_months">Παλαιότερες από 3 μήνες</string>
+	<string name="locations_older_than_six_months">Παλαιότερες από 6 μήνες</string>
+	<string name="locations_older_than_year">Παλαιότερες από 1 έτος</string>
+	<plurals name="locations_delete_count">
+		<item quantity="one">Διαγραφή %1$d τοποθεσίας</item>
+		<item quantity="other">Διαγραφή %1$d τοποθεσιών</item>
+	</plurals>
+
+	<!-- Timezones -->
+	<string name="timezones_select_home">Επιλογή ζώνης ώρας αφετηρίας</string>
+	<string name="timezones_select_world">Επιλογή ζώνης ώρας κόσμου</string>
+	<string name="clock_home_time">Ώρα αφετηρίας</string>
+	<string name="clock_world_time">Ώρα κόσμου</string>
+	<string name="clock_dst">DST</string>
+	<string name="clock_pin">Καρφίτσωμα</string>
+	<string name="timezone_picker_title">Επιλογή ζώνης ώρας</string>
+	<string name="timezone_picker_search">Ζώνη ώρας</string>
+	<string name="timezone_picker_clear_search">Εκκαθάριση αναζήτησης</string>
+	<string name="timezone_picker_dst">DST</string>
+	<string name="timezone_picker_no_results">Καμία αντίστοιχη ζώνη ώρας</string>
+	<string name="dst_auto">Αυτόματα</string>
+	<string name="dst_on">Ενεργό</string>
+	<string name="dst_off">Ανενεργό</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Ξυπνητήρια</string>
+	<string name="alarms_alarm">Ξυπνητήρι %1$d</string>
+	<string name="alarms_snooze_alarm">Αναβολή ξυπνητηριού</string>
+	<string name="alarms_hourly_signal">Ωριαίο σήμα ώρας</string>
+
+	<!-- Timer -->
+	<string name="timer_title">Χρονόμετρο</string>
+
+	<!-- Reminders -->
+	<string name="reminder_title">Τίτλος</string>
+	<string name="reminder_recurrence">Επανάληψη</string>
+	<string name="reminder_date_on">Στις</string>
+	<string name="reminder_from">Από</string>
+	<string name="reminder_to">Έως</string>
+	<string name="reminder_days_on">Τις</string>
+	<string name="reminder_every_day">Κάθε μέρα</string>
+	<string name="reminder_never">Ποτέ</string>
+	<string name="reminder_starts_on">Ξεκινά στις</string>
+
+	<!-- Settings -->
+	<string name="settings_display">Οθόνη</string>
+	<string name="settings_24_hour_format">24ωρη μορφή</string>
+	<string name="settings_date_format">Μορφή ημερομηνίας</string>
+	<string name="settings_weekday_language">Γλώσσα ημέρας</string>
+	<string name="settings_font_style">Στυλ γραμματοσειράς</string>
+	<string name="settings_backlight">Οπίσθιος φωτισμός</string>
+	<string name="settings_auto_backlight">Αυτόματος οπίσθιος φωτισμός</string>
+	<string name="settings_backlight_duration">Διάρκεια οπίσθιου φωτισμού</string>
+	<string name="settings_time_adjustment">Ρύθμιση ώρας</string>
+	<string name="settings_auto_time_adjustment">Αυτόματη ρύθμιση ώρας</string>
+	<string name="settings_minutes_past_hour">Λεπτά μετά την ώρα</string>
+	<string name="settings_auto_time_adjustment_schedule">Το ρολόι ρυθμίζει την ώρα του στις 00:%1$s, 06:%1$s, 12:%1$s και 18:%1$s</string>
+	<string name="settings_auto_time_adjustment_off">Το ρολόι δεν θα ρυθμίζει αυτόματα την ώρα του</string>
+	<string name="settings_watch_name">Όνομα ρολογιού</string>
+	<string name="settings_power_saving_mode">Λειτουργία εξοικονόμησης ενέργειας</string>
+	<string name="settings_mute_button_tone">Σίγαση ήχου κουμπιών</string>
+	<string name="settings_connection_timeout">Χρονικό όριο σύνδεσης</string>
+	<string name="settings_adjust_hands">Ρύθμιση δεικτών</string>
+
+	<!-- Hand adjustment -->
+	<string name="hand_adjust_title">Ρύθμιση δεικτών</string>
+	<string name="hand_adjust_moving">Μετακίνηση των δεικτών…</string>
+	<string name="hand_adjust_moving_to_position">Μετακίνηση των δεικτών στη θέση ρύθμισης…</string>
+	<string name="hand_adjust_steps">Βήματα</string>
+	<string name="hand_adjust_anticlockwise">Αριστερόστροφα</string>
+	<string name="hand_adjust_clockwise">Δεξιόστροφα</string>
+	<string name="hand_adjust_set">Ορισμός</string>
+	<string name="hand_adjust_finish">Τέλος</string>
+	<string name="hand_adjust_clock_step_hint">3 βήματα είναι 1 λεπτό</string>
+	<string name="hand_adjust_mode_step_hint">90 βήματα είναι μισή στροφή</string>
+
+	<!-- Watch error dialog -->
+	<string name="watch_error_title">Σφάλμα ρολογιού</string>
+	<string name="watch_error_clocks">Το ρολόι δεν μπόρεσε να στείλει τα ρολόγια του. Τα στέλνει μόνο μία φορά μετά τη σύνδεση. Αν τα ζητήσετε ξανά, π.χ. μετά την αλλαγή των λειτουργιών του ρολογιού, επιστρέφει αυτό το σφάλμα μέχρι να επανασυνδεθεί. Το ίδιο συμβαίνει αν ζητήσετε περισσότερα ρολόγια από όσα έχει.</string>
+	<string name="watch_error_clocks_check_features">Ελέγξτε τον αριθμό ρολογιών που έχει το ρολόι σας στις λειτουργίες του, η αποθήκευση αποσυνδέει το ρολόι. Αν είναι ήδη σωστός, αποσυνδέστε το. Έπειτα συνδέστε το ξανά από το ρολόι.</string>
+	<string name="watch_error_clocks_reconnect">Αποσυνδέστε το και συνδέστε το ξανά από το ρολόι.</string>
+	<string name="watch_error_request">Το ρολόι δεν μπόρεσε να ολοκληρώσει το αίτημα, ό,τι δεν φορτώθηκε παραμένει απενεργοποιημένο.</string>
+	<string name="watch_error_keeps_happening">Αν συνεχίσει να συμβαίνει, αποσυνδέστε το και συνδέστε το ξανά από το ρολόι.</string>
+	<string name="watch_error_adjust_features">Προσαρμογή λειτουργιών</string>
+
+	<!-- Disconnect dialog -->
+	<string name="disconnect_title">Αποσύνδεση του ρολογιού;</string>
+	<string name="disconnect_unsaved_changes">Οι μη αποθηκευμένες αλλαγές στο %1$s θα απορριφθούν. Αποθηκεύστε τες πρώτα για να τις κρατήσετε.</string>
+
+	<!-- Watch features dialog -->
+	<string name="custom_model_title">Λειτουργίες του %1$s</string>
+	<string name="custom_model_clocks">Ρολόγια</string>
+	<string name="custom_model_clocks_hint">Η ώρα αφετηρίας συν οι ώρες κόσμου που δείχνει το ρολόι σας.</string>
+	<string name="custom_model_reminders">Υπενθυμίσεις</string>
+	<string name="custom_model_reminders_hint">0 αν το ρολόι σας δεν έχει, κάθε μεγαλύτερος αριθμός προσθέτει την καρτέλα Υπενθυμίσεις.</string>
+	<string name="custom_model_font_style">Στυλ γραμματοσειράς</string>
+	<string name="custom_model_font_style_hint">Το ρολόι σας έχει ρύθμιση γραμματοσειράς οθόνης.</string>
+	<string name="custom_model_short_city_names">Σύντομα ονόματα πόλεων</string>
+	<string name="custom_model_short_city_names_hint">Το ρολόι σας δείχνει κωδικούς πόλεων των 3 γραμμάτων, π.χ. TYO.</string>
+	<string name="custom_model_weekday_language">Γλώσσα ημέρας</string>
+	<string name="custom_model_weekday_language_hint">Η ημέρα της εβδομάδας μπορεί να εμφανίζεται σε άλλες γλώσσες.</string>
+	<string name="custom_model_snooze_alarm">Αναβολή ξυπνητηριού</string>
+	<string name="custom_model_snooze_alarm_hint">Το πέμπτο ξυπνητήρι του ρολογιού σας είναι ξυπνητήρι αναβολής, απενεργοποιημένο αν είναι κανονικό ξυπνητήρι.</string>
+	<string name="custom_model_time_zone_location">Τοποθεσία ζώνης ώρας</string>
+	<string name="custom_model_time_zone_location_hint">Στέλνει επίσης την τοποθεσία και τον ραδιοφωνικό σταθμό κάθε πόλης μαζί με τη ζώνη ώρας της.</string>
+	<string name="custom_model_hand_adjustment">Ρύθμιση δεικτών</string>
+	<string name="custom_model_hand_adjustment_hint">Το ρολόι σας έχει δείκτες για ρύθμιση, έναν δείκτη ρολογιού και έναν δείκτη λειτουργίας όπως το GA-B2100.</string>
+	<string name="custom_model_warning">Η ενεργοποίηση κάτι που το ρολόι σας δεν έχει μπορεί να κάνει τον συγχρονισμό να αποτυγχάνει. Αν ο συγχρονισμός ώρας αρχίσει να αποτυγχάνει, απενεργοποιήστε το ξανά.</string>
+	<string name="custom_model_disconnects_on_save">Το ρολόι επέστρεψε σφάλμα, η αποθήκευση το αποσυνδέει ώστε να ανακάμψει. Συνδέστε το ξανά από το ρολόι στη συνέχεια.</string>
+	<string name="custom_model_unsaved_other_tabs">Οι μη αποθηκευμένες αλλαγές σε άλλες καρτέλες θα απορριφθούν.</string>
+	<string name="custom_model_intro_title">Το %1$s δεν υποστηρίζεται ακόμη πλήρως</string>
+	<string name="custom_model_intro_text">Είναι ενεργά μόνο τα βασικά: ένα ρολόι αφετηρίας και ένα ρολόι κόσμου. Επιλέξτε Προσαρμογή λειτουργιών ρολογιού στο μενού της γραμμής τίτλου για να ενεργοποιήσετε τις λειτουργίες που έχει το ρολόι σας.</string>
+	<string name="custom_model_intro_adjust">Προσαρμογή</string>
+	<string name="custom_model_intro_later">Αργότερα</string>
+
+	<!-- Watch setting values -->
+	<string name="timer_status_not_started">Δεν έχει ξεκινήσει</string>
+	<string name="timer_status_active">Ενεργό</string>
+	<string name="timer_status_suspended">Σε παύση</string>
+	<string name="hand_group_clock">Δείκτες ρολογιού</string>
+	<string name="hand_group_mode">Δείκτης λειτουργίας</string>
+	<string name="font_style_standard">Τυπικό</string>
+	<string name="font_style_classic">Κλασικό</string>
+	<string name="backlight_duration_short">Σύντομη</string>
+	<string name="backlight_duration_long">Μεγάλη</string>
+	<string name="reminder_recurrence_once">Μία φορά</string>
+	<string name="reminder_recurrence_daily">Καθημερινά</string>
+	<string name="reminder_recurrence_weekly">Εβδομαδιαία</string>
+	<string name="reminder_recurrence_monthly">Μηνιαία</string>
+	<string name="reminder_recurrence_yearly">Ετήσια</string>
+	<string name="weekday_language_english">Αγγλικά</string>
+	<string name="weekday_language_spanish">Ισπανικά</string>
+	<string name="weekday_language_french">Γαλλικά</string>
+	<string name="weekday_language_german">Γερμανικά</string>
+	<string name="weekday_language_italian">Ιταλικά</string>
+	<string name="weekday_language_russian">Ρωσικά</string>
+	<!-- Errors -->
+	<plurals name="error_text_too_long">
+		<item quantity="one">Το πολύ %1$d χαρακτήρας</item>
+		<item quantity="other">Το πολύ %1$d χαρακτήρες</item>
+	</plurals>
+	<plurals name="error_duration_too_long_hours">
+		<item quantity="one">Πρέπει να είναι μικρότερο από %1$d ώρα</item>
+		<item quantity="other">Πρέπει να είναι μικρότερο από %1$d ώρες</item>
+	</plurals>
+	<string name="error_value_out_of_range">Πρέπει να είναι μεταξύ %1$d και %2$d</string>
+	<string name="error_watch_replied">Το ρολόι επέστρεψε σφάλμα: %1$s</string>
+	<string name="error_watch_timeout">Το ρολόι δεν απάντησε εγκαίρως</string>
+	<string name="error_connection_lost">Η σύνδεση με το ρολόι χάθηκε</string>
+	<string name="error_unexpected">Κάτι πήγε στραβά: %1$s</string>
+
+	<plurals name="settings_connection_timeout_minutes">
+		<item quantity="one">%1$d λεπτό</item>
+		<item quantity="other">%1$d λεπτά</item>
+	</plurals>
+</resources>
