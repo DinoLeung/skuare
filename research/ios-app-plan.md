@@ -20,8 +20,8 @@ directly, not with skuare's code or Kable, so they still have to be repeated her
 | Background time adjustment | done, CDM + `WatchSyncService` | `UnsupportedWatchPresenceMonitor` |
 | Lower-left long press opens the app | done, the connection notification | nothing, needs background sync, no notification on iOS (decided) |
 | Location recording (lower-right short press) | done | `IosLocationProvider` written, hidden until background sync |
-| Find phone (lower-right long press) | done, `AndroidPhoneRinger` + notification with Stop | `UnsupportedPhoneRinger`, card shows "not available" |
-| Custom find phone sound | done | `UnsupportedCustomSoundStore`, no picker |
+| Find phone (lower-right long press) | done, `AndroidPhoneRinger` + notification with Stop | `IosPhoneRinger` and `IosRingingNotification` written (compile-only, #45), `isSupported` false, card shows "not available" |
+| Custom find phone sound | done | `IosCustomSoundStore` and the document picker written (compile-only, #45), hidden with the card |
 | Recorded locations, map link | done, `geo:` | `AppleMapsLinks` with `maps://`, see below |
 | Dates and numbers | `AndroidLocaleFormatter` | `IosLocaleFormatter`, never run |
 | Languages | done | `CFBundleLocalizations` lists all 13, permission texts English only |
@@ -257,6 +257,10 @@ findings:
 - Compile-only code for the ringer, sound store and picker can go in before anyone has a device,
   with `PhoneRinger.isSupported` left false until it has run on a phone (decided 2026-12-10, issue
   #45).
+- Written compile-only (#45): `IosPhoneRinger` plays with `AVAudioPlayer(data:)`, the simpler of the
+  two players, with the tested session setup. `IosRingingNotification` is in Koin but not started,
+  `start` belongs at app launch with background sync (branch 5), as it sets the notification center
+  delegate. Not checked on a device yet: all of it.
 
 ## Pairing and the rest
 
