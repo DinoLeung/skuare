@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import com.juul.kable.State
 import kotlinx.coroutines.test.TestScope
@@ -27,10 +29,12 @@ import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.sync.KableConnectedWatch
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -116,5 +120,31 @@ class NavBarViewModelTest {
 
 		assertEquals(DemoWatch.model, watch.model)
 		assertTrue(reloads.isEmpty())
+	}
+
+	@Test
+	fun aTimeSyncWaitsForASaveToFinish() = runTest {
+		watch.connect()
+		val (viewModel, _) = viewModel()
+		val saveStarted = CompletableDeferred<Unit>()
+		val finishSave = CompletableDeferred<Unit>()
+		viewModel.saveAll(listOf(object : SaveableScreen {
+			override val saveState = MutableStateFlow(SaveState(hasUpdates = true))
+			override suspend fun save() {
+				saveStarted.complete(Unit)
+				finishSave.await()
+			}
+		}))
+		saveStarted.await()
+
+		val sync = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+			KableConnectedWatch(watch).adjustTime()
+		}
+		advanceTimeBy(1.seconds)
+		assertTrue(sync.isActive)
+
+		finishSave.complete(Unit)
+		sync.join()
+		assertFalse(watch.writeSession.isLocked)
 	}
 }

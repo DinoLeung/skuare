@@ -524,6 +524,28 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun turningTheTextsOffDuringASyncStillWritesTheCityNamesBack() = runTest {
+		val fixture = Fixture()
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		fixture.appSettingsRepository.changeWorldTimeSlot(2) {
+			it.copy(option = WorldTimeTextOption.OWN_TEXT, ownText = "two")
+		}
+		fixture.appSettingsRepository.changeWorldTimeSlot(1) { noText }
+		val watch = FakeConnectedWatch().also { it.adjustDuration = 2.seconds }
+		launch {
+			delay(1.seconds)
+			fixture.appSettingsRepository.setWorldTimeTextEnabled(false)
+		}
+
+		fixture.handler.writeWorldTimeTexts(watch)
+		assertTrue(fixture.appSettingsRepository.worldTimeTextSettings().restorePending)
+		fixture.handler.writeWorldTimeTexts(watch)
+
+		assertEquals(listOf(mapOf(2 to ClockNameOverride("TWO", "TWO")), emptyMap()), watch.adjustOverrides.toList())
+		assertFalse(fixture.appSettingsRepository.worldTimeTextSettings().restorePending)
+	}
+
+	@Test
 	fun failedSyncKeepsTheCityNamesToRestore() = runTest {
 		val fixture = Fixture()
 		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)

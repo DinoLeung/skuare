@@ -3,6 +3,7 @@ package xyz.d1n0.sync
 import com.juul.kable.State
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.model.AppInfo
 import xyz.d1n0.lib.model.Clock
@@ -68,7 +69,7 @@ internal class KableConnectedWatch(internal val watch: Watch) : ConnectedWatch {
 	override suspend fun homeClock(): Clock = requireNotNull(watch.awaitClocks().pinnedClock)
 	override suspend fun readReminders(): List<Reminder> = watch.readReminders()
 	override suspend fun adjustTime(displayNameOverrides: Map<Int, ClockNameOverride>?): Result<Unit> =
-		watch.adjustTime(displayNameOverrides = displayNameOverrides).map { }
+		watch.writeSession.withLock { watch.adjustTime(displayNameOverrides = displayNameOverrides) }.map { }
 	override suspend fun disconnect() = watch.disconnect()
 	override suspend fun awaitDisconnected() {
 		watch.state.first { it is State.Disconnected }

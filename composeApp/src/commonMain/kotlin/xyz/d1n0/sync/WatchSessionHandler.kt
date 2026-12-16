@@ -684,7 +684,10 @@ class WatchSessionHandler(
 			adjustError
 		}
 		if (displayNameOverrides != null && error == null && worldTimeText.restorePending) {
-			runSuspendCatching { appSettingsRepository.clearWorldTimeTextRestorePending() }
+			runSuspendCatching {
+				val isUnchanged = appSettingsRepository.worldTimeTextSettings() == worldTimeText
+				if (isUnchanged) appSettingsRepository.clearWorldTimeTextRestorePending()
+			}
 				.onFailure { log.e { "Failed to clear the world time text restore: ${it.message}" } }
 		}
 		address?.let {

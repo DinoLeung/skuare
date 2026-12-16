@@ -3,6 +3,7 @@ package xyz.d1n0
 import android.content.Context
 import dev.icerock.moko.permissions.PermissionsController
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.definition
@@ -11,6 +12,8 @@ import org.koin.test.verify.verify
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.phone.PhoneFinder
+import xyz.d1n0.sync.PairedWatchScanner
+import xyz.d1n0.sync.ReturningWatches
 import xyz.d1n0.sync.WorldTimeTextUpdater
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
@@ -52,6 +55,7 @@ class KoinModulesVerifyTest {
 				definition<PhoneFinder>(Function1::class, CoroutineScope::class),
 				definition<WatchConnectionManager>(CoroutineScope::class),
 				definition<WorldTimeTextUpdater>(Function1::class, CoroutineScope::class),
+				definition<PairedWatchScanner>(Flow::class, Function0::class, Function2::class, ReturningWatches::class),
 			),
 		)
 	}

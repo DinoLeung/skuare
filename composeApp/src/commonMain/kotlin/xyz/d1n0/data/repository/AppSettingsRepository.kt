@@ -71,9 +71,10 @@ class AppSettingsRepository(private val dao: AppSettingsDao) {
 			val before = dao.getWorldTimeSlots().find { it.slot == slot } ?: WorldTimeSlot.default(slot)
 			val after = change(before).copy(slot = slot)
 			if (after == before) return@withLock false
-			dao.saveWorldTimeSlot(after)
 			if (after.option == WorldTimeTextOption.CITY_NAME && before.option != after.option) {
-				dao.markWorldTimeTextRestorePending()
+				dao.saveWorldTimeSlotAndMarkRestorePending(after)
+			} else {
+				dao.saveWorldTimeSlot(after)
 			}
 			true
 		}

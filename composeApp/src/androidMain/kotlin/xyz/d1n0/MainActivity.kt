@@ -15,10 +15,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
-import xyz.d1n0.sync.OpenAppWatchScanner
+import xyz.d1n0.sync.PairedWatchScanner
 
 class MainActivity : ComponentActivity() {
-	private val watchScanner: OpenAppWatchScanner by inject()
+	private val watchScanner: PairedWatchScanner by inject()
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
