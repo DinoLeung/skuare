@@ -119,6 +119,8 @@ class WatchSessionHandler(
 		 */
 		val RELEASE_TIMEOUT = 5.seconds
 
+		val SESSION_WAIT = 60.seconds
+
 		/**
 		 * How long [awaitReleased] waits for a kept watch before it logs that it still does. Only
 		 * a log: the wait has no timeout of its own, see there.
@@ -665,9 +667,13 @@ class WatchSessionHandler(
 		acceptUnansweredTimeWrite: Boolean = false,
 	): Throwable? {
 		val connectionName = watchConnectionName(watch, address)
+		val worldTimeText = runSuspendCatching { appSettingsRepository.worldTimeTextSettings() }
+			.onFailure { log.e { "Failed to read the world time text setting: ${it.message}" } }
+			.getOrNull()
+		val displayNameOverrides = worldTimeText?.let { WorldTimeTextSync.displayNameOverrides(it, watch) }
 		connectionNotifier.timeSyncStarted(watch.id)
 		val adjustError = try {
-			watch.adjustTime().exceptionOrNull()
+			watch.adjustTime(displayNameOverrides).exceptionOrNull()
 		} finally {
 			connectionNotifier.timeSyncFinished(watch.id, connectionName)
 		}
@@ -677,6 +683,10 @@ class WatchSessionHandler(
 		} else {
 			adjustError
 		}
+		if (displayNameOverrides != null && error == null && worldTimeText.restorePending) {
+			runSuspendCatching { appSettingsRepository.clearWorldTimeTextRestorePending() }
+				.onFailure { log.e { "Failed to clear the world time text restore: ${it.message}" } }
+		}
 		address?.let {
 			pairedWatchRepository.recordSync(
 				address = it,
@@ -685,6 +695,18 @@ class WatchSessionHandler(
 			)
 		}
 		return error
+	}
+
+	suspend fun writeWorldTimeTexts() {
+		withTimeoutOrNull(SESSION_WAIT) { sessions.first { it.isEmpty() } } ?: return
+		connectionManager.watches.value.keys.mapNotNull(::findReady)
+			.filterNot { it.isDemo }
+			.forEach { writeWorldTimeTexts(KableConnectedWatch(it)) }
+	}
+
+	internal suspend fun writeWorldTimeTexts(watch: ConnectedWatch) {
+		val settings = appSettingsRepository.worldTimeTextSettings()
+		if (settings.enabled || settings.restorePending) adjustTimeAndRecord(watch, watch.info.value.address)
 	}
 
 	/**

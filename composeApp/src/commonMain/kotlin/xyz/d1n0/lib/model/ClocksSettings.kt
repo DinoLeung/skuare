@@ -203,6 +203,12 @@ data class ClocksSettings(
 				)
 			}
 
+	fun withNameOverride(position: Int, override: ClockNameOverride): ClocksSettings {
+		require(position in 1 until clockCount) { "World time slot must be in 1 until $clockCount, was $position" }
+		val clock = requireNotNull(clocks[position - 1]) { "Clock at position $position must be initialized" }
+		return copy(clocks = clocks.replaceAt(position - 1, clock.withNameOverride(override)))
+	}
+
 	/**
 	 * Constructs and returns a list of byte arrays representing the
 	 * configuration packets for the time zones of all initialized clocks.
@@ -246,7 +252,7 @@ data class ClocksSettings(
 				requireNotNull(clock) { "Clock at position $index must be initialized" }
 				byteArrayOf(
 					OpCode.TIMEZONE_NAME.byte, index.toByte()
-				) + clock.timeZone.cityNameBytes
+				) + clock.cityNameBytes
 			}
 		}
 
@@ -262,7 +268,7 @@ data class ClocksSettings(
 			requireNotNull(clock) { "Clock at position $index must be initialized" }
 			byteArrayOf(
 				OpCode.TIMEZONE_NAME.byte, (index + SHORT_NAME_POSITION_OFFSET).toByte()
-			) + clock.timeZone.cityCodeBytes
+			) + clock.cityCodeBytes
 		}
 
 	/**

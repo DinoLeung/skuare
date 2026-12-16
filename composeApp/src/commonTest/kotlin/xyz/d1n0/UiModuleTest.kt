@@ -13,7 +13,9 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
+import xyz.d1n0.data.database.FakeAppSettingsDao
 import xyz.d1n0.data.database.FakePairedWatchDao
+import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.Watch
@@ -51,6 +53,7 @@ class UiModuleTest {
 					single { Log }
 					single { PairedWatchRepository(FakePairedWatchDao()) }
 					single { WatchConnectionManager() }
+					single { AppSettingsRepository(FakeAppSettingsDao()) }
 				},
 			)
 		}.koin

@@ -39,4 +39,25 @@ interface AppSettingsDao {
 
 	@Query("UPDATE app_settings SET findPhoneMaxVolume = :maxVolume WHERE id = 0")
 	suspend fun setFindPhoneMaxVolume(maxVolume: Boolean)
+
+	@Query(
+		"UPDATE app_settings SET worldTimeTextEnabled = :enabled, " +
+			"worldTimeTextRestorePending = worldTimeTextRestorePending OR NOT :enabled WHERE id = 0"
+	)
+	suspend fun setWorldTimeTextEnabled(enabled: Boolean)
+
+	@Query("UPDATE app_settings SET worldTimeTextRestorePending = 1 WHERE id = 0 AND worldTimeTextEnabled")
+	suspend fun markWorldTimeTextRestorePending()
+
+	@Query("UPDATE app_settings SET worldTimeTextRestorePending = 0 WHERE id = 0")
+	suspend fun clearWorldTimeTextRestorePending()
+
+	@Query("SELECT * FROM world_time_slot")
+	suspend fun getWorldTimeSlots(): List<WorldTimeSlot>
+
+	@Query("SELECT * FROM world_time_slot")
+	fun observeWorldTimeSlots(): Flow<List<WorldTimeSlot>>
+
+	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	suspend fun saveWorldTimeSlot(slot: WorldTimeSlot)
 }

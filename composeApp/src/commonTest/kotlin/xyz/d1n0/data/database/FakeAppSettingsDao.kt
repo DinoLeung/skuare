@@ -43,6 +43,33 @@ internal class FakeAppSettingsDao : AppSettingsDao {
 		settings.update { it?.copy(findPhoneMaxVolume = maxVolume) }
 	}
 
+	override suspend fun setWorldTimeTextEnabled(enabled: Boolean) {
+		settings.update {
+			it?.copy(
+				worldTimeTextEnabled = enabled,
+				worldTimeTextRestorePending = it.worldTimeTextRestorePending || !enabled,
+			)
+		}
+	}
+
+	override suspend fun markWorldTimeTextRestorePending() {
+		settings.update { it?.copy(worldTimeTextRestorePending = it.worldTimeTextRestorePending || it.worldTimeTextEnabled) }
+	}
+
+	override suspend fun clearWorldTimeTextRestorePending() {
+		settings.update { it?.copy(worldTimeTextRestorePending = false) }
+	}
+
+	private val worldTimeSlots = MutableStateFlow(emptyList<WorldTimeSlot>())
+
+	override suspend fun getWorldTimeSlots(): List<WorldTimeSlot> = worldTimeSlots.value
+
+	override fun observeWorldTimeSlots(): Flow<List<WorldTimeSlot>> = worldTimeSlots
+
+	override suspend fun saveWorldTimeSlot(slot: WorldTimeSlot) {
+		worldTimeSlots.update { slots -> slots.filter { it.slot != slot.slot } + slot }
+	}
+
 	/** Stores [settings] as they are, e.g. a value the screen wouldn't allow. */
 	fun store(settings: AppSettings) {
 		this.settings.value = settings

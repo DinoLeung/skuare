@@ -15,8 +15,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.WorldTimeSlot
+import xyz.d1n0.data.database.WorldTimeTextOption
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.AppSettingsRepository
+import xyz.d1n0.data.repository.WorldTimeTextSettings
 import xyz.d1n0.phone.FakeCustomSoundStore
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.FindPhoneSounds
@@ -26,6 +29,7 @@ import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.PickedAudio
 import xyz.d1n0.sync.WatchPresenceMonitor
+import xyz.d1n0.sync.WorldTimeTextUpdater
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -98,7 +102,10 @@ class AppSettingsScreenViewModelTest {
 		phoneFinder = PhoneFinder(ringer, loadSound = { byteArrayOf() }, scope = backgroundScope),
 		sounds = FindPhoneSounds(store, repository, ringer, loadBuiltIn = { byteArrayOf(0) }),
 		presenceMonitor = FakePresence(backgroundSync),
+		worldTimeTextUpdater = WorldTimeTextUpdater(write = { worldTimeTextWrites++ }, scope = backgroundScope),
 	)
+
+	private var worldTimeTextWrites = 0
 
 	private fun picked(name: String = "Song.mp3", bytes: ByteArray = byteArrayOf(1, 2, 3)) =
 		PickedAudio(displayName = name, sizeBytes = bytes.size.toLong(), read = { bytes })
@@ -346,6 +353,29 @@ class AppSettingsScreenViewModelTest {
 
 		viewModel.setRingUntilStopped(false)
 		assertEquals(5.minutes, viewModel.findPhone.ringDuration)
+	}
+
+	@Test
+	fun worldTimeTextChangesAreStored() = runTest {
+		val viewModel = viewModel()
+
+		viewModel.setWorldTimeText(true)
+		viewModel.changeWorldTimeSlot(2) { it.copy(option = WorldTimeTextOption.CONTACT) }
+		listOf("S", "Sa", "Sam").forEach { name -> viewModel.changeWorldTimeSlot(2) { it.copy(contactName = name) } }
+		viewModel.changeWorldTimeSlot(2) { it.copy(contactNumber = "555-0142") }
+
+		val settings = viewModel.state.value.worldTimeText
+		assertEquals(settings, repository.worldTimeTextSettings())
+		assertEquals(
+			WorldTimeTextSettings(
+				enabled = true,
+				slots = listOf(
+					WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES),
+					WorldTimeSlot(2, WorldTimeTextOption.CONTACT, contactName = "Sam", contactNumber = "555-0142"),
+				),
+			),
+			settings,
+		)
 	}
 
 	@Test

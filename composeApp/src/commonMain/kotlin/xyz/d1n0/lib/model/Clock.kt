@@ -6,6 +6,7 @@ import kotlinx.datetime.toLocalDateTime
 import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.WorldTimezoneData
+import xyz.d1n0.lib.helper.toCasioByteArray
 import xyz.d1n0.lib.helper.toByteArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -21,6 +22,16 @@ import kotlinx.datetime.LocalDateTime as KotlinLocalDateTime
 sealed class Clock {
 	abstract val timeZone: Timezone
 	abstract val dstSettings: DstSettings
+
+	abstract val nameOverride: ClockNameOverride?
+
+	val cityNameBytes: ByteArray
+		get() = nameOverride?.name?.let(::encodeOverride) ?: timeZone.cityNameBytes
+
+	val cityCodeBytes: ByteArray
+		get() = nameOverride?.shortName?.let(::encodeOverride) ?: timeZone.cityCodeBytes
+
+	private fun encodeOverride(text: String): ByteArray = text.toCasioByteArray().copyOf(Timezone.CITY_NAME_SIZE)
 
 	companion object {
 		/**
@@ -59,6 +70,11 @@ sealed class Clock {
 			is HomeClock -> copy(dstSettings = dstSettings)
 			is WorldClock -> copy(dstSettings = dstSettings)
 		}
+	}
+
+	fun withNameOverride(override: ClockNameOverride): Clock = when (this) {
+		is HomeClock -> copy(nameOverride = override)
+		is WorldClock -> copy(nameOverride = override)
 	}
 
 	/**

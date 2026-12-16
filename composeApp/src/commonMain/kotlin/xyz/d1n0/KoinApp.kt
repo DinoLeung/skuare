@@ -23,6 +23,7 @@ import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
 import xyz.d1n0.sync.WatchSessionHandler
+import xyz.d1n0.sync.WorldTimeTextUpdater
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
@@ -53,6 +54,7 @@ val coreModule = module {
 	// not singleOf, it would ask Koin for the scope too
 	single { WatchConnectionManager(connectionNotifier = get(), pairedWatchRepository = get()) }
 	singleOf(::WatchSessionHandler)
+	single { WorldTimeTextUpdater(write = get<WatchSessionHandler>()::writeWorldTimeTexts) }
 	single { FindPhoneSounds(store = get(), appSettingsRepository = get(), ringer = get()) }
 	// rings outside any screen or session, for as long as the process lives
 	single {
@@ -76,6 +78,7 @@ val uiModule = module {
 			phoneFinder = get(),
 			sounds = get(),
 			presenceMonitor = get(),
+			worldTimeTextUpdater = get(),
 		)
 	}
 	// not viewModelOf, it would ask Koin for the clock and time zone too
@@ -83,7 +86,7 @@ val uiModule = module {
 
 	// the watch screens, for the watch they were opened for, see NavBarScaffold
 	viewModel { params -> NavBarViewModel(watch = params.get()) }
-	viewModel { params -> TimezonesScreenViewModel(watch = params.get()) }
+	viewModel { params -> TimezonesScreenViewModel(watch = params.get(), appSettingsRepository = get()) }
 	viewModel { params -> AlarmsScreenViewModel(watch = params.get()) }
 	viewModel { params -> TimerScreenViewModel(watch = params.get()) }
 	viewModel { params -> RemindersScreenViewModel(watch = params.get()) }

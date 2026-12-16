@@ -19,8 +19,8 @@ const val DATABASE_NAME = "skuare.db"
  * composeApp/schemas are what auto migrations compare against.
  */
 @Database(
-	entities = [PairedWatch::class, AppConfig::class, AppSettings::class, PressedLocation::class],
-	version = 10,
+	entities = [PairedWatch::class, AppConfig::class, AppSettings::class, PressedLocation::class, WorldTimeSlot::class],
+	version = 11,
 	autoMigrations = [
 		AutoMigration(from = 1, to = 2, spec = CustomWatchModelMigration::class),
 		AutoMigration(from = 2, to = 3, spec = AlarmAndLocationFeaturesMigration::class),
@@ -36,6 +36,7 @@ const val DATABASE_NAME = "skuare.db"
 		AutoMigration(from = 8, to = 9),
 		// adds the peripheral id of paired watches, null, filled in on each watch's next connect
 		AutoMigration(from = 9, to = 10),
+		AutoMigration(from = 10, to = 11),
 	],
 )
 @TypeConverters(Converters::class)

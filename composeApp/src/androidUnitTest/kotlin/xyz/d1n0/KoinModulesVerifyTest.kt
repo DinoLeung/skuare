@@ -11,6 +11,7 @@ import org.koin.test.verify.verify
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.phone.PhoneFinder
+import xyz.d1n0.sync.WorldTimeTextUpdater
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
@@ -50,6 +51,7 @@ class KoinModulesVerifyTest {
 				// passed by their definitions rather than looked up: the sound loaders and the scopes
 				definition<PhoneFinder>(Function1::class, CoroutineScope::class),
 				definition<WatchConnectionManager>(CoroutineScope::class),
+				definition<WorldTimeTextUpdater>(Function1::class, CoroutineScope::class),
 			),
 		)
 	}

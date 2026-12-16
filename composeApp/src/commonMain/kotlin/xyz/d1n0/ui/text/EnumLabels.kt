@@ -1,9 +1,9 @@
 package xyz.d1n0.ui.text
 
 import androidx.compose.runtime.Composable
-import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
+import xyz.d1n0.data.database.WorldTimeTextOption
 import xyz.d1n0.lib.constant.BacklightDuration
 import xyz.d1n0.lib.constant.ConnectionTimeout
 import xyz.d1n0.lib.constant.DateFormat
@@ -13,6 +13,7 @@ import xyz.d1n0.lib.constant.ReminderDayOfWeek
 import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.constant.TimerStatus
 import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.lib.constant.dayOfWeek
 import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.resources.*
 
@@ -51,6 +52,17 @@ val BacklightDuration.label: StringResource
 		BacklightDuration.LONG -> Res.string.backlight_duration_long
 	}
 
+val WorldTimeTextOption.label: StringResource
+	get() = when (this) {
+		WorldTimeTextOption.CITY_NAME -> Res.string.world_time_text_city_name
+		WorldTimeTextOption.SUN_TIMES -> Res.string.world_time_text_sun_times
+		WorldTimeTextOption.MOON_PHASE -> Res.string.world_time_text_moon_phase
+		WorldTimeTextOption.DAY_COUNTER -> Res.string.world_time_text_day_counter
+		WorldTimeTextOption.NEXT_REMINDER -> Res.string.world_time_text_next_reminder
+		WorldTimeTextOption.CONTACT -> Res.string.world_time_text_contact
+		WorldTimeTextOption.OWN_TEXT -> Res.string.world_time_text_own_text
+	}
+
 val ReminderRecurrence.label: StringResource
 	get() = when (this) {
 		ReminderRecurrence.ONCE -> Res.string.reminder_recurrence_once
@@ -73,17 +85,6 @@ val WeekdayLanguage.label: StringResource
 /** Abbreviated name in the user's language, e.g. Mon, from the platform's locale data. */
 val ReminderDayOfWeek.label: String
 	@Composable get() = LocalLocaleFormatter.current.shortWeekdayName(dayOfWeek)
-
-internal val ReminderDayOfWeek.dayOfWeek: DayOfWeek
-	get() = when (this) {
-		ReminderDayOfWeek.SUNDAY -> DayOfWeek.SUNDAY
-		ReminderDayOfWeek.MONDAY -> DayOfWeek.MONDAY
-		ReminderDayOfWeek.TUESDAY -> DayOfWeek.TUESDAY
-		ReminderDayOfWeek.WEDNESDAY -> DayOfWeek.WEDNESDAY
-		ReminderDayOfWeek.THURSDAY -> DayOfWeek.THURSDAY
-		ReminderDayOfWeek.FRIDAY -> DayOfWeek.FRIDAY
-		ReminderDayOfWeek.SATURDAY -> DayOfWeek.SATURDAY
-	}
 
 /** The watch's own date patterns, not translated. */
 val DateFormat.label: String

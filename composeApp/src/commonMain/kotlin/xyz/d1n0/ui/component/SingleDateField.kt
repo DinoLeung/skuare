@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.d1n0.ui.text.LocalLocaleFormatter
 import xyz.d1n0.ui.text.formatFullDate
@@ -26,11 +28,12 @@ import xyz.d1n0.ui.text.formatShortDate
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
+import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SingleDatePickerField(
-	value: LocalDate,
+	value: LocalDate?,
 	onValueChange: (LocalDate) -> Unit,
 	label: String,
 	leadingIcon: @Composable() (() -> Unit)? = null,
@@ -39,7 +42,7 @@ fun SingleDatePickerField(
 ) {
 	var expanded by remember { mutableStateOf(false) }
 	val formatter = LocalLocaleFormatter.current
-	val date = formatter.formatShortDate(value)
+	val date = value?.let { formatter.formatShortDate(it) }.orEmpty()
 
 	Box(
 		modifier = modifier.height(IntrinsicSize.Min).width(IntrinsicSize.Min)
@@ -73,7 +76,7 @@ fun SingleDatePickerField(
 				.semantics {
 					contentDescription = label
 					// in full, the short form shown has a two-digit year
-					stateDescription = formatter.formatFullDate(value)
+					value?.let { stateDescription = formatter.formatFullDate(it) }
 				},
 			color = Color.Transparent,
 		) {}
@@ -81,7 +84,7 @@ fun SingleDatePickerField(
 	}
 
 	SingleDatePickerDialog(
-		date = value,
+		date = value ?: Clock.System.todayIn(TimeZone.currentSystemDefault()),
 		visible = expanded,
 		onConfirm = {
 			onValueChange(it)

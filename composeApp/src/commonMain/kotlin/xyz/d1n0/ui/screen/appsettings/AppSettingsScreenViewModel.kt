@@ -15,13 +15,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.Log
+import xyz.d1n0.data.database.WorldTimeSlot
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.FindPhoneSettings
+import xyz.d1n0.data.repository.WorldTimeTextSettings
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.LocationProvider
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.PickedAudio
 import xyz.d1n0.sync.WatchPresenceMonitor
+import xyz.d1n0.sync.WorldTimeTextUpdater
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -60,6 +63,7 @@ data class AppSettingsUiState(
 	val soundRejection: FindPhoneSounds.Rejection? = null,
 	val isTakingSound: Boolean = false,
 	val isPlayingSound: Boolean = false,
+	val worldTimeText: WorldTimeTextSettings = WorldTimeTextSettings(),
 ) {
 	/** On, but the permission was taken away in the system settings since. */
 	val isLocationPermissionMissing: Boolean
@@ -80,6 +84,7 @@ class AppSettingsScreenViewModel(
 	phoneFinder: PhoneFinder,
 	private val sounds: FindPhoneSounds,
 	presenceMonitor: WatchPresenceMonitor,
+	private val worldTimeTextUpdater: WorldTimeTextUpdater,
 ) : ViewModel() {
 	private val log = Log
 
@@ -105,6 +110,11 @@ class AppSettingsScreenViewModel(
 		viewModelScope.launch {
 			appSettingsRepository.observeLocationRecordingEnabled().collect { enabled ->
 				_state.update { it.copy(isLocationRecordingEnabled = enabled) }
+			}
+		}
+		viewModelScope.launch {
+			appSettingsRepository.observeWorldTimeTextSettings().collect { settings ->
+				_state.update { it.copy(worldTimeText = settings) }
 			}
 		}
 		viewModelScope.launch {
@@ -281,6 +291,19 @@ class AppSettingsScreenViewModel(
 	fun setRingLength(length: Duration) {
 		if (!isValidRingLength(length) || length == _state.value.findPhone.ringLength) return
 		viewModelScope.launch { appSettingsRepository.setFindPhoneRingLength(length) }
+	}
+
+	fun setWorldTimeText(enabled: Boolean) {
+		viewModelScope.launch {
+			appSettingsRepository.setWorldTimeTextEnabled(enabled)
+			worldTimeTextUpdater.changed()
+		}
+	}
+
+	fun changeWorldTimeSlot(slot: Int, change: (WorldTimeSlot) -> WorldTimeSlot) {
+		viewModelScope.launch {
+			if (appSettingsRepository.changeWorldTimeSlot(slot, change)) worldTimeTextUpdater.changed()
+		}
 	}
 
 	/** Marks the switches as waiting for [block], which asks for permissions, and reads them after. */

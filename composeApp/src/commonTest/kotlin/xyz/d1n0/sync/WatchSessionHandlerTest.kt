@@ -20,6 +20,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.plus
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppConfigDao
 import xyz.d1n0.data.database.FakeAppSettingsDao
@@ -32,6 +34,8 @@ import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PressedLocation
 import xyz.d1n0.data.database.SyncFailure
+import xyz.d1n0.data.database.WorldTimeSlot
+import xyz.d1n0.data.database.WorldTimeTextOption
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -43,9 +47,17 @@ import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.constant.ConnectReason
+import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.model.AppInfo
+import xyz.d1n0.lib.model.ClockNameOverride
 import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.lib.model.DstSettings
+import xyz.d1n0.lib.model.HomeClock
+import xyz.d1n0.lib.model.Reminder
+import xyz.d1n0.lib.model.ReminderConfig
+import xyz.d1n0.lib.model.ReminderTitle
 import xyz.d1n0.lib.model.TimeWriteUnansweredException
 import xyz.d1n0.lib.model.WatchErrorPacket
 import xyz.d1n0.lib.model.WatchFeatures
@@ -189,6 +201,11 @@ class WatchSessionHandlerTest {
 		var appInfoWriteCount = 0
 		var statusRequestCount = 0
 		var adjustCount = 0
+
+		var reminders: () -> List<Reminder> = { emptyList() }
+		var reminderReadCount = 0
+
+		val adjustOverrides = mutableListOf<Map<Int, ClockNameOverride>?>()
 		var disconnectCount = 0
 
 		override suspend fun query(opCode: OpCode): ByteArray {
@@ -214,11 +231,26 @@ class WatchSessionHandlerTest {
 			statusRequestCount++
 		}
 
+		var homeClockFailure: Throwable? = null
+
+		override suspend fun homeClock() = homeClockFailure?.let { throw it } ?: defaultHomeClock
+
+		private val defaultHomeClock = HomeClock(
+			HomeTimezoneData.values.first { it.cityName == "KOLKATA" },
+			DstSettings(enable = false, auto = true),
+		)
+
+		override suspend fun readReminders(): List<Reminder> {
+			reminderReadCount++
+			return reminders()
+		}
+
 		/** How long the time adjustment takes, in the test's virtual time. */
 		var adjustDuration: Duration = Duration.ZERO
 
-		override suspend fun adjustTime(): Result<Unit> {
+		override suspend fun adjustTime(displayNameOverrides: Map<Int, ClockNameOverride>?): Result<Unit> {
 			adjustCount++
+			adjustOverrides += displayNameOverrides
 			modelAtAdjust = model
 			delay(adjustDuration)
 			return adjustResult
@@ -314,6 +346,193 @@ class WatchSessionHandlerTest {
 			listOf("connected:My square", "syncing", "connected:My square"),
 			fixture.connectionNotifier.events,
 		)
+	}
+
+	@Test
+	fun syncWritesTheClocksAsBeforeWhileTheWorldTimeTextIsOff() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch()
+
+		fixture.handler.runForeground(watch)
+
+		assertEquals(listOf<Map<Int, ClockNameOverride>?>(null), watch.adjustOverrides)
+	}
+
+	private suspend fun syncedTexts(
+		vararg slots: WorldTimeSlot,
+		watch: FakeConnectedWatch = FakeConnectedWatch(),
+	): Map<Int, ClockNameOverride>? {
+		val fixture = Fixture()
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		slots.forEach { slot -> fixture.appSettingsRepository.changeWorldTimeSlot(slot.slot) { slot } }
+		fixture.handler.runForeground(watch)
+		return watch.adjustOverrides.single()
+	}
+
+	private val noText = WorldTimeSlot(1, WorldTimeTextOption.CITY_NAME)
+	private suspend fun tomorrow() = FakeConnectedWatch().homeClock().getCurrentDateTime().date + DatePeriod(days = 1)
+	private suspend fun dentistTomorrow() = Reminder(
+		ReminderTitle("Dentist"),
+		ReminderConfig(true, ReminderRecurrence.ONCE, tomorrow(), tomorrow(), emptySet()),
+	)
+
+	@Test
+	fun syncWritesEachOption() = runTest {
+		val sunTimes = assertNotNull(syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES)))
+		assertTrue(Regex("RISE [0-9]{4}SET [0-9]{4}").matches(sunTimes.getValue(1).name))
+		assertEquals(setOf(1), syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.MOON_PHASE))?.keys)
+		assertEquals(
+			mapOf(1 to ClockNameOverride("TRIP     1 DAY", "1D")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.DAY_COUNTER, counterTitle = "Trip", counterDate = tomorrow())),
+		)
+		val dentist = dentistTomorrow()
+		val watch = FakeConnectedWatch().also { it.reminders = { listOf(dentist) } }
+		val reminder = assertNotNull(syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.NEXT_REMINDER), watch = watch)).getValue(1)
+		assertTrue(reminder.name.endsWith(" DENTIST"))
+		assertEquals("1D", reminder.shortName)
+		assertEquals(
+			mapOf(1 to ClockNameOverride("SAM      5550142", "SAM")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.CONTACT, contactName = "Sam", contactNumber = "555-0142")),
+		)
+		assertEquals(
+			mapOf(1 to ClockNameOverride("BUY MILK")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.OWN_TEXT, ownText = "Buy milk")),
+		)
+	}
+
+	@Test
+	fun changedTextsAreWrittenToAConnectedWatch() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch()
+
+		fixture.handler.writeWorldTimeTexts(watch)
+		assertEquals(0, watch.adjustCount)
+
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		fixture.appSettingsRepository.changeWorldTimeSlot(1) { noText }
+		fixture.appSettingsRepository.changeWorldTimeSlot(2) {
+			it.copy(option = WorldTimeTextOption.OWN_TEXT, ownText = "two")
+		}
+		fixture.handler.writeWorldTimeTexts(watch)
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(false)
+		fixture.handler.writeWorldTimeTexts(watch)
+		fixture.handler.writeWorldTimeTexts(watch)
+
+		assertEquals(listOf(mapOf(2 to ClockNameOverride("TWO", "TWO")), emptyMap()), watch.adjustOverrides.toList())
+	}
+
+	@Test
+	fun syncWritesBothSlotsWithTheSameOptionAndTheirOwnText() = runTest {
+		assertEquals(
+			mapOf(1 to ClockNameOverride("ONE", "ONE"), 2 to ClockNameOverride("TWO", "TWO")),
+			syncedTexts(
+				WorldTimeSlot(1, WorldTimeTextOption.OWN_TEXT, ownText = "one"),
+				WorldTimeSlot(2, WorldTimeTextOption.OWN_TEXT, ownText = "two"),
+			),
+		)
+	}
+
+	@Test
+	fun syncWritesOnlyTheSlotThatIsSet() = runTest {
+		assertEquals(
+			mapOf(2 to ClockNameOverride("TWO", "TWO")),
+			syncedTexts(noText, WorldTimeSlot(2, WorldTimeTextOption.OWN_TEXT, ownText = "two")),
+		)
+	}
+
+	@Test
+	fun aSlotWithNothingToShowKeepsItsCityAndLeavesTheOtherAlone() = runTest {
+		val text = WorldTimeSlot(2, WorldTimeTextOption.OWN_TEXT, ownText = "two")
+		listOf(
+			WorldTimeTextOption.DAY_COUNTER,
+			WorldTimeTextOption.NEXT_REMINDER,
+			WorldTimeTextOption.CONTACT,
+			WorldTimeTextOption.OWN_TEXT,
+		).forEach { option ->
+			assertEquals(mapOf(2 to ClockNameOverride("TWO", "TWO")), syncedTexts(WorldTimeSlot(1, option), text))
+			assertEquals(emptyMap(), syncedTexts(WorldTimeSlot(1, option)))
+		}
+	}
+
+	@Test
+	fun failedReadsKeepTheCityAndLeaveTheOtherSlotAndTheSyncAlone() = runTest {
+		val text = WorldTimeSlot(2, WorldTimeTextOption.OWN_TEXT, ownText = "two")
+		val noReminders = FakeConnectedWatch().also { it.reminders = { throw IllegalStateException("no reply") } }
+		val noHomeClock = FakeConnectedWatch().also { it.homeClockFailure = IllegalStateException("no reply") }
+
+		assertEquals(
+			mapOf(2 to ClockNameOverride("TWO", "TWO")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.NEXT_REMINDER), text, watch = noReminders),
+		)
+		assertEquals(
+			mapOf(2 to ClockNameOverride("TWO", "TWO")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES), text, watch = noHomeClock),
+		)
+	}
+
+	@Test
+	fun remindersAreReadOnceAndOnlyForTheirOption() = runTest {
+		val dentist = dentistTomorrow()
+		WorldTimeTextOption.entries.forEach { option ->
+			val watch = FakeConnectedWatch().also { it.reminders = { listOf(dentist) } }
+			syncedTexts(WorldTimeSlot(1, option), WorldTimeSlot(2, option), watch = watch)
+			assertEquals(if (option == WorldTimeTextOption.NEXT_REMINDER) 1 else 0, watch.reminderReadCount, "$option")
+		}
+	}
+
+	@Test
+	fun syncSkipsASlotTheWatchDoesntHave() = runTest {
+		val watch = FakeConnectedWatch(
+			advertisedName = "CASIO UNKNOWN",
+			customModel = CustomWatchModel(clockCount = 2),
+		)
+		assertEquals(
+			mapOf(1 to ClockNameOverride("ONE", "ONE")),
+			syncedTexts(
+				WorldTimeSlot(1, WorldTimeTextOption.OWN_TEXT, ownText = "one"),
+				WorldTimeSlot(2, WorldTimeTextOption.OWN_TEXT, ownText = "two"),
+				watch = watch,
+			),
+		)
+	}
+
+	@Test
+	fun goingBackToTheCityNamesWritesThemBackOnce() = runTest {
+		val fixture = Fixture()
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		fixture.appSettingsRepository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.CITY_NAME) }
+		val watch = FakeConnectedWatch()
+
+		fixture.handler.runForeground(watch)
+		fixture.handler.runForeground(watch)
+
+		assertEquals(listOf(emptyMap(), null), watch.adjustOverrides)
+	}
+
+	@Test
+	fun turningTheWorldTimeTextOffWritesTheCityNamesBackOnce() = runTest {
+		val fixture = Fixture()
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(false)
+		val watch = FakeConnectedWatch()
+
+		fixture.handler.runForeground(watch)
+		fixture.handler.runForeground(watch)
+
+		assertEquals(listOf(emptyMap(), null), watch.adjustOverrides)
+		assertFalse(fixture.appSettingsRepository.worldTimeTextSettings().restorePending)
+	}
+
+	@Test
+	fun failedSyncKeepsTheCityNamesToRestore() = runTest {
+		val fixture = Fixture()
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+		fixture.appSettingsRepository.setWorldTimeTextEnabled(false)
+		val watch = FakeConnectedWatch().also { it.adjustResult = Result.failure(IllegalStateException("lost")) }
+
+		fixture.handler.runForeground(watch)
+
+		assertTrue(fixture.appSettingsRepository.worldTimeTextSettings().restorePending)
 	}
 
 	@Test

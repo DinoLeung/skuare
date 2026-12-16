@@ -1,9 +1,14 @@
 package xyz.d1n0.data.repository
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.AppSettingsDao
+import xyz.d1n0.data.database.WorldTimeSlot
+import xyz.d1n0.data.database.WorldTimeTextOption
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -12,6 +17,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class AppSettingsRepository(private val dao: AppSettingsDao) {
 	private val defaults = AppSettings()
+	private val worldTimeSlotChange = Mutex()
 
 	/** See [AppSettings.locationRecordingEnabled]. */
 	fun observeLocationRecordingEnabled(): Flow<Boolean> =
@@ -48,6 +54,32 @@ class AppSettingsRepository(private val dao: AppSettingsDao) {
 
 	/** See [FindPhoneSettings.maxVolume]. */
 	suspend fun setFindPhoneMaxVolume(maxVolume: Boolean) = update { dao.setFindPhoneMaxVolume(maxVolume) }
+
+	fun observeWorldTimeTextSettings(): Flow<WorldTimeTextSettings> =
+		combine(dao.observe(), dao.observeWorldTimeSlots()) { settings, slots ->
+			WorldTimeTextSettings.from(settings ?: defaults, slots)
+		}
+
+	suspend fun worldTimeTextSettings(): WorldTimeTextSettings =
+		WorldTimeTextSettings.from(dao.get() ?: defaults, dao.getWorldTimeSlots())
+
+	suspend fun setWorldTimeTextEnabled(enabled: Boolean) = update { dao.setWorldTimeTextEnabled(enabled) }
+
+	suspend fun changeWorldTimeSlot(slot: Int, change: (WorldTimeSlot) -> WorldTimeSlot): Boolean {
+		require(slot in WorldTimeTextSettings.SLOTS) { "World time slot must be in ${WorldTimeTextSettings.SLOTS}, was $slot" }
+		return worldTimeSlotChange.withLock {
+			val before = dao.getWorldTimeSlots().find { it.slot == slot } ?: WorldTimeSlot.default(slot)
+			val after = change(before).copy(slot = slot)
+			if (after == before) return@withLock false
+			dao.saveWorldTimeSlot(after)
+			if (after.option == WorldTimeTextOption.CITY_NAME && before.option != after.option) {
+				dao.markWorldTimeTextRestorePending()
+			}
+			true
+		}
+	}
+
+	suspend fun clearWorldTimeTextRestorePending() = dao.clearWorldTimeTextRestorePending()
 
 	/** Creates the row with every default first, the setters only update an existing one. */
 	private suspend fun update(set: suspend () -> Unit) {

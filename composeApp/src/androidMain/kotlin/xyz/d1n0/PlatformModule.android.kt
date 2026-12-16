@@ -15,6 +15,7 @@ import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.PhoneRinger
 import xyz.d1n0.sync.CompanionWatchPresenceMonitor
 import xyz.d1n0.sync.AndroidWatchConnectionNotifier
+import xyz.d1n0.sync.OpenAppWatchScanner
 import xyz.d1n0.sync.WatchConnectionNotifier
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.ui.text.AndroidLocaleFormatter
@@ -27,6 +28,7 @@ actual val platformModule: Module = module {
 		// looked up when asked, PhoneFinder needs the PhoneRinger below
 		AndroidWatchConnectionNotifier(androidContext(), isRinging = { get<PhoneFinder>().ringing.value })
 	}
+	single { OpenAppWatchScanner(androidContext(), connectionManager = get(), pairedWatchRepository = get()) }
 	single<LocaleFormatter> { AndroidLocaleFormatter(androidContext()) }
 	single<LocationProvider> { AndroidLocationProvider(androidContext()) }
 	single<PhoneRinger> { AndroidPhoneRinger(androidContext()) }

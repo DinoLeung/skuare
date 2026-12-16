@@ -5,6 +5,7 @@ import xyz.d1n0.lib.constant.WorldTimezoneData
 data class WorldClock(
 	override val timeZone: WorldTimezone,
 	override val dstSettings: DstSettings,
+	override val nameOverride: ClockNameOverride? = null,
 ) : Clock() {
 	companion object {
 		/**

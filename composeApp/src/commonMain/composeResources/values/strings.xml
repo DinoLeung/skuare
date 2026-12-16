@@ -121,6 +121,39 @@
 	<string name="app_settings_find_phone_sound_too_large">This file is larger than %1$d MB.</string>
 	<string name="app_settings_find_phone_sound_unplayable">This phone can't play this file.</string>
 	<string name="app_settings_find_phone_sound_failed">This file couldn't be read.</string>
+	<!-- Texts written to the watch as the city names of its World Time slots -->
+	<string name="app_settings_world_time_title">World Time text</string>
+	<string name="app_settings_world_time_note">Changes are sent right away if your watch is connected, otherwise at the next sync.</string>
+	<string name="app_settings_world_time_switch">Show info instead of a city name</string>
+	<!-- Label of a slot's dropdown with the options below. %1$d: the World Time slot, 1 up, as the watch counts them -->
+	<string name="app_settings_world_time_slot">World Time %1$d</string>
+	<string name="world_time_text_city_name">City name</string>
+	<string name="world_time_text_sun_times">Sunrise and sunset</string>
+	<string name="world_time_text_moon_phase">Moon phase</string>
+	<string name="world_time_text_day_counter">Day counter</string>
+	<string name="world_time_text_next_reminder">Next reminder</string>
+	<string name="world_time_text_contact">Contact</string>
+	<string name="world_time_text_own_text">Your own text</string>
+	<string name="app_settings_world_time_sun_times_hint">For your home city, updated at each sync.</string>
+	<string name="app_settings_world_time_moon_phase_hint">Updated at each sync.</string>
+	<string name="app_settings_world_time_day_counter_hint">Counts the days to a date.</string>
+	<string name="app_settings_world_time_next_reminder_hint">From the reminders on your watch, updated at each sync.</string>
+	<!-- %1$d: the most characters the watch shows -->
+	<plurals name="app_settings_world_time_length_hint">
+		<item quantity="one">Up to %1$d character, in capitals.</item>
+		<item quantity="other">Up to %1$d characters, in capitals.</item>
+	</plurals>
+	<string name="app_settings_world_time_contact_hint">Capital letters for the name, digits for the number.</string>
+	<!-- %1$d: the most digits a contact's phone number can have -->
+	<plurals name="app_settings_world_time_contact_number_error">
+		<item quantity="one">At most %1$d digit, without the country code</item>
+		<item quantity="other">At most %1$d digits, without the country code</item>
+	</plurals>
+	<string name="app_settings_world_time_counter_title">Title</string>
+	<string name="app_settings_world_time_counter_date">Date</string>
+	<string name="app_settings_world_time_contact_name">Name</string>
+	<string name="app_settings_world_time_contact_number">Phone number</string>
+	<string name="app_settings_world_time_own_text">Text</string>
 
 	<!-- Over every screen while find phone rings, its only button stops it -->
 	<string name="find_phone_ringing_title">Your phone is ringing</string>
