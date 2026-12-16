@@ -15,11 +15,14 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.WorldTimeSlot
 import xyz.d1n0.data.database.WorldTimeTextOption
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.AppSettingsRepository
+import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.WorldTimeTextSettings
+import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.phone.FakeCustomSoundStore
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.FindPhoneSounds
@@ -41,6 +44,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class) // setMain, UnconfinedTestDispatcher, runCurrent
 class AppSettingsScreenViewModelTest {
@@ -79,6 +83,8 @@ class AppSettingsScreenViewModelTest {
 
 	private val permissions = FakePermissions()
 	private val repository = AppSettingsRepository(FakeAppSettingsDao())
+	private val pairedWatchDao = FakePairedWatchDao()
+	private val pairedWatches = PairedWatchRepository(pairedWatchDao)
 
 	@BeforeTest
 	fun setUp() {
@@ -103,6 +109,7 @@ class AppSettingsScreenViewModelTest {
 		sounds = FindPhoneSounds(store, repository, ringer, loadBuiltIn = { byteArrayOf(0) }),
 		presenceMonitor = FakePresence(backgroundSync),
 		worldTimeTextUpdater = WorldTimeTextUpdater(write = { worldTimeTextWrites++ }, scope = backgroundScope),
+		pairedWatchRepository = pairedWatches,
 	)
 
 	private var worldTimeTextWrites = 0
@@ -372,10 +379,94 @@ class AppSettingsScreenViewModelTest {
 				slots = listOf(
 					WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES),
 					WorldTimeSlot(2, WorldTimeTextOption.CONTACT, contactName = "Sam", contactNumber = "555-0142"),
-				),
+				) + (3..5).map { WorldTimeSlot(it, WorldTimeTextOption.CITY_NAME) },
 			),
 			settings,
 		)
+	}
+
+	private suspend fun pair(advertisedName: String, customModel: CustomWatchModel? = null) = pairedWatchDao.upsert(
+		PairedWatch(
+			address = advertisedName,
+			advertisedName = "CASIO $advertisedName",
+			displayName = advertisedName,
+			pairedAt = Instant.fromEpochSeconds(0),
+			customModel = customModel,
+		)
+	)
+
+	private val AppSettingsScreenViewModel.slotNumbers get() = state.value.worldTimeSlots.map { it.slot }
+
+	private fun AppSettingsScreenViewModel.offersNextReminder(slot: Int): Boolean {
+		val state = state.value
+		return WorldTimeTextOption.NEXT_REMINDER in state.worldTimeOptions(state.worldTimeSlots.single { it.slot == slot })
+	}
+
+	@Test
+	fun worldTimeSlotsFollowThePairedWatchWithTheMost() = runTest {
+		val viewModel = viewModel()
+		assertEquals(listOf(1, 2), viewModel.slotNumbers)
+
+		pair("DW-B5600")
+		assertEquals(listOf(1), viewModel.slotNumbers)
+		pair("GW-BX5600")
+		assertEquals(listOf(1, 2), viewModel.slotNumbers)
+		pair("GW-B5600")
+		assertEquals(listOf(1, 2, 3, 4, 5), viewModel.slotNumbers)
+
+		pairedWatches.remove("GW-B5600")
+		assertEquals(listOf(1, 2), viewModel.slotNumbers)
+	}
+
+	@Test
+	fun worldTimeSlotsFollowACustomWatchsClockCount() = runTest {
+		pair("UNKNOWN", CustomWatchModel(clockCount = 1))
+		val viewModel = viewModel()
+		assertEquals(emptyList(), viewModel.slotNumbers)
+
+		pairedWatches.updateCustomModel("UNKNOWN", CustomWatchModel(clockCount = 4))
+		assertEquals(listOf(1, 2, 3), viewModel.slotNumbers)
+	}
+
+	@Test
+	fun aHiddenWorldTimeSlotKeepsItsSettings() = runTest {
+		pair("GW-B5600")
+		val viewModel = viewModel()
+		viewModel.changeWorldTimeSlot(5) { it.copy(option = WorldTimeTextOption.OWN_TEXT, ownText = "five") }
+		val stored = viewModel.state.value.worldTimeSlots.last()
+
+		pairedWatches.remove("GW-B5600")
+		pair("DW-B5600")
+		assertEquals(listOf(1), viewModel.slotNumbers)
+		assertEquals(stored, repository.worldTimeTextSettings().slots.last())
+
+		pair("GW-B5600")
+		assertEquals(WorldTimeSlot(5, WorldTimeTextOption.OWN_TEXT, ownText = "five"), viewModel.state.value.worldTimeSlots.last())
+	}
+
+	@Test
+	fun nextReminderIsOfferedOnlyWithAWatchThatHasReminders() = runTest {
+		val viewModel = viewModel()
+		assertFalse(viewModel.offersNextReminder(1))
+		pair("GW-BX5600")
+		assertFalse(viewModel.offersNextReminder(1))
+		assertEquals(WorldTimeTextOption.entries.size - 1, viewModel.state.value.run { worldTimeOptions(worldTimeSlots[0]) }.size)
+
+		pair("GA-B2100")
+		assertTrue(viewModel.offersNextReminder(1))
+	}
+
+	@Test
+	fun aStoredNextReminderStaysInItsOwnSlotsOptions() = runTest {
+		pair("GW-BX5600")
+		val viewModel = viewModel()
+
+		viewModel.changeWorldTimeSlot(2) { it.copy(option = WorldTimeTextOption.NEXT_REMINDER) }
+		assertFalse(viewModel.offersNextReminder(1))
+		assertTrue(viewModel.offersNextReminder(2))
+
+		viewModel.changeWorldTimeSlot(2) { it.copy(option = WorldTimeTextOption.MOON_PHASE) }
+		assertFalse(viewModel.offersNextReminder(2))
 	}
 
 	@Test

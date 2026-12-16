@@ -9,7 +9,7 @@ data class WorldTimeTextSettings(
 	val slots: List<WorldTimeSlot> = SLOTS.map { WorldTimeSlot.default(it) },
 ) {
 	companion object {
-		val SLOTS = 1..2
+		val SLOTS = 1..5
 
 		fun from(settings: AppSettings, changed: List<WorldTimeSlot>) = WorldTimeTextSettings(
 			enabled = settings.worldTimeTextEnabled,

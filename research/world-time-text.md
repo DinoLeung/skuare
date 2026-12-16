@@ -1,8 +1,8 @@
 # Texts on the World Time slots
 
 Shows something useful on the watch without a firmware change, by writing it as the city name of a
-World Time slot at each time sync. The App settings screen turns it on and picks a text for each of
-the first two slots.
+World Time slot at each time sync. The App settings screen turns it on and picks a text for each
+slot.
 
 ## How it's written
 
@@ -17,10 +17,10 @@ The official app's connect-time sync doesn't open the clocks update session (`21
 that writes texts, or that puts city names back, writes the clocks inside that session, as
 `writeClocksTimezones` does. Other syncs are unchanged, no session.
 
-Both texts go out in the same session, with the city names of all the other slots. Turning the
+All texts go out in the same session, with the city names of all the other slots. Turning the
 setting off, or setting a slot back to its city, marks the city names for restoring, the next
 successful sync writes them back in a session and clears the mark. A slot with nothing to show at a
-sync gets its city name back too, rather than keeping an old text, and the other isn't affected.
+sync gets its city name back too, rather than keeping an old text, and the others aren't affected.
 
 City names are ASCII, which is the same in the Casio charset. The texts are encoded in that charset
 like reminder titles. That a city name shows its characters above ASCII the same way is an
@@ -35,9 +35,10 @@ Confirmed on a GW-BX5600, with the watch's temperature as the text (`34C`), the 
 - The short name shows as the 3-letter code on the **main face**, also when it isn't a city's. The
   official app writes blanks there for a user-set city.
 
-Not the home clock (position 0): its name is the home city. The App settings screen offers slots 1
-and 2, the ones the BX has (3 clocks, the home clock included). Slots 3 to 5 of other watches always
-keep their city, and a watch without slot 2 skips it.
+Not the home clock (position 0): its name is the home city. The App settings screen offers as many
+slots as the paired watch with the most clocks has besides its home clock: 5 for `CLASSIC_SQUARE`, 2
+for `MIP_SQUARE`, 1 for `DW_SQUARE` and `CASIOAK`. It offers 2 with no watch paired. A sync skips the
+slots its watch doesn't have. Slots 3 to 5 haven't been tried on a watch.
 
 ## The texts
 
@@ -68,8 +69,9 @@ keep their city, and a watch without slot 2 skips it.
   Victoria is in Australia in one table and in the Seychelles in the other, San Juan in Argentina
   and in Puerto Rico.
 - The next reminder is read with the reminder requests of the Reminders tab, before the clocks
-  session opens, once even if both slots show it, and never written. The GW-BX5600 has no reminders as far as skuare knows
-  (`WatchModel.MIP_SQUARE`), so the option has nothing to show there.
+  session opens, once even if several slots show it, and never written. The GW-BX5600 has no reminders as far as skuare knows
+  (`WatchModel.MIP_SQUARE`), so the option has nothing to show there. App settings
+  offers it only if a paired watch has reminders.
 
 - Sunrise and sunset use the formulas of NOAA's solar calculator, the moon phase the short formula of
   Meeus, Astronomical Algorithms, chapter 48.

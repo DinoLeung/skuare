@@ -167,13 +167,15 @@ private fun AppSettingsScreenContent(
 					modifier = Modifier.fillMaxWidth(),
 				)
 			}
-			item {
-				WorldTimeTextCard(
-					settings = state.worldTimeText,
-					onEnabledChange = onWorldTimeTextChange,
-					onSlotChange = onWorldTimeSlotChange,
-					modifier = Modifier.fillMaxWidth(),
-				)
+			if (state.worldTimeSlots.isNotEmpty()) {
+				item {
+					WorldTimeTextCard(
+						state = state,
+						onEnabledChange = onWorldTimeTextChange,
+						onSlotChange = onWorldTimeSlotChange,
+						modifier = Modifier.fillMaxWidth(),
+					)
+				}
 			}
 		}
 	}
@@ -301,7 +303,7 @@ private fun FindPhoneCard(
 
 @Composable
 private fun WorldTimeTextCard(
-	settings: WorldTimeTextSettings,
+	state: AppSettingsUiState,
 	onEnabledChange: (Boolean) -> Unit,
 	onSlotChange: (slot: Int, change: (WorldTimeSlot) -> WorldTimeSlot) -> Unit,
 	modifier: Modifier = Modifier,
@@ -310,15 +312,16 @@ private fun WorldTimeTextCard(
 		SwitchField(
 			modifier = Modifier.fillMaxWidth(),
 			title = stringResource(Res.string.app_settings_world_time_switch),
-			check = settings.enabled,
+			check = state.worldTimeText.enabled,
 			onCheckedChange = onEnabledChange,
 		)
 		Description(Res.string.app_settings_world_time_note)
-		settings.slots.forEach { slot ->
+		state.worldTimeSlots.forEach { slot ->
 			key(slot.slot) {
 				WorldTimeSlotFields(
 					slot = slot,
-					enabled = settings.enabled,
+					options = state.worldTimeOptions(slot),
+					enabled = state.worldTimeText.enabled,
 					onChange = { change -> onSlotChange(slot.slot, change) },
 				)
 			}
@@ -329,12 +332,13 @@ private fun WorldTimeTextCard(
 @Composable
 private fun WorldTimeSlotFields(
 	slot: WorldTimeSlot,
+	options: Set<WorldTimeTextOption>,
 	enabled: Boolean,
 	onChange: ((WorldTimeSlot) -> WorldTimeSlot) -> Unit,
 ) {
 	EnumDropdown(
 		selectedOption = slot.option,
-		options = WorldTimeTextOption.entries.toSet(),
+		options = options,
 		optionLabel = { stringResource(it.label) },
 		onOptionSelected = { option -> onChange { it.copy(option = option) } },
 		label = stringResource(Res.string.app_settings_world_time_slot, slot.slot),

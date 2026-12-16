@@ -51,7 +51,7 @@ class AppSettingsRepositoryTest {
 		assertFalse(settings.enabled)
 		assertFalse(settings.restorePending)
 		assertEquals(
-			listOf(1 to WorldTimeTextOption.SUN_TIMES, 2 to WorldTimeTextOption.CITY_NAME),
+			listOf(1 to WorldTimeTextOption.SUN_TIMES) + (2..5).map { it to WorldTimeTextOption.CITY_NAME },
 			settings.slots.map { it.slot to it.option },
 		)
 		assertEquals(settings, repository.observeWorldTimeTextSettings().first())
@@ -105,15 +105,18 @@ class AppSettingsRepositoryTest {
 				WorldTimeSlot(1, WorldTimeTextOption.DAY_COUNTER, counterTitle = "Trip", counterDate = LocalDate(2027, 1, 1)),
 				WorldTimeSlot(2, WorldTimeTextOption.DAY_COUNTER, counterTitle = "Exam"),
 			),
-			repository.worldTimeTextSettings().slots,
+			repository.worldTimeTextSettings().slots.take(2),
 		)
 	}
 
 	@Test
-	fun onlyTheFirstTwoWorldTimeSlotsCanShowAText() = runTest {
+	fun onlyTheFiveWorldTimeSlotsCanShowAText() = runTest {
 		val repository = AppSettingsRepository(FakeAppSettingsDao())
 
-		listOf(0, 3).forEach { slot ->
+		(1..5).forEach { slot ->
+			assertTrue(repository.changeWorldTimeSlot(slot) { it.copy(option = WorldTimeTextOption.MOON_PHASE) })
+		}
+		listOf(0, 6).forEach { slot ->
 			assertFailsWith<IllegalArgumentException> { repository.changeWorldTimeSlot(slot) { it } }
 		}
 	}

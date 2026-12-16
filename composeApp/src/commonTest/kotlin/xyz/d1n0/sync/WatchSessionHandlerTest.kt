@@ -53,17 +53,20 @@ import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.model.AppInfo
 import xyz.d1n0.lib.model.ClockNameOverride
 import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.DstSettings
 import xyz.d1n0.lib.model.HomeClock
 import xyz.d1n0.lib.model.Reminder
 import xyz.d1n0.lib.model.ReminderConfig
 import xyz.d1n0.lib.model.ReminderTitle
 import xyz.d1n0.lib.model.TimeWriteUnansweredException
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchErrorPacket
 import xyz.d1n0.lib.model.WatchFeatures
 import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
+import xyz.d1n0.lib.model.readClocks
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
@@ -494,6 +497,49 @@ class WatchSessionHandlerTest {
 				watch = watch,
 			),
 		)
+	}
+
+	@Test
+	fun syncWritesTheSlotsTheWatchHas() = runTest {
+		val texts = (1..5).map { WorldTimeSlot(it, WorldTimeTextOption.OWN_TEXT, ownText = "text $it") }.toTypedArray()
+		suspend fun writtenSlots(advertisedName: String) =
+			syncedTexts(*texts, watch = FakeConnectedWatch(advertisedName = advertisedName))?.mapValues { it.value.name }
+
+		assertEquals((1..5).associateWith { "TEXT $it" }, writtenSlots("CASIO GW-B5600"))
+		assertEquals(mapOf(1 to "TEXT 1", 2 to "TEXT 2"), writtenSlots("CASIO GW-BX5600"))
+		assertEquals(mapOf(1 to "TEXT 1"), writtenSlots("CASIO DW-B5600"))
+	}
+
+	@Test
+	fun turningTheTextsOffPutsTheCityNamesOfEverySlotBack() = runTest {
+		startKoin { modules(module { single { Log } }) }
+		try {
+			val fixture = Fixture()
+			val demo = DemoWatch()
+			val watch = Watch.demo(demo).also { it.connect() }
+			val connected = KableConnectedWatch(watch)
+			watch.readClocks().getOrThrow()
+			suspend fun names() = (1..5).map {
+				assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position = it, clockCount = 6)).copyOfRange(2, 20).toList()
+			}
+			fixture.appSettingsRepository.setWorldTimeTextEnabled(true)
+			(1..5).forEach { slot ->
+				fixture.appSettingsRepository.changeWorldTimeSlot(slot) {
+					it.copy(option = WorldTimeTextOption.OWN_TEXT, ownText = "text $slot")
+				}
+			}
+
+			fixture.handler.writeWorldTimeTexts(connected)
+			assertEquals((1..5).map { "TEXT $it".encodeToByteArray().copyOf(18).toList() }, names())
+			fixture.appSettingsRepository.setWorldTimeTextEnabled(false)
+			fixture.handler.writeWorldTimeTexts(connected)
+
+			assertEquals(watch.clocks.value.clocks.map { assertNotNull(it).timeZone.cityNameBytes.toList() }, names())
+			assertFalse(fixture.appSettingsRepository.worldTimeTextSettings().restorePending)
+			watch.close()
+		} finally {
+			stopKoin()
+		}
 	}
 
 	@Test

@@ -79,6 +79,7 @@ val uiModule = module {
 			sounds = get(),
 			presenceMonitor = get(),
 			worldTimeTextUpdater = get(),
+			pairedWatchRepository = get(),
 		)
 	}
 	// not viewModelOf, it would ask Koin for the clock and time zone too
