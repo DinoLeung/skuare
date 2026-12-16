@@ -1125,6 +1125,33 @@ class WatchSessionHandlerTest {
 		assertEquals(SyncFailure.CONNECTION_LOST, fixture.repository.find(ADDRESS)?.lastSyncFailure)
 	}
 
+	@Test
+	fun recordsAFailedWriteAsLostConnectionIfTheWatchDisconnected() = runTest {
+		val fixture = Fixture()
+		val gattError = IllegalStateException("GATT_ERROR(133)")
+		val watch = FakeConnectedWatch(adjustResult = Result.failure(gattError))
+		launch {
+			delay(5.milliseconds)
+			watch.disconnected.complete(Unit)
+		}
+
+		fixture.handler.runForeground(watch)
+
+		assertEquals(SyncFailure.CONNECTION_LOST, fixture.repository.find(ADDRESS)?.lastSyncFailure)
+	}
+
+	@Test
+	fun recordsAFailedWriteAsUnexpectedIfTheWatchStaysConnected() = runTest {
+		val fixture = Fixture()
+		val gattError = IllegalStateException("GATT_ERROR(133)")
+
+		fixture.handler.runForeground(FakeConnectedWatch(adjustResult = Result.failure(gattError)))
+
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(SyncFailure.OTHER, stored.lastSyncFailure)
+		assertEquals("GATT_ERROR(133)", stored.lastSyncErrorDetail)
+	}
+
 	/** What the older GMW-B5000 module gives after taking the time, see [TimeWriteUnansweredException]. */
 	private fun unansweredTimeWrite() = TimeWriteUnansweredException(
 		IllegalStateException("OnCharacteristicWrite(characteristic=26eb002d-b012-49a8-b1f8-394fb2032b0f, status=GATT_ERROR(133))"),
