@@ -2,6 +2,7 @@ package xyz.d1n0.lib.model
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.constant.ReminderDayOfWeek
@@ -16,6 +17,7 @@ import xyz.d1n0.lib.helper.toCasioText
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -68,6 +70,45 @@ class WorldTimeTextTest {
 		assertNull(WorldTimeText.sunTimes(home("SAN JUAN", "America/Argentina/San_Juan"), noonInKolkata))
 		assertNull(WorldTimeText.sunTimes(WorldClock.fallback(auto), noonInKolkata))
 		assertNotNull(WorldTimeText.sunTimes(home("KYIV"), noonInKolkata))
+	}
+
+	private fun city(name: String) = WorldTimeText.sunTimesCities.single { it.cityName == name }
+
+	private fun assertSunTimes(rise: LocalTime, set: LocalTime, shown: ClockNameOverride?) {
+		val (shownRise, shownSet) = assertNotNull(Regex("RISE ([0-9]{4})SET ([0-9]{4})").matchEntire(assertNotNull(shown).name)).destructured
+		fun minutes(time: String) = time.take(2).toInt() * 60 + time.drop(2).toInt()
+		assertTrue(abs(minutes(shownRise) - rise.toSecondOfDay() / 60) <= 1, "rise was $shownRise")
+		assertTrue(abs(minutes(shownSet) - set.toSecondOfDay() / 60) <= 1, "set was $shownSet")
+	}
+
+	@Test
+	fun sunTimesOfAPickedCityAreInItsOwnTimeAndDate() {
+		val now = Instant.parse("2026-12-16T20:00:00Z")
+		assertSunTimes(LocalTime(6, 34), LocalTime(17, 57), WorldTimeText.sunTimes(city("BANGALORE"), now))
+		assertSunTimes(LocalTime(6, 10), LocalTime(16, 55), WorldTimeText.sunTimes(city("KOLKATA"), now))
+		assertSunTimes(LocalTime(6, 45), LocalTime(16, 30), WorldTimeText.sunTimes(city("TOKYO"), now))
+	}
+
+	@Test
+	fun sunTimesOfAPickedCityFollowItsDst() {
+		assertSunTimes(
+			LocalTime(5, 39), LocalTime(20, 3),
+			WorldTimeText.sunTimes(city("SYDNEY"), Instant.parse("2026-12-16T20:00:00Z")),
+		)
+		assertEquals(
+			lines("RISE 0443", "SET 2122"),
+			WorldTimeText.sunTimes(city("LONDON"), Instant.parse("2026-06-21T12:00:00Z"))?.name,
+		)
+	}
+
+	@Test
+	fun everyCityOfferedHasAPlace() {
+		assertEquals(
+			listOf("(UTC)"),
+			WorldTimezoneData.values.filterNot { it in WorldTimeText.sunTimesCities }.map { it.cityName },
+		)
+		assertTrue(WorldTimeText.hasSunTimes(home("KOLKATA").timeZone))
+		assertFalse(WorldTimeText.hasSunTimes(home("VICTORIA", "Australia/Victoria").timeZone))
 	}
 
 	@Test

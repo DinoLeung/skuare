@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 11,
-    "identityHash": "fe07ff17576a66aff2e2a4fcda89e754",
+    "identityHash": "9c862422c585ec413753472686bdaf79",
     "entities": [
       {
         "tableName": "paired_watch",
@@ -288,7 +288,7 @@
       },
       {
         "tableName": "world_time_slot",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slot` INTEGER NOT NULL, `option` TEXT NOT NULL, `counterTitle` TEXT NOT NULL, `counterDate` TEXT, `contactName` TEXT NOT NULL, `contactNumber` TEXT NOT NULL, `ownText` TEXT NOT NULL, PRIMARY KEY(`slot`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slot` INTEGER NOT NULL, `option` TEXT NOT NULL, `counterTitle` TEXT NOT NULL, `counterDate` TEXT, `contactName` TEXT NOT NULL, `contactNumber` TEXT NOT NULL, `ownText` TEXT NOT NULL, `sunTimesCityId` INTEGER, PRIMARY KEY(`slot`))",
         "fields": [
           {
             "fieldPath": "slot",
@@ -330,6 +330,11 @@
             "columnName": "ownText",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "sunTimesCityId",
+            "columnName": "sunTimesCityId",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -342,7 +347,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fe07ff17576a66aff2e2a4fcda89e754')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9c862422c585ec413753472686bdaf79')"
     ]
   }
 }

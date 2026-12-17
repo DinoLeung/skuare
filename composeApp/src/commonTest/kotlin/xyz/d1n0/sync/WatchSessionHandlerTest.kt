@@ -66,6 +66,7 @@ import xyz.d1n0.lib.model.WatchFeatures
 import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
+import xyz.d1n0.lib.model.WorldTimeText
 import xyz.d1n0.lib.model.readClocks
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.lib.model.shouldSwitchToCustomModel
@@ -80,6 +81,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Clock as KotlinClock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -238,7 +240,7 @@ class WatchSessionHandlerTest {
 
 		override suspend fun homeClock() = homeClockFailure?.let { throw it } ?: defaultHomeClock
 
-		private val defaultHomeClock = HomeClock(
+		var defaultHomeClock = HomeClock(
 			HomeTimezoneData.values.first { it.cityName == "KOLKATA" },
 			DstSettings(enable = false, auto = true),
 		)
@@ -470,6 +472,51 @@ class WatchSessionHandlerTest {
 		assertEquals(
 			mapOf(2 to ClockNameOverride("TWO", "TWO")),
 			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES), text, watch = noHomeClock),
+		)
+	}
+
+	private fun sunTimesOf(city: String) = assertNotNull(
+		WorldTimeText.sunTimes(WorldTimeText.sunTimesCities.single { it.cityName == city }, KotlinClock.System.now())
+	)
+
+	private fun sunSlot(slot: Int, city: String) = WorldTimeSlot(
+		slot,
+		WorldTimeTextOption.SUN_TIMES,
+		sunTimesCityId = WorldTimeText.sunTimesCities.single { it.cityName == city }.identifier.toInt(),
+	)
+
+	@Test
+	fun sunTimesAreForEachSlotsOwnCityWithoutTheHomeClock() = runTest {
+		val noHomeClock = FakeConnectedWatch().also { it.homeClockFailure = IllegalStateException("no reply") }
+
+		assertEquals(
+			mapOf(1 to sunTimesOf("BANGALORE"), 2 to sunTimesOf("TOKYO")),
+			syncedTexts(
+				sunSlot(1, "BANGALORE"),
+				sunSlot(2, "TOKYO"),
+				WorldTimeSlot(3, WorldTimeTextOption.SUN_TIMES),
+				watch = noHomeClock,
+			),
+		)
+	}
+
+	@Test
+	fun aPickedCityHelpsAHomeCityWithoutAPlace() = runTest {
+		fun watch() = FakeConnectedWatch().also {
+			it.defaultHomeClock = HomeClock(
+				HomeTimezoneData.values.first { home -> !WorldTimeText.hasSunTimes(home) },
+				DstSettings(enable = false, auto = true),
+			)
+		}
+		assertEquals(emptyMap(), syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES), watch = watch()))
+		assertEquals(mapOf(1 to sunTimesOf("BANGALORE")), syncedTexts(sunSlot(1, "BANGALORE"), watch = watch()))
+	}
+
+	@Test
+	fun anUnknownSunTimesCityFollowsTheHomeCity() = runTest {
+		assertEquals(
+			mapOf(1 to sunTimesOf("KOLKATA")),
+			syncedTexts(WorldTimeSlot(1, WorldTimeTextOption.SUN_TIMES, sunTimesCityId = 29999)),
 		)
 	}
 

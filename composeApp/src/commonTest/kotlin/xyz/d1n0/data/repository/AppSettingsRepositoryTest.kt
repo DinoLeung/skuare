@@ -110,6 +110,21 @@ class AppSettingsRepositoryTest {
 	}
 
 	@Test
+	fun theSunTimesCityIsKeptUntilReset() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+		suspend fun slot() = repository.worldTimeTextSettings().slots.first()
+		assertNull(slot().sunTimesCity)
+
+		repository.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = 27) }
+		repository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.MOON_PHASE) }
+		repository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.SUN_TIMES) }
+		assertEquals("BANGALORE", slot().sunTimesCity?.cityName)
+
+		repository.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = null) }
+		assertNull(slot().sunTimesCity)
+	}
+
+	@Test
 	fun onlyTheFiveWorldTimeSlotsCanShowAText() = runTest {
 		val repository = AppSettingsRepository(FakeAppSettingsDao())
 

@@ -19,6 +19,7 @@ import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.lib.connection.homeCity
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
@@ -80,6 +81,7 @@ val uiModule = module {
 			presenceMonitor = get(),
 			worldTimeTextUpdater = get(),
 			pairedWatchRepository = get(),
+			homeCity = get<WatchConnectionManager>().homeCity(),
 		)
 	}
 	// not viewModelOf, it would ask Koin for the clock and time zone too

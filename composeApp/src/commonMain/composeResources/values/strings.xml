@@ -134,8 +134,15 @@
 	<string name="world_time_text_next_reminder">Next reminder</string>
 	<string name="world_time_text_contact">Contact</string>
 	<string name="world_time_text_own_text">Your own text</string>
-	<string name="app_settings_world_time_sun_times_hint">For your home city, updated at each sync.</string>
-	<string name="app_settings_world_time_moon_phase_hint">Updated at each sync.</string>
+	<!-- Label of the field for the city the sunrise and sunset are for -->
+	<string name="app_settings_world_time_city">City</string>
+	<string name="app_settings_world_time_select_city">Select city</string>
+	<!-- In the City field and first in its list: the sunrise and sunset follow the home city set on the watch -->
+	<string name="app_settings_world_time_home_city">Home city</string>
+	<!-- The same while the watch is connected. %1$s: the home city's name -->
+	<string name="app_settings_world_time_home_city_name">Home city (%1$s)</string>
+	<string name="app_settings_world_time_city_missing">Pick a city, your home city has no sun times.</string>
+	<string name="app_settings_world_time_sync_hint">Updated at each sync.</string>
 	<string name="app_settings_world_time_day_counter_hint">Counts the days to a date.</string>
 	<string name="app_settings_world_time_next_reminder_hint">From the reminders on your watch, updated at each sync.</string>
 	<!-- %1$d: the most characters the watch shows -->

@@ -6,6 +6,7 @@ import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +23,9 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.FindPhoneSettings
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.WorldTimeTextSettings
+import xyz.d1n0.lib.model.Timezone
 import xyz.d1n0.lib.model.WatchFeatures
+import xyz.d1n0.lib.model.WorldTimeText
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.LocationProvider
@@ -70,12 +73,16 @@ data class AppSettingsUiState(
 	val isPlayingSound: Boolean = false,
 	val worldTimeText: WorldTimeTextSettings = WorldTimeTextSettings(),
 	val pairedModels: List<WatchFeatures> = emptyList(),
+	val homeCity: Timezone? = null,
 ) {
 	val worldTimeSlots: List<WorldTimeSlot>
 		get() {
 			val slotCount = pairedModels.maxOfOrNull { it.clockCount - 1 } ?: DEFAULT_WORLD_TIME_SLOT_COUNT
 			return worldTimeText.slots.filter { it.slot <= slotCount }
 		}
+
+	fun needsSunTimesCity(slot: WorldTimeSlot): Boolean =
+		slot.sunTimesCity == null && homeCity?.let(WorldTimeText::hasSunTimes) == false
 
 	fun worldTimeOptions(slot: WorldTimeSlot): Set<WorldTimeTextOption> {
 		val hasReminders = pairedModels.any { it.reminderCount > 0 }
@@ -109,6 +116,7 @@ class AppSettingsScreenViewModel(
 	presenceMonitor: WatchPresenceMonitor,
 	private val worldTimeTextUpdater: WorldTimeTextUpdater,
 	pairedWatchRepository: PairedWatchRepository,
+	homeCity: Flow<Timezone?>,
 ) : ViewModel() {
 	private val log = Log
 
@@ -146,6 +154,9 @@ class AppSettingsScreenViewModel(
 				val models = watches.map { resolveWatchModel(it.knownAdvertisedName, it.customModel) }
 				_state.update { it.copy(pairedModels = models) }
 			}
+		}
+		viewModelScope.launch {
+			homeCity.collect { city -> _state.update { it.copy(homeCity = city) } }
 		}
 		viewModelScope.launch {
 			appSettingsRepository.observeFindPhoneSettings().collect { settings ->

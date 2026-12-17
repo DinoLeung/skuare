@@ -44,7 +44,7 @@ slots its watch doesn't have. Slots 3 to 5 haven't been tried on a watch.
 
 | Option | Name | Code | City name stays if |
 |---|---|---|---|
-| Sunrise and sunset | `RISE 0609 SET 1655` | the city's | no coordinates, no sunrise or sunset that day |
+| Sunrise and sunset | `RISE 0609 SET 1655` | the city's | no coordinates for the home city and no city picked, no sunrise or sunset that day |
 | Moon phase | `WAXING 40%`, `FULL MOON` | `40%`, `100` | |
 | Day counter | `TRIP 16 DAYS`, `TRIP TDY`, `TRIP -3 DAYS` | `16D`, `TDY`, `100` | no date set |
 | Next reminder | `18 DEC DENTIST` | `2D` | none due, none on the watch, a failed read |
@@ -64,6 +64,9 @@ slots its watch doesn't have. Slots 3 to 5 haven't been tried on a watch.
   session, for the home clock being saved.
 - Sunrise and sunset use NOAA's solar calculator formulas, the moon phase the short formula of
   Meeus, Astronomical Algorithms, chapter 48. Both are calculated on the phone, offline.
+- Sunrise and sunset are for the home city, or for a World Time city picked for the slot. A picked city
+  uses its own coordinates, date and time, with DST from the phone's rules, and doesn't need the home
+  clock. Only the slot's name changes, not its clock, time zone or coordinates.
 - Home cities have no coordinates of their own, they come from the World Time city of the same
   name. 402 of the 597 home cities have none. The time zone or its UTC offset must match too:
   Victoria is in Australia in one table and in the Seychelles in the other, San Juan in Argentina

@@ -49,16 +49,21 @@ import xyz.d1n0.data.database.WorldTimeTextOption
 import xyz.d1n0.data.repository.FindPhoneSettings
 import xyz.d1n0.data.repository.WorldTimeTextSettings
 import xyz.d1n0.lib.helper.toCasioCharacters
+import xyz.d1n0.lib.model.Timezone
 import xyz.d1n0.lib.model.WorldTimeText
+import xyz.d1n0.lib.model.WorldTimezone
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CardView
+import xyz.d1n0.ui.component.CityPickerDialog
 import xyz.d1n0.ui.component.DurationTextInput
 import xyz.d1n0.ui.component.EnumDropdown
 import xyz.d1n0.ui.component.ErrorText
+import xyz.d1n0.ui.component.PickerField
 import xyz.d1n0.ui.component.SingleDatePickerField
 import xyz.d1n0.ui.component.SwitchField
 import xyz.d1n0.ui.component.rememberAudioFilePicker
+import xyz.d1n0.ui.text.displayCity
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.theme.SkuareTheme
 import kotlin.time.Duration
@@ -321,6 +326,8 @@ private fun WorldTimeTextCard(
 				WorldTimeSlotFields(
 					slot = slot,
 					options = state.worldTimeOptions(slot),
+					homeCity = state.homeCity,
+					needsSunTimesCity = state.needsSunTimesCity(slot),
 					enabled = state.worldTimeText.enabled,
 					onChange = { change -> onSlotChange(slot.slot, change) },
 				)
@@ -333,6 +340,8 @@ private fun WorldTimeTextCard(
 private fun WorldTimeSlotFields(
 	slot: WorldTimeSlot,
 	options: Set<WorldTimeTextOption>,
+	homeCity: Timezone?,
+	needsSunTimesCity: Boolean,
 	enabled: Boolean,
 	onChange: ((WorldTimeSlot) -> WorldTimeSlot) -> Unit,
 ) {
@@ -347,8 +356,20 @@ private fun WorldTimeSlotFields(
 	)
 	when (slot.option) {
 		WorldTimeTextOption.CITY_NAME -> Unit
-		WorldTimeTextOption.SUN_TIMES -> Description(Res.string.app_settings_world_time_sun_times_hint)
-		WorldTimeTextOption.MOON_PHASE -> Description(Res.string.app_settings_world_time_moon_phase_hint)
+		WorldTimeTextOption.SUN_TIMES -> {
+			SunTimesCityField(
+				city = slot.sunTimesCity,
+				homeCity = homeCity,
+				onCityChange = { city -> onChange { it.copy(sunTimesCityId = city?.identifier?.toInt()) } },
+				enabled = enabled,
+			)
+			Description(
+				if (needsSunTimesCity) Res.string.app_settings_world_time_city_missing
+				else Res.string.app_settings_world_time_sync_hint
+			)
+		}
+
+		WorldTimeTextOption.MOON_PHASE -> Description(Res.string.app_settings_world_time_sync_hint)
 		WorldTimeTextOption.DAY_COUNTER -> {
 			DayCounterFields(slot, enabled, onChange)
 			Description(Res.string.app_settings_world_time_day_counter_hint)
@@ -371,6 +392,39 @@ private fun WorldTimeSlotFields(
 			)
 			LengthHint()
 		}
+	}
+}
+
+@Composable
+private fun SunTimesCityField(
+	city: WorldTimezone?,
+	homeCity: Timezone?,
+	onCityChange: (WorldTimezone?) -> Unit,
+	enabled: Boolean,
+) {
+	var isPicking by remember { mutableStateOf(false) }
+	val homeLabel = homeCity?.let { stringResource(Res.string.app_settings_world_time_home_city_name, it.displayCity) }
+		?: stringResource(Res.string.app_settings_world_time_home_city)
+	PickerField(
+		value = city?.displayCity ?: homeLabel,
+		label = stringResource(Res.string.app_settings_world_time_city),
+		onClickLabel = stringResource(Res.string.app_settings_world_time_select_city),
+		onClick = { isPicking = true },
+		enabled = enabled,
+		modifier = Modifier.fillMaxWidth(),
+	)
+	if (isPicking) {
+		CityPickerDialog(
+			city = city,
+			cities = WorldTimeText.sunTimesCities,
+			noCityLabel = homeLabel,
+			title = stringResource(Res.string.app_settings_world_time_select_city),
+			onConfirm = {
+				onCityChange(it)
+				isPicking = false
+			},
+			onDismiss = { isPicking = false },
+		)
 	}
 }
 

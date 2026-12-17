@@ -7,6 +7,7 @@ import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -22,7 +23,10 @@ import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.WorldTimeTextSettings
+import xyz.d1n0.lib.constant.HomeTimezoneData
 import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.lib.model.Timezone
+import xyz.d1n0.lib.model.WorldTimeText
 import xyz.d1n0.phone.FakeCustomSoundStore
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.FindPhoneSounds
@@ -83,6 +87,7 @@ class AppSettingsScreenViewModelTest {
 
 	private val permissions = FakePermissions()
 	private val repository = AppSettingsRepository(FakeAppSettingsDao())
+	private val homeCity = MutableStateFlow<Timezone?>(null)
 	private val pairedWatchDao = FakePairedWatchDao()
 	private val pairedWatches = PairedWatchRepository(pairedWatchDao)
 
@@ -110,6 +115,7 @@ class AppSettingsScreenViewModelTest {
 		presenceMonitor = FakePresence(backgroundSync),
 		worldTimeTextUpdater = WorldTimeTextUpdater(write = { worldTimeTextWrites++ }, scope = backgroundScope),
 		pairedWatchRepository = pairedWatches,
+		homeCity = homeCity,
 	)
 
 	private var worldTimeTextWrites = 0
@@ -467,6 +473,24 @@ class AppSettingsScreenViewModelTest {
 
 		viewModel.changeWorldTimeSlot(2) { it.copy(option = WorldTimeTextOption.MOON_PHASE) }
 		assertFalse(viewModel.offersNextReminder(2))
+	}
+
+	@Test
+	fun aCityIsAskedForOnlyWhenTheKnownHomeCityHasNoSunTimes() = runTest {
+		val viewModel = viewModel()
+		fun needsCity() = viewModel.state.value.run { needsSunTimesCity(worldTimeSlots.first()) }
+		assertFalse(needsCity())
+
+		homeCity.value = HomeTimezoneData.values.first { it.cityName == "KOLKATA" }
+		assertFalse(needsCity())
+		homeCity.value = HomeTimezoneData.values.first { !WorldTimeText.hasSunTimes(it) }
+		assertTrue(needsCity())
+
+		viewModel.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = 27) }
+		assertFalse(needsCity())
+		viewModel.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = null) }
+		homeCity.value = null
+		assertFalse(needsCity())
 	}
 
 	@Test

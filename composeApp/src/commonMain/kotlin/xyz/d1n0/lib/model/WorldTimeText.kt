@@ -26,15 +26,22 @@ object WorldTimeText {
 
 	const val MAX_CONTACT_NAME_LENGTH = MAX_LENGTH - 1 - MAX_CONTACT_DIGITS
 
-	fun sunTimes(home: Clock, now: Instant): ClockNameOverride? {
-		val place = home.timeZone.coordinates() ?: return null
+	val sunTimesCities: List<WorldTimezone> = WorldTimezoneData.values.filter(::hasSunTimes)
+
+	fun hasSunTimes(timeZone: Timezone): Boolean = timeZone.coordinates() != null
+
+	fun sunTimes(city: WorldTimezone, now: Instant): ClockNameOverride? =
+		sunTimes(WorldClock(city, DstSettings(enable = false, auto = true)), now)
+
+	fun sunTimes(clock: Clock, now: Instant): ClockNameOverride? {
+		val place = clock.timeZone.coordinates() ?: return null
 		val sun = SunTimes.of(
-			date = home.getCurrentDateTime(now = now).date,
-			offsetMinutes = home.currentOffsetMinutes(now),
+			date = clock.getCurrentDateTime(now = now).date,
+			offsetMinutes = clock.currentOffsetMinutes(now),
 			latitude = place.latitude,
 			longitude = place.longitude,
 		) ?: return null
-		fun shown(time: Instant) = home.getCurrentDateTime(now = time + 30.seconds).time.toHHMMString().replace(":", "")
+		fun shown(time: Instant) = clock.getCurrentDateTime(now = time + 30.seconds).time.toHHMMString().replace(":", "")
 		return ClockNameOverride(twoLines("RISE ${shown(sun.sunrise)}", "SET ${shown(sun.sunset)}"))
 	}
 

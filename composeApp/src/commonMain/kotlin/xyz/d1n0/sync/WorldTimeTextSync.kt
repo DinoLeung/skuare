@@ -15,8 +15,12 @@ import kotlin.time.Clock as KotlinClock
 internal object WorldTimeTextSync {
 	private val log = Log
 
-	private val homeClockOptions =
-		setOf(WorldTimeTextOption.SUN_TIMES, WorldTimeTextOption.DAY_COUNTER, WorldTimeTextOption.NEXT_REMINDER)
+	private val WorldTimeSlot.needsHomeClock: Boolean
+		get() = when (option) {
+			WorldTimeTextOption.SUN_TIMES -> sunTimesCity == null
+			WorldTimeTextOption.DAY_COUNTER, WorldTimeTextOption.NEXT_REMINDER -> true
+			else -> false
+		}
 
 	suspend fun displayNameOverrides(
 		settings: WorldTimeTextSettings,
@@ -39,7 +43,7 @@ internal object WorldTimeTextSync {
 		}
 		if (slots.isEmpty()) return if (settings.restorePending) emptyMap() else null
 
-		val homeClock = if (slots.any { it.option in homeClockOptions }) read("home clock", readHomeClock) else null
+		val homeClock = if (slots.any { it.needsHomeClock }) read("home clock", readHomeClock) else null
 		val reminders =
 			if (slots.any { it.option == WorldTimeTextOption.NEXT_REMINDER }) read("reminders", readReminders)
 			else null
@@ -67,7 +71,11 @@ internal object WorldTimeTextSync {
 		val today = homeClock?.getCurrentDateTime(now = now)?.date
 		return when (slot.option) {
 			WorldTimeTextOption.CITY_NAME -> null
-			WorldTimeTextOption.SUN_TIMES -> homeClock?.let { WorldTimeText.sunTimes(it, now) }
+			WorldTimeTextOption.SUN_TIMES -> {
+				val city = slot.sunTimesCity
+				if (city != null) WorldTimeText.sunTimes(city, now) else homeClock?.let { WorldTimeText.sunTimes(it, now) }
+			}
+
 			WorldTimeTextOption.MOON_PHASE -> WorldTimeText.moonPhase(now)
 			WorldTimeTextOption.DAY_COUNTER ->
 				today?.let { WorldTimeText.dayCounter(slot.counterTitle, slot.counterDate, it) }

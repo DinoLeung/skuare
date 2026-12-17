@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WorldTimeTextMigrationTest {
 	private val sql = autoMigrationSql(from = 10, to = 11)
@@ -28,6 +29,13 @@ class WorldTimeTextMigrationTest {
 		assertEquals(1, sql.count { it.startsWith("CREATE TABLE IF NOT EXISTS `world_time_slot`") })
 		assertEquals(WorldTimeTextOption.SUN_TIMES, WorldTimeSlot.default(1).option)
 		assertEquals(WorldTimeTextOption.CITY_NAME, WorldTimeSlot.default(2).option)
+	}
+
+	@Test
+	fun version11StoresTheSunTimesCityAndCanLeaveItOut() {
+		val columns = sql.single { "world_time_slot" in it }.substringAfter('(').split(", ")
+		assertTrue("`sunTimesCityId` INTEGER" in columns, "was $columns")
+		assertNull(WorldTimeSlot.default(1).sunTimesCityId)
 	}
 
 	@Test
