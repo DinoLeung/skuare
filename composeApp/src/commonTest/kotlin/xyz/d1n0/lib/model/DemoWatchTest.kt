@@ -32,7 +32,7 @@ class DemoWatchTest {
 		stopKoin()
 	}
 
-	private suspend fun connectedDemo() = Watch.demo().also { it.connect() }
+	private suspend fun connectedDemo(demo: DemoWatch = DemoWatch()) = Watch.demo(demo).also { it.connect() }
 
 	@Test
 	fun isConnectedOnlyAfterConnect() = runTest {
@@ -82,6 +82,63 @@ class DemoWatchTest {
 
 		assertEquals(swapped, saved)
 		assertEquals(swapped, watch.clocks.value)
+	}
+
+	@Test
+	fun adjustTimeWritesDisplayNameOverridesInsideAClocksSession() = runTest {
+		val demo = DemoWatch()
+		val watch = connectedDemo(demo)
+		watch.readClocks().getOrThrow()
+		val clocksBefore = watch.clocks.value
+
+		watch.adjustTime(displayNameOverrides = mapOf(2 to ClockNameOverride("16D", shortName = "16D"))).getOrThrow()
+
+		val name = assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position = 2, clockCount = 6))
+		assertEquals("1F02" + "16D".encodeToByteArray().toHexString(HexFormat.UpperCase) + "00".repeat(15), name.toHexString(HexFormat.UpperCase))
+		val code = assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position = 8, clockCount = 6))
+		assertEquals("1F08" + "16D".encodeToByteArray().toHexString(HexFormat.UpperCase) + "00".repeat(15), code.toHexString(HexFormat.UpperCase))
+		for (position in listOf(0, 1, 3, 4, 5)) {
+			val written = assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position = position, clockCount = 6))
+			val clock = if (position == 0) clocksBefore.pinnedClock else clocksBefore.clocks[position - 1]
+			assertEquals(assertNotNull(clock).timeZone.cityNameBytes.toList(), written.copyOfRange(2, 20).toList())
+		}
+		assertEquals("210101", demo.reply(OpCode.CLOCKS_UPDATE_SESSION, position = null, clockCount = 6)?.toHexString())
+		assertEquals(clocksBefore, watch.clocks.value)
+	}
+
+	@Test
+	fun adjustTimeWritesTwoSlotsAndRestoresTheCityNamesOfTheOthers() = runTest {
+		val demo = DemoWatch()
+		val watch = connectedDemo(demo)
+		watch.readClocks().getOrThrow()
+		suspend fun name(position: Int) =
+			assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position = position, clockCount = 6)).copyOfRange(2, 20).toList()
+		fun text(text: String) = text.encodeToByteArray().copyOf(18).toList()
+		watch.adjustTime(displayNameOverrides = mapOf(4 to ClockNameOverride("34C", "34C"))).getOrThrow()
+		assertEquals(text("34C"), name(4))
+
+		watch.adjustTime(
+			displayNameOverrides = mapOf(1 to ClockNameOverride("RISE 0609 SET 1655"), 2 to ClockNameOverride("WAXING 40%", "40%"))
+		).getOrThrow()
+
+		assertEquals(text("RISE 0609 SET 1655"), name(1))
+		assertEquals(text("WAXING 40%"), name(2))
+		assertEquals(text("40%"), name(8))
+		val clocks = watch.clocks.value.clocks.map { assertNotNull(it).timeZone }
+		assertEquals(clocks[0].cityCodeBytes.toList(), name(7))
+		(3..5).forEach { assertEquals(clocks[it - 1].cityNameBytes.toList(), name(it)) }
+		assertEquals(clocks[3].cityCodeBytes.toList(), name(10))
+	}
+
+	@Test
+	fun adjustTimeWithoutOverridesOpensNoClocksSession() = runTest {
+		val demo = DemoWatch()
+		val watch = connectedDemo(demo)
+		watch.readClocks().getOrThrow()
+
+		watch.adjustTime().getOrThrow()
+
+		assertEquals(null, demo.reply(OpCode.CLOCKS_UPDATE_SESSION, position = null, clockCount = 6))
 	}
 
 	@Test

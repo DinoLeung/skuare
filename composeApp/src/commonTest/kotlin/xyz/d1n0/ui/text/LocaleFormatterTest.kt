@@ -4,6 +4,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import xyz.d1n0.lib.constant.ReminderDayOfWeek
+import xyz.d1n0.lib.constant.dayOfWeek
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

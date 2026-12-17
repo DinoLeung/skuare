@@ -67,7 +67,6 @@ import xyz.d1n0.resources.*
  *        [DstSettings.autoFor]. Unknown bits are kept.
  * @param onConfirm Called with the selected time zone and DST settings.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T : Timezone> TimeZonePickerDialog(
 	timeZone: T,
@@ -80,7 +79,6 @@ fun <T : Timezone> TimeZonePickerDialog(
 ) {
 	if (!visible) return
 
-	var query by remember { mutableStateOf("") }
 	var selectedTimeZone by remember(timeZone.identifier) { mutableStateOf(timeZone) }
 	var selectedDstSettings by remember(dstSettings) { mutableStateOf(dstSettings) }
 	// auto follows the selected time zone, so its enable is worked out for it
@@ -92,6 +90,69 @@ fun <T : Timezone> TimeZonePickerDialog(
 		selectedDstSettings.copy(enable = true, auto = false),
 		selectedDstSettings.copy(enable = false, auto = false),
 	).map(dstSettingsFor)
+
+	TimeZoneSearchDialog(
+		title = title,
+		timeZones = timeZones,
+		initialId = timeZone.identifier,
+		selectedId = selectedTimeZone.identifier,
+		dstSettings = selectedDstSettings,
+		onSelect = { selectedTimeZone = it },
+		onConfirm = { onConfirm(selectedTimeZone, dstSettingsFor(selectedDstSettings)) },
+		onDismiss = onDismiss,
+		besideSearch = {
+			Dropdown(
+				selectedOption = dstSettingsFor(selectedDstSettings),
+				options = dstOptions,
+				optionLabel = { stringResource(it.label) },
+				onOptionSelected = { selectedDstSettings = it },
+				label = stringResource(Res.string.timezone_picker_dst),
+				modifier = Modifier.width(112.dp),
+			)
+		},
+	)
+}
+
+@Composable
+fun CityPickerDialog(
+	city: WorldTimezone?,
+	cities: Collection<WorldTimezone>,
+	noCityLabel: String,
+	title: String,
+	onConfirm: (WorldTimezone?) -> Unit,
+	onDismiss: () -> Unit,
+) {
+	var selectedCity by remember(city) { mutableStateOf(city) }
+	TimeZoneSearchDialog(
+		title = title,
+		timeZones = cities,
+		initialId = city?.identifier,
+		selectedId = selectedCity?.identifier,
+		dstSettings = DstSettings(enable = false, auto = true),
+		onSelect = { selectedCity = it },
+		onConfirm = { onConfirm(selectedCity) },
+		onDismiss = onDismiss,
+		firstRow = {
+			PickerRow(text = noCityLabel, selected = selectedCity == null, onClick = { selectedCity = null })
+		},
+	)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T : Timezone> TimeZoneSearchDialog(
+	title: String,
+	timeZones: Collection<T>,
+	initialId: Short?,
+	selectedId: Short?,
+	dstSettings: DstSettings,
+	onSelect: (T) -> Unit,
+	onConfirm: () -> Unit,
+	onDismiss: () -> Unit,
+	besideSearch: @Composable () -> Unit = {},
+	firstRow: (@Composable () -> Unit)? = null,
+) {
+	var query by remember { mutableStateOf("") }
 	// the names the rows show, in the language they render in, so they can be searched for too.
 	// Null while loading, also again after the language changed: until then the search only knows
 	// the English and watch names.
@@ -101,16 +162,16 @@ fun <T : Timezone> TimeZonePickerDialog(
 		value = timeZones.associate { it.identifier to it.loadDisplayCity(environment) }
 	}
 	// offsets are matched as the rows show them, with the picked DST settings
-	val results = remember(query, timeZones, timeZone.identifier, selectedDstSettings, cityNames) {
+	val results = remember(query, timeZones, initialId, dstSettings, cityNames) {
 		searchTimeZones(
-			timeZones, query, dstSettings = selectedDstSettings, localizedNames = cityNames.orEmpty(),
+			timeZones, query, dstSettings = dstSettings, localizedNames = cityNames.orEmpty(),
 		).let { matches ->
-			if (query.isBlank()) matches.withTimeZoneFirst(timeZone.identifier) else matches
+			if (query.isBlank() && initialId != null) matches.withTimeZoneFirst(initialId) else matches
 		}
 	}
 	val listState = rememberLazyListState()
 
-	LaunchedEffect(query, timeZone.identifier) {
+	LaunchedEffect(query, initialId) {
 		if (results.isNotEmpty()) listState.scrollToItem(0)
 	}
 
@@ -171,14 +232,7 @@ fun <T : Timezone> TimeZonePickerDialog(
 								}
 							} else null,
 						)
-						Dropdown(
-							selectedOption = dstSettingsFor(selectedDstSettings),
-							options = dstOptions,
-							optionLabel = { stringResource(it.label) },
-							onOptionSelected = { selectedDstSettings = it },
-							label = stringResource(Res.string.timezone_picker_dst),
-							modifier = Modifier.width(112.dp),
-						)
+						besideSearch()
 					}
 					HorizontalDivider()
 					if (results.isEmpty()) {
@@ -208,6 +262,7 @@ fun <T : Timezone> TimeZonePickerDialog(
 								.fillMaxWidth()
 								.clipToBounds(),
 						) {
+							if (firstRow != null && query.isBlank()) item { firstRow() }
 							items(
 								items = results,
 								key = { it.identifier },
@@ -215,9 +270,9 @@ fun <T : Timezone> TimeZonePickerDialog(
 								TimeZoneResultRow(
 									timeZone = result,
 									// what the clock would show with the picked DST settings
-									offset = result.offsetString(selectedDstSettings),
-									selected = result.identifier == selectedTimeZone.identifier,
-									onClick = { selectedTimeZone = result },
+									offset = result.offsetString(dstSettings),
+									selected = result.identifier == selectedId,
+									onClick = { onSelect(result) },
 								)
 							}
 						}
@@ -234,9 +289,7 @@ fun <T : Timezone> TimeZonePickerDialog(
 								horizontalArrangement = Arrangement.End,
 							) {
 								TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
-								TextButton(
-									onClick = { onConfirm(selectedTimeZone, dstSettingsFor(selectedDstSettings)) },
-								) { Text(stringResource(Res.string.common_confirm)) }
+								TextButton(onClick = onConfirm) { Text(stringResource(Res.string.common_confirm)) }
 							}
 						}
 					}

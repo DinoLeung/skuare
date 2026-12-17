@@ -3,7 +3,10 @@ package xyz.d1n0.data.repository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import xyz.d1n0.data.database.AppSettings
+import kotlinx.datetime.LocalDate
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.WorldTimeSlot
+import xyz.d1n0.data.database.WorldTimeTextOption
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -37,6 +40,100 @@ class AppSettingsRepositoryTest {
 		assertTrue(repository.isLocationRecordingEnabled())
 		assertTrue(repository.observeLocationRecordingEnabled().first())
 		assertEquals(AppSettings(locationRecordingEnabled = true), dao.get())
+	}
+
+	@Test
+	fun worldTimeTextIsOffWithTheSunTimesOnSlotOneByDefault() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+
+		val settings = repository.worldTimeTextSettings()
+
+		assertFalse(settings.enabled)
+		assertFalse(settings.restorePending)
+		assertEquals(
+			listOf(1 to WorldTimeTextOption.SUN_TIMES) + (2..5).map { it to WorldTimeTextOption.CITY_NAME },
+			settings.slots.map { it.slot to it.option },
+		)
+		assertEquals(settings, repository.observeWorldTimeTextSettings().first())
+	}
+
+	@Test
+	fun turningTheTextsOffMarksTheCityNamesForRestoring() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+
+		repository.setWorldTimeTextEnabled(true)
+		assertFalse(repository.worldTimeTextSettings().restorePending)
+		repository.setWorldTimeTextEnabled(false)
+		assertTrue(repository.worldTimeTextSettings().restorePending)
+
+		repository.setWorldTimeTextEnabled(true)
+		assertTrue(repository.worldTimeTextSettings().restorePending)
+
+		repository.clearWorldTimeTextRestorePending()
+		assertFalse(repository.worldTimeTextSettings().restorePending)
+	}
+
+	@Test
+	fun onlyGoingBackToTheCityNameMarksItForRestoring() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+		suspend fun choose(slot: Int, option: WorldTimeTextOption) =
+			repository.changeWorldTimeSlot(slot) { it.copy(option = option) }
+
+		choose(1, WorldTimeTextOption.CITY_NAME)
+		assertFalse(repository.worldTimeTextSettings().restorePending)
+
+		repository.setWorldTimeTextEnabled(true)
+		choose(1, WorldTimeTextOption.MOON_PHASE)
+		choose(1, WorldTimeTextOption.OWN_TEXT)
+		choose(2, WorldTimeTextOption.CITY_NAME)
+		assertFalse(repository.worldTimeTextSettings().restorePending)
+
+		choose(1, WorldTimeTextOption.CITY_NAME)
+		assertTrue(repository.worldTimeTextSettings().restorePending)
+	}
+
+	@Test
+	fun eachWorldTimeSlotKeepsItsOwnFields() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+
+		repository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.DAY_COUNTER, counterTitle = "Trip") }
+		repository.changeWorldTimeSlot(2) { it.copy(option = WorldTimeTextOption.DAY_COUNTER, counterTitle = "Exam") }
+		repository.changeWorldTimeSlot(1) { it.copy(counterDate = LocalDate(2027, 1, 1)) }
+
+		assertEquals(
+			listOf(
+				WorldTimeSlot(1, WorldTimeTextOption.DAY_COUNTER, counterTitle = "Trip", counterDate = LocalDate(2027, 1, 1)),
+				WorldTimeSlot(2, WorldTimeTextOption.DAY_COUNTER, counterTitle = "Exam"),
+			),
+			repository.worldTimeTextSettings().slots.take(2),
+		)
+	}
+
+	@Test
+	fun theSunTimesCityIsKeptUntilReset() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+		suspend fun slot() = repository.worldTimeTextSettings().slots.first()
+		assertNull(slot().sunTimesCity)
+
+		repository.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = 27) }
+		repository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.MOON_PHASE) }
+		repository.changeWorldTimeSlot(1) { it.copy(option = WorldTimeTextOption.SUN_TIMES) }
+		assertEquals("BANGALORE", slot().sunTimesCity?.cityName)
+
+		repository.changeWorldTimeSlot(1) { it.copy(sunTimesCityId = null) }
+		assertNull(slot().sunTimesCity)
+	}
+
+	@Test
+	fun onlyTheFiveWorldTimeSlotsCanShowAText() = runTest {
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+
+		(1..5).forEach { slot ->
+			assertTrue(repository.changeWorldTimeSlot(slot) { it.copy(option = WorldTimeTextOption.MOON_PHASE) })
+		}
+		listOf(0, 6).forEach { slot ->
+			assertFailsWith<IllegalArgumentException> { repository.changeWorldTimeSlot(slot) { it } }
+		}
 	}
 
 	@Test

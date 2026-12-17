@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
 import org.koin.core.component.KoinComponent
@@ -192,6 +193,8 @@ class Watch private constructor(
 
 	internal val _info = MutableStateFlow(WatchInfo())
 	val info: StateFlow<WatchInfo> = _info.asStateFlow()
+
+	internal val writeSession = Mutex()
 
 	internal val _clocks = MutableStateFlow(ClocksSettings.empty(model.clockCount))
 	val clocks: StateFlow<ClocksSettings> get() = _clocks.asStateFlow()

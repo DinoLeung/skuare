@@ -6,6 +6,7 @@ import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,13 +16,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.Log
+import xyz.d1n0.data.database.WorldTimeSlot
+import xyz.d1n0.data.database.WorldTimeTextOption
+import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.FindPhoneSettings
+import xyz.d1n0.data.repository.PairedWatchRepository
+import xyz.d1n0.data.repository.WorldTimeTextSettings
+import xyz.d1n0.lib.model.Timezone
+import xyz.d1n0.lib.model.WatchFeatures
+import xyz.d1n0.lib.model.WorldTimeText
+import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.LocationProvider
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.PickedAudio
 import xyz.d1n0.sync.WatchPresenceMonitor
+import xyz.d1n0.sync.WorldTimeTextUpdater
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -60,7 +71,26 @@ data class AppSettingsUiState(
 	val soundRejection: FindPhoneSounds.Rejection? = null,
 	val isTakingSound: Boolean = false,
 	val isPlayingSound: Boolean = false,
+	val worldTimeText: WorldTimeTextSettings = WorldTimeTextSettings(),
+	val pairedModels: List<WatchFeatures> = emptyList(),
+	val homeCity: Timezone? = null,
 ) {
+	val worldTimeSlots: List<WorldTimeSlot>
+		get() {
+			val slotCount = pairedModels.maxOfOrNull { it.clockCount - 1 } ?: DEFAULT_WORLD_TIME_SLOT_COUNT
+			return worldTimeText.slots.filter { it.slot <= slotCount }
+		}
+
+	fun needsSunTimesCity(slot: WorldTimeSlot): Boolean =
+		slot.sunTimesCity == null && homeCity?.let(WorldTimeText::hasSunTimes) == false
+
+	fun worldTimeOptions(slot: WorldTimeSlot): Set<WorldTimeTextOption> {
+		val hasReminders = pairedModels.any { it.reminderCount > 0 }
+		return WorldTimeTextOption.entries
+			.filter { it != WorldTimeTextOption.NEXT_REMINDER || hasReminders || it == slot.option }
+			.toSet()
+	}
+
 	/** On, but the permission was taken away in the system settings since. */
 	val isLocationPermissionMissing: Boolean
 		get() = isLocationRecordingEnabled && !isLocationPermissionGranted
@@ -68,6 +98,10 @@ data class AppSettingsUiState(
 	/** On, but notifications were turned off in the system settings since, it rings without Stop. */
 	val isNotificationPermissionMissing: Boolean
 		get() = findPhone.enabled && !isNotificationPermissionGranted
+
+	private companion object {
+		const val DEFAULT_WORLD_TIME_SLOT_COUNT = 2
+	}
 }
 
 /**
@@ -80,6 +114,9 @@ class AppSettingsScreenViewModel(
 	phoneFinder: PhoneFinder,
 	private val sounds: FindPhoneSounds,
 	presenceMonitor: WatchPresenceMonitor,
+	private val worldTimeTextUpdater: WorldTimeTextUpdater,
+	pairedWatchRepository: PairedWatchRepository,
+	homeCity: Flow<Timezone?>,
 ) : ViewModel() {
 	private val log = Log
 
@@ -106,6 +143,20 @@ class AppSettingsScreenViewModel(
 			appSettingsRepository.observeLocationRecordingEnabled().collect { enabled ->
 				_state.update { it.copy(isLocationRecordingEnabled = enabled) }
 			}
+		}
+		viewModelScope.launch {
+			appSettingsRepository.observeWorldTimeTextSettings().collect { settings ->
+				_state.update { it.copy(worldTimeText = settings) }
+			}
+		}
+		viewModelScope.launch {
+			pairedWatchRepository.observeAll().collect { watches ->
+				val models = watches.map { resolveWatchModel(it.knownAdvertisedName, it.customModel) }
+				_state.update { it.copy(pairedModels = models) }
+			}
+		}
+		viewModelScope.launch {
+			homeCity.collect { city -> _state.update { it.copy(homeCity = city) } }
 		}
 		viewModelScope.launch {
 			appSettingsRepository.observeFindPhoneSettings().collect { settings ->
@@ -281,6 +332,19 @@ class AppSettingsScreenViewModel(
 	fun setRingLength(length: Duration) {
 		if (!isValidRingLength(length) || length == _state.value.findPhone.ringLength) return
 		viewModelScope.launch { appSettingsRepository.setFindPhoneRingLength(length) }
+	}
+
+	fun setWorldTimeText(enabled: Boolean) {
+		viewModelScope.launch {
+			appSettingsRepository.setWorldTimeTextEnabled(enabled)
+			worldTimeTextUpdater.changed()
+		}
+	}
+
+	fun changeWorldTimeSlot(slot: Int, change: (WorldTimeSlot) -> WorldTimeSlot) {
+		viewModelScope.launch {
+			if (appSettingsRepository.changeWorldTimeSlot(slot, change)) worldTimeTextUpdater.changed()
+		}
 	}
 
 	/** Marks the switches as waiting for [block], which asks for permissions, and reads them after. */

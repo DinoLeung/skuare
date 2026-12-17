@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
@@ -155,9 +156,11 @@ class NavBarViewModel(private val watch: Watch) : ViewModel(), KoinComponent {
 
 		watch.scope.launch {
 			try {
-				screens
-					.filter { it.saveState.value.canSave }
-					.forEach { it.save() }
+				watch.writeSession.withLock {
+					screens
+						.filter { it.saveState.value.canSave }
+						.forEach { it.save() }
+				}
 			} finally {
 				_isSaving.value = false
 			}

@@ -143,12 +143,12 @@ class ClocksSettingsTest {
 		)
 	}
 
+	private fun nameRecord(position: String, name: String) =
+		("1F$position" + name.encodeToByteArray().toHexString(HexFormat.UpperCase) + "00".repeat(18)).take(40)
+
 	@Test
 	fun writesCityNamesAndShortNamesLikeTheOfficialApp() {
 		val clocks = parseThreeClocks()
-		val padding = "00".repeat(18)
-		fun nameRecord(position: String, name: String) =
-			("1F$position" + name.encodeToByteArray().toHexString(HexFormat.UpperCase) + padding).take(40)
 
 		assertEquals(
 			listOf(nameRecord("00", "ADELAIDE"), nameRecord("01", "HONG KONG"), nameRecord("02", "TOKYO")),
@@ -158,6 +158,48 @@ class ClocksSettingsTest {
 			listOf(nameRecord("06", "ADL"), nameRecord("07", "HKG"), nameRecord("08", "TYO")),
 			clocks.timeZoneShortNamePackets.map { it.toHexString(HexFormat.UpperCase) },
 		)
+	}
+
+	@Test
+	fun displayNameOverrideReplacesOnlyThatSlotsCityName() {
+		val clocks = parseThreeClocks().withNameOverride(position = 2, ClockNameOverride("16D"))
+
+		assertEquals(
+			listOf(nameRecord("00", "ADELAIDE"), nameRecord("01", "HONG KONG"), nameRecord("02", "16D")),
+			clocks.timeZoneNamePackets.map { it.toHexString(HexFormat.UpperCase) },
+		)
+		assertEquals(
+			listOf(nameRecord("06", "ADL"), nameRecord("07", "HKG"), nameRecord("08", "TYO")),
+			clocks.timeZoneShortNamePackets.map { it.toHexString(HexFormat.UpperCase) },
+		)
+		assertEquals(parseThreeClocks().clocksPackets.map { it.toList() }, clocks.clocksPackets.map { it.toList() })
+		assertEquals(parseThreeClocks().timeZoneConfigPackets.map { it.toList() }, clocks.timeZoneConfigPackets.map { it.toList() })
+	}
+
+	@Test
+	fun shortNameOverrideReplacesOnlyThatSlotsCode() {
+		val clocks = parseThreeClocks().withNameOverride(position = 2, ClockNameOverride("16D", "16D"))
+
+		assertEquals(
+			listOf(nameRecord("06", "ADL"), nameRecord("07", "HKG"), nameRecord("08", "16D")),
+			clocks.timeZoneShortNamePackets.map { it.toHexString(HexFormat.UpperCase) },
+		)
+	}
+
+	@Test
+	fun displayNameOverrideIsCutToTheCityNameSize() {
+		val clocks = parseThreeClocks().withNameOverride(position = 1, ClockNameOverride("A".repeat(30)))
+
+		assertContentEquals(ByteArray(18) { 'A'.code.toByte() }, clocks.timeZoneNamePackets[1].copyOfRange(2, 20))
+	}
+
+	@Test
+	fun displayNameOverrideOnlyOnWorldTimeSlots() {
+		val clocks = parseThreeClocks()
+
+		assertFailsWith<IllegalArgumentException> { clocks.withNameOverride(position = 0, ClockNameOverride("16D")) }
+		assertFailsWith<IllegalArgumentException> { clocks.withNameOverride(position = 3, ClockNameOverride("16D")) }
+		assertFailsWith<IllegalArgumentException> { ClocksSettings.empty(3).withNameOverride(position = 1, ClockNameOverride("16D")) }
 	}
 
 	@Test

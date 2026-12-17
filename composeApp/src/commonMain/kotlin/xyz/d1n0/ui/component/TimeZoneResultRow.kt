@@ -28,6 +28,21 @@ internal fun TimeZoneResultRow(
 	offset: String,
 	selected: Boolean,
 	onClick: () -> Unit,
+) = PickerRow(
+	text = timeZone.displayCity,
+	label = timeZone.secondaryLabel,
+	trailing = offset,
+	selected = selected,
+	onClick = onClick,
+)
+
+@Composable
+internal fun PickerRow(
+	text: String,
+	selected: Boolean,
+	onClick: () -> Unit,
+	label: String? = null,
+	trailing: String? = null,
 ) {
 	Row(
 		modifier = Modifier
@@ -48,22 +63,24 @@ internal fun TimeZoneResultRow(
 				.padding(horizontal = 8.dp),
 		) {
 			Text(
-				text = timeZone.displayCity,
+				text = text,
 				style = MaterialTheme.typography.bodyLarge,
 			)
-			timeZone.secondaryLabel?.let { label ->
+			label?.let {
 				Text(
-					text = label,
+					text = it,
 					style = MaterialTheme.typography.bodySmall,
 					color = MaterialTheme.colorScheme.onSurfaceVariant,
 				)
 			}
 		}
-		Text(
-			text = offset,
-			style = MaterialTheme.typography.labelLarge,
-			color = MaterialTheme.colorScheme.onSurfaceVariant,
-		)
+		trailing?.let {
+			Text(
+				text = it,
+				style = MaterialTheme.typography.labelLarge,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+			)
+		}
 	}
 }
 

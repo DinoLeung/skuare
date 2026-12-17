@@ -33,6 +33,8 @@ data class AppSettings(
 	@ColumnInfo(defaultValue = "$DEFAULT_RING_SECONDS") val findPhoneRingSeconds: Int = DEFAULT_RING_SECONDS,
 	val findPhoneSoundName: String? = null,
 	@ColumnInfo(defaultValue = "1") val findPhoneMaxVolume: Boolean = true,
+	@ColumnInfo(defaultValue = "0") val worldTimeTextEnabled: Boolean = false,
+	@ColumnInfo(defaultValue = "0") val worldTimeTextRestorePending: Boolean = false,
 ) {
 	companion object {
 		/** A minute, the column default and the fallback for a length that isn't valid. */

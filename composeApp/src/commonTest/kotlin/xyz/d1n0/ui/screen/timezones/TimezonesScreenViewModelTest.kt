@@ -13,7 +13,13 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.WorldTimeTextOption
+import xyz.d1n0.data.repository.AppSettingsRepository
+import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.lib.model.WorldTimeText
 import xyz.d1n0.lib.model.requestClocks
 import xyz.d1n0.lib.model.writeClocks
 import kotlin.test.AfterTest
@@ -23,10 +29,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 
 /** Runs on the demo watch, which reads back what was last written. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimezonesScreenViewModelTest {
+	private val demo = DemoWatch()
+	private val appSettingsRepository = AppSettingsRepository(FakeAppSettingsDao())
 	private lateinit var watch: Watch
 	private lateinit var viewModel: TimezonesScreenViewModel
 
@@ -34,7 +43,7 @@ class TimezonesScreenViewModelTest {
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
 		startKoin { modules(module { single { Log } }) }
-		watch = Watch.demo()
+		watch = Watch.demo(demo)
 	}
 
 	@AfterTest
@@ -48,7 +57,7 @@ class TimezonesScreenViewModelTest {
 	/** The view model, connected but with no clocks read yet. */
 	private suspend fun connectedViewModel(): TimezonesScreenViewModel {
 		watch.connect()
-		viewModel = TimezonesScreenViewModel(watch)
+		viewModel = TimezonesScreenViewModel(watch, appSettingsRepository)
 		return viewModel
 	}
 
@@ -108,6 +117,38 @@ class TimezonesScreenViewModelTest {
 		assertEquals(edited, viewModel.uiState.value.savedClocks)
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	private suspend fun writtenName(position: Int): String =
+		assertNotNull(demo.reply(OpCode.TIMEZONE_NAME, position, watch.model.clockCount))
+			.drop(2).toByteArray().decodeToString().trimEnd('\u0000')
+
+	@Test
+	fun savingKeepsTheWorldTimeTexts() = runTest {
+		appSettingsRepository.setWorldTimeTextEnabled(true)
+		appSettingsRepository.changeWorldTimeSlot(2) {
+			it.copy(option = WorldTimeTextOption.OWN_TEXT, ownText = "Buy milk")
+		}
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(TimezonesUiEvent.PinClock(index = 1))
+		viewModel.save()
+
+		val home = assertNotNull(viewModel.uiState.value.savedClocks.pinnedClock)
+		assertEquals(assertNotNull(WorldTimeText.sunTimes(home, Clock.System.now())).name, writtenName(1))
+		assertEquals("BUY MILK", writtenName(2))
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun savingWritesTheCitiesWithTheTextsOff() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(TimezonesUiEvent.PinClock(index = 1))
+		viewModel.save()
+
+		val saved = viewModel.uiState.value.savedClocks
+		listOf(1, 2).forEach { assertEquals(assertNotNull(saved.clocks[it - 1]).timeZone.cityName, writtenName(it)) }
 	}
 
 	@Test

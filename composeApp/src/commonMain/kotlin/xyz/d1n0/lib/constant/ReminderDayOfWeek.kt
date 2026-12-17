@@ -1,5 +1,7 @@
 package xyz.d1n0.lib.constant
 
+import kotlinx.datetime.DayOfWeek
+
 /**
  * @property mask Bit of the day in the days of week byte of a reminder config.
  */
@@ -20,3 +22,14 @@ enum class ReminderDayOfWeek(val mask: Int) {
 			days.fold(0) { acc, day -> acc or day.mask }.toByte()
 	}
 }
+
+internal val ReminderDayOfWeek.dayOfWeek: DayOfWeek
+	get() = when (this) {
+		ReminderDayOfWeek.SUNDAY -> DayOfWeek.SUNDAY
+		ReminderDayOfWeek.MONDAY -> DayOfWeek.MONDAY
+		ReminderDayOfWeek.TUESDAY -> DayOfWeek.TUESDAY
+		ReminderDayOfWeek.WEDNESDAY -> DayOfWeek.WEDNESDAY
+		ReminderDayOfWeek.THURSDAY -> DayOfWeek.THURSDAY
+		ReminderDayOfWeek.FRIDAY -> DayOfWeek.FRIDAY
+		ReminderDayOfWeek.SATURDAY -> DayOfWeek.SATURDAY
+	}

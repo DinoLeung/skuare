@@ -53,13 +53,13 @@ abstract class Timezone {
 	 * properly.
 	 */
 	val cityNameBytes: ByteArray
-		get() = cityName.encodeToByteArray().copyOf(18)
+		get() = cityName.encodeToByteArray().copyOf(CITY_NAME_SIZE)
 
 	/**
 	 * The [cityCode] as 18 bytes, zero padded like [cityNameBytes], all zeros if there is none.
 	 */
 	val cityCodeBytes: ByteArray
-		get() = (cityCode ?: "").encodeToByteArray().copyOf(18)
+		get() = (cityCode ?: "").encodeToByteArray().copyOf(CITY_NAME_SIZE)
 
 	/**
 	 * Converts the offset, which is represented as a double indicating the time zone offset in hours, into a single byte.
@@ -94,6 +94,10 @@ abstract class Timezone {
 		get() = radioId.toByte()
 
 	abstract val coordinatesBytes: ByteArray
+
+	companion object {
+		const val CITY_NAME_SIZE = 18
+	}
 
 	/**
 	 * Returns this timezone's effective UTC offset at [instant] in whole minutes, including daylight

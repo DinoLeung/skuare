@@ -320,6 +320,13 @@ suspend fun Watch.readReminderConfigs(timeout: Duration = 5.seconds): Result<Lis
 			.reminderConfigs
 	}
 
+suspend fun Watch.readReminders(): List<Reminder> =
+	readReminderTitles().getOrThrow()
+		.zip(readReminderConfigs().getOrThrow()) { title, config ->
+			if (title != null && config != null) Reminder(title, config) else null
+		}
+		.filterNotNull()
+
 /**
  * Sends the requests in [request] and waits for a reply with [opCode] for each reminder, like
  * [Watch.query] for several records. A reply is told apart by its position, byte 1, see
@@ -410,11 +417,12 @@ private suspend fun Watch.writeClocksAndTimeZoneData(clocksSettings: ClocksSetti
  * @return A [Result] with the clocks the watch saved, that fails if a packet could not be built
  *         or written, or if reading the clocks back fails.
  */
-suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<ClocksSettings> =
+suspend fun Watch.writeClocksTimezones(
+	clocksSettings: ClocksSettings,
+	displayNameOverrides: Map<Int, ClockNameOverride> = emptyMap(),
+): Result<ClocksSettings> =
 	runSuspendCatching {
-		startClockUpdateSession()
-		writeClocksAndTimeZoneData(clocksSettings)
-		endClockUpdateSession()
+		writeClocksInSession(clocksSettings, displayNameOverrides)
 
 		writeTime()
 		readClocks().getOrThrow()
@@ -423,6 +431,33 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
 	}.onFailure { error ->
 		log.e { "Error writing clocks and time zones: ${error.message}" }
 	}
+
+private suspend fun Watch.writeClocksInSession(
+	clocksSettings: ClocksSettings,
+	nameOverrides: Map<Int, ClockNameOverride>,
+) {
+	val namedClocks = nameOverrides.entries.fold(clocksSettings) { settings, (position, override) ->
+		settings.withNameOverride(position, override)
+	}
+	startClockUpdateSession()
+	writeClocksAndTimeZoneData(namedClocks)
+	endClockUpdateSession()
+}
+
+suspend fun Watch.awaitClocks(): ClocksSettings {
+	if (clocks.value.isInitialized == false) {
+		requestClocks()
+		withTimeoutOrNull(10.seconds) {
+			while (clocks.value.isInitialized == false) {
+				_clocksError.value?.let { throw it }
+				// a request the watch never got isn't a timeout
+				requireConnected()
+				delay(100.milliseconds)
+			}
+		} ?: throw WatchTimeoutException("Timeout waiting for clocks initialization")
+	}
+	return clocks.value
+}
 
 /**
  * Synchronizes the watch's time, optionally including time zone data.
@@ -435,20 +470,14 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
  *
  * @param delay Optional delay to apply to the current time before syncing (default is 0).
  */
-suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
+suspend fun Watch.adjustTime(delay: Duration = 0.seconds, displayNameOverrides: Map<Int, ClockNameOverride>? = null) =
 	runSuspendCatching {
-		if (clocks.value.isInitialized == false) {
-			requestClocks()
-			withTimeoutOrNull(10.seconds) {
-				while (clocks.value.isInitialized == false) {
-					_clocksError.value?.let { throw it }
-					// a request the watch never got isn't a timeout
-					requireConnected()
-					delay(100.milliseconds)
-				}
-			} ?: throw WatchTimeoutException("Timeout waiting for clocks initialization")
+		awaitClocks()
+		if (displayNameOverrides == null) {
+			writeClocksAndTimeZoneData(clocks.value)
+		} else {
+			writeClocksInSession(clocks.value, displayNameOverrides)
 		}
-		writeClocksAndTimeZoneData(clocks.value)
 		writeTime(delay = delay)
 	}.onSuccess {
 		log.d { "Time sync completed" }

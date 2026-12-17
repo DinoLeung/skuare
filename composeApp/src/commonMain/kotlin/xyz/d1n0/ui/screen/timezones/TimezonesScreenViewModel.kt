@@ -10,12 +10,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import xyz.d1n0.Log
+import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.lib.helper.replaceAt
+import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Clock
+import xyz.d1n0.lib.model.ClockNameOverride
 import xyz.d1n0.lib.model.ClocksSettings
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.lib.model.readReminders
 import xyz.d1n0.lib.model.requestClocks
 import xyz.d1n0.lib.model.writeClocksTimezones
+import xyz.d1n0.sync.WorldTimeTextSync
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
@@ -55,7 +61,11 @@ sealed interface TimezonesUiEvent {
 	data class PinClock(val index: Int) : TimezonesUiEvent
 }
 
-class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
+class TimezonesScreenViewModel(
+	private val watch: Watch,
+	private val appSettingsRepository: AppSettingsRepository,
+) : ViewModel(), SaveableScreen {
+	private val log = Log
 	private val clocks: StateFlow<ClocksSettings> = watch.clocks
 
 	private val _uiState = MutableStateFlow(
@@ -129,7 +139,7 @@ class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 		_uiState.update { it.copy(isClocksLoading = true, isSaving = true) }
 		// show what the watch kept, it ignores clocks it doesn't have, e.g. a 4th clock on a watch
 		// with 3, so waiting for the read back to match the pending clocks never ends
-		_uiState.writeAndReadBack(write = { watch.writeClocksTimezones(clocks) }) { reported ->
+		_uiState.writeAndReadBack(write = { watch.writeClocksTimezones(clocks, worldTimeTexts(clocks)) }) { reported ->
 			copy(
 				isClocksLoading = false,
 				isSaving = false,
@@ -138,6 +148,19 @@ class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			)
 		}
 	}
+
+	private suspend fun worldTimeTexts(clocks: ClocksSettings): Map<Int, ClockNameOverride> =
+		runSuspendCatching {
+			WorldTimeTextSync.displayNameOverrides(
+				settings = appSettingsRepository.worldTimeTextSettings(),
+				clockCount = watch.model.clockCount,
+				readHomeClock = { requireNotNull(clocks.pinnedClock) },
+				readReminders = watch::readReminders,
+			)
+		}
+			.onFailure { log.e { "Failed to read the world time text setting: ${it.message}" } }
+			.getOrNull()
+			.orEmpty()
 
 	private fun onPinnedClockChange(clock: Clock) = _uiState.updateCatching(
 		transform = {
