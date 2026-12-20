@@ -105,7 +105,9 @@ fun RootNavGraph() {
 			unsavedTabs = unsavedTabs,
 			onLeave = {
 				confirmOpenId = null
-				currentOpenFromOutside(id)
+				// the watch may have disconnected while the question was open: stay where the
+				// user is rather than leave their screens for ones that close at once
+				if (sessionHandler.findReady(id) != null) currentOpenFromOutside(id)
 			},
 			onDismiss = { confirmOpenId = null },
 		)

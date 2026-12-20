@@ -41,7 +41,7 @@ sealed interface WatchOpenOutcome {
  */
 class WatchOpenRequests {
 	private val pending = MutableStateFlow<String?>(null)
-	private val _outcomes = MutableSharedFlow<WatchOpenOutcome>(extraBufferCapacity = 1)
+	private val _outcomes = MutableSharedFlow<WatchOpenOutcome>(extraBufferCapacity = 16)
 
 	/**
 	 * Each outcome as it is handled, for whoever has to react to it at once, e.g. a search that
