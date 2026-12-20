@@ -99,45 +99,36 @@ fun RootNavGraph() {
 
 	// another watch's screens with unsaved changes, asked about before they are left. The request
 	// waits for the answer, a newer one replaces it
-	var confirmOpenId by remember { mutableStateOf<String?>(null) }
-	confirmOpenId?.let { id ->
+	val leaveGate = remember(openRequests, sessionHandler) {
+		OpenLeaveGate(
+			pendingId = { openRequests.pendingId.value },
+			isReady = { sessionHandler.findReady(it) != null },
+			open = { currentOpenFromOutside(it) },
+		)
+	}
+	leaveGate.confirmId?.let { id ->
 		LeaveDialog(
 			unsavedTabs = unsavedTabs,
-			onLeave = {
-				// an answer to a question a newer request replaced may arrive before the dialog
-				// is gone, it must not open the older watch over the newer request
-				val current = confirmOpenId == id && openRequests.pendingId.value == null
-				confirmOpenId = null
-				// the watch may have disconnected while the question was open: stay where the
-				// user is rather than leave their screens for ones that close at once. Not closed
-				// for good: it may still go between this check and its screens binding, which
-				// then close to the list with the edits already left. Only possible once more
-				// than one watch can be Ready, keeping the screens until the new ones are bound
-				// belongs to that work
-				if (current && sessionHandler.findReady(id) != null) currentOpenFromOutside(id)
-			},
-			onDismiss = { confirmOpenId = null },
+			onLeave = { leaveGate.onLeave(id) },
+			onDismiss = leaveGate::onStay,
 		)
 	}
 
 	// a newer request replaces the one asked about, also while it waits for its watch: the answer
 	// would open the older one over it. A request handled sets the question itself, after this
-	LaunchedEffect(openRequests) {
-		openRequests.pendingId.collect { id -> if (id != null) confirmOpenId = null }
+	LaunchedEffect(openRequests, leaveGate) {
+		openRequests.pendingId.collect { id -> if (id != null) leaveGate.drop() }
 	}
 
-	LaunchedEffect(openRequests, sessionHandler) {
+	LaunchedEffect(openRequests, sessionHandler, leaveGate) {
 		openRequests.handle(sessionHandler.connections) { outcome ->
 			when (outcome) {
 				is WatchOpenOutcome.Open -> {
-					confirmOpenId = null
 					// also the same watch's screens built for an earlier connection, which are
 					// replaced when App settings or Locations covers them
 					val replacesScreens = outcome.watchId != watchId ||
 						(onCoveringScreen() && !watchScreensCurrent(outcome.watchId))
-					val leavesUnsaved = replacesScreens && unsavedTabs.isNotEmpty() && watchScreensOpen()
-					if (leavesUnsaved) confirmOpenId = outcome.watchId
-					else currentOpenFromOutside(outcome.watchId)
+					leaveGate.onOpen(outcome.watchId, replacesScreens, unsavedTabs, watchScreensOpen())
 				}
 				// only away from the screens of the watch that is gone: another watch's may hold
 				// unsaved changes, App settings or Locations is none of this request's business
@@ -153,7 +144,7 @@ fun RootNavGraph() {
 	val onClose: () -> Unit = {
 		unsavedTabs = emptyList()
 		// nothing unsaved is left to ask about
-		confirmOpenId = null
+		leaveGate.drop()
 		rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 	}
 
