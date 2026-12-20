@@ -104,10 +104,17 @@ fun RootNavGraph() {
 		LeaveDialog(
 			unsavedTabs = unsavedTabs,
 			onLeave = {
+				// an answer to a question a newer request replaced may arrive before the dialog
+				// is gone, it must not open the older watch over the newer request
+				val current = confirmOpenId == id && openRequests.pendingId.value == null
 				confirmOpenId = null
 				// the watch may have disconnected while the question was open: stay where the
-				// user is rather than leave their screens for ones that close at once
-				if (sessionHandler.findReady(id) != null) currentOpenFromOutside(id)
+				// user is rather than leave their screens for ones that close at once. Not closed
+				// for good: it may still go between this check and its screens binding, which
+				// then close to the list with the edits already left. Only possible once more
+				// than one watch can be Ready, keeping the screens until the new ones are bound
+				// belongs to that work
+				if (current && sessionHandler.findReady(id) != null) currentOpenFromOutside(id)
 			},
 			onDismiss = { confirmOpenId = null },
 		)
