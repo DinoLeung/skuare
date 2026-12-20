@@ -53,6 +53,8 @@ fun RootNavGraph() {
 			watchId = id
 			watchStartRoute = null
 			unsavedTabs = emptyList()
+			// the new screens report their own, not the connection of the ones they replace
+			openedWatch = null
 			rootNavHostController.navigate(RootNavRoute.Watch.route) {
 				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
 			}
@@ -78,7 +80,12 @@ fun RootNavGraph() {
 		val route = rootNavHostController.currentDestination?.route
 		route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route
 	}
-	val watchScreensCurrent = { id: String -> id == watchId && openedWatch === sessionHandler.findReady(id) }
+	// a connection not reported yet, e.g. the screens were restored and not shown since, counts as
+	// current: replacing screens that may hold unsaved changes is the worse mistake, and screens
+	// built for a connection that is gone close themselves once shown, see NavBarScaffold
+	val watchScreensCurrent = { id: String ->
+		id == watchId && (openedWatch == null || openedWatch === sessionHandler.findReady(id))
+	}
 	val openFromOutside: (String) -> Unit = open@{ id ->
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&
@@ -104,10 +111,17 @@ fun RootNavGraph() {
 		)
 	}
 
+	// a newer request replaces the one asked about, also while it waits for its watch: the answer
+	// would open the older one over it. A request handled sets the question itself, after this
+	LaunchedEffect(openRequests) {
+		openRequests.pendingId.collect { id -> if (id != null) confirmOpenId = null }
+	}
+
 	LaunchedEffect(openRequests, sessionHandler) {
 		openRequests.handle(sessionHandler.connections) { outcome ->
 			when (outcome) {
 				is WatchOpenOutcome.Open -> {
+					confirmOpenId = null
 					// also the same watch's screens built for an earlier connection, which are
 					// replaced when App settings or Locations covers them
 					val replacesScreens = outcome.watchId != watchId ||

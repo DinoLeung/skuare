@@ -230,4 +230,17 @@ class WatchOpenRequestsTest {
 		assertEquals(listOf<WatchOpenOutcome>(WatchOpenOutcome.Open("a")), seen)
 		assertOutcomes(WatchOpenOutcome.Open("a"))
 	}
+
+	@Test
+	fun aRequestShowsAsPendingWhileItWaitsAndNotOnceHandled() = runTest {
+		connections.value = listOf(connection("a", ConnectionStatus.Syncing))
+		startHandling()
+		requests.request("a")
+		runCurrent()
+		assertEquals("a", requests.pendingId.value)
+		connections.value = listOf(connection("a", ConnectionStatus.Ready))
+		runCurrent()
+		assertEquals(null, requests.pendingId.value)
+		assertOutcomes(WatchOpenOutcome.Open("a"))
+	}
 }

@@ -5,7 +5,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -46,6 +48,13 @@ class WatchOpenRequests {
 	 * must stop once a watch opens. A request that waits shows nothing until then.
 	 */
 	val outcomes: Flow<WatchOpenOutcome> = _outcomes.asSharedFlow()
+
+	/**
+	 * The watch id of the request not handled yet, null if none. A newer request shows here at
+	 * once, also while it waits for its watch, for whoever has to drop what an older one started,
+	 * e.g. a question asked about it.
+	 */
+	val pendingId: StateFlow<String?> = pending.asStateFlow()
 
 	/** Asks to open the watch with [watchId], see [xyz.d1n0.lib.model.Watch.id]. */
 	fun request(watchId: String) {
