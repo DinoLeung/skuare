@@ -74,11 +74,14 @@ fun RootNavGraph() {
 	// while App settings or Locations is on top, which the list's own open requests never do: back
 	// to the watch screens if they are the watch asked for and still on its connection, else to the
 	// list, so none stays below the watch opened
-	val openFromOutside: (String) -> Unit = open@{ id ->
+	val onCoveringScreen = {
 		val route = rootNavHostController.currentDestination?.route
-		if (route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route) {
-			val backOnWatch = id == watchId &&
-				openedWatch === sessionHandler.findReady(id) &&
+		route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route
+	}
+	val watchScreensCurrent = { id: String -> id == watchId && openedWatch === sessionHandler.findReady(id) }
+	val openFromOutside: (String) -> Unit = open@{ id ->
+		if (onCoveringScreen()) {
+			val backOnWatch = watchScreensCurrent(id) &&
 				rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
 			if (backOnWatch) return@open
 			rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
@@ -105,7 +108,11 @@ fun RootNavGraph() {
 		openRequests.handle(sessionHandler.connections) { outcome ->
 			when (outcome) {
 				is WatchOpenOutcome.Open -> {
-					val leavesUnsaved = outcome.watchId != watchId && unsavedTabs.isNotEmpty() && watchScreensOpen()
+					// also the same watch's screens built for an earlier connection, which are
+					// replaced when App settings or Locations covers them
+					val replacesScreens = outcome.watchId != watchId ||
+						(onCoveringScreen() && !watchScreensCurrent(outcome.watchId))
+					val leavesUnsaved = replacesScreens && unsavedTabs.isNotEmpty() && watchScreensOpen()
 					if (leavesUnsaved) confirmOpenId = outcome.watchId
 					else currentOpenFromOutside(outcome.watchId)
 				}
@@ -122,6 +129,8 @@ fun RootNavGraph() {
 	// back to the list, whether the watch disconnected or the user left it connected
 	val onClose: () -> Unit = {
 		unsavedTabs = emptyList()
+		// nothing unsaved is left to ask about
+		confirmOpenId = null
 		rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 	}
 
