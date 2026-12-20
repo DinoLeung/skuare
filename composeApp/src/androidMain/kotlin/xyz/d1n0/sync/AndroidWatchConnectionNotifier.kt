@@ -28,14 +28,14 @@ class AndroidWatchConnectionNotifier(
 
 	override fun connectionStarted(watchId: String, name: String?) {
 		activeConnections.started(watchId)
-		WatchSyncService.showConnected(applicationContext, name)
+		WatchSyncService.showConnected(applicationContext, watchId, name)
 	}
 
 	override fun connectionNameUpdated(watchId: String, name: String?) = showConnected(watchId, name)
 
 	override fun timeSyncStarted(watchId: String) {
 		mainThread.post {
-			if (watchId in activeConnections && !isRinging()) WatchNotifications.updateSyncing(applicationContext)
+			if (watchId in activeConnections && !isRinging()) WatchNotifications.updateSyncing(applicationContext, watchId)
 		}
 	}
 
@@ -49,10 +49,10 @@ class AndroidWatchConnectionNotifier(
 	// Not gated on activeConnections: the watch disconnected already. WatchSyncService keeps
 	// running, with this notification, until the background session that calls this ends. Gated on
 	// the service running instead: posted after it stopped, the ongoing notification would stay
-	// with nothing to remove it. [watchId] is unused until each watch has its own notification.
+	// with nothing to remove it.
 	override fun savingLocation(watchId: String) {
 		mainThread.post {
-			if (WatchSyncService.isRunning && !isRinging()) WatchNotifications.updateSavingLocation(applicationContext)
+			if (WatchSyncService.isRunning && !isRinging()) WatchNotifications.updateSavingLocation(applicationContext, watchId)
 		}
 	}
 
@@ -63,8 +63,8 @@ class AndroidWatchConnectionNotifier(
 	private fun showConnected(watchId: String, name: String?) {
 		mainThread.post {
 			if (watchId !in activeConnections) return@post
-			if (isRinging()) WatchNotifications.lastConnectedName = name
-			else WatchNotifications.updateConnected(applicationContext, name)
+			if (isRinging()) WatchNotifications.rememberConnected(watchId, name)
+			else WatchNotifications.updateConnected(applicationContext, watchId, name)
 		}
 	}
 }
