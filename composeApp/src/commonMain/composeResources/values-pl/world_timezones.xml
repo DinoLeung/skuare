@@ -17,6 +17,7 @@
 	<string name="world_tz_44">Brasília</string>
 	<string name="world_tz_48">Bruksela</string>
 	<string name="world_tz_49">Bukareszt</string>
+	<string name="world_tz_50">Budapeszt</string>
 	<string name="world_tz_52">Kair</string>
 	<string name="world_tz_55">Kapsztad</string>
 	<string name="world_tz_63">Wyspy Chatham</string>
@@ -48,8 +49,10 @@
 	<string name="world_tz_151">Kuwejt</string>
 	<string name="world_tz_152">Kijów</string>
 	<string name="world_tz_158">Lizbona</string>
+	<string name="world_tz_160">Londyn</string>
 	<string name="world_tz_166">Luksemburg</string>
 	<string name="world_tz_167">Lwów</string>
+	<string name="world_tz_169">Madryt</string>
 	<string name="world_tz_172">Malé</string>
 	<string name="world_tz_179">Mazatlán</string>
 	<string name="world_tz_180">Mekka</string>
@@ -60,10 +63,12 @@
 	<string name="world_tz_196">Monachium</string>
 	<string name="world_tz_197">Maskat</string>
 	<string name="world_tz_200">Neapol</string>
+	<string name="world_tz_202">Nowy Jork</string>
 	<string name="world_tz_205">Numea</string>
 	<string name="world_tz_206">Nowokuźnieck</string>
 	<string name="world_tz_207">Nowosybirsk</string>
 	<string name="world_tz_217">Panama</string>
+	<string name="world_tz_220">Paryż</string>
 	<string name="world_tz_223">Pietropawłowsk Kamczacki</string>
 	<string name="world_tz_232">Praga</string>
 	<string name="world_tz_234">Pjongjang</string>
@@ -73,6 +78,7 @@
 	<string name="world_tz_247">Petersburg</string>
 	<string name="world_tz_257">Sana</string>
 	<string name="world_tz_260">São Paulo</string>
+	<string name="world_tz_262">Seul</string>
 	<string name="world_tz_265">Singapur</string>
 	<string name="world_tz_272">Tajpej</string>
 	<string name="world_tz_275">Taszkent</string>

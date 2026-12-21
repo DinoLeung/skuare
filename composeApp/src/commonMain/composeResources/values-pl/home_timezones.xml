@@ -35,6 +35,7 @@
 	<string name="home_tz_30148">Maceió</string>
 	<string name="home_tz_30154">Mazatlán</string>
 	<string name="home_tz_30159">Meksyk</string>
+	<string name="home_tz_30167">Nowy Jork</string>
 	<string name="home_tz_30192">Santarém</string>
 	<string name="home_tz_30195">São Paulo</string>
 	<string name="home_tz_30199">Saint-Barthélemy</string>
@@ -67,6 +68,7 @@
 	<string name="home_tz_30296">Rangun</string>
 	<string name="home_tz_30297">Rijad</string>
 	<string name="home_tz_30299">Sachalin</string>
+	<string name="home_tz_30301">Seul</string>
 	<string name="home_tz_30303">Singapur</string>
 	<string name="home_tz_30304">Tajpej</string>
 	<string name="home_tz_30305">Taszkent</string>
@@ -112,14 +114,18 @@
 	<string name="home_tz_30419">Belgrad</string>
 	<string name="home_tz_30422">Bruksela</string>
 	<string name="home_tz_30423">Bukareszt</string>
+	<string name="home_tz_30424">Budapeszt</string>
 	<string name="home_tz_30425">Büsingen</string>
 	<string name="home_tz_30426">Kiszyniów</string>
 	<string name="home_tz_30427">Kopenhaga</string>
 	<string name="home_tz_30436">Kijów</string>
 	<string name="home_tz_30437">Lizbona</string>
+	<string name="home_tz_30439">Londyn</string>
 	<string name="home_tz_30440">Luksemburg</string>
+	<string name="home_tz_30441">Madryt</string>
 	<string name="home_tz_30446">Moskwa</string>
 	<string name="home_tz_30447">Nikozja</string>
+	<string name="home_tz_30449">Paryż</string>
 	<string name="home_tz_30451">Praga</string>
 	<string name="home_tz_30453">Rzym</string>
 	<string name="home_tz_30462">Tirana</string>
