@@ -8,19 +8,20 @@ import xyz.d1n0.lib.model.Watch
  * counts as a connection, e.g. one the app connects while it lets a kept watch go. The demo watch
  * isn't one, it has no notification.
  *
- * @param sessionRunning A background session is running.
+ * @param sessionIds [Watch.id]s of the watches with a background session running. A kept watch has
+ *        none, its session ends when the watch is left connected.
  * @param ringing Find phone is ringing.
  * @param connectionActive Some watch's notification is connected, see [ConnectionNotices.hasConnected].
  * @param connectedIds [Watch.id]s of the connected watches.
  * @param connecting [Watch.id]s of the watches connecting.
  */
 fun isServiceIdle(
-	sessionRunning: Boolean,
+	sessionIds: Set<String>,
 	ringing: Boolean,
 	connectionActive: Boolean,
 	connectedIds: Set<String>,
 	connecting: Set<String>,
 ): Boolean =
-	!sessionRunning && !ringing &&
+	sessionIds.isEmpty() && !ringing &&
 		(!connectionActive || connectedIds.all { it == Watch.DEMO_ID }) &&
 		connecting.isEmpty()

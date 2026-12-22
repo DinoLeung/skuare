@@ -185,7 +185,13 @@ Branch 4, `feat/multi-watch-connections`:
       service's place while it rings, the watches' are taken down and return when it stops. A
       watch that disconnected keeps its notification until the background session ends. Syncing
       and Saving location show the watch's name under them
-- [ ] Android: one job per watch in `WatchSyncService`, stopped only when no watch is connected
+- [x] Android: one job per watch in `WatchSyncService`, stopped only when no watch is connected.
+      A kept watch's job ends when `runBackground` returns (`awaitReleased` is gone), its
+      notification and the service stay through the connection. `isServiceIdle` and
+      `backgroundSyncNotice` take the ids of the watches with a job. `ConnectionNotices.releaseEnded`
+      still asks whether any job runs, so an ended watch's notification waits for the others' jobs
+- [ ] Device check (user, #164): one watch, a background sync, a lower-left long press that
+      keeps the watch, and the service stopping after it disconnects
 - [x] Each notification has its own `PendingIntent` and carries its watch id, otherwise Android
       reuses one intent and every notification opens the same watch. Matched by data, not a
       request code made from the id, so two ids never share one. It is an explicit intent with

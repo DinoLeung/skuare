@@ -1146,22 +1146,6 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
-	fun keptWatchIsAwaitedWithoutATimeoutOfOurOwn() = runTest {
-		val fixture = Fixture()
-		val watch = FakeConnectedWatch()
-
-		val released = async { fixture.handler.awaitReleased(watch) }
-		advanceTimeBy(1.days)
-		runCurrent()
-
-		// a link lost without being reported keeps it waiting, see research/multi-watch-plan.md
-		assertTrue(released.isActive)
-
-		watch.disconnected.complete(Unit)
-		released.await()
-	}
-
-	@Test
 	fun backgroundSessionCountsFromConnectingUntilDisconnected() = runTest {
 		val fixture = Fixture()
 		fixture.pair()

@@ -7,12 +7,12 @@ import kotlin.test.assertTrue
 
 class ServiceIdleTest {
 	private fun idle(
-		sessionRunning: Boolean = false,
+		sessionIds: Set<String> = emptySet(),
 		ringing: Boolean = false,
 		connectionActive: Boolean = false,
 		connectedIds: Set<String> = emptySet(),
 		connecting: Set<String> = emptySet(),
-	) = isServiceIdle(sessionRunning, ringing, connectionActive, connectedIds, connecting)
+	) = isServiceIdle(sessionIds, ringing, connectionActive, connectedIds, connecting)
 
 	@Test
 	fun nothingGoingOnIsIdle() {
@@ -21,8 +21,22 @@ class ServiceIdleTest {
 
 	@Test
 	fun aSessionOrRingingIsNotIdle() {
-		assertFalse(idle(sessionRunning = true))
+		assertFalse(idle(sessionIds = setOf("a")))
 		assertFalse(idle(ringing = true))
+	}
+
+	@Test
+	fun aSessionOfEitherWatchKeepsTheServiceUp() {
+		assertFalse(idle(sessionIds = setOf("b"), connectionActive = true, connectedIds = setOf("a")))
+		assertFalse(idle(sessionIds = setOf("a", "b")))
+	}
+
+	@Test
+	fun aKeptWatchWithoutASessionKeepsTheServiceUpWhileItIsConnected() {
+		// its session ended when it was left connected, the connection alone holds the service
+		assertFalse(idle(connectionActive = true, connectedIds = setOf("a")))
+		// and the service stops once the watch is gone, with no session left
+		assertTrue(idle(connectionActive = false, connectedIds = emptySet()))
 	}
 
 	@Test

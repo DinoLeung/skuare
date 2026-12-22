@@ -22,13 +22,14 @@ sealed interface BackgroundSyncNotice {
  * [BackgroundSyncNotice]. The service shows one every time, but a watch coming in range is ignored
  * or answered Busy while another one is being served, and mustn't relabel anyone's notification:
  * - A watch has a notification already: [KeepCurrent].
- * - Otherwise a session is running or a watch is connecting or connected, e.g. only the demo watch,
- *   which has no notification of its own: [Connected] without a name, the watch coming in range
- *   isn't the one connected then.
- * - Otherwise the watch coming in range is the one connected next, with its own name.
+ * - Otherwise another watch has a session running, or any watch is connecting or connected, e.g.
+ *   only the demo watch, which has no notification of its own: [Connected] without a name, the
+ *   watch coming in range isn't the one connected then.
+ * - Otherwise the watch coming in range is the one connected next, with its own name. Also when
+ *   its own session runs already, a second presence event for it mustn't take the name away.
  *
  * @param hasNotice A watch has a notification.
- * @param sessionRunning A background session is running.
+ * @param sessionIds [Watch.id]s of the watches with a background session running.
  * @param connectedIds [Watch.id]s of the connected watches.
  * @param connecting [Watch.id]s of the watches connecting.
  * @param incomingName The advertised name of the watch coming in range.
@@ -36,13 +37,13 @@ sealed interface BackgroundSyncNotice {
  */
 fun backgroundSyncNotice(
 	hasNotice: Boolean,
-	sessionRunning: Boolean,
+	sessionIds: Set<String>,
 	connectedIds: Set<String>,
 	connecting: Set<String>,
 	incomingName: String?,
 	incomingId: String?,
 ): BackgroundSyncNotice {
-	val busy = sessionRunning || connectedIds.isNotEmpty() || connecting.isNotEmpty()
+	val busy = sessionIds.any { it != incomingId } || connectedIds.isNotEmpty() || connecting.isNotEmpty()
 	return when {
 		hasNotice -> BackgroundSyncNotice.KeepCurrent
 		busy -> BackgroundSyncNotice.Connected(null, null)
