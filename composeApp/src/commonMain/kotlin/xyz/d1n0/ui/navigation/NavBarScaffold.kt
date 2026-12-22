@@ -39,6 +39,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
@@ -62,6 +63,11 @@ import com.juul.kable.State as PeripheralState
  * @param onClose Back to the paired watch list, after the watch disconnected or when the user
  *        leaves it connected.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
+ * @param onWatchShown Called with the connection these screens are built for each time they are
+ *        shown, also when restored or shown again. That is the one their view models hold, not
+ *        necessarily the one connected for the id now.
+ * @param onUnsavedTabs Called with the names of the tabs with unsaved changes whenever they change,
+ *        for a request to open another watch to ask before it discards them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +76,8 @@ fun NavBarScaffold(
 	startRoute: String?,
 	onClose: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
+	onWatchShown: (Watch) -> Unit,
+	onUnsavedTabs: (List<String>) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
 ) {
@@ -87,6 +95,7 @@ fun NavBarScaffold(
 	val watchParameters: ParametersDefinition = { parametersOf(watch) }
 
 	val viewModel = koinViewModel<NavBarViewModel>(parameters = watchParameters)
+	LaunchedEffect(viewModel) { onWatchShown(viewModel.watch) }
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
 	// so pending changes survive switching tabs and can be saved from the shared FAB
@@ -201,6 +210,7 @@ fun NavBarScaffold(
 	val unsavedTabs = navBarItems
 		.filter { saveStates[it.route]?.hasUpdates == true }
 		.map { stringResource(it.title) }
+	LaunchedEffect(unsavedTabs) { onUnsavedTabs(unsavedTabs) }
 	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {

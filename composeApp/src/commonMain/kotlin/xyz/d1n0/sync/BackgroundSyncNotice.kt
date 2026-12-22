@@ -3,51 +3,49 @@ package xyz.d1n0.sync
 import xyz.d1n0.lib.model.Watch
 
 /**
- * What the ongoing connection notification shows when a paired watch comes in range, see
+ * What the foreground service shows when a paired watch comes in range, see
  * [backgroundSyncNotice].
  */
 sealed interface BackgroundSyncNotice {
-	/** Stays as it is, e.g. Syncing or Saving location. */
+	/** The notifications of the watches stay as they are, e.g. Syncing or Saving location. */
 	data object KeepCurrent : BackgroundSyncNotice
 
-	/** Connected, with this watch's name, null if it isn't known. */
-	data class Connected(val name: String?) : BackgroundSyncNotice
+	/**
+	 * A notification of the service's own until the watch has its: Connected, with this watch's
+	 * name, null if it isn't known, and its [Watch.id] to open, null if there is none.
+	 */
+	data class Connected(val name: String?, val watchId: String?) : BackgroundSyncNotice
 }
 
 /**
  * Decides the notification for a background sync that is about to start, see
  * [BackgroundSyncNotice]. The service shows one every time, but a watch coming in range is ignored
- * or answered Busy while another one is being served, and mustn't relabel its notification:
- * - A session is running, and find phone isn't ringing: the notification stays as the session left
- *   it. Ringing has its own notification, which [Connected] keeps.
- * - A session is running while find phone rings, or a watch is connecting or connected, e.g. Ready
- *   on the paired watch list: [Connected] with the name it had.
- * - Only the demo watch is connected: [Connected] without a name. It has no notification of its own,
- *   but background sync leaves it alone like any connected watch, and the watch coming in range
- *   isn't connected then.
+ * or answered Busy while another one is being served, and mustn't relabel anyone's notification:
+ * - A watch has a notification already: [KeepCurrent].
+ * - Otherwise a session is running or a watch is connecting or connected, e.g. only the demo watch,
+ *   which has no notification of its own: [Connected] without a name, the watch coming in range
+ *   isn't the one connected then.
  * - Otherwise the watch coming in range is the one connected next, with its own name.
  *
+ * @param hasNotice A watch has a notification.
+ * @param sessionRunning A background session is running.
  * @param connectedIds [Watch.id]s of the connected watches.
  * @param connecting [Watch.id]s of the watches connecting.
  * @param incomingName The advertised name of the watch coming in range.
- * @param lastName The name the connection notification last showed.
+ * @param incomingId The [Watch.id] of the watch coming in range.
  */
 fun backgroundSyncNotice(
+	hasNotice: Boolean,
 	sessionRunning: Boolean,
-	ringing: Boolean,
 	connectedIds: Set<String>,
 	connecting: Set<String>,
 	incomingName: String?,
-	lastName: String?,
+	incomingId: String?,
 ): BackgroundSyncNotice {
-	val otherConnected = connectedIds.any { it != Watch.DEMO_ID }
-	val busy = sessionRunning || otherConnected || connecting.isNotEmpty()
+	val busy = sessionRunning || connectedIds.isNotEmpty() || connecting.isNotEmpty()
 	return when {
-		sessionRunning && !ringing -> BackgroundSyncNotice.KeepCurrent
-		busy -> BackgroundSyncNotice.Connected(lastName)
-		// only the demo watch: it holds the watch coming in range off like any connected one, but has
-		// no name to show, and the last name may be a watch that was let go for it
-		connectedIds.isNotEmpty() -> BackgroundSyncNotice.Connected(null)
-		else -> BackgroundSyncNotice.Connected(incomingName)
+		hasNotice -> BackgroundSyncNotice.KeepCurrent
+		busy -> BackgroundSyncNotice.Connected(null, null)
+		else -> BackgroundSyncNotice.Connected(incomingName, incomingId)
 	}
 }
