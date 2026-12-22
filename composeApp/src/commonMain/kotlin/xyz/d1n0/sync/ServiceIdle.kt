@@ -10,7 +10,7 @@ import xyz.d1n0.lib.model.Watch
  *
  * @param sessionRunning A background session is running.
  * @param ringing Find phone is ringing.
- * @param connectionActive The connection notification is showing a connection.
+ * @param connectionActive Some watch's notification is connected, see [ConnectionNotices.hasConnected].
  * @param connectedIds [Watch.id]s of the connected watches.
  * @param connecting [Watch.id]s of the watches connecting.
  */

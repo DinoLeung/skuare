@@ -14,7 +14,13 @@ import kotlin.time.Instant
 object WatchNotifications {
 	private const val CHANNEL_ID = "watch_connection"
 	private const val FIND_PHONE_CHANNEL_ID = "find_phone"
-	const val CONNECTION_ID = 1
+
+	/**
+	 * The id of the service's own notification: find phone's while it rings, else one shown only
+	 * while no watch has one, e.g. before the watch that came in range has connected. The watches'
+	 * notifications have ids of their own, see [notices].
+	 */
+	const val SERVICE_ID = 1
 
 	/** The action of [openWatchIntent], and so of an intent that is not the launcher's. */
 	const val ACTION_OPEN_WATCH = "xyz.d1n0.action.OPEN_WATCH"
@@ -28,73 +34,53 @@ object WatchNotifications {
 	 */
 	const val EXTRA_OPEN_TOKEN = "open_token"
 
-	/**
-	 * The watch's name in the last connection notification, to show it again when find phone stops
-	 * ringing while a watch is still connected.
-	 */
-	@Volatile
-	var lastConnectedName: String? = null
+	/** Every watch's ongoing notification, with what each one shows. */
+	val notices = ConnectionNotices()
 
 	/**
-	 * The id of the watch in the last connection notification, null if it had none, e.g. the demo
-	 * watch. Kept with [lastConnectedName].
+	 * [notice]'s ongoing notification. Immediate foreground-service behavior prevents Android from
+	 * deferring its display during a short connection.
 	 */
-	@Volatile
-	var lastConnectedWatchId: String? = null
-
-	/** Sets [lastConnectedName] and [lastConnectedWatchId] together, they belong to one watch. */
-	fun rememberConnected(watchId: String?, name: String?) {
-		lastConnectedName = name
-		lastConnectedWatchId = watchId
-	}
-
-	@Volatile
-	private var lastConnection: Notification? = null
-
-	/**
-	 * Ongoing notification of [WatchSyncService]. Immediate foreground-service behavior prevents
-	 * Android from deferring its display during a short connection.
-	 */
-	fun connected(context: Context, watchId: String?, name: String?): Notification {
-		rememberConnected(watchId, name)
-		return connectionNotification(
+	fun notification(context: Context, notice: ConnectionNotice): Notification =
+		connectionNotification(
 			context,
-			watchId,
-			name?.let { context.getString(R.string.notification_connected, it) }
-				?: context.getString(R.string.notification_connected_unnamed),
+			notice.watchId,
+			when (notice.status) {
+				NoticeStatus.Connected -> connectedText(context, notice.name)
+				NoticeStatus.Syncing -> context.getString(R.string.notification_syncing)
+				NoticeStatus.SavingLocation -> context.getString(R.string.notification_saving_location)
+			},
+			// Connected says whose it is already. The watch's own name, not translated.
+			name = notice.name.takeIf { notice.status != NoticeStatus.Connected },
 		)
-	}
 
 	/**
-	 * The connection notification built last, e.g. Syncing or Saving location, null if none was. To
-	 * show it again as it is. Every one built is shown, by the service or by an update.
+	 * The service's own Connected notification, for a watch that has none yet. It opens [watchId]'s
+	 * screens, the list for null, e.g. the demo watch.
 	 */
-	fun current(): Notification? = lastConnection
-
-	fun syncing(context: Context, watchId: String?): Notification =
-		connectionNotification(context, watchId, context.getString(R.string.notification_syncing))
-
-	fun updateConnected(context: Context, watchId: String?, name: String?) {
-		context.getSystemService(NotificationManager::class.java)
-			.notify(CONNECTION_ID, connected(context, watchId, name))
-	}
-
-	fun updateSyncing(context: Context, watchId: String?) {
-		context.getSystemService(NotificationManager::class.java)
-			.notify(CONNECTION_ID, syncing(context, watchId))
-	}
+	fun transient(context: Context, watchId: String?, name: String?): Notification =
+		connectionNotification(context, watchId, connectedText(context, name))
 
 	/**
-	 * The watch disconnected and the phone's location is still being read. Replaces the
-	 * foreground notification, so it goes away with [WatchSyncService].
+	 * Posts [notice]'s notification, or updates it. A notification the service is foreground with is
+	 * updated in place.
 	 */
-	fun updateSavingLocation(context: Context, watchId: String?) {
+	fun update(context: Context, notice: ConnectionNotice) {
 		context.getSystemService(NotificationManager::class.java)
-			.notify(CONNECTION_ID, connectionNotification(context, watchId, context.getString(R.string.notification_saving_location)))
+			.notify(notice.notificationId, notification(context, notice))
 	}
 
+	fun cancel(context: Context, toCancel: List<ConnectionNotice>) {
+		val manager = context.getSystemService(NotificationManager::class.java)
+		toCancel.forEach { manager.cancel(it.notificationId) }
+	}
+
+	private fun connectedText(context: Context, name: String?): String =
+		name?.let { context.getString(R.string.notification_connected, it) }
+			?: context.getString(R.string.notification_connected_unnamed)
+
 	/**
-	 * [WatchSyncService]'s notification while find phone rings, in place of the connection one: shown
+	 * [WatchSyncService]'s notification while find phone rings, in place of the watches' connection ones: shown
 	 * heads-up and on the lock screen, with Stop. Swiping it away, which Android 14+ allows for
 	 * foreground service notifications, stops the ringing too, so it never rings without one.
 	 *
@@ -132,17 +118,23 @@ object WatchNotifications {
 			.build()
 	}
 
-	private fun connectionNotification(context: Context, watchId: String?, status: String): Notification {
+	private fun connectionNotification(
+		context: Context,
+		watchId: String?,
+		status: String,
+		name: String? = null,
+	): Notification {
 		createChannel(context)
 		return Notification.Builder(context, CHANNEL_ID)
 			.setSmallIcon(android.R.drawable.stat_notify_sync)
 			.setContentTitle(status)
+			.setContentText(name)
 			.setContentIntent(openWatch(context, watchId))
 			.setCategory(Notification.CATEGORY_SERVICE)
 			.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
 			.setOnlyAlertOnce(true)
 			.setOngoing(true)
-			.build().also { lastConnection = it }
+			.build()
 	}
 
 	private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
