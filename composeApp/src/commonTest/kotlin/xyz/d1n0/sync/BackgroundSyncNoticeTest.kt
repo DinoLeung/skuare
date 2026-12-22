@@ -6,19 +6,17 @@ import kotlin.test.assertEquals
 
 class BackgroundSyncNoticeTest {
 	private fun notice(
+		hasNotice: Boolean = false,
 		sessionRunning: Boolean = false,
-		ringing: Boolean = false,
 		connectedIds: Set<String> = emptySet(),
 		connecting: Set<String> = emptySet(),
 	) = backgroundSyncNotice(
+		hasNotice = hasNotice,
 		sessionRunning = sessionRunning,
-		ringing = ringing,
 		connectedIds = connectedIds,
 		connecting = connecting,
 		incomingName = "B",
 		incomingId = "b",
-		lastName = "A",
-		lastId = "a",
 	)
 
 	@Test
@@ -27,30 +25,21 @@ class BackgroundSyncNoticeTest {
 	}
 
 	@Test
-	fun aSessionRunningLeavesTheNotificationAsItIs() {
-		assertEquals(BackgroundSyncNotice.KeepCurrent, notice(sessionRunning = true))
-		// also with a watch connected, a kept watch holds its session until it is released
-		assertEquals(BackgroundSyncNotice.KeepCurrent, notice(sessionRunning = true, connectedIds = setOf("a")))
+	fun aWatchWithANotificationKeepsEveryNotificationAsItIs() {
+		assertEquals(BackgroundSyncNotice.KeepCurrent, notice(hasNotice = true))
+		// also while a session runs, a kept watch holds its session until it is released
+		assertEquals(BackgroundSyncNotice.KeepCurrent, notice(hasNotice = true, sessionRunning = true, connectedIds = setOf("a")))
 	}
 
 	@Test
-	fun aSessionRunningWhileFindPhoneRingsKeepsTheNameForTheRingingNotification() {
-		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(sessionRunning = true, ringing = true))
-	}
-
-	@Test
-	fun aWatchConnectedOrConnectingKeepsItsName() {
-		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connectedIds = setOf("a")))
-		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connecting = setOf("a")))
+	fun aSessionRunningOrAWatchConnectedOrConnectingWithoutANotificationShowsNoName() {
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(sessionRunning = true))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connecting = setOf("a")))
 	}
 
 	@Test
 	fun onlyTheDemoWatchConnectedShowsNoNameAsItHoldsTheIncomingWatchOffToo() {
 		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf(Watch.DEMO_ID)))
-	}
-
-	@Test
-	fun theDemoWatchDoesNotHideAnotherWatchConnectedWithIt() {
-		assertEquals(BackgroundSyncNotice.Connected("A", "a"), notice(connectedIds = setOf(Watch.DEMO_ID, "a")))
 	}
 }

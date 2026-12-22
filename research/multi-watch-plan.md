@@ -177,10 +177,15 @@ Branch 4, `feat/multi-watch-connections`:
 
 - [ ] Lift the one-at-a-time rule: the app's connect leaves other watches alone, background
       sync is `Busy` only when that same watch is connected
-- [ ] `WatchConnectionNotifier` calls take the watch id
-- [ ] Android: one job per watch in `WatchSyncService`, stopped only when no watch is
-      connected. One ongoing notification per connected watch, the service's own notification
-      moves to another watch when its watch disconnects
+- [x] `WatchConnectionNotifier` calls take the watch id
+- [x] Android: one ongoing notification per connected watch, each with its own id (`ConnectionNotices`
+      hands them out, never shared by two watches) and its own Connected, Syncing or Saving
+      location state. The service's own notification moves to a connected watch's when its watch
+      disconnects, so the service stays foreground while any is connected. Find phone's takes the
+      service's place while it rings, the watches' are taken down and return when it stops. A
+      watch that disconnected keeps its notification until the background session ends. Syncing
+      and Saving location show the watch's name under them
+- [ ] Android: one job per watch in `WatchSyncService`, stopped only when no watch is connected
 - [x] Each notification has its own `PendingIntent` and carries its watch id, otherwise Android
       reuses one intent and every notification opens the same watch. Matched by data, not a
       request code made from the id, so two ids never share one. It is an explicit intent with
