@@ -7,17 +7,14 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -118,12 +115,6 @@ class WatchSessionHandler(
 		 * counting, for a watch [WatchConnectionManager] doesn't hold, which bounds its own wait.
 		 */
 		val RELEASE_TIMEOUT = 5.seconds
-
-		/**
-		 * How long [awaitReleased] waits for a kept watch before it logs that it still does. Only
-		 * a log: the wait has no timeout of its own, see there.
-		 */
-		val LONG_RELEASE_WAIT = 30.minutes
 	}
 
 	private val log = Log
@@ -142,8 +133,8 @@ class WatchSessionHandler(
 
 	/**
 	 * Ids of the watches with a session running, from before connecting until the watch is
-	 * disconnected and released, see [awaitReleased], or until the session is done with a watch it
-	 * leaves connected.
+	 * disconnected and released, see [disconnectAndAwaitRelease], or until the session is done with
+	 * a watch it leaves connected.
 	 */
 	internal val sessionIds: Set<String> get() = sessions.value.keys
 
@@ -203,29 +194,6 @@ class WatchSessionHandler(
 				val count = (it[id] ?: 1) - 1
 				if (count > 0) it + (id to count) else it - id
 			}
-		}
-	}
-
-	/**
-	 * Returns once [WatchConnectionManager] no longer holds [watch]: its disconnection was observed,
-	 * or it was let go, e.g. for another watch's connect, which may only close it. A watch the
-	 * manager doesn't hold, e.g. a test's, returns once it is disconnected.
-	 *
-	 * There is no timeout of our own: if the link is lost without Kable reporting it, this doesn't
-	 * return. It logs a warning once after [LONG_RELEASE_WAIT], the session and the service stay
-	 * up meanwhile and no other watch is synced, so a report of that has something to go on.
-	 */
-	internal suspend fun awaitReleased(watch: ConnectedWatch): Unit = coroutineScope {
-		val warning = launch {
-			delay(LONG_RELEASE_WAIT)
-			log.w { "Still waiting for the kept watch ${watch.id} to be released" }
-		}
-		try {
-			val held = (watch as? KableConnectedWatch)?.watch
-			if (held == null) watch.awaitDisconnected()
-			else connectionManager.watches.first { it[held.id] !== held }
-		} finally {
-			warning.cancel()
 		}
 	}
 
