@@ -1,7 +1,9 @@
 package xyz.d1n0.lib.connection
 
 import com.juul.kable.State
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -10,7 +12,10 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.PairedWatchDao
+import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchConnectionNotifier
@@ -111,26 +116,26 @@ class WatchConnectionManagerTest {
 	}
 
 	@Test
-	fun connectingAnotherWatchEndsTheOneLetGoAfterTheNewOneStarted() = runTest {
+	fun connectingAnotherWatchLeavesTheFirstConnected() = runTest {
 		val notifier = RecordingNotifier()
 		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
-		manager.connectWatch(UUID_A, null, stand(UUID_A))
+		val first = manager.connectWatch(UUID_A, null, stand(UUID_A))
 		runCurrent()
 
-		manager.connectWatch(UUID_B, null, stand(UUID_B))
+		val second = manager.connectWatch(UUID_B, null, stand(UUID_B))
 		runCurrent()
 
-		// the watch let go isn't reported by the registry, after the start so the notification is
-		// never left without a connection in between
-		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_A"), notifier.events)
-		assertEquals(setOf(UUID_B), manager.watches.value.keys)
+		// no connection is ended, both watches keep their own
+		assertEquals(listOf("started:$UUID_A", "started:$UUID_B"), notifier.events)
+		assertEquals(mapOf(UUID_A to first, UUID_B to second), manager.watches.value)
+		assertTrue(first.state.value is State.Connected)
 	}
 
 	@Test
-	fun failedConnectOfAnotherWatchEndsBothConnections() = runTest {
+	fun failedConnectOfAnotherWatchLeavesTheFirstConnected() = runTest {
 		val notifier = RecordingNotifier()
 		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
-		manager.connectWatch(UUID_A, null, stand(UUID_A))
+		val first = manager.connectWatch(UUID_A, null, stand(UUID_A))
 		runCurrent()
 
 		assertFailsWith<IllegalStateException> {
@@ -138,11 +143,132 @@ class WatchConnectionManagerTest {
 		}
 		runCurrent()
 
-		assertEquals(
-			listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_B", "ended:$UUID_A"),
-			notifier.events,
+		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_B"), notifier.events)
+		assertEquals(mapOf(UUID_A to first), manager.watches.value)
+		assertEquals(emptySet(), manager.connecting.value)
+	}
+
+	@Test
+	fun connectingTheSameWatchAgainReplacesItAndLeavesTheOtherConnected() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val first = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		val other = manager.connectWatch(UUID_B, null, stand(UUID_B))
+		runCurrent()
+
+		val again = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		runCurrent()
+
+		assertEquals(mapOf(UUID_A to again, UUID_B to other), manager.watches.value)
+		// the watch it replaces isn't reported as ended, the new connection took its notification
+		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "started:$UUID_A"), notifier.events)
+		assertTrue(first !== again)
+		assertTrue(other.state.value is State.Connected)
+	}
+
+	@Test
+	fun disconnectingOneWatchLeavesTheOtherConnected() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val first = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		val second = manager.connectWatch(UUID_B, null, stand(UUID_B))
+		runCurrent()
+
+		manager.disconnect(first)
+		runCurrent()
+
+		assertEquals(mapOf(UUID_B to second), manager.watches.value)
+		assertTrue(second.state.value is State.Connected)
+		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_A"), notifier.events)
+	}
+
+	@Test
+	fun demoWatchLeavesAConnectedWatchAlone() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val real = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		runCurrent()
+
+		val demo = manager.connectDemo()
+		runCurrent()
+
+		assertEquals(mapOf(UUID_A to real, Watch.DEMO_ID to demo), manager.watches.value)
+	}
+
+	// a repository whose lookup for [UUID_A] waits for [gate], to hold that watch's connect
+	private fun gatedRepository(gate: CompletableDeferred<Unit>) = PairedWatchRepository(
+		object : PairedWatchDao by FakePairedWatchDao() {
+			override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? {
+				if (peripheralId == UUID_A) gate.await()
+				return null
+			}
+		},
+	)
+
+	@Test
+	fun connectsOfDifferentWatchesOverlap() = runTest {
+		val gate = CompletableDeferred<Unit>()
+		val manager = WatchConnectionManager(pairedWatchRepository = gatedRepository(gate), scope = backgroundScope)
+		val first = launch { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
+		runCurrent()
+		assertEquals(setOf(UUID_A), manager.connecting.value)
+
+		// not held up by the first watch's connect
+		manager.connectWatch(UUID_B, null, stand(UUID_B))
+		runCurrent()
+
+		assertEquals(setOf(UUID_B), manager.watches.value.keys)
+		assertEquals(setOf(UUID_A), manager.connecting.value)
+		gate.complete(Unit)
+		first.join()
+		assertEquals(setOf(UUID_A, UUID_B), manager.watches.value.keys)
+		assertEquals(emptySet(), manager.connecting.value)
+	}
+
+	@Test
+	fun connectsOfTheSameWatchWaitForEachOther() = runTest {
+		val gate = CompletableDeferred<Unit>()
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(
+			connectionNotifier = notifier,
+			pairedWatchRepository = gatedRepository(gate),
+			scope = backgroundScope,
 		)
-		assertEquals(emptyMap(), manager.watches.value)
+		val first = launch { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
+		runCurrent()
+		var presentCalls = 0
+
+		// the background connect for the same watch waits behind the app's, then finds it connected
+		val background = async { manager.connectIfIdleWatch(UUID_A, null, null, { presentCalls++ }, stand(UUID_A)) }
+		runCurrent()
+		assertTrue(background.isActive)
+		assertEquals(setOf(UUID_A), manager.connecting.value)
+		gate.complete(Unit)
+		first.join()
+
+		assertNull(background.await())
+		assertEquals(1, presentCalls)
+		assertEquals(listOf("started:$UUID_A"), notifier.events)
+		assertEquals(emptySet(), manager.connecting.value)
+	}
+
+	@Test
+	fun connectIfIdleIsBusyOnlyForTheSameWatch() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val held = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		runCurrent()
+		var presentCalls = 0
+
+		val same = manager.connectIfIdleWatch(UUID_A, null, null, { presentCalls++ }, stand(UUID_A))
+		val other = manager.connectIfIdleWatch(UUID_B, null, null, { presentCalls++ }, stand(UUID_B))
+		runCurrent()
+
+		assertNull(same)
+		assertEquals(1, presentCalls)
+		assertEquals(mapOf(UUID_A to held, UUID_B to other), manager.watches.value)
+		// the busy one never showed as connecting, nor started a connection of its own
+		assertEquals(listOf("started:$UUID_A", "started:$UUID_B"), notifier.events)
+		assertEquals(emptySet(), manager.connecting.value)
 	}
 
 	@Test

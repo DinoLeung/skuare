@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -30,8 +31,10 @@ import xyz.d1n0.sync.WatchConnectionNotifier
  * drops a [Watch], so the UI and background sync never connect to the same watch at the same
  * time.
  *
- * For now it connects one watch at a time: a connect from the app lets the others go, and
- * background sync leaves every connected watch alone, see [connectIfIdle].
+ * Several watches can be connected at once. Connects are serialized per id: two connects for the
+ * same watch run one after the other, connects for different watches run at the same time. A
+ * connect from the app replaces its own watch's connection, background sync leaves it alone, see
+ * [connectIfIdle].
  *
  * @param scope Where each watch is awaited until it disconnects, a test scope in tests.
  */
@@ -47,8 +50,10 @@ class WatchConnectionManager(
 
 	private val log = Log
 
-	// held around both connects, so only one watch is connected at a time
-	private val connectLock = Mutex()
+	// one lock per id, kept once created: there are as few ids as paired watches. Held around every
+	// connect of that watch, so two connects of one watch never overlap and different watches
+	// connect at the same time
+	private val connectLocks = MutableStateFlow<Map<String, Mutex>>(emptyMap())
 
 	private val registry = ConnectionRegistry<String, Watch>(
 		scope = scope,
@@ -71,9 +76,9 @@ class WatchConnectionManager(
 
 	/**
 	 * Ids of the watches connecting, from when [connect] or [connectIfIdle] starts connecting until
-	 * the watch is in [watches] or connecting failed. [connect]'s watch is in it before the others
-	 * are let go. Not while waiting for another connect, nor for [connectDemo], which opens its
-	 * screens straight away.
+	 * the watch is in [watches] or connecting failed. [connect]'s watch is in it before the
+	 * connection it replaces, if any, is let go. Not while waiting for another connect of the same
+	 * watch, nor for [connectDemo], which opens its screens straight away.
 	 */
 	val connecting: StateFlow<Set<String>> = _connecting.asStateFlow()
 
@@ -84,8 +89,7 @@ class WatchConnectionManager(
 
 	/**
 	 * Ids of the connected watches being let go, by [disconnect] until the watch is dropped from
-	 * [watches], or by another watch's [connect]. Still in [watches] meanwhile, but no longer to
-	 * be opened.
+	 * [watches]. Still in [watches] meanwhile, but no longer to be opened.
 	 */
 	val disconnecting: Flow<Set<String>> = combine(watches, _disconnecting, ::disconnectingIds)
 
@@ -119,7 +123,8 @@ class WatchConnectionManager(
 	 * Connects to [peripheral].
 	 *
 	 * This function:
-	 * 1. Disconnects and closes every connected watch, [peripheral]'s too if it is connected.
+	 * 1. Disconnects and closes the connected watch with [peripheral]'s id, if any. Other
+	 *    connected watches are left alone.
 	 * 2. Looks up the stored row of a paired watch by [Watch.idOf], for its name in case it isn't
 	 *    known, and its custom model, like [connectIfIdle].
 	 * 3. Connects to [peripheral]. It is closed if anything here fails or is cancelled.
@@ -160,26 +165,24 @@ class WatchConnectionManager(
 		id: String,
 		advertisedName: String?,
 		newWatch: (stored: PairedWatch?) -> Watch,
-	): Watch = connectLock.withLock {
-		// connecting before the others are let go, so nothing waiting for them to disconnect,
-		// e.g. a kept watch's background session, finds no watch at all meanwhile
+	): Watch = lockFor(id).withLock {
+		// connecting before the connection with this id is let go, so nothing waiting for it to
+		// disconnect, e.g. a kept watch's background session, finds no watch at all meanwhile
 		markConnecting(id) {
 			// the same id is let go by registry.connect
-			replacingOthers(id) {
-				registry.connect(id) {
-					val stored = try {
-						pairedWatchRepository?.findByPeripheralId(id)
-					} catch (e: Throwable) {
-						// no new connection started, so the notification would still show the
-						// one with this id that registry.connect let go, if any. Ended here,
-						// while this call holds the lock: once it is let go, the notification
-						// may be another connection's, e.g. a background sync's.
-						// connectPeripheral ends it itself if connecting fails
-						connectionNotifier.connectionEnded(id)
-						throw e
-					}
-					connectPeripheral(advertisedName, stored, newWatch)
+			registry.connect(id) {
+				val stored = try {
+					pairedWatchRepository?.findByPeripheralId(id)
+				} catch (e: Throwable) {
+					// no new connection started, so the notification would still show the
+					// one with this id that registry.connect let go, if any. Ended here,
+					// while this call holds the lock: once it is let go, the notification
+					// may be another connection's, e.g. a background sync's.
+					// connectPeripheral ends it itself if connecting fails
+					connectionNotifier.connectionEnded(id)
+					throw e
 				}
+				connectPeripheral(advertisedName, stored, newWatch)
 			}
 		}
 	}
@@ -194,54 +197,40 @@ class WatchConnectionManager(
 	suspend fun connectDemo(): Watch = connectDemo(DemoWatch())
 
 	/** [connectDemo] with [demo], for tests that set it up first, e.g. [DemoWatch.ignoresDisconnect]. */
-	internal suspend fun connectDemo(demo: DemoWatch): Watch = connectLock.withLock {
-		// the demo watch starts no connection, the watches let go are ended by replacingOthers.
-		// Keyed by its id, [Watch.DEMO_ID] but for tests
-		replacingOthers(demo.id) {
-			registry.connect(demo.id) { Watch.demo(demo).also { it.connect() } }
-		}
+	internal suspend fun connectDemo(demo: DemoWatch): Watch = lockFor(demo.id).withLock {
+		// the demo watch starts no connection, so a demo it replaces has none to end. Keyed by its
+		// id, [Watch.DEMO_ID] but for tests
+		registry.connect(demo.id) { Watch.demo(demo).also { it.connect() } }
 	}
 
 	/**
-	 * Like [connect], but leaves the connected watches alone. Used by background sync, so it never
-	 * takes over a watch the UI is connected to.
+	 * Like [connect], but leaves a connected watch with [peripheral]'s id alone. Used by background
+	 * sync, so it never takes over a watch the UI is connected to. Other connected watches don't
+	 * matter.
 	 *
-	 * @param peripheral The peripheral to connect to, closed if a watch is connected, or if
+	 * @param peripheral The peripheral to connect to, closed if its watch is connected, or if
 	 *        connecting fails or is cancelled.
 	 * @param stored The watch's stored row, null if it isn't paired. Its advertised name is used
 	 *        when the platform doesn't know the peripheral's name, which can happen when the
 	 *        peripheral is made from an address, see [Watch.useStoredAdvertisedName], and its
 	 *        [PairedWatch.customModel] is used for an unrecognised watch, so the watch gets the
 	 *        right model either way.
-	 * @return The connected watch, or null if a watch is already connected.
+	 * @return The connected watch, or null if the watch is already connected.
 	 */
 	@OptIn(ExperimentalKableApi::class)
 	suspend fun connectIfIdle(peripheral: Peripheral, stored: PairedWatch? = null): Watch? = try {
-		connectLock.withLock {
-			if (watches.value.isNotEmpty()) {
-				peripheral.close()
-				return@withLock null
-			}
-			// the check above already returned for any connected watch, so onPresent can't run
-			// yet. It does once background sync is busy only for the same watch, branch 4 of the
-			// multi-watch plan
-			val id = Watch.idOf(peripheral)
-			markConnecting(id) {
-				registry.connectIfAbsent(
-					id = id,
-					onPresent = peripheral::close,
-					connect = {
-						connectPeripheral(peripheral.name, stored) {
-							Watch(
-								peripheral = peripheral,
-								advertisedName = peripheral.name,
-								customModel = stored?.customModel,
-								storedAdvertisedName = stored?.knownAdvertisedName,
-							)
-						}
-					},
-				)
-			}
+		connectIfIdleWatch(
+			id = Watch.idOf(peripheral),
+			advertisedName = peripheral.name,
+			stored = stored,
+			onPresent = peripheral::close,
+		) {
+			Watch(
+				peripheral = peripheral,
+				advertisedName = peripheral.name,
+				customModel = stored?.customModel,
+				storedAdvertisedName = stored?.knownAdvertisedName,
+			)
 		}
 	} catch (e: Throwable) {
 		// failed or cancelled before connectPeripheral closed it, e.g. a background session timing
@@ -249,6 +238,38 @@ class WatchConnectionManager(
 		peripheral.close()
 		throw e
 	}
+
+	/**
+	 * [connectIfIdle] for the watch [id], with [newWatch] making the watch from [stored], so tests
+	 * can connect without a [Peripheral].
+	 *
+	 * @param advertisedName The name the connecting notification shows if [stored] has none.
+	 * @param onPresent Called if the watch is connected, it isn't connected again.
+	 */
+	internal suspend fun connectIfIdleWatch(
+		id: String,
+		advertisedName: String?,
+		stored: PairedWatch?,
+		onPresent: () -> Unit,
+		newWatch: (stored: PairedWatch?) -> Watch,
+	): Watch? = lockFor(id).withLock {
+		// checked before marking it connecting: a connected watch isn't connecting again, it
+		// would show as such for a moment. The registry checks again as the connection is held
+		if (id in watches.value) {
+			onPresent()
+			return@withLock null
+		}
+		markConnecting(id) {
+			registry.connectIfAbsent(
+				id = id,
+				onPresent = onPresent,
+				connect = { connectPeripheral(advertisedName, stored, newWatch) },
+			)
+		}
+	}
+
+	private fun lockFor(id: String): Mutex =
+		connectLocks.updateAndGet { if (id in it) it else it + (id to Mutex()) }.getValue(id)
 
 	private suspend fun connectPeripheral(
 		advertisedName: String?,
@@ -267,8 +288,8 @@ class WatchConnectionManager(
 	}
 
 	/**
-	 * Runs [connect] with [id] in [connecting]. Only called while holding [connectLock], so
-	 * no two calls mark the same id.
+	 * Runs [connect] with [id] in [connecting]. Only called while holding the lock of [id], see
+	 * [lockFor], so no two calls mark the same id.
 	 */
 	private suspend fun <T> markConnecting(id: String, connect: suspend () -> T): T {
 		_connecting.update { it + id }
@@ -276,43 +297,6 @@ class WatchConnectionManager(
 			return connect()
 		} finally {
 			_connecting.update { it - id }
-		}
-	}
-
-	/**
-	 * Lets every connected watch but [id] go, then runs [connect]. The registry doesn't report
-	 * them, the caller's connect takes their place, so their ends are reported here once [connect]
-	 * is over, however it ends: the notifier keeps each watch's connection apart, and one never
-	 * ended would keep it showing a connection. After [connect], so the notification is the new
-	 * watch's by then, and not hidden between the two. Also reported when this is cancelled while
-	 * letting them go, for the ones let go until then. Until several watches can be connected at
-	 * once.
-	 */
-	private suspend fun <T> replacingOthers(id: String, connect: suspend () -> T): T {
-		val released = mutableListOf<String>()
-		try {
-			evictAllExcept(id, released)
-			return connect()
-		} finally {
-			released.forEach(connectionNotifier::connectionEnded)
-		}
-	}
-
-	/** Adds the id of each watch but [id] to [released] as it is let go. */
-	private suspend fun evictAllExcept(id: String, released: MutableList<String>) {
-		// none is added meanwhile, every connect holds connectLock
-		val others = watches.value.filterKeys { it != id }.values.toList()
-		// evict releases each one before it returns
-		markDisconnecting(others) {
-			others.forEach {
-				try {
-					registry.evict(it.id)
-				} finally {
-					// a failed or cancelled evict released it too, a cancelled one is also reported by the
-					// registry, ending it twice does nothing
-					released += it.id
-				}
-			}
 		}
 	}
 

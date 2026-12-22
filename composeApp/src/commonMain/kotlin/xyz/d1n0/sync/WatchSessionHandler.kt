@@ -330,7 +330,7 @@ class WatchSessionHandler(
 	 * Runs when the OS woke the app because a paired watch wants to connect.
 	 *
 	 * This function:
-	 * 1. Returns [BackgroundSessionResult.Busy] if a watch is already connected.
+	 * 1. Returns [BackgroundSessionResult.Busy] if this watch is already connected.
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
@@ -370,8 +370,9 @@ class WatchSessionHandler(
 		try {
 			// connectIfIdle decides, this only answers before a session is counted: one for a watch the
 			// app holds, e.g. after a repeated presence callback, would show it syncing meanwhile. Not
-			// while one connects, which may fail: the session waits for connectIfIdle's lock instead
-			if (connectionManager.watches.value.isNotEmpty()) {
+			// while it connects, which may fail: the session waits for connectIfIdle's lock instead.
+			// Other watches don't matter
+			if (Watch.idOf(peripheral) in connectionManager.watches.value) {
 				return BackgroundSessionResult.Busy.also { log.i { "Background session: $it" } }
 			}
 			return runBackground(Watch.idOf(peripheral), timeout) { stored ->

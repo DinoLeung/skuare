@@ -187,15 +187,6 @@ class PairingScreenViewModel(
 
 		viewModelScope.launch {
 			watchSessionHandler.connections.collect { connections ->
-				// a watch turning Ready, e.g. one a background session kept for the app after a
-				// lower-left long press: a search still running would connect the watch it finds in
-				// its place. The search's own watch turns Ready once the search is done anyway.
-				// Only one still held counts, not one let go for the search's own a moment ago. Held,
-				// not Ready: a session or a connect that started since still keeps the search from
-				// connecting a second watch
-				val wasReady = _state.value.connections.readyIds()
-				val turnedReady = connections.readyIds() - wasReady
-				if (turnedReady.any { watchConnectionManager.find(it) != null }) stopSearching()
 				_state.update { it.copy(connections = connections) }
 			}
 		}
@@ -226,7 +217,7 @@ class PairingScreenViewModel(
 			is PairingUiEvent.Connect -> viewModelScope.launch { connect(event.peripheral) }
 			is PairingUiEvent.Forget -> forget(event)
 			// checked again here, the status may have changed since the card was drawn. A search left
-			// running behind the watch screens would connect the watch it finds in place of this one
+			// running behind the watch screens would keep scanning where the user can't see it
 			is PairingUiEvent.Open -> watchSessionHandler.findReady(event.watchId)?.let {
 				if (_openRequests.trySend(it).isSuccess) onOpening()
 			}
@@ -345,7 +336,7 @@ class PairingScreenViewModel(
 		}
 		// waits a moment for the screen, which may still be opening another watch. Not collected by
 		// then, e.g. App settings opened meanwhile: with no card to open it from, the demo watch
-		// would stay connected and keep background sync busy. A request the screen took but never
+		// would stay connected with nothing to disconnect it from. A request the screen took but never
 		// acted on is caught by onOpenRequestLost
 		var sent = false
 		try {
@@ -394,9 +385,6 @@ class PairingScreenViewModel(
 		runSuspendCatching { watchConnectionManager.disconnect(watch) }
 			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
 	}
-
-	private fun List<WatchConnection>.readyIds(): Set<String> =
-		filter { it.status == ConnectionStatus.Ready }.mapTo(mutableSetOf()) { it.id }
 
 	private fun stopSearching() {
 		isScanning = false
