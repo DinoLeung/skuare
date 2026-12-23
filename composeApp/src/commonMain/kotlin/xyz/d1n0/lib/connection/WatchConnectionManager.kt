@@ -137,16 +137,36 @@ class WatchConnectionManager(
 	 *        one, see [Watch.useStoredAdvertisedName].
 	 * @return The connected watch.
 	 */
+	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch =
+		checkNotNull(connectOrNull(peripheral, advertisedName, replaceHeld = true))
+
+	/**
+	 * Like [connect], but leaves a connected watch with [peripheral]'s id alone, checked once it is
+	 * this call's turn to connect: another connect of the watch, e.g. a background sync's, may have
+	 * held it by then. For the search for a new watch, which must not drop a watch it didn't see
+	 * connect.
+	 *
+	 * @param peripheral Closed if its watch is connected, or if connecting fails or is cancelled.
+	 * @param advertisedName See [connect].
+	 * @return The connected watch, or null if the watch was connected already.
+	 */
+	suspend fun connectUnlessHeld(peripheral: Peripheral, advertisedName: String? = null): Watch? =
+		connectOrNull(peripheral, advertisedName, replaceHeld = false)
+
 	@OptIn(ExperimentalKableApi::class)
-	suspend fun connect(peripheral: Peripheral, advertisedName: String? = null): Watch = try {
-		connectWatch(Watch.idOf(peripheral), advertisedName ?: peripheral.name) { stored ->
+	private suspend fun connectOrNull(
+		peripheral: Peripheral,
+		advertisedName: String?,
+		replaceHeld: Boolean,
+	): Watch? = try {
+		connectWatch(Watch.idOf(peripheral), advertisedName ?: peripheral.name, replaceHeld) { stored ->
 			Watch(
 				peripheral = peripheral,
 				advertisedName = advertisedName ?: peripheral.name,
 				customModel = stored?.customModel,
 				storedAdvertisedName = stored?.knownAdvertisedName,
 			)
-		}
+		}.also { if (it == null) peripheral.close() }
 	} catch (e: Throwable) {
 		// failed or cancelled before connectPeripheral closed it, e.g. while waiting for the lock
 		// or looking up the stored row. Closing it again does nothing. The notification is left
@@ -165,12 +185,32 @@ class WatchConnectionManager(
 		id: String,
 		advertisedName: String?,
 		newWatch: (stored: PairedWatch?) -> Watch,
-	): Watch = lockFor(id).withLock {
+	): Watch = checkNotNull(connectWatch(id, advertisedName, replaceHeld = true, newWatch))
+
+	/**
+	 * [connectUnlessHeld] for the watch [id], like [connectWatch].
+	 *
+	 * @return The connected watch, or null if the watch was connected already.
+	 */
+	internal suspend fun connectWatchUnlessHeld(
+		id: String,
+		advertisedName: String?,
+		newWatch: (stored: PairedWatch?) -> Watch,
+	): Watch? = connectWatch(id, advertisedName, replaceHeld = false, newWatch)
+
+	private suspend fun connectWatch(
+		id: String,
+		advertisedName: String?,
+		replaceHeld: Boolean,
+		newWatch: (stored: PairedWatch?) -> Watch,
+	): Watch? = lockFor(id).withLock {
+		// checked under the lock: a connect of this watch ahead of this one, e.g. a background
+		// sync's, may have connected it since the caller looked
+		if (!replaceHeld && id in watches.value) return@withLock null
 		// connecting before the connection with this id is let go, so nothing waiting for it to
 		// disconnect, e.g. a kept watch's background session, finds no watch at all meanwhile
 		markConnecting(id) {
-			// the same id is let go by registry.connect
-			registry.connect(id) {
+			val connect: suspend () -> Watch = {
 				val stored = try {
 					pairedWatchRepository?.findByPeripheralId(id)
 				} catch (e: Throwable) {
@@ -183,6 +223,13 @@ class WatchConnectionManager(
 					throw e
 				}
 				connectPeripheral(advertisedName, stored, newWatch)
+			}
+			if (replaceHeld) {
+				// the same id is let go by registry.connect
+				registry.connect(id, connect)
+			} else {
+				// held meanwhile by a connect that doesn't wait for this lock, none today
+				registry.connectIfAbsent(id, onPresent = {}, connect = connect)
 			}
 		}
 	}

@@ -382,6 +382,45 @@ class WatchConnectionManagerTest {
 		assertTrue(second.state.value is State.Connected)
 	}
 
+	@Test
+	fun connectUnlessHeldLeavesAWatchConnectedMeanwhile() = runTest {
+		// the search found the watch before a connect for the same watch started: it waits for the lock
+		// behind it, and must find the watch connected then rather than replace it
+		val gate = CompletableDeferred<Unit>()
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(
+			connectionNotifier = notifier,
+			pairedWatchRepository = gatedRepository(gate),
+			scope = backgroundScope,
+		)
+		val ahead = launch { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
+		runCurrent()
+		val search = async { manager.connectWatchUnlessHeld(UUID_A, null, stand(UUID_A)) }
+		runCurrent()
+		assertTrue(search.isActive)
+
+		gate.complete(Unit)
+		ahead.join()
+		val held = manager.watches.value.getValue(UUID_A)
+
+		assertNull(search.await())
+		assertTrue(manager.watches.value.getValue(UUID_A) === held)
+		assertTrue(held.state.value is State.Connected)
+		assertEquals(listOf("started:$UUID_A"), notifier.events)
+		assertEquals(emptySet(), manager.connecting.value)
+	}
+
+	@Test
+	fun connectUnlessHeldConnectsAWatchThatIsNotHeld() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val held = manager.connectWatch(UUID_A, null, stand(UUID_A))
+
+		val new = manager.connectWatchUnlessHeld(UUID_B, null, stand(UUID_B))
+		runCurrent()
+
+		assertEquals(mapOf(UUID_A to held, UUID_B to new), manager.watches.value)
+	}
+
 	private fun stored(displayName: String) = PairedWatch(
 		address = "ED:A1:AF:D5:A2:40",
 		advertisedName = "CASIO GMW-B5000#",

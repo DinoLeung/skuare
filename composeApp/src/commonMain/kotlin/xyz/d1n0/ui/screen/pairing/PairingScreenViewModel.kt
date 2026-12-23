@@ -134,7 +134,7 @@ class PairingScreenViewModel(
 			val id = Watch.idOf(advertisement)
 			id in watchConnectionManager.watches.value || id in watchConnectionManager.connecting.value
 		},
-		connect = { connect(Peripheral(it), advertisedName = it.name) },
+		connect = { connect(Peripheral(it), advertisedName = it.name, unlessHeld = true) },
 		onFailure = {
 			log.e { "Failed to search: ${it.message}" }
 			_state.update { state -> state.copy(connectError = it) }
@@ -284,16 +284,31 @@ class PairingScreenViewModel(
 	 * Connects and pairs the watch. It stays on the list, the user opens it once it is Ready.
 	 *
 	 * @param advertisedName See [WatchConnectionManager.connect].
+	 * @param unlessHeld Leaves the watch alone if it is connected by now, see
+	 *        [WatchSessionHandler.connectForegroundUnlessHeld].
+	 * @return False if the watch was left alone.
 	 */
-	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
+	private suspend fun connect(
+		peripheral: Peripheral,
+		advertisedName: String? = null,
+		unlessHeld: Boolean = false,
+	): Boolean {
+		var skipped = false
 		// a failed pairing is logged by the session, a watch without a card is disconnected there
-		runSuspendCatching { watchSessionHandler.connectForeground(peripheral, advertisedName) }
+		runSuspendCatching {
+			if (unlessHeld) {
+				watchSessionHandler.connectForegroundUnlessHeld(peripheral, advertisedName).also { skipped = it == null }
+			} else {
+				watchSessionHandler.connectForeground(peripheral, advertisedName)
+			}
+		}
 			.onFailure {
 				log.e { "Failed to connect: ${it.message}" }
 				_state.update { state -> state.copy(connectError = it) }
 			}
 			// a pairing that failed: the watch may stay on the list, with a card to open it from
-			.onSuccess { paired -> paired.exceptionOrNull()?.let { error -> _state.update { it.copy(connectError = error) } } }
+			.onSuccess { paired -> paired?.exceptionOrNull()?.let { error -> _state.update { it.copy(connectError = error) } } }
+		return !skipped
 	}
 
 	/** The [startDemo] running, see [onStartDemo]. */

@@ -1205,6 +1205,24 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun foregroundSessionOfAWatchHeldMeanwhileRunsNothing() = runTest {
+		val fixture = Fixture()
+		var sessionsWhileConnecting: Set<String>? = null
+
+		// the watch was connected, e.g. by a background sync, before this connect's turn
+		val result = fixture.handler.foregroundSession(ADDRESS) {
+			sessionsWhileConnecting = fixture.handler.sessionIds
+			null
+		}
+
+		assertNull(result)
+		assertEquals(setOf(ADDRESS), sessionsWhileConnecting)
+		// not left counted, the watch isn't shown as syncing for good
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+		assertEquals(emptyList(), fixture.connectionNotifier.watchIds)
+	}
+
+	@Test
 	fun foregroundDisconnectsNewWatchThatFailedToPair() = runTest {
 		val fixture = Fixture()
 		// the watch ignores the app info write, so pairing fails and stores no row

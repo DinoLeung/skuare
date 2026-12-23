@@ -21,7 +21,7 @@ class WatchSearchTest {
 		scope: TestScope,
 		advertisements: Flow<String>,
 		held: () -> Set<String> = { emptySet() },
-		connect: suspend (String) -> Unit = {},
+		connect: suspend (String) -> Boolean = { true },
 	) {
 		val connected = mutableListOf<String>()
 		var searching = false
@@ -107,7 +107,7 @@ class WatchSearchTest {
 		// e.g. another watch is opened while this one pairs, it must not be dropped
 		val pairing = CompletableDeferred<Unit>()
 		var finished = false
-		val fixture = Fixture(this, flowOf("b"), connect = { pairing.await(); finished = true })
+		val fixture = Fixture(this, flowOf("b"), connect = { pairing.await(); finished = true; true })
 		fixture.search.start()
 		runCurrent()
 
@@ -124,7 +124,7 @@ class WatchSearchTest {
 	fun stopCancelsThePairingOfTheWatchFound() = runTest {
 		val pairing = CompletableDeferred<Unit>()
 		var finished = false
-		val fixture = Fixture(this, flowOf("b"), connect = { pairing.await(); finished = true })
+		val fixture = Fixture(this, flowOf("b"), connect = { pairing.await(); finished = true; true })
 		fixture.search.start()
 		runCurrent()
 		assertTrue(fixture.searching)
@@ -200,5 +200,26 @@ class WatchSearchTest {
 		runCurrent()
 
 		assertEquals(emptyList(), fixture.failures)
+	}
+
+	@Test
+	fun keepsScanningWhenTheWatchFoundIsHeldByTheTimeItConnects() = runTest {
+		// not held when it was found, a background sync connected it before this connect's turn
+		val advertisements = MutableSharedFlow<String>()
+		val fixture = Fixture(this, advertisements, connect = { it != "a" })
+		fixture.search.start()
+		runCurrent()
+
+		advertisements.emit("a")
+		runCurrent()
+
+		assertEquals(listOf("a"), fixture.connected)
+		assertTrue(fixture.searching)
+
+		advertisements.emit("b")
+		runCurrent()
+
+		assertEquals(listOf("a", "b"), fixture.connected)
+		assertFalse(fixture.searching)
 	}
 }

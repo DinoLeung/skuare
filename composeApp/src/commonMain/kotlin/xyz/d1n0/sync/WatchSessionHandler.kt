@@ -228,13 +228,33 @@ class WatchSessionHandler(
 		}
 
 	/**
+	 * Like [connectForeground], but leaves a connected watch alone: for the search for a new watch,
+	 * which mustn't replace one a background sync connected meanwhile. Checked once it is this
+	 * call's turn to connect, see [WatchConnectionManager.connectUnlessHeld].
+	 *
+	 * @return See [connectForeground], null if the watch was connected already, nothing ran then.
+	 */
+	suspend fun connectForegroundUnlessHeld(peripheral: Peripheral, advertisedName: String? = null): Result<Unit>? =
+		foregroundSession(Watch.idOf(peripheral)) {
+			connectionManager.connectUnlessHeld(peripheral, advertisedName)?.let(::KableConnectedWatch)
+		}
+
+	/**
 	 * @param connect Connects the watch, e.g. [WatchConnectionManager.connect].
 	 */
 	internal suspend fun connectForeground(
 		peripheralId: String,
 		connect: suspend () -> ConnectedWatch,
-	): Result<Unit> = inSession(peripheralId) {
-		val watch = connect()
+	): Result<Unit> = checkNotNull(foregroundSession(peripheralId, connect))
+
+	/**
+	 * [connectForeground] where [connect] may find the watch connected already and return null.
+	 */
+	internal suspend fun foregroundSession(
+		peripheralId: String,
+		connect: suspend () -> ConnectedWatch?,
+	): Result<Unit>? = inSession(peripheralId) {
+		val watch = connect() ?: return@inSession null
 		var result: Result<Unit>? = null
 		try {
 			runForeground(watch).also { result = it }

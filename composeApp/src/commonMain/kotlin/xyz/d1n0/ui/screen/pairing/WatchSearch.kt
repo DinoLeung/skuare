@@ -17,7 +17,10 @@ import kotlinx.coroutines.launch
  * @param isHeld Whether the watch behind an advertisement is connected, connecting or being let
  *        go already. It is skipped: connecting it again would replace its live connection. Asked
  *        for each advertisement, so a watch connected during the scan is skipped too.
- * @param connect Connects and pairs the watch found, returns once that is done.
+ * @param connect Connects and pairs the watch found, returns once that is done. False if the watch
+ *        turned out to be held, it isn't connected again and the search keeps scanning. [isHeld]
+ *        only knows what is held when the advertisement arrives, another connect may hold the watch
+ *        by the time it is this one's turn.
  * @param onFailure Called with what the scan threw, e.g. Bluetooth turned off. The search is over then.
  * @param onSearching Called with true when the search starts, false once it is stopped or done.
  */
@@ -25,7 +28,7 @@ internal class WatchSearch<A>(
 	private val scope: CoroutineScope,
 	private val advertisements: () -> Flow<A>,
 	private val isHeld: (A) -> Boolean,
-	private val connect: suspend (A) -> Unit,
+	private val connect: suspend (A) -> Boolean,
 	private val onFailure: (Throwable) -> Unit,
 	private val onSearching: (Boolean) -> Unit,
 ) {
@@ -40,20 +43,23 @@ internal class WatchSearch<A>(
 		isScanning = true
 		job = scope.launch {
 			onSearching(true)
-			// TODO: what if there are more than 1 peripheral found
-			val found = try {
-				advertisements().filter { !isHeld(it) }.firstOrNull()
-			} catch (e: CancellationException) {
-				throw e
-			} catch (e: Exception) {
-				onFailure(e)
-				null
+			while (true) {
+				// TODO: what if there are more than 1 peripheral found
+				val found = try {
+					advertisements().filter { !isHeld(it) }.firstOrNull()
+				} catch (e: CancellationException) {
+					throw e
+				} catch (e: Exception) {
+					onFailure(e)
+					null
+				}
+				isScanning = false
+				// the scan failed or ended without a watch, there is nothing to stop but the state
+				if (found == null) return@launch onSearching(false)
+				if (connect(found)) return@launch stop()
+				// held after all, scan on
+				isScanning = true
 			}
-			isScanning = false
-			// the scan failed or ended without a watch, there is nothing to stop but the state
-			if (found == null) return@launch onSearching(false)
-			connect(found)
-			stop()
 		}
 	}
 
