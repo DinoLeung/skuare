@@ -1,7 +1,7 @@
 # Translating Skuare
 
 Thanks for helping translate Skuare. This guide covers adding a new language and improving an
-existing one. You only edit XML files, no Kotlin is needed.
+existing one. You only edit text files, no Kotlin is needed.
 
 Languages so far:
 
@@ -94,7 +94,13 @@ and are best translated as the region. The Chinese files are an example of all o
 seeded from the [Unicode CLDR](https://cldr.unicode.org/) city names and completed by hand. If
 you seed names from CLDR too, list your files in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-### 4. Declare the language (required)
+### 4. The iOS permission prompts (optional)
+
+In `iosApp/iosApp/InfoPlist.xcstrings`, add the language to the Bluetooth and location texts iOS
+shows when it asks for those permissions. Edit it in Xcode, or copy an existing language's entry
+under each of the three keys. A language you leave out shows them in English.
+
+### 5. Declare the language (required)
 
 Add the code in three places, so both phones offer it in their language settings:
 
@@ -153,7 +159,7 @@ It prints nothing when everything is fine. Otherwise it lists what to fix, for e
 - `… has placeholders [], English has [%1$s]`: a placeholder is missing.
 - `… use positional placeholders`: `%s` instead of `%1$s`.
 - `de has composeResources but is missing from …`: the language isn't declared everywhere, see
-  [Declare the language](#4-declare-the-language-required).
+  [Declare the language](#5-declare-the-language-required).
 
 `./gradlew check` runs this check too, and CI runs it on every pull request.
 
