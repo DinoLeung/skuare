@@ -220,10 +220,10 @@ class WatchConnectionManager(
 					// still show the one with this id that registry.connect let go, if any.
 					// Ended here, while this call holds the lock: once it is let go, the
 					// notification may be another connection's, e.g. a background sync's.
-					// Without replaceHeld nothing was let go, and the held check under this
-					// lock means no live connection has this id, so ending it is harmless.
-					// connectPeripheral ends it itself if connecting fails
-					connectionNotifier.connectionEnded(id)
+					// Without replaceHeld nothing was let go, and a notification of this id is
+					// not ours to end: a background sync waiting for this lock may have shown
+					// its own. connectPeripheral ends it itself if connecting fails
+					if (replaceHeld) connectionNotifier.connectionEnded(id)
 					throw e
 				}
 				connectPeripheral(advertisedName, stored, newWatch)

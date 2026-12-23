@@ -25,7 +25,9 @@ sealed interface BackgroundSyncNotice {
  * - A watch has a notification already: [KeepCurrent].
  * - Otherwise the watch coming in range is connected or connecting already: [Connected] without a
  *   name, it isn't the one connected next. Without its id, any session, connected or connecting
- *   watch counts, e.g. only the demo watch, which has no notification of its own.
+ *   watch counts, the cautious rule: nothing says whether the watch coming in range is one of
+ *   them, e.g. only the demo watch, which has no notification of its own. Android always has the
+ *   id, its address, so only a platform that doesn't would reach it.
  * - Otherwise the watch coming in range is the one connected next, with its own name. Also when
  *   its own session runs already, a second presence event for it mustn't take the name away.
  *
