@@ -51,13 +51,12 @@ fun RootNavGraph() {
 
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
 	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
-	// a new back stack entry, so no view model built for the previous watch is reused. A watch that
-	// isn't ready any more is not opened, the screens as they are stay. The list takes requests
-	// only while it is on top, see PairingScreen, so none lands on App settings
-	val onOpen = { id: String ->
+	// a new back stack entry, so no view model built for the previous watch is reused. [ready] is the
+	// connection found for the watch, see boundWatch. The list takes requests only while it is on
+	// top, see PairingScreen, so none lands on App settings
+	val openReady = { id: String, ready: Watch ->
 		val shown = rootNavHostController.currentDestination?.route == RootNavRoute.Watch.route
-		val ready = if (!shown || id != watchId) sessionHandler.findReady(id) else null
-		if (ready != null) {
+		if (!shown || id != watchId) {
 			boundWatch = ready
 			watchId = id
 			watchStartRoute = null
@@ -69,6 +68,9 @@ fun RootNavGraph() {
 			}
 		}
 	}
+
+	// a watch that isn't ready any more is not opened, the screens as they are stay
+	val onOpen: (String) -> Unit = { id -> sessionHandler.findReady(id)?.let { openReady(id, it) } }
 
 	// the user opening a watch themselves, a request still waiting for another mustn't open it over
 	// this one later
@@ -98,14 +100,16 @@ fun RootNavGraph() {
 	val openFromOutside: (String) -> Unit = open@{ id ->
 		// went since it was taken, e.g. while the question about leaving was open: nothing is left
 		// for the request, and the screens open stay as they are, with their unsaved changes
-		if (sessionHandler.findReady(id) == null) return@open
+		val ready = sessionHandler.findReady(id) ?: return@open
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&
 				rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
 			if (backOnWatch) return@open
 			rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 		}
-		onOpen(id)
+		// the connection found above, not looked up again after the screens on top were left: the
+		// request would be lost with them gone
+		openReady(id, ready)
 	}
 	val currentOpenFromOutside by rememberUpdatedState(openFromOutside)
 

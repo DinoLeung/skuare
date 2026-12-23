@@ -1855,23 +1855,26 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
-	fun aLocationReadForAForgottenWatchIsNotStoredForItsNewPairing() = runTest {
-		val fixture = Fixture()
-		fixture.pair()
-		fixture.enableLocationRecording()
-		val answer = CompletableDeferred<Unit>()
-		fixture.locationProvider.answer = answer
-		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+	fun aLocationReadForAForgottenWatchIsStoredForItsNewPairingOnlyIfItsLocationsWereKept() = runTest {
+		listOf(true, false).forEach { deleteLocations ->
+			val fixture = Fixture()
+			fixture.pair()
+			fixture.enableLocationRecording()
+			val answer = CompletableDeferred<Unit>()
+			fixture.locationProvider.answer = answer
+			val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
 
-		val session = async { fixture.handler.runBackground(ADDRESS) { watch } }
-		watch.disconnected.await()
-		// forgotten with its locations deleted, then paired again before the read finishes
-		fixture.handler.forget(ADDRESS, deleteLocations = true, findConnectedWatch = { null })
-		fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
-		answer.complete(Unit)
-		session.await()
+			val session = async { fixture.handler.runBackground(ADDRESS) { watch } }
+			watch.disconnected.await()
+			// forgotten, then paired again before the read finishes
+			fixture.handler.forget(ADDRESS, deleteLocations = deleteLocations, findConnectedWatch = { null })
+			fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
+			answer.complete(Unit)
+			session.await()
 
-		assertTrue(fixture.locationDao.all.isEmpty())
+			// the user asked for the locations gone, or chose to keep them
+			assertEquals(!deleteLocations, fixture.locationDao.all.isNotEmpty(), "deleteLocations = $deleteLocations")
+		}
 	}
 
 	@Test

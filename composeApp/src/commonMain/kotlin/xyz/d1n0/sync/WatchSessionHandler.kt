@@ -127,6 +127,13 @@ class WatchSessionHandler(
 	private val locationStore = Mutex()
 
 	/**
+	 * How many times each address had its locations deleted by forgetting the watch, changed under
+	 * [locationStore]. A read that started before a deletion mustn't store its location after it,
+	 * not even for a watch paired again since, see [finishLocationRead].
+	 */
+	private val locationDeletions = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+	/**
 	 * How many sessions run per watch id, see [inSession]. Counted, so a session ending doesn't
 	 * end another one's for the same id.
 	 */
@@ -521,7 +528,10 @@ class WatchSessionHandler(
 		pairedWatchRepository.find(address)?.let { presenceMonitor.unregister(it) }
 		locationStore.withLock {
 			pairedWatchRepository.remove(address)
-			if (deleteLocations) pressedLocationRepository.deleteFor(address)
+			if (deleteLocations) {
+				pressedLocationRepository.deleteFor(address)
+				locationDeletions.update { it + (address to (it[address] ?: 0) + 1) }
+			}
 		}
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
 		findConnectedWatch()
@@ -569,7 +579,9 @@ class WatchSessionHandler(
 			ConnectReason.MANUAL_SYNC -> {
 				if (locationProvider.isSupported && appSettingsRepository.isLocationRecordingEnabled()) {
 					val watchName = watchConnectionName(watch, address) ?: address
-					startLocationRead(LocationRequest(address, watchName, pressedAt, stored.pairedAt))
+					startLocationRead(
+						LocationRequest(address, watchName, pressedAt, locationDeletions.value[address] ?: 0)
+					)
 				}
 				BackgroundSessionResult.Synced(adjustTimeAndRecord(watch, address, acceptUnansweredTimeWrite = true))
 			}
@@ -606,8 +618,8 @@ class WatchSessionHandler(
 	 * Waits up to [LOCATION_TIMEOUT] from now, after the watch session, for the fix started at the
 	 * press. Without one, it stops the read and takes a last known location up to
 	 * [LOCATION_MAX_AGE] old. Stores what it got for the press, unless the watch was forgotten
-	 * meanwhile, even if it was paired again since: the user may have asked to delete its
-	 * locations, a late one mustn't come back.
+	 * meanwhile, or its locations were deleted with it even if it was paired again since: the user
+	 * asked for them gone, a late one mustn't come back.
 	 * Never throws, except for cancellation: a failure is returned and logged, the time sync
 	 * doesn't depend on it.
 	 */
@@ -625,9 +637,11 @@ class WatchSessionHandler(
 		}
 		return try {
 			locationStore.withLock {
-				// not the same pairing if it was forgotten and paired again meanwhile: the user may have
-				// asked to delete the locations then, one for the old pairing mustn't come back
-				if (pairedWatchRepository.find(request.address)?.pairedAt != request.pairedAt) {
+				// forgotten, or its locations deleted since the press even if it was paired again: the
+				// user asked for them gone, a late one mustn't come back. Kept if only forgotten and paired
+				// again, the user chose to keep its locations
+				val deletedMeanwhile = (locationDeletions.value[request.address] ?: 0) != request.deletions
+				if (deletedMeanwhile || pairedWatchRepository.find(request.address) == null) {
 					log.i { "No location recorded for ${request.address}, it was forgotten meanwhile" }
 				} else {
 					pressedLocationRepository.record(
@@ -825,8 +839,8 @@ class WatchSessionHandler(
 		val address: String,
 		val watchName: String,
 		val pressedAt: Instant,
-		/** [PairedWatch.pairedAt] of the pairing the press came from, see [finishLocationRead]. */
-		val pairedAt: Instant,
+		/** [locationDeletions] of [address] at the press, see [finishLocationRead]. */
+		val deletions: Int,
 	)
 
 	/** The fresh fix for [request], started at the press. */
