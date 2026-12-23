@@ -146,7 +146,7 @@ class WatchSessionHandler(
 	 *
 	 * Both come from one snapshot of the manager's watches. Collected as separate flows they can
 	 * disagree for a moment: a watch dropped from the ids being let go before it is dropped from
-	 * the addresses would be Ready again, and the list stops the search connecting another watch.
+	 * the addresses would be Ready again, and could be opened.
 	 */
 	@OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
 	private val connectedAddresses: Flow<Pair<Map<String, String?>, Set<String>>> =

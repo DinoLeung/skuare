@@ -35,7 +35,7 @@ internal class ConnectionRegistry<K, T>(
 	private val onDisconnected: (K) -> Unit = {},
 	private val evictTimeout: Duration = 5.seconds,
 ) {
-	// one lock per id, kept once created: there are as few ids as paired watches
+	// one lock per id, kept once created: one for each id ever held, each a small Mutex
 	private val locks = MutableStateFlow<Map<K, Mutex>>(emptyMap())
 	private val _values = MutableStateFlow<Map<K, T>>(emptyMap())
 

@@ -215,7 +215,8 @@ Branch 4, `feat/multi-watch-connections`:
 - [ ] Device check (user): two watches connected, both notifications and tapping each (app
       open, in the background, and closed), opening each from the list in turn, a background
       sync of one while the other is open, switching with unsaved changes, a search for
-      another watch while one is kept by a lower-left long press (the search no longer stops)
+      another watch while one is kept by a lower-left long press (the search no longer stops, and skips
+      the kept watch if it still advertises), opening a kept watch while another one pairs
 
 ## Left for the GBD-H2000 work
 

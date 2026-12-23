@@ -2,6 +2,7 @@ package xyz.d1n0.ui.screen.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.juul.kable.Advertisement
 import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Peripheral
 import dev.icerock.moko.permissions.DeniedAlwaysException
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -126,6 +126,18 @@ class PairingScreenViewModel(
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
 
+	@OptIn(ExperimentalKableApi::class)
+	private val search = WatchSearch<Advertisement>(
+		scope = viewModelScope,
+		advertisements = { Watch.scanner.advertisements },
+		isHeld = { advertisement ->
+			val id = Watch.idOf(advertisement)
+			id in watchConnectionManager.watches.value || id in watchConnectionManager.connecting.value
+		},
+		connect = { connect(Peripheral(it), advertisedName = it.name) },
+		onSearching = { searching -> _state.update { it.copy(isSearching = searching) } },
+	)
+
 	// no buffer: a request sent while the screen isn't collecting, e.g. a second tap after the watch
 	// screens opened, is dropped rather than opening them again once the list is back
 	private val _openRequests = Channel<Watch>(Channel.RENDEZVOUS, onUndeliveredElement = ::onOpenRequestLost)
@@ -155,7 +167,6 @@ class PairingScreenViewModel(
 		}
 	}
 
-	private var searchJob: Job? = null
 	private var hasRequestedNotificationPermission = false
 
 	init {
@@ -173,7 +184,7 @@ class PairingScreenViewModel(
 
 		// a request from outside, e.g. a notification tap, opens a watch over the list. Like onOpening,
 		// the list takes no more taps meanwhile and drops the error it showed, and a scan left running
-		// would find a watch and connect it in place of the one opened. Only once the watch opens, not
+		// would go on behind the watch screens. Only once the watch opens, not
 		// for a request that shows the list. A watch the scan found already is being paired, which
 		// isn't cancelled. isOpening ends when the list is shown again, as the watch opens over it
 		viewModelScope.launch {
@@ -208,7 +219,7 @@ class PairingScreenViewModel(
 		}
 		when (event) {
 			PairingUiEvent.RequestPermissions -> checkPermissions()
-			PairingUiEvent.Search -> startSearching()
+			PairingUiEvent.Search -> search.start()
 			PairingUiEvent.StopSearching -> stopSearching()
 			PairingUiEvent.StartDemo -> onStartDemo()
 			is PairingUiEvent.ConnectErrorShown -> _state.update {
@@ -261,30 +272,8 @@ class PairingScreenViewModel(
 	 * isn't kept for when it is back.
 	 */
 	private fun onOpening() {
-		stopSearching()
+		stopScanning()
 		_state.update { it.copy(isOpening = true, connectError = null) }
-	}
-
-	private fun startSearching() {
-		isScanning = true
-		searchJob = viewModelScope.launch {
-			_state.update { it.copy(isSearching = true) }
-			// TODO: what if there are more than 1 peripheral found
-			val found = Watch.scanner.advertisements.firstOrNull()
-			isScanning = false
-			found?.let {
-				connect(Peripheral(it), advertisedName = it.name)
-				stopSearching()
-			}
-		}
-	}
-
-	/** Whether [searchJob] is still scanning, not yet connecting the watch it found. */
-	private var isScanning = false
-
-	/** Stops [searchJob] while it scans, a pairing of the watch it found carries on. */
-	private fun stopScanning() {
-		if (isScanning) stopSearching()
 	}
 
 	/**
@@ -325,7 +314,7 @@ class PairingScreenViewModel(
 	 * stored.
 	 */
 	private suspend fun startDemo() {
-		stopSearching()
+		stopScanning()
 		// the demo watch is held before this resumes with it, onListShown must not take it for a
 		// stray meanwhile. Set together with sendingDemo, nothing runs between
 		startingDemo = true
@@ -386,12 +375,9 @@ class PairingScreenViewModel(
 			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
 	}
 
-	private fun stopSearching() {
-		isScanning = false
-		searchJob?.cancel().also {
-			_state.update { it.copy(isSearching = false) }
-		}
-	}
+	private fun stopSearching() = search.stop()
+
+	private fun stopScanning() = search.stopScanning()
 
 //    permissionsController.providePermission(Permission.BLUETOOTH_LE)
 //    permissionsController.providePermission(Permission.BACKGROUND_LOCATION)
