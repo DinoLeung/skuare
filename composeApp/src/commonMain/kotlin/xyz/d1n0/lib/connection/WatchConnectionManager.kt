@@ -188,7 +188,8 @@ class WatchConnectionManager(
 	): Watch = checkNotNull(connectWatch(id, advertisedName, replaceHeld = true, newWatch))
 
 	/**
-	 * [connectUnlessHeld] for the watch [id], like [connectWatch].
+	 * [connectUnlessHeld] for the watch [id], like [connectWatch]: only tests call it, so they can
+	 * connect without a [Peripheral].
 	 *
 	 * @return The connected watch, or null if the watch was connected already.
 	 */

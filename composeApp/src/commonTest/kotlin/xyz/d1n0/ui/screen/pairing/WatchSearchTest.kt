@@ -222,4 +222,34 @@ class WatchSearchTest {
 		assertEquals(listOf("a", "b"), fixture.connected)
 		assertFalse(fixture.searching)
 	}
+
+	@Test
+	fun doesNotScanAgainWhenScanningWasStoppedWhileConnecting() = runTest {
+		// another watch was opened while the watch found waited to connect, then it turned out held
+		val pairing = CompletableDeferred<Boolean>()
+		val fixture = Fixture(this, flowOf("a"), connect = { pairing.await() })
+		fixture.search.start()
+		runCurrent()
+		fixture.search.stopScanning()
+
+		pairing.complete(false)
+		runCurrent()
+
+		assertEquals(1, fixture.scans)
+		assertFalse(fixture.searching)
+	}
+
+	@Test
+	fun scansAgainWhenTheWatchFoundIsHeldAfterAll() = runTest {
+		val held = mutableSetOf<String>()
+		// held by the time it connects, so the connect leaves it alone
+		val fixture = Fixture(this, flowOf("a", "b"), held = { held }, connect = { held += it; it == "b" })
+
+		fixture.search.start()
+		runCurrent()
+
+		// scanned a second time, which skips the watch now held and finds b
+		assertEquals(listOf("a", "b"), fixture.connected)
+		assertEquals(2, fixture.scans)
+	}
 }

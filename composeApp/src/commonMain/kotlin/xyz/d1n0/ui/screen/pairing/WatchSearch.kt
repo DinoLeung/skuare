@@ -37,9 +37,13 @@ internal class WatchSearch<A>(
 	// whether [job] is still scanning, not yet connecting the watch it found
 	private var isScanning = false
 
+	// [stopScanning] came while the watch found was connecting: no new scan once that is over
+	private var scanStopRequested = false
+
 	/** Starts the search, unless one is running: two scans would leave one that [stop] never cancels. */
 	fun start() {
 		if (job?.isActive == true) return
+		scanStopRequested = false
 		isScanning = true
 		job = scope.launch {
 			onSearching(true)
@@ -57,7 +61,9 @@ internal class WatchSearch<A>(
 				// the scan failed or ended without a watch, there is nothing to stop but the state
 				if (found == null) return@launch onSearching(false)
 				if (connect(found)) return@launch stop()
-				// held after all, scan on
+				// held after all: scan on, unless the scan was stopped meanwhile, e.g. for another
+				// watch opened over the list
+				if (scanStopRequested) return@launch onSearching(false)
 				isScanning = true
 			}
 		}
@@ -72,9 +78,10 @@ internal class WatchSearch<A>(
 
 	/**
 	 * Stops the search while it scans. A connect of the watch it found carries on, e.g. when
-	 * another watch is opened meanwhile: cancelling it would drop a watch the user is pairing.
+	 * another watch is opened meanwhile: cancelling it would drop a watch the user is pairing. The
+	 * search doesn't scan again after it, should that watch be held after all.
 	 */
 	fun stopScanning() {
-		if (isScanning) stop()
+		if (isScanning) stop() else if (job?.isActive == true) scanStopRequested = true
 	}
 }
