@@ -130,6 +130,7 @@
 	<string name="clock_world_time">Heure mondiale</string>
 	<string name="clock_dst">Heure d'été</string>
 	<string name="clock_pin">Épingler</string>
+	<string name="clock_pinned">Épinglé</string>
 	<string name="timezone_picker_title">Choisir le fuseau horaire</string>
 	<string name="timezone_picker_search">Fuseau horaire</string>
 	<string name="timezone_picker_clear_search">Effacer la recherche</string>

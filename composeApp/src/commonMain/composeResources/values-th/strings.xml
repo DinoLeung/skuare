@@ -124,6 +124,7 @@
 	<string name="clock_world_time">เวลาโลก</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">ปักหมุด</string>
+	<string name="clock_pinned">ปักหมุดแล้ว</string>
 	<string name="timezone_picker_title">เลือกเขตเวลา</string>
 	<string name="timezone_picker_search">เขตเวลา</string>
 	<string name="timezone_picker_clear_search">ล้างการค้นหา</string>

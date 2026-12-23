@@ -121,6 +121,7 @@
 	<string name="clock_world_time">世界时间</string>
 	<string name="clock_dst">夏令</string>
 	<string name="clock_pin">置顶</string>
+	<string name="clock_pinned">已置顶</string>
 	<string name="timezone_picker_title">选择时区</string>
 	<string name="timezone_picker_search">时区</string>
 	<string name="timezone_picker_clear_search">清除搜索</string>

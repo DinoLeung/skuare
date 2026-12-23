@@ -130,6 +130,7 @@
 	<string name="clock_world_time">Hora Mundial</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fixar</string>
+	<string name="clock_pinned">Fixado</string>
 	<string name="timezone_picker_title">Selecionar fuso horário</string>
 	<string name="timezone_picker_search">Fuso horário</string>
 	<string name="timezone_picker_clear_search">Limpar busca</string>
