@@ -8,8 +8,9 @@ import com.juul.kable.Peripheral
  * the picked watch can wake the app later for background sync.
  *
  * @param onPicked Called with the watch the user picked, not connected yet.
+ * @param onNoWatchFound Called when the dialog closed by itself because it found no watch.
  * @return A function that opens the dialog, or null if the platform has none and should search
  *         instead.
  */
 @Composable
-expect fun rememberWatchPicker(onPicked: (Peripheral) -> Unit): (() -> Unit)?
+expect fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)?
