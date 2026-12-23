@@ -186,13 +186,17 @@ class PairingScreenViewModel(
 		// the list takes no more taps meanwhile and drops the error it showed, and a scan left running
 		// would go on behind the watch screens. Only once the watch opens, not
 		// for a request that shows the list. A watch the scan found already is being paired, which
-		// isn't cancelled. isOpening ends when the list is shown again, as the watch opens over it
+		// isn't cancelled. isOpening ends when the list is shown again, as the watch opens over it, or
+		// when the open is declined
 		viewModelScope.launch {
 			watchOpenRequests.outcomes.collect {
 				if (it is WatchOpenOutcome.Open) {
 					stopScanning()
 					_state.update { state -> state.copy(isOpening = true, connectError = null) }
 				}
+				// the watch went before its screens could open: nothing is opening, the list takes taps again.
+				// After the Open it answers, the outcomes are in order
+				if (it is WatchOpenOutcome.Declined) _state.update { state -> state.copy(isOpening = false) }
 			}
 		}
 

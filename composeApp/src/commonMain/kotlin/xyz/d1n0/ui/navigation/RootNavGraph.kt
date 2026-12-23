@@ -69,8 +69,12 @@ fun RootNavGraph() {
 		}
 	}
 
-	// a watch that isn't ready any more is not opened, the screens as they are stay
-	val onOpen: (String) -> Unit = { id -> sessionHandler.findReady(id)?.let { openReady(id, it) } }
+	// a watch that isn't ready any more is not opened, the screens as they are stay. The list, which
+	// marked itself as opening it, is told, see WatchOpenRequests.declined
+	val onOpen: (String) -> Unit = { id ->
+		val ready = sessionHandler.findReady(id)
+		if (ready != null) openReady(id, ready) else openRequests.declined(id)
+	}
 
 	// the user opening a watch themselves, a request still waiting for another mustn't open it over
 	// this one later
@@ -102,7 +106,11 @@ fun RootNavGraph() {
 		// for the request, and the screens open stay as they are, with their unsaved changes. Also
 		// App settings or Locations on top, the user is left where they are rather than moved to the
 		// list for a watch that can't be opened
-		val ready = sessionHandler.findReady(id) ?: return@open
+		val ready = sessionHandler.findReady(id)
+		if (ready == null) {
+			openRequests.declined(id)
+			return@open
+		}
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&
 				rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
@@ -154,6 +162,8 @@ fun RootNavGraph() {
 					val goneWatchOpen = outcome.watchId == watchId && watchScreensOpen()
 					if (goneWatchOpen) rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 				}
+				// only ever on WatchOpenRequests.outcomes, for the list
+				is WatchOpenOutcome.Declined -> Unit
 			}
 		}
 	}

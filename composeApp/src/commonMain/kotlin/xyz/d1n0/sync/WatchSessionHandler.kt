@@ -529,10 +529,14 @@ class WatchSessionHandler(
 	) {
 		pairedWatchRepository.find(address)?.let { presenceMonitor.unregister(it) }
 		locationStore.withLock {
-			pairedWatchRepository.remove(address)
-			if (deleteLocations) {
-				pressedLocationRepository.deleteFor(address)
-				locationDeletions.update { it + (address to (it[address] ?: 0) + 1) }
+			// not cancellable once the lock is held: cancelled after the delete but before the count, a
+			// read for the watch paired again would still store its location, see [locationDeletions]
+			withContext(NonCancellable) {
+				pairedWatchRepository.remove(address)
+				if (deleteLocations) {
+					pressedLocationRepository.deleteFor(address)
+					locationDeletions.update { it + (address to (it[address] ?: 0) + 1) }
+				}
 			}
 		}
 		log.i { "Forgot $address${if (deleteLocations) " and its locations" else ""}" }
