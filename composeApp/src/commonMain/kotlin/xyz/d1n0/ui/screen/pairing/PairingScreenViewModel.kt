@@ -135,6 +135,10 @@ class PairingScreenViewModel(
 			id in watchConnectionManager.watches.value || id in watchConnectionManager.connecting.value
 		},
 		connect = { connect(Peripheral(it), advertisedName = it.name) },
+		onFailure = {
+			log.e { "Failed to search: ${it.message}" }
+			_state.update { state -> state.copy(connectError = it) }
+		},
 		onSearching = { searching -> _state.update { it.copy(isSearching = searching) } },
 	)
 

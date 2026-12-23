@@ -3,6 +3,8 @@ package xyz.d1n0.ui.screen.pairing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
@@ -23,11 +25,14 @@ class WatchSearchTest {
 	) {
 		val connected = mutableListOf<String>()
 		var searching = false
+		val failures = mutableListOf<Throwable>()
+		var scans = 0
 		val search = WatchSearch(
 			scope = scope.backgroundScope,
-			advertisements = { advertisements },
+			advertisements = { scans++; advertisements },
 			isHeld = { it in held() },
 			connect = { connected += it; connect(it) },
+			onFailure = { failures += it },
 			onSearching = { searching = it },
 		)
 	}
@@ -130,5 +135,70 @@ class WatchSearchTest {
 
 		assertFalse(finished)
 		assertFalse(fixture.searching)
+	}
+
+	@Test
+	fun startingAgainWhileSearchingScansOnce() = runTest {
+		val fixture = Fixture(this, MutableSharedFlow())
+
+		fixture.search.start()
+		fixture.search.start()
+		runCurrent()
+		fixture.search.stop()
+
+		// one scan, so one stop ends it: a second would go on scanning and connect a watch
+		assertEquals(1, fixture.scans)
+		assertFalse(fixture.searching)
+	}
+
+	@Test
+	fun startsAgainAfterStop() = runTest {
+		val fixture = Fixture(this, MutableSharedFlow())
+		fixture.search.start()
+		runCurrent()
+		fixture.search.stop()
+		runCurrent()
+
+		fixture.search.start()
+		runCurrent()
+
+		assertEquals(2, fixture.scans)
+		assertTrue(fixture.searching)
+	}
+
+	@Test
+	fun scanEndingWithoutAWatchEndsTheSearch() = runTest {
+		val fixture = Fixture(this, emptyFlow())
+
+		fixture.search.start()
+		runCurrent()
+
+		assertEquals(emptyList(), fixture.connected)
+		assertFalse(fixture.searching)
+	}
+
+	@Test
+	fun failedScanIsReportedAndEndsTheSearch() = runTest {
+		val failure = IllegalStateException("Bluetooth is off")
+		val fixture = Fixture(this, flow { throw failure })
+
+		fixture.search.start()
+		runCurrent()
+
+		assertEquals(listOf<Throwable>(failure), fixture.failures)
+		assertEquals(emptyList(), fixture.connected)
+		assertFalse(fixture.searching)
+	}
+
+	@Test
+	fun stoppedScanIsNotAFailure() = runTest {
+		val fixture = Fixture(this, MutableSharedFlow())
+		fixture.search.start()
+		runCurrent()
+
+		fixture.search.stop()
+		runCurrent()
+
+		assertEquals(emptyList(), fixture.failures)
 	}
 }

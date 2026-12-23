@@ -1,5 +1,6 @@
 package xyz.d1n0.ui.screen.pairing
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
  *        go already. It is skipped: connecting it again would replace its live connection. Asked
  *        for each advertisement, so a watch connected during the scan is skipped too.
  * @param connect Connects and pairs the watch found, returns once that is done.
+ * @param onFailure Called with what the scan threw, e.g. Bluetooth turned off. The search is over then.
  * @param onSearching Called with true when the search starts, false once it is stopped or done.
  */
 internal class WatchSearch<A>(
@@ -24,6 +26,7 @@ internal class WatchSearch<A>(
 	private val advertisements: () -> Flow<A>,
 	private val isHeld: (A) -> Boolean,
 	private val connect: suspend (A) -> Unit,
+	private val onFailure: (Throwable) -> Unit,
 	private val onSearching: (Boolean) -> Unit,
 ) {
 	private var job: Job? = null
@@ -31,17 +34,26 @@ internal class WatchSearch<A>(
 	// whether [job] is still scanning, not yet connecting the watch it found
 	private var isScanning = false
 
+	/** Starts the search, unless one is running: two scans would leave one that [stop] never cancels. */
 	fun start() {
+		if (job?.isActive == true) return
 		isScanning = true
 		job = scope.launch {
 			onSearching(true)
 			// TODO: what if there are more than 1 peripheral found
-			val found = advertisements().filter { !isHeld(it) }.firstOrNull()
-			isScanning = false
-			found?.let {
-				connect(it)
-				stop()
+			val found = try {
+				advertisements().filter { !isHeld(it) }.firstOrNull()
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Exception) {
+				onFailure(e)
+				null
 			}
+			isScanning = false
+			// the scan failed or ended without a watch, there is nothing to stop but the state
+			if (found == null) return@launch onSearching(false)
+			connect(found)
+			stop()
 		}
 	}
 
