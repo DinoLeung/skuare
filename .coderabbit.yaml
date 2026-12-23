@@ -10,6 +10,16 @@ reviews:
     - "!data/*.csv"
     - "!**/*.pbxproj"
     - "!.agents/**"
+    # Translated text. checkTranslations in ./gradlew check covers keys and placeholders
+    - "!composeApp/src/**/values-*/strings.xml"
+    - "!composeApp/src/**/values-*/*_timezones.xml"
+    # General docs. CLAUDE.md and research/** stay in review
+    - "!README.md"
+    - "!CONTRIBUTING.md"
+    - "!TRANSLATING.md"
+    - "!PRIVACY.md"
+    - "!THIRD_PARTY_NOTICES.md"
+    - "!.github/pull_request_template.md"
 
   path_instructions:
     - path: "composeApp/src/commonMain/kotlin/xyz/d1n0/lib/**"
