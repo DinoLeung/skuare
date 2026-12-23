@@ -150,8 +150,8 @@ Branch 3, `feat/select-connected-watch` (still one watch at a time):
       `WatchSessionHandler.connections` from `WatchConnectionManager.connecting`, the sessions
       the handler counts per id (from before connecting until disconnected or kept) and the
       watches the manager is letting go, which show nothing. No Kable `State`
-- [x] `PairedWatchCard` shows the status, matched by peripheral id, then by address (as the id
-      for a row from before v10, or the one the watch reported). A `Ready` card has Open and
+- [x] `PairedWatchCard` shows the status, matched by address (as the id on Android, or the one
+      the watch reported), so on iOS only once the watch reported it. A `Ready` card has Open and
       Disconnect buttons, the card itself isn't clickable (the user's call). A `Syncing` one
       can't be opened, the background session disconnects it when done
 - [x] Remove both automatic openings and `pendingForegroundWatch`, a held watch is a `Ready`
