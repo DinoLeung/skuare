@@ -243,10 +243,18 @@ class WatchSessionHandler(
 	 *
 	 * @return See [connectForeground], null if the watch was connected already, nothing ran then.
 	 */
-	suspend fun connectForegroundUnlessHeld(peripheral: Peripheral, advertisedName: String? = null): Result<Unit>? =
-		foregroundSession(Watch.idOf(peripheral)) {
+	suspend fun connectForegroundUnlessHeld(peripheral: Peripheral, advertisedName: String? = null): Result<Unit>? {
+		val id = Watch.idOf(peripheral)
+		// before a session is counted, which would show a connected watch as Syncing until the
+		// connect finds it held. connectUnlessHeld checks again, under the lock
+		if (id in connectionManager.watches.value) {
+			peripheral.close()
+			return null
+		}
+		return foregroundSession(id) {
 			connectionManager.connectUnlessHeld(peripheral, advertisedName)?.let(::KableConnectedWatch)
 		}
+	}
 
 	/**
 	 * @param connect Connects the watch, e.g. [WatchConnectionManager.connect].
@@ -270,8 +278,8 @@ class WatchSessionHandler(
 		} finally {
 			withContext(NonCancellable) {
 				// a watch with no card has nothing to open or disconnect it from, it would stay
-				// connected and keep background sync busy. One cut short didn't get its time adjusted,
-				// nor maybe its address, name or model
+				// connected with nothing to end it. One cut short didn't get its time adjusted, nor
+				// maybe its address, name or model
 				val keep = result?.let { it.isSuccess || hasPairedRow(watch) } ?: false
 				if (!keep) disconnectAndAwaitRelease(watch)
 			}

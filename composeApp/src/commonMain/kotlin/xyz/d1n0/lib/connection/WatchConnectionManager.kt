@@ -50,9 +50,10 @@ class WatchConnectionManager(
 
 	private val log = Log
 
-	// one lock per id, kept once created: one for each watch connected in this process, paired or not,
-	// a few, each a small Mutex. Held around every connect of that watch, so two connects of one
-	// watch never overlap and different watches connect at the same time
+	// one lock per id, kept once created: the map grows with every watch id connected in this
+	// process, paired or not, each a small Mutex, so it stays small in practice. Held around every
+	// connect of that watch, so two connects of one watch never overlap and different watches
+	// connect at the same time
 	private val connectLocks = MutableStateFlow<Map<String, Mutex>>(emptyMap())
 
 	private val registry = ConnectionRegistry<String, Watch>(
