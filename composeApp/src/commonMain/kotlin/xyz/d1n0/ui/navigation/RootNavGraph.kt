@@ -99,7 +99,9 @@ fun RootNavGraph() {
 	}
 	val openFromOutside: (String) -> Unit = open@{ id ->
 		// went since it was taken, e.g. while the question about leaving was open: nothing is left
-		// for the request, and the screens open stay as they are, with their unsaved changes
+		// for the request, and the screens open stay as they are, with their unsaved changes. Also
+		// App settings or Locations on top, the user is left where they are rather than moved to the
+		// list for a watch that can't be opened
 		val ready = sessionHandler.findReady(id) ?: return@open
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&

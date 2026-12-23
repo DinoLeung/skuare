@@ -1878,6 +1878,24 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun aLocationOfAPressWhoseWatchWasForgottenBeforeItConnectedIsNotStoredAfterItsLocationsWereDeleted() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+
+		// forgotten with its locations deleted and paired again while the session waits to connect,
+		// before the press is known
+		fixture.handler.runBackground(ADDRESS) {
+			fixture.handler.forget(ADDRESS, deleteLocations = true, findConnectedWatch = { null })
+			fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
+			watch
+		}
+
+		assertTrue(fixture.locationDao.all.isEmpty())
+	}
+
+	@Test
 	fun connectionsFollowTheAddressAConnectedWatchReportsLater() = runTest {
 		// a Watch logs through Koin
 		startKoin { modules(module { single { Log } }) }

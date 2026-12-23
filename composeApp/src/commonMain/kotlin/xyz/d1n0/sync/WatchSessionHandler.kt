@@ -440,10 +440,12 @@ class WatchSessionHandler(
 	): BackgroundSessionResult = coroutineScope {
 		// started in this scope rather than inside the timeout, so it outlives the watch session
 		var locationRead: LocationRead? = null
+		// before the watch connects: forgetting it meanwhile, with its locations deleted, must be seen
+		val deletionsAtStart = locationDeletions.value
 		// the watch is syncing until it is disconnected, the location read after that isn't counted
 		val result = inSession(peripheralId) {
 			runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
-				locationRead = LocationRead(request, async { readCurrentLocation() })
+				locationRead = LocationRead(request, async { readCurrentLocation() }, deletionsAtStart)
 			}
 		}
 		val read = locationRead ?: return@coroutineScope result
@@ -579,9 +581,7 @@ class WatchSessionHandler(
 			ConnectReason.MANUAL_SYNC -> {
 				if (locationProvider.isSupported && appSettingsRepository.isLocationRecordingEnabled()) {
 					val watchName = watchConnectionName(watch, address) ?: address
-					startLocationRead(
-						LocationRequest(address, watchName, pressedAt, locationDeletions.value[address] ?: 0)
-					)
+					startLocationRead(LocationRequest(address, watchName, pressedAt))
 				}
 				BackgroundSessionResult.Synced(adjustTimeAndRecord(watch, address, acceptUnansweredTimeWrite = true))
 			}
@@ -640,7 +640,8 @@ class WatchSessionHandler(
 				// forgotten, or its locations deleted since the press even if it was paired again: the
 				// user asked for them gone, a late one mustn't come back. Kept if only forgotten and paired
 				// again, the user chose to keep its locations
-				val deletedMeanwhile = (locationDeletions.value[request.address] ?: 0) != request.deletions
+				val deletedMeanwhile =
+					(locationDeletions.value[request.address] ?: 0) != (read.deletionsAtStart[request.address] ?: 0)
 				if (deletedMeanwhile || pairedWatchRepository.find(request.address) == null) {
 					log.i { "No location recorded for ${request.address}, it was forgotten meanwhile" }
 				} else {
@@ -835,14 +836,17 @@ class WatchSessionHandler(
 			?: watch.advertisedName
 
 	/** A lower-right short press whose location is to be recorded. */
-	private class LocationRequest(
-		val address: String,
-		val watchName: String,
-		val pressedAt: Instant,
-		/** [locationDeletions] of [address] at the press, see [finishLocationRead]. */
-		val deletions: Int,
-	)
+	private class LocationRequest(val address: String, val watchName: String, val pressedAt: Instant)
 
-	/** The fresh fix for [request], started at the press. */
-	private class LocationRead(val request: LocationRequest, val fix: Deferred<LocationResult>)
+	/**
+	 * The fresh fix for [request], started at the press.
+	 *
+	 * @property deletionsAtStart [locationDeletions] when the session began, before the watch connected
+	 *           and its address was known, see [finishLocationRead].
+	 */
+	private class LocationRead(
+		val request: LocationRequest,
+		val fix: Deferred<LocationResult>,
+		val deletionsAtStart: Map<String, Int>,
+	)
 }
