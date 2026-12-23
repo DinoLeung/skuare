@@ -2,7 +2,7 @@ package xyz.d1n0.lib
 
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
-import co.touchlab.kermit.loggerConfigInit
+import co.touchlab.kermit.mutableLoggerConfigInit
 import co.touchlab.kermit.platformLogWriter
 
 /**
@@ -14,7 +14,7 @@ import co.touchlab.kermit.platformLogWriter
  */
 object KasioLog {
 	var logger: Logger = Logger(
-		config = loggerConfigInit(platformLogWriter(), minSeverity = Severity.Verbose),
+		config = mutableLoggerConfigInit(platformLogWriter(), minSeverity = Severity.Verbose),
 		tag = "kasio",
 	)
 
