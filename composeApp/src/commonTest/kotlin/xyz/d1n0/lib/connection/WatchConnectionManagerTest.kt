@@ -204,6 +204,32 @@ class WatchConnectionManagerTest {
 		},
 	)
 
+	// a repository whose lookup fails
+	private fun failingRepository() = PairedWatchRepository(
+		object : PairedWatchDao by FakePairedWatchDao() {
+			override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? =
+				throw IllegalStateException("no database")
+		},
+	)
+
+	@Test
+	fun aFailedLookupEndsTheNoticeOnlyWhenTheConnectCouldHaveLetAConnectionGo() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(
+			connectionNotifier = notifier,
+			pairedWatchRepository = failingRepository(),
+			scope = backgroundScope,
+		)
+
+		// a search lets nothing go: a notice of the id is another connect's, e.g. a background sync's
+		assertFailsWith<IllegalStateException> { manager.connectWatchUnlessHeld(UUID_A, null, stand(UUID_A)) }
+		assertEquals(emptyList(), notifier.events)
+
+		// a connect that replaces the one held ends the notice of the one it let go
+		assertFailsWith<IllegalStateException> { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
+		assertEquals(listOf("ended:$UUID_A"), notifier.events)
+	}
+
 	@Test
 	fun connectsOfDifferentWatchesOverlap() = runTest {
 		val gate = CompletableDeferred<Unit>()
