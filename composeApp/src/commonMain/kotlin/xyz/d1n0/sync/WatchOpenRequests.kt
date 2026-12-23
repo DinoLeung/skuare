@@ -29,6 +29,13 @@ sealed interface WatchOpenOutcome {
 	 * unless the screens of another watch are open.
 	 */
 	data class ShowList(val watchId: String) : WatchOpenOutcome
+
+	/**
+	 * An [Open] the UI could not act on: the watch was no longer ready by the time it looked, see
+	 * [WatchOpenRequests.declined]. Only seen on [WatchOpenRequests.outcomes], after the [Open] it
+	 * answers, never handed to [WatchOpenRequests.handle]'s callback.
+	 */
+	data class Declined(val watchId: String) : WatchOpenOutcome
 }
 
 /**
@@ -55,6 +62,14 @@ class WatchOpenRequests {
 	 * e.g. a question asked about it.
 	 */
 	val pendingId: StateFlow<String?> = pending.asStateFlow()
+
+	/**
+	 * Reports that the UI declined the [WatchOpenOutcome.Open] of [watchId], or a tap on its card:
+	 * it is not ready any more, and nothing opens. For whoever marked the list as opening for it.
+	 */
+	fun declined(watchId: String) {
+		_outcomes.tryEmit(WatchOpenOutcome.Declined(watchId))
+	}
 
 	/** Asks to open the watch with [watchId], see [xyz.d1n0.lib.model.Watch.id]. */
 	fun request(watchId: String) {

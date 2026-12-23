@@ -1,5 +1,6 @@
 package xyz.d1n0.lib.model
 
+import com.juul.kable.Advertisement
 import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.NotConnectedException
 import com.juul.kable.Peripheral
@@ -104,6 +105,11 @@ class Watch private constructor(
 		@OptIn(ExperimentalKableApi::class)
 		@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Android Identifier is a String; other targets are not.
 		fun idOf(peripheral: Peripheral): String = peripheral.identifier.toString()
+
+		/** The [id] a watch found by [advertisement] gets once connected, the same as [idOf] of its peripheral. */
+		@OptIn(ExperimentalKableApi::class)
+		@Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // see above
+		fun idOf(advertisement: Advertisement): String = advertisement.identifier.toString()
 
 		private val requestCharacteristic = characteristicOf(
 			service = BleUuid.ALL_FEATURES_CHARACTERISTIC_UUID,

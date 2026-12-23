@@ -5,8 +5,8 @@ import xyz.d1n0.lib.model.Watch
 /**
  * Whether the background sync service has nothing left to show or serve, and can stop: no
  * background session, no ringing, no watch connection and none connecting. A watch connecting
- * counts as a connection, e.g. one the app connects while it lets a kept watch go. The demo watch
- * isn't one, it has no notification.
+ * counts as a connection, e.g. one the app is connecting. The demo watch isn't one, it has no
+ * notification.
  *
  * @param sessionIds [Watch.id]s of the watches with a background session running. A kept watch has
  *        none, its session ends when the watch is left connected.

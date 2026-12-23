@@ -156,7 +156,7 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
 ## To be fixed
 
 - [x] Handle multiple peripheral found when scanning for watches
-- [ ] Handle multiple paired watches are connect
+- [x] Handle multiple paired watches that can connect
 - [x] Default data when invalid data received from watch, including timezone
 
 ## Translations

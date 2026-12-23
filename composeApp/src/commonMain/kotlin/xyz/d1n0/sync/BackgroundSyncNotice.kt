@@ -19,12 +19,15 @@ sealed interface BackgroundSyncNotice {
 
 /**
  * Decides the notification for a background sync that is about to start, see
- * [BackgroundSyncNotice]. The service shows one every time, but a watch coming in range is ignored
- * or answered Busy while another one is being served, and mustn't relabel anyone's notification:
+ * [BackgroundSyncNotice]. The service shows one every time, and a watch coming in range is only
+ * answered Busy while that watch itself is connected or connecting, so it mustn't relabel anyone's
+ * notification then. Other watches, connected or in a session, don't hold it off:
  * - A watch has a notification already: [KeepCurrent].
- * - Otherwise another watch has a session running, or any watch is connecting or connected, e.g.
- *   only the demo watch, which has no notification of its own: [Connected] without a name, the
- *   watch coming in range isn't the one connected then.
+ * - Otherwise the watch coming in range is connected or connecting already: [Connected] without a
+ *   name, it isn't the one connected next. Without its id, any session, connected or connecting
+ *   watch counts, the cautious rule: nothing says whether the watch coming in range is one of
+ *   them, e.g. only the demo watch, which has no notification of its own. Android always has the
+ *   id, its address, so only a platform that doesn't would reach it.
  * - Otherwise the watch coming in range is the one connected next, with its own name. Also when
  *   its own session runs already, a second presence event for it mustn't take the name away.
  *
@@ -43,7 +46,11 @@ fun backgroundSyncNotice(
 	incomingName: String?,
 	incomingId: String?,
 ): BackgroundSyncNotice {
-	val busy = sessionIds.any { it != incomingId } || connectedIds.isNotEmpty() || connecting.isNotEmpty()
+	val busy = if (incomingId == null) {
+		sessionIds.isNotEmpty() || connectedIds.isNotEmpty() || connecting.isNotEmpty()
+	} else {
+		incomingId in connectedIds || incomingId in connecting
+	}
 	return when {
 		hasNotice -> BackgroundSyncNotice.KeepCurrent
 		busy -> BackgroundSyncNotice.Connected(null, null)

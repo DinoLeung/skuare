@@ -32,21 +32,30 @@ class BackgroundSyncNoticeTest {
 	}
 
 	@Test
-	fun aSessionRunningOrAWatchConnectedOrConnectingWithoutANotificationShowsNoName() {
-		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(sessionIds = setOf("a")))
-		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf("a")))
-		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connecting = setOf("a")))
+	fun theIncomingWatchBeingConnectedOrConnectingShowsNoName() {
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf("b")))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connecting = setOf("b")))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf("a", "b")))
 	}
 
 	@Test
-	fun aSessionOfAnotherWatchShowsNoNameButTheWatchsOwnSessionKeepsIt() {
-		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(sessionIds = setOf("a", "b")))
+	fun otherWatchesConnectedConnectingOrInASessionDontHoldTheIncomingWatchOff() {
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(sessionIds = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(connectedIds = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(connecting = setOf("a")))
+		// the demo watch has no notification of its own, and holds no other watch off either
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(connectedIds = setOf(Watch.DEMO_ID)))
 		// a second presence event for a watch whose session runs already
+		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(sessionIds = setOf("a", "b")))
 		assertEquals(BackgroundSyncNotice.Connected("B", "b"), notice(sessionIds = setOf("b")))
 	}
 
 	@Test
-	fun onlyTheDemoWatchConnectedShowsNoNameAsItHoldsTheIncomingWatchOffToo() {
-		assertEquals(BackgroundSyncNotice.Connected(null, null), notice(connectedIds = setOf(Watch.DEMO_ID)))
+	fun anIncomingWatchWithoutAnIdShowsNoNameWhileAnythingIsGoingOn() {
+		fun withoutId(sessionIds: Set<String> = emptySet(), connectedIds: Set<String> = emptySet()) =
+			backgroundSyncNotice(false, sessionIds, connectedIds, emptySet(), incomingName = "B", incomingId = null)
+		assertEquals(BackgroundSyncNotice.Connected("B", null), withoutId())
+		assertEquals(BackgroundSyncNotice.Connected(null, null), withoutId(sessionIds = setOf("a")))
+		assertEquals(BackgroundSyncNotice.Connected(null, null), withoutId(connectedIds = setOf(Watch.DEMO_ID)))
 	}
 }

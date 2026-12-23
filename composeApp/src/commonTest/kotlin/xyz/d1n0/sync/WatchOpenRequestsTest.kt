@@ -232,6 +232,23 @@ class WatchOpenRequestsTest {
 	}
 
 	@Test
+	fun aDeclinedOpenIsSeenByOthersAfterTheOpenItAnswersAndNotByTheHandler() = runTest {
+		val seen = mutableListOf<WatchOpenOutcome>()
+		backgroundScope.launch { requests.outcomes.collect { seen += it } }
+		connections.value = listOf(connection("a", ConnectionStatus.Ready))
+		startHandling()
+		requests.request("a")
+		runCurrent()
+
+		// the UI found the watch gone as it acted on the outcome
+		requests.declined("a")
+		runCurrent()
+
+		assertEquals(listOf(WatchOpenOutcome.Open("a"), WatchOpenOutcome.Declined("a")), seen)
+		assertOutcomes(WatchOpenOutcome.Open("a"))
+	}
+
+	@Test
 	fun aRequestShowsAsPendingWhileItWaitsAndNotOnceHandled() = runTest {
 		connections.value = listOf(connection("a", ConnectionStatus.Syncing))
 		startHandling()
