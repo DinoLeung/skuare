@@ -49,6 +49,7 @@ private fun RemindersScreenContent(
 				ReminderCard(
 					modifier = Modifier.fillMaxWidth(),
 					reminder = reminder,
+					titleText = state.titleTexts[index],
 					titleEnabled = state.isTitlesInitialized && state.isLoading == false,
 					titleIsError = state.pendingTitleErrors[index] != null,
 					titleSupportingText = { state.pendingTitleErrors[index]?.let { Text(it.userMessage) } },
