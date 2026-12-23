@@ -216,7 +216,9 @@ Branch 4, `feat/multi-watch-connections`:
       open, in the background, and closed), opening each from the list in turn, a background
       sync of one while the other is open, switching with unsaved changes, a search for
       another watch while one is kept by a lower-left long press (the search no longer stops, and skips
-      the kept watch if it still advertises), opening a kept watch while another one pairs
+      the kept watch if it still advertises), opening a kept watch while another one pairs,
+      starting the demo watch while a found watch pairs (the pairing carries on, `startDemo` only
+      stops the scan, as opening a watch does)
 
 ## Left for the GBD-H2000 work
 
