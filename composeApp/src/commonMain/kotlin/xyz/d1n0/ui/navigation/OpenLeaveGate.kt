@@ -39,10 +39,9 @@ class OpenLeaveGate(
 		val current = confirmId == watchId && pendingId() == null
 		confirmId = null
 		// the watch may have disconnected while the question was open: stay where the user is
-		// rather than leave their screens for ones that close at once. Not closed for good: it may
-		// still go between this check and its screens binding, which then close to the list with
-		// the edits already left. Only possible once more than one watch can be Ready, keeping the
-		// screens until the new ones are bound belongs to that work
+		// rather than leave their screens for ones that close at once. [open] finds the watch again
+		// as it replaces them and hands that connection to the new screens, so it can't go between
+		// the two
 		if (current && isReady(watchId)) open(watchId)
 	}
 

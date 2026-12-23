@@ -58,6 +58,9 @@ import com.juul.kable.State as PeripheralState
 /**
  * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onClose] is called
  *        instead if it isn't [xyz.d1n0.sync.ConnectionStatus.Ready].
+ * @param boundWatch The connection the screens are being opened for, found when they were asked
+ *        for. Used instead of looking [watchId] up again, which may be gone by now: they would close
+ *        with the screens they replaced already left. Null for screens shown again or restored.
  * @param startRoute Route of the tab to open on, e.g. the one the user was on before a reload.
  *        Timezones if null or the watch has no such tab.
  * @param onClose Back to the paired watch list, after the watch disconnected or when the user
@@ -73,6 +76,7 @@ import com.juul.kable.State as PeripheralState
 @Composable
 fun NavBarScaffold(
 	watchId: String?,
+	boundWatch: Watch?,
 	startRoute: String?,
 	onClose: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
@@ -86,7 +90,9 @@ fun NavBarScaffold(
 	// restored after its process was stopped. Found then only if something connected it again
 	// meanwhile, e.g. background sync: a session still running on it keeps it from Ready, the user
 	// opens it from the list once it is
-	val watch = remember(watchId) { watchId?.let(sessionHandler::findReady) }
+	val watch = remember(watchId) {
+		boundWatch?.takeIf { it.id == watchId } ?: watchId?.let(sessionHandler::findReady)
+	}
 	if (watch == null) {
 		LaunchedEffect(Unit) { onClose() }
 		return

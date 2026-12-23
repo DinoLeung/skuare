@@ -561,7 +561,7 @@ class WatchSessionHandler(
 			ConnectReason.MANUAL_SYNC -> {
 				if (locationProvider.isSupported && appSettingsRepository.isLocationRecordingEnabled()) {
 					val watchName = watchConnectionName(watch, address) ?: address
-					startLocationRead(LocationRequest(address, watchName, pressedAt))
+					startLocationRead(LocationRequest(address, watchName, pressedAt, stored.pairedAt))
 				}
 				BackgroundSessionResult.Synced(adjustTimeAndRecord(watch, address, acceptUnansweredTimeWrite = true))
 			}
@@ -598,7 +598,8 @@ class WatchSessionHandler(
 	 * Waits up to [LOCATION_TIMEOUT] from now, after the watch session, for the fix started at the
 	 * press. Without one, it stops the read and takes a last known location up to
 	 * [LOCATION_MAX_AGE] old. Stores what it got for the press, unless the watch was forgotten
-	 * meanwhile: the user may have asked to delete its locations, a late one mustn't come back.
+	 * meanwhile, even if it was paired again since: the user may have asked to delete its
+	 * locations, a late one mustn't come back.
 	 * Never throws, except for cancellation: a failure is returned and logged, the time sync
 	 * doesn't depend on it.
 	 */
@@ -616,7 +617,9 @@ class WatchSessionHandler(
 		}
 		return try {
 			locationStore.withLock {
-				if (pairedWatchRepository.find(request.address) == null) {
+				// not the same pairing if it was forgotten and paired again meanwhile: the user may have
+				// asked to delete the locations then, one for the old pairing mustn't come back
+				if (pairedWatchRepository.find(request.address)?.pairedAt != request.pairedAt) {
 					log.i { "No location recorded for ${request.address}, it was forgotten meanwhile" }
 				} else {
 					pressedLocationRepository.record(
@@ -810,7 +813,13 @@ class WatchSessionHandler(
 			?: watch.advertisedName
 
 	/** A lower-right short press whose location is to be recorded. */
-	private class LocationRequest(val address: String, val watchName: String, val pressedAt: Instant)
+	private class LocationRequest(
+		val address: String,
+		val watchName: String,
+		val pressedAt: Instant,
+		/** [PairedWatch.pairedAt] of the pairing the press came from, see [finishLocationRead]. */
+		val pairedAt: Instant,
+	)
 
 	/** The fresh fix for [request], started at the press. */
 	private class LocationRead(val request: LocationRequest, val fix: Deferred<LocationResult>)

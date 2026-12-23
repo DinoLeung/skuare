@@ -43,13 +43,22 @@ fun RootNavGraph() {
 	// they are in the back stack, see watchScreensOpen
 	var unsavedTabs by remember { mutableStateOf<List<String>>(emptyList()) }
 
+	// the connection found for the watch the screens are being opened for, handed to them so they bind
+	// to it rather than look it up again: a watch going between this and their first composition
+	// would close them to the list with the screens they replaced already gone. Cleared once they
+	// are shown
+	var boundWatch by remember { mutableStateOf<Watch?>(null) }
+
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
 	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
-	// a new back stack entry, so no view model built for the previous watch is reused. The list
-	// takes requests only while it is on top, see PairingScreen, so none lands on App settings
+	// a new back stack entry, so no view model built for the previous watch is reused. A watch that
+	// isn't ready any more is not opened, the screens as they are stay. The list takes requests
+	// only while it is on top, see PairingScreen, so none lands on App settings
 	val onOpen = { id: String ->
 		val shown = rootNavHostController.currentDestination?.route == RootNavRoute.Watch.route
-		if (!shown || id != watchId) {
+		val ready = if (!shown || id != watchId) sessionHandler.findReady(id) else null
+		if (ready != null) {
+			boundWatch = ready
 			watchId = id
 			watchStartRoute = null
 			unsavedTabs = emptyList()
@@ -87,6 +96,9 @@ fun RootNavGraph() {
 		id == watchId && (openedWatch == null || openedWatch === sessionHandler.findReady(id))
 	}
 	val openFromOutside: (String) -> Unit = open@{ id ->
+		// went since it was taken, e.g. while the question about leaving was open: nothing is left
+		// for the request, and the screens open stay as they are, with their unsaved changes
+		if (sessionHandler.findReady(id) == null) return@open
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&
 				rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
@@ -185,10 +197,14 @@ fun RootNavGraph() {
 		composable(RootNavRoute.Watch.route) {
 			NavBarScaffold(
 				watchId = watchId,
+				boundWatch = boundWatch,
 				startRoute = watchStartRoute,
 				onClose = onClose,
 				onReload = onReload,
-				onWatchShown = { openedWatch = it },
+				onWatchShown = {
+					openedWatch = it
+					boundWatch = null
+				},
 				onUnsavedTabs = { unsavedTabs = it },
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,

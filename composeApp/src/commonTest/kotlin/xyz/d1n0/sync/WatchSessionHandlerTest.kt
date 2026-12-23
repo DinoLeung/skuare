@@ -281,11 +281,12 @@ class WatchSessionHandlerTest {
 			customModel: CustomWatchModel? = null,
 			customModelIntroShown: Boolean = false,
 			peripheralId: String? = null,
+			pairedAt: Instant = PAIRED_AT,
 		): PairedWatch = PairedWatch(
 			address = address,
 			advertisedName = advertisedName,
 			displayName = displayName,
-			pairedAt = PAIRED_AT,
+			pairedAt = pairedAt,
 			customModel = customModel,
 			customModelIntroShown = customModelIntroShown,
 			peripheralId = peripheralId,
@@ -1851,6 +1852,26 @@ class WatchSessionHandlerTest {
 
 			assertTrue(fixture.locationDao.all.isEmpty(), "deleteLocations = $deleteLocations")
 		}
+	}
+
+	@Test
+	fun aLocationReadForAForgottenWatchIsNotStoredForItsNewPairing() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+
+		val session = async { fixture.handler.runBackground(ADDRESS) { watch } }
+		watch.disconnected.await()
+		// forgotten with its locations deleted, then paired again before the read finishes
+		fixture.handler.forget(ADDRESS, deleteLocations = true, findConnectedWatch = { null })
+		fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
+		answer.complete(Unit)
+		session.await()
+
+		assertTrue(fixture.locationDao.all.isEmpty())
 	}
 
 	@Test
