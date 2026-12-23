@@ -1,9 +1,11 @@
 package xyz.d1n0.sync
 
+import android.Manifest
 import android.companion.AssociationInfo
 import android.companion.CompanionDeviceManager
 import android.companion.CompanionDeviceService
 import android.companion.DevicePresenceEvent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 import org.koin.core.component.KoinComponent
@@ -41,6 +43,12 @@ class WatchCompanionService : CompanionDeviceService(), KoinComponent {
 
 	private fun startSync(address: String, advertisedName: String?) {
 		log.d { "Watch appeared: $address" }
+		// Without Nearby devices the sync can't connect, and from API 34 startForeground throws in
+		// WatchSyncService, where the runCatching below doesn't catch it
+		if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+			log.w { "No Nearby devices permission, background sync not started for $address" }
+			return
+		}
 		runCatching { WatchSyncService.start(this, address.uppercase(), advertisedName) }
 			.onFailure { log.e { "Failed to start background sync for $address: ${it.message}" } }
 	}
