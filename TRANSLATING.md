@@ -13,6 +13,7 @@ Languages so far:
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
+| Norwegian Bokmål | `nb` | `values-nb` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
 | Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
