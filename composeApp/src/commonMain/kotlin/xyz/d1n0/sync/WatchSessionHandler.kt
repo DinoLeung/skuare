@@ -49,7 +49,8 @@ import kotlin.time.Instant
  */
 sealed interface BackgroundSessionResult {
 	/**
-	 * Another watch is connected, e.g. the app is open, nothing was done.
+	 * This watch is already connected, e.g. the app is open, nothing was done. Other watches don't
+	 * matter.
 	 */
 	data object Busy : BackgroundSessionResult
 
@@ -172,6 +173,14 @@ class WatchSessionHandler(
 			sessions = sessions.keys,
 		)
 	}
+
+	/**
+	 * Whether the watch with [Watch.id] [id] is connected, connecting, being let go (still connected
+	 * until it is dropped) or has a session running, even one that still waits to connect: a connect
+	 * of it now would replace or race that one. Not a watch the user can open, see [findReady].
+	 */
+	fun isHeld(id: String): Boolean =
+		id in connectionManager.watches.value || id in connectionManager.connecting.value || id in sessionIds
 
 	/**
 	 * The connected watch with [Watch.id] [id] if it is [ConnectionStatus.Ready], null if it isn't

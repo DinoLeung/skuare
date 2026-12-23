@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
  * @param isHeld Whether the watch behind an advertisement is connected, connecting or being let
  *        go already. It is skipped: connecting it again would replace its live connection. Asked
  *        for each advertisement, so a watch connected during the scan is skipped too.
- * @param connect Connects and pairs the watch found, returns once that is done. False if the watch
+ * @param connect Connects and pairs the watch found, returns once that is done. It must not
+ *        throw: report what goes wrong another way, as the caller does. False if the watch
  *        turned out to be held, it isn't connected again and the search keeps scanning. [isHeld]
  *        only knows what is held when the advertisement arrives, another connect may hold the watch
  *        by the time it is this one's turn.

@@ -52,6 +52,7 @@ import xyz.d1n0.lib.model.WatchFeatures
 import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
@@ -1220,6 +1221,38 @@ class WatchSessionHandlerTest {
 		// not left counted, the watch isn't shown as syncing for good
 		assertEquals(emptySet(), fixture.handler.sessionIds)
 		assertEquals(emptyList(), fixture.connectionNotifier.watchIds)
+	}
+
+	@Test
+	fun aWatchWithASessionWaitingToConnectIsHeld() = runTest {
+		val fixture = Fixture()
+		assertFalse(fixture.handler.isHeld(ADDRESS))
+		var heldWhileWaiting: Boolean? = null
+
+		// e.g. a button press whose background connect waits for the watch's lock: not in the
+		// manager yet, but a search connecting it now would take its place
+		fixture.handler.runBackground(ADDRESS) {
+			heldWhileWaiting = fixture.handler.isHeld(ADDRESS)
+			null
+		}
+
+		assertEquals(true, heldWhileWaiting)
+		assertFalse(fixture.handler.isHeld(ADDRESS))
+	}
+
+	@Test
+	fun aConnectedWatchIsHeldAndAnotherIsNot() = runTest {
+		// a Watch logs through Koin
+		startKoin { modules(module { single { Log } }) }
+		try {
+			val fixture = Fixture()
+			fixture.connectionManager.connectDemo()
+
+			assertTrue(fixture.handler.isHeld(Watch.DEMO_ID))
+			assertFalse(fixture.handler.isHeld(ADDRESS))
+		} finally {
+			stopKoin()
+		}
 	}
 
 	@Test

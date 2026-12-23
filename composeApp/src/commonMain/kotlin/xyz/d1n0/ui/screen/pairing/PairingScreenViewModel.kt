@@ -38,7 +38,6 @@ import xyz.d1n0.data.repository.PressedLocationRepository
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.helper.runSuspendCatching
 import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.sync.WatchConnection
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
@@ -130,10 +129,7 @@ class PairingScreenViewModel(
 	private val search = WatchSearch<Advertisement>(
 		scope = viewModelScope,
 		advertisements = { Watch.scanner.advertisements },
-		isHeld = { advertisement ->
-			val id = Watch.idOf(advertisement)
-			id in watchConnectionManager.watches.value || id in watchConnectionManager.connecting.value
-		},
+		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
 		connect = { connect(Peripheral(it), advertisedName = it.name, unlessHeld = true) },
 		onFailure = {
 			log.e { "Failed to search: ${it.message}" }
