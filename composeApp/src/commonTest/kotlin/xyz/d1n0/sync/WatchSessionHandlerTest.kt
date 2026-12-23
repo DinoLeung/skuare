@@ -93,8 +93,12 @@ class WatchSessionHandlerTest {
 		val registered = mutableListOf<PairedWatch>()
 		val unregistered = mutableListOf<PairedWatch>()
 
+		/** Runs while a watch is registered, right before pairing stores it. */
+		var onRegister: suspend () -> Unit = {}
+
 		override suspend fun register(watch: PairedWatch): PairedWatch {
 			registered += watch
+			onRegister()
 			return watch.copy(platformAssociationId = 42)
 		}
 
@@ -1645,6 +1649,94 @@ class WatchSessionHandlerTest {
 
 		assertEquals(true, foundAfterRemoval)
 		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun forgettingAWatchWhileItConnectsDoesNotPairItAgain() = runTest {
+		val fixture = Fixture()
+		fixture.pair(peripheralId = IOS_PERIPHERAL_ID)
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID)
+
+		val result = fixture.handler.connectForeground(IOS_PERIPHERAL_ID) {
+			// it hasn't reported its address yet, so forget finds no connected watch
+			fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		assertNull(fixture.repository.find(ADDRESS))
+		// no card to disconnect it from
+		assertEquals(1, watch.disconnectCount)
+		assertEquals(0, watch.adjustCount)
+		// the user asked for it, no error to show
+		assertTrue(result.isSuccess)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun forgettingAWatchRightBeforePairingStoresItDoesNotBringItBack() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		// reported in another case than the stored row's
+		val watch = FakeConnectedWatch(address = ADDRESS.lowercase())
+		fixture.presenceMonitor.onRegister = {
+			fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { watch })
+		}
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS.lowercase()))
+		assertTrue(watch.disconnectCount > 0)
+		assertEquals(0, watch.adjustCount)
+		assertTrue(result.isSuccess)
+	}
+
+	@Test
+	fun forgettingAnotherWatchWhileOneConnectsStillPairsIt() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS)
+		val watch = FakeConnectedWatch()
+
+		val result = fixture.handler.connectForeground(ADDRESS) {
+			fixture.handler.forget(OTHER_ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		assertTrue(result.isSuccess)
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun aDeviceReportingAForgottenWatchsAddressStillFails() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS)
+		val watch = FakeConnectedWatch(address = OTHER_ADDRESS)
+
+		val result = fixture.handler.connectForeground(ADDRESS) {
+			fixture.handler.forget(OTHER_ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		// not the forgotten watch, so its error is shown
+		assertTrue(result.isFailure)
+		assertNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(OTHER_ADDRESS))
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun aWatchForgottenBeforePairsAgain() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+		val watch = FakeConnectedWatch()
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isSuccess)
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(0, watch.disconnectCount)
 	}
 
 	@Test
