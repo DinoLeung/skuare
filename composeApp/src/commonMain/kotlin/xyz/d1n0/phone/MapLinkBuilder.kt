@@ -24,11 +24,11 @@ object GeoUriMapLinks : MapLinkBuilder {
 }
 
 /**
- * An Apple Maps link, e.g. maps://?ll=22.27930,114.16281&q=label, ll places the pin and q names it.
+ * An Apple Maps link, e.g. https://maps.apple.com/?ll=22.27930,114.16281&q=label, ll places the pin and q names it.
  */
 object AppleMapsLinks : MapLinkBuilder {
 	override fun link(point: GeoPoint, label: String): String =
-		"maps://?ll=${formatCoordinate(point.latitude)},${formatCoordinate(point.longitude)}" +
+		"https://maps.apple.com/?ll=${formatCoordinate(point.latitude)},${formatCoordinate(point.longitude)}" +
 			"&q=${percentEncode(label)}"
 }
 
