@@ -493,7 +493,7 @@ suspend fun Watch.endClockUpdateSession() = writeOrThrow(ClocksSettings.clocksUp
  *
  * @param packet A [ByteArray] containing the raw BLE packet data received from the peripheral.
  */
-suspend fun Watch.handlePacket(packet: ByteArray) = when (OpCode.fromByte(packet.first())) {
+suspend fun Watch.handlePacket(packet: ByteArray) = when (packet.firstOrNull()?.let { OpCode.fromByte(it) }) {
 	OpCode.CONNECT_REASON -> {
 		runCatching {
 			_info.update { it.parseConnectReasonPacket(packet) }
