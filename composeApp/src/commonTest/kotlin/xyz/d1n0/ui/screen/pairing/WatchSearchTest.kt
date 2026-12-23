@@ -2,6 +2,7 @@ package xyz.d1n0.ui.screen.pairing
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -250,6 +252,37 @@ class WatchSearchTest {
 
 		// scanned a second time, which skips the watch now held and finds b
 		assertEquals(listOf("a", "b"), fixture.connected)
+		assertEquals(2, fixture.scans)
+	}
+
+	@Test
+	fun aStoppedSearchLeavesTheNewOneRunningWhenItsConnectEndsLate() = runTest {
+		// the watch found failed to pair and is disconnected in NonCancellable: Stop and Search again
+		// before that returns
+		val disconnect = CompletableDeferred<Unit>()
+		val advertisements = MutableSharedFlow<String>()
+		val fixture = Fixture(
+			this,
+			advertisements,
+			connect = {
+				withContext(NonCancellable) { disconnect.await() }
+				true
+			},
+		)
+		fixture.search.start()
+		runCurrent()
+		advertisements.emit("x")
+		runCurrent()
+		fixture.search.stop()
+		fixture.search.start()
+		runCurrent()
+		assertTrue(fixture.searching)
+
+		disconnect.complete(Unit)
+		runCurrent()
+
+		// the old search ending late didn't stop the new one
+		assertTrue(fixture.searching)
 		assertEquals(2, fixture.scans)
 	}
 }

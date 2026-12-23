@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -61,7 +62,11 @@ internal class WatchSearch<A>(
 				isScanning = false
 				// the scan failed or ended without a watch, there is nothing to stop but the state
 				if (found == null) return@launch onSearching(false)
-				if (connect(found)) return@launch stop()
+				val connected = connect(found)
+				// stopped meanwhile, e.g. the connect ended its pairing in NonCancellable: [job] may be
+				// a new search by now, which stop() would cancel
+				if (!isActive) return@launch
+				if (connected) return@launch stop()
 				// held after all: scan on, unless the scan was stopped meanwhile, e.g. for another
 				// watch opened over the list
 				if (scanStopRequested) return@launch onSearching(false)

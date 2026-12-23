@@ -367,9 +367,9 @@ class PairingScreenViewModel(
 	 * Called each time the list is the screen on top again, e.g. back from the watch screens or
 	 * App settings, or the app coming back to the front. Ends [PairingUiState.isOpening].
 	 * A demo watch still connected then isn't open, back from its screens disconnects it, so its
-	 * open request was lost: it has no card to open or disconnect it from, and would keep
-	 * background sync busy. Not one whose request is still on its way, e.g. to a list shown again
-	 * after the activity was recreated.
+	 * open request was lost: it has no card to open or disconnect it from, so it would
+	 * stay connected with nothing to end it. Not one whose request is still on its way, e.g. to a
+	 * list shown again after the activity was recreated.
 	 */
 	fun onListShown() {
 		_state.update { it.copy(isOpening = false, isShown = true) }

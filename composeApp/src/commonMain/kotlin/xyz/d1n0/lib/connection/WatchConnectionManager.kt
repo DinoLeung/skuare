@@ -215,10 +215,12 @@ class WatchConnectionManager(
 				val stored = try {
 					pairedWatchRepository?.findByPeripheralId(id)
 				} catch (e: Throwable) {
-					// no new connection started, so the notification would still show the
-					// one with this id that registry.connect let go, if any. Ended here,
-					// while this call holds the lock: once it is let go, the notification
-					// may be another connection's, e.g. a background sync's.
+					// no new connection started, so with replaceHeld the notification would
+					// still show the one with this id that registry.connect let go, if any.
+					// Ended here, while this call holds the lock: once it is let go, the
+					// notification may be another connection's, e.g. a background sync's.
+					// Without replaceHeld nothing was let go, and the held check under this
+					// lock means no live connection has this id, so ending it is harmless.
 					// connectPeripheral ends it itself if connecting fails
 					connectionNotifier.connectionEnded(id)
 					throw e

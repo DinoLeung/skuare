@@ -200,11 +200,11 @@ class WatchSyncService : Service(), KoinComponent {
 
 	private suspend fun runSession(address: String) {
 		// A watch left connected after a lower-left long press (OpenAppRequested) ends its session
-		// here too: it is Ready on the paired watch list until it disconnects or the app lets it go
-		// for another watch, and the job doesn't wait for that, so another watch coming in range gets
-		// its own job. The watch's ongoing notification remains through the connection, see
-		// WatchConnectionNotifier, and opens the app on it once it is Ready. The service stays while
-		// it is connected, see isServiceIdle, and ACTION_CONNECTION_ENDED stops it after.
+		// here too: it is Ready on the paired watch list until it disconnects, and the job doesn't wait for
+		// that, so another watch coming in range gets its own job. The watch's ongoing notification
+		// remains through the connection, see WatchConnectionNotifier, and opens the app on it once it
+		// is Ready. The service stays while it is connected, see isServiceIdle, and
+		// ACTION_CONNECTION_ENDED stops it after.
 		watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
 	}
 
