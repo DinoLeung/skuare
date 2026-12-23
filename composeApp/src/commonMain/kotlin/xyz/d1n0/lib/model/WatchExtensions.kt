@@ -416,8 +416,9 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
 		writeClocksAndTimeZoneData(clocksSettings)
 		endClockUpdateSession()
 
+		val saved = readClocks().getOrThrow()
 		writeTime()
-		readClocks().getOrThrow()
+		saved
 	}.onSuccess {
 		log.d { "Clocks and time zones written" }
 	}.onFailure { error ->
