@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Danish. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Forbindelse til uret</string>
+    <string name="notification_connected">Forbundet til %1$s</string>
+    <string name="notification_connected_unnamed">Forbundet til uret</string>
+    <string name="notification_syncing">Synkroniserer tid</string>
+    <string name="notification_saving_location">Gemmer placering</string>
+    <string name="notification_channel_find_phone">Find min telefon</string>
+    <string name="notification_find_phone_title">Dit ur leder efter denne telefon</string>
+    <string name="notification_find_phone_stop">Stop</string>
+</resources>
