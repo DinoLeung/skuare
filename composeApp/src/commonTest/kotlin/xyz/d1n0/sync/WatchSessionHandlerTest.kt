@@ -117,17 +117,17 @@ class WatchSessionHandlerTest {
 			events += "connected:$name"
 		}
 
-		override fun connectionNameUpdated(watchId: String, name: String?) {
+		override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun timeSyncStarted(watchId: String) {
+		override fun timeSyncStarted(watchId: String, connection: Any) {
 			watchIds += watchId
 			events += "syncing"
 		}
 
-		override fun timeSyncFinished(watchId: String, name: String?) {
+		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}

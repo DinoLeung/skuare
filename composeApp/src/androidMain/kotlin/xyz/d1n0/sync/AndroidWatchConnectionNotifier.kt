@@ -53,16 +53,18 @@ class AndroidWatchConnectionNotifier(
 		}
 	}
 
-	override fun connectionNameUpdated(watchId: String, name: String?) = showConnected(watchId, name)
+	override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) =
+		showConnected(watchId, name, connection)
 
-	override fun timeSyncStarted(watchId: String) {
+	override fun timeSyncStarted(watchId: String, connection: Any) {
 		mainThread.post {
-			val notice = notices.syncing(watchId) ?: return@post
+			val notice = notices.syncing(watchId, connection) ?: return@post
 			if (WatchSyncService.isRunning && !isRinging()) WatchNotifications.update(applicationContext, notice)
 		}
 	}
 
-	override fun timeSyncFinished(watchId: String, name: String?) = showConnected(watchId, name)
+	override fun timeSyncFinished(watchId: String, name: String?, connection: Any) =
+		showConnected(watchId, name, connection)
 
 	override fun connectionEnded(watchId: String, connection: Any) {
 		// the service ends this watch's notification, and its own if it was the one. A connection
@@ -87,9 +89,9 @@ class AndroidWatchConnectionNotifier(
 	 * what the notices say. An update queued just before the watch
 	 * disconnected, or after the service stopped, mustn't post an ongoing notification nothing removes.
 	 */
-	private fun showConnected(watchId: String, name: String?) {
+	private fun showConnected(watchId: String, name: String?, connection: Any) {
 		mainThread.post {
-			val notice = notices.connected(watchId, name) ?: return@post
+			val notice = notices.connected(watchId, name, connection) ?: return@post
 			if (WatchSyncService.isRunning && !isRinging()) WatchNotifications.update(applicationContext, notice)
 		}
 	}

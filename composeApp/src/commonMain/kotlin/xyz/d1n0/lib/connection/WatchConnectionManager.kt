@@ -216,8 +216,11 @@ class WatchConnectionManager(
 			// this call replaces
 			val replaced = if (replaceHeld) watches.value[id] else null
 			val connect: suspend () -> Watch = {
-				val stored = try {
-					pairedWatchRepository?.findByPeripheralId(id)
+				val stored: PairedWatch?
+				val watch: Watch
+				try {
+					stored = pairedWatchRepository?.findByPeripheralId(id)
+					watch = newWatch(stored)
 				} catch (e: Throwable) {
 					// no new connection started, so the notification would still show the one
 					// registry.connect let go, if any, and ends with it. Only that connection's end
@@ -227,7 +230,7 @@ class WatchConnectionManager(
 					replaced?.let { connectionNotifier.connectionEnded(id, it) }
 					throw e
 				}
-				connectPeripheral(advertisedName, stored, newWatch)
+				connectPeripheral(advertisedName, stored, watch)
 			}
 			if (replaceHeld) {
 				// the same id is let go by registry.connect
@@ -315,7 +318,7 @@ class WatchConnectionManager(
 			registry.connectIfAbsent(
 				id = id,
 				onPresent = onPresent,
-				connect = { connectPeripheral(advertisedName, stored, newWatch) },
+				connect = { connectPeripheral(advertisedName, stored, newWatch(stored)) },
 			)
 		}
 	}
@@ -326,9 +329,8 @@ class WatchConnectionManager(
 	private suspend fun connectPeripheral(
 		advertisedName: String?,
 		stored: PairedWatch?,
-		newWatch: (stored: PairedWatch?) -> Watch,
+		watch: Watch,
 	): Watch {
-		val watch = newWatch(stored)
 		connectionNotifier.connectionStarted(watch.id, initialNotificationName(stored, advertisedName), watch)
 		runCatching { watch.connect() }
 			.onFailure {

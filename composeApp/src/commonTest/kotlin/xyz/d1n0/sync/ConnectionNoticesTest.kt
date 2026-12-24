@@ -38,8 +38,8 @@ class ConnectionNoticesTest {
 		notices.started("a", "A", token("a"))
 		notices.started("b", null, token("b"))
 
-		notices.syncing("a")
-		notices.connected("b", "B")
+		notices.syncing("a", token("a"))
+		notices.connected("b", "B", token("b"))
 
 		assertEquals(NoticeStatus.Syncing, notices["a"]?.status)
 		assertEquals("A", notices["a"]?.name)
@@ -51,9 +51,9 @@ class ConnectionNoticesTest {
 	fun connectedAfterSyncingShowsConnectedAgain() {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))
-		notices.syncing("a")
+		notices.syncing("a", token("a"))
 
-		assertEquals(NoticeStatus.Connected, notices.connected("a", "A")?.status)
+		assertEquals(NoticeStatus.Connected, notices.connected("a", "A", token("a"))?.status)
 	}
 
 	@Test
@@ -62,9 +62,9 @@ class ConnectionNoticesTest {
 		notices.started("a", "A", token("a"))
 		notices.ended("a", token("a"))
 
-		assertNull(notices.connected("a", "A2"))
-		assertNull(notices.syncing("a"))
-		assertNull(notices.connected("unknown", "U"))
+		assertNull(notices.connected("a", "A2", token("a")))
+		assertNull(notices.syncing("a", token("a")))
+		assertNull(notices.connected("unknown", "U", token("unknown")))
 		assertEquals("A", notices["a"]?.name)
 		assertNull(notices["unknown"])
 	}
@@ -121,11 +121,28 @@ class ConnectionNoticesTest {
 		assertTrue(notices.isConnected("a"))
 		assertEquals(emptyList(), notices.dropEnded())
 		// later updates still find the notice
-		assertEquals(NoticeStatus.Syncing, notices.syncing("a")?.status)
-		assertEquals(NoticeStatus.Connected, notices.connected("a", "A2")?.status)
+		assertEquals(NoticeStatus.Syncing, notices.syncing("a", replacement)?.status)
+		assertEquals(NoticeStatus.Connected, notices.connected("a", "A2", replacement)?.status)
 
 		assertTrue(notices.ended("a", replacement))
 		assertFalse(notices.isConnected("a"))
+	}
+
+	@Test
+	fun aLateUpdateOfAnEarlierConnectionLeavesTheNoticeOfTheReplacingOne() {
+		val notices = ConnectionNotices()
+		val old = Any()
+		val replacement = Any()
+		notices.started("a", "A", old)
+		notices.started("a", "A", replacement)
+
+		// the old session's name and time sync callbacks come after the replacement published its notice
+		assertNull(notices.syncing("a", old))
+		assertNull(notices.connected("a", "stale", old))
+
+		assertEquals("A", notices["a"]?.name)
+		assertEquals(NoticeStatus.Connected, notices["a"]?.status)
+		assertEquals(NoticeStatus.Syncing, notices.syncing("a", replacement)?.status)
 	}
 
 	@Test
@@ -235,7 +252,7 @@ class ConnectionNoticesTest {
 	fun startingAWatchAgainReplacesWhatItShowed() {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))
-		notices.syncing("a")
+		notices.syncing("a", token("a"))
 		notices.started("a", "A2", token("a"))
 
 		assertEquals(NoticeStatus.Connected, notices["a"]?.status)
@@ -268,7 +285,7 @@ class ConnectionNoticesTest {
 		notices.started("a", "A", old)
 		notices.ended("a", old)
 		notices.started("a", "A", newer)
-		notices.syncing("a")
+		notices.syncing("a", newer)
 		notices.ended("a", newer)
 		val before = notices["a"]
 

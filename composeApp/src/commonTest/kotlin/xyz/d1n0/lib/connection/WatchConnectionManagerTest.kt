@@ -49,9 +49,9 @@ class WatchConnectionManagerTest {
 			events += "started:$watchId"
 		}
 
-		override fun connectionNameUpdated(watchId: String, name: String?) = Unit
-		override fun timeSyncStarted(watchId: String) = Unit
-		override fun timeSyncFinished(watchId: String, name: String?) = Unit
+		override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) = Unit
+		override fun timeSyncStarted(watchId: String, connection: Any) = Unit
+		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) = Unit
 		override fun connectionEnded(watchId: String, connection: Any) {
 			ended += connection
 			events += "ended:$watchId"
@@ -125,6 +125,21 @@ class WatchConnectionManagerTest {
 		assertEquals(listOf<Any>(first, second), notifier.started)
 		assertEquals(1, notifier.ended.size)
 		assertTrue(notifier.ended.single() === second)
+	}
+
+	@Test
+	fun aWatchThatCannotBeMadeEndsTheConnectionItLetGo() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val held = manager.connectWatch(UUID_A, null, stand(UUID_A))
+
+		assertFailsWith<IllegalStateException> {
+			manager.connectWatch(UUID_A, null) { _ -> throw IllegalStateException("no watch") }
+		}
+
+		// it was let go before the new one failed, nothing else ends its notice
+		assertEquals(1, notifier.started.size)
+		assertTrue(notifier.ended.single() === held)
 	}
 
 	@Test

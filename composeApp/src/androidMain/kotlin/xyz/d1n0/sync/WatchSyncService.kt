@@ -174,19 +174,24 @@ class WatchSyncService : Service(), KoinComponent {
 				}
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
-			ACTION_SHOW_CONNECTED -> showNotifications(
-				BackgroundSyncNotice.Connected(
-					intent.getStringExtra(EXTRA_ADVERTISED_NAME),
-					intent.getStringExtra(EXTRA_WATCH_ID),
+			ACTION_SHOW_CONNECTED -> {
+				showNotifications(
+					BackgroundSyncNotice.Connected(
+						intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+						intent.getStringExtra(EXTRA_WATCH_ID),
+					)
 				)
-			)
+				// The connection may have ended before this start came, with the service not running yet, see
+				// connectionEnded, which sends it nothing then. Nothing else would stop it
+				stopWhenIdle()
+			}
 			ACTION_CONNECTION_ENDED -> {
 				// A failed connect ends its connection before the manager clears its id from
 				// connecting, so this may come while it still counts, see stopWhenIdle
 				releaseEndedNotices()
 				// Not foreground yet: this start created the service from the background, see connectionEnded,
-				// and it can't become one. It has nothing to show, so it stops, unless a later start is on its way
-				if (foregroundNotificationId == null) stopSelfResult(startId) else stopWhenIdle()
+				// and it can't become one. It has nothing to show, so it stops if it is idle, unless a later start is on its way
+				if (foregroundNotificationId == null && isIdle()) stopSelfResult(startId) else stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()

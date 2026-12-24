@@ -694,11 +694,11 @@ class WatchSessionHandler(
 		acceptUnansweredTimeWrite: Boolean = false,
 	): Throwable? {
 		val connectionName = watchConnectionName(watch, address)
-		connectionNotifier.timeSyncStarted(watch.id)
+		connectionNotifier.timeSyncStarted(watch.id, watch.connection)
 		val adjustError = try {
 			watch.adjustTime().exceptionOrNull()
 		} finally {
-			connectionNotifier.timeSyncFinished(watch.id, connectionName)
+			connectionNotifier.timeSyncFinished(watch.id, connectionName, watch.connection)
 		}
 		val error = if (acceptUnansweredTimeWrite && adjustError is TimeWriteUnansweredException) {
 			log.w { "$address disconnected without answering the time write, counted as synced" }
@@ -825,7 +825,7 @@ class WatchSessionHandler(
 	private suspend fun ConnectedWatch.queryName() {
 		runSuspendCatching { query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read watch name: ${it.message}" } }
-		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, info.value.address))
+		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, info.value.address), connection)
 	}
 
 	/**

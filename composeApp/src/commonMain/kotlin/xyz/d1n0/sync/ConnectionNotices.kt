@@ -22,8 +22,9 @@ enum class NoticeStatus {
  * @param name The watch's name for [NoticeStatus.Connected], null if it isn't known.
  * @param connected Whether the watch is still connected. One that isn't keeps its notification
  *        until [ConnectionNotices.dropEnded], e.g. for a background session to finish with it.
- * @param connection The connection it was started for, see [WatchConnectionNotifier.connectionStarted].
- *        Null for one made only to show Saving location, which no connection owns.
+ * @param connection The connection it was started for, or the session's that made it to show Saving
+ *        location, see [WatchConnectionNotifier.connectionStarted]. Null only for one made by hand,
+ *        which no connection can end or update.
  */
 data class ConnectionNotice(
 	val watchId: String,
@@ -75,17 +76,21 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	/**
 	 * Back to Connected, with the [name] the watch has now.
 	 *
+	 * @param connection What [started] was given, compared by identity.
 	 * @return The notice to show, null if the watch isn't connected, e.g. when an update queued
 	 *         before it disconnected comes after, which mustn't post a notification nothing removes.
+	 *         Null too if the notice belongs to another connection, a late update of an earlier one.
 	 */
-	fun connected(watchId: String, name: String?): ConnectionNotice? =
+	fun connected(watchId: String, name: String?, connection: Any): ConnectionNotice? =
 		change(watchId) { old, _ ->
-			old?.takeIf { it.connected }?.copy(name = name, status = NoticeStatus.Connected)
+			old?.takeIf { it.connected && it.connection === connection }?.copy(name = name, status = NoticeStatus.Connected)
 		}
 
-	/** Syncing. Null if the watch isn't connected, see [connected]. */
-	fun syncing(watchId: String): ConnectionNotice? =
-		change(watchId) { old, _ -> old?.takeIf { it.connected }?.copy(status = NoticeStatus.Syncing) }
+	/** Syncing. Null if the watch isn't connected or the notice is another connection's, see [connected]. */
+	fun syncing(watchId: String, connection: Any): ConnectionNotice? =
+		change(watchId) { old, _ ->
+			old?.takeIf { it.connected && it.connection === connection }?.copy(status = NoticeStatus.Syncing)
+		}
 
 	/**
 	 * Saving location of [connection], for a watch that disconnected already. Keeps its notification,
