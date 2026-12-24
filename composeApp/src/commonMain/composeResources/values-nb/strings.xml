@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Gi tillatelser i appinnstillingene</string>
 	<string name="pairing_no_watches">Ingen sammenkoblede klokker</string>
 	<string name="pairing_no_watches_hint">Hold inne MODE-knappen (nede til venstre) på klokken, og trykk deretter på + for å koble den sammen med telefonen.</string>
+	<string name="pairing_no_watch_found">Fant ingen klokke. Hold inne MODE-knappen (nede til venstre) på klokken, og trykk deretter på + for å prøve igjen.</string>
 	<string name="pairing_connect_failed">Kunne ikke koble til klokken. %1$s</string>
 	<string name="paired_watch_forget_button">Glem klokken</string>
 	<string name="paired_watch_forget_title">Glemme %1$s?</string>
@@ -125,6 +126,7 @@
 	<string name="clock_world_time">Verdenstid</string>
 	<string name="clock_dst">Sommertid</string>
 	<string name="clock_pin">Fest</string>
+	<string name="clock_pinned">Festet</string>
 	<string name="timezone_picker_title">Velg tidssone</string>
 	<string name="timezone_picker_search">Tidssone</string>
 	<string name="timezone_picker_clear_search">Tøm søket</string>

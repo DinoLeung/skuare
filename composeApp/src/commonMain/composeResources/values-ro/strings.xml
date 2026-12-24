@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Acordă permisiunile din setările aplicației</string>
 	<string name="pairing_no_watches">Niciun ceas asociat</string>
 	<string name="pairing_no_watches_hint">Ține apăsat butonul MODE (jos, stânga) de pe ceas, apoi atinge + pentru a-l asocia.</string>
+	<string name="pairing_no_watch_found">Nu s-a găsit niciun ceas. Ține apăsat butonul MODE (jos, stânga) de pe ceas, apoi atinge + pentru a încerca din nou.</string>
 	<string name="pairing_connect_failed">Nu s-a putut conecta la ceas. %1$s</string>
 	<string name="paired_watch_forget_button">Uită ceasul</string>
 	<string name="paired_watch_forget_title">Uiți %1$s?</string>
@@ -128,6 +129,7 @@
 	<string name="clock_world_time">Ora mondială</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fixează</string>
+	<string name="clock_pinned">Fixat</string>
 	<string name="timezone_picker_title">Selectează fusul orar</string>
 	<string name="timezone_picker_search">Fus orar</string>
 	<string name="timezone_picker_clear_search">Șterge căutarea</string>

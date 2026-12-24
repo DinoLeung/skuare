@@ -35,6 +35,7 @@
 	<string name="pairing_grant_permissions">Berikan izin di setelan aplikasi</string>
 	<string name="pairing_no_watches">Tidak ada jam yang tersambung</string>
 	<string name="pairing_no_watches_hint">Tekan dan tahan tombol MODE (kiri bawah) pada jam Anda, lalu ketuk + untuk menyambungkannya.</string>
+	<string name="pairing_no_watch_found">Jam tidak ditemukan. Tekan dan tahan tombol MODE (kiri bawah) pada jam Anda, lalu ketuk + untuk mencoba lagi.</string>
 	<string name="pairing_connect_failed">Tidak dapat terhubung ke jam. %1$s</string>
 	<string name="paired_watch_forget_button">Lupakan jam</string>
 	<string name="paired_watch_forget_title">Lupakan %1$s?</string>
@@ -125,6 +126,7 @@
 	<string name="clock_world_time">Waktu dunia</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Sematkan</string>
+	<string name="clock_pinned">Disematkan</string>
 	<string name="timezone_picker_title">Pilih zona waktu</string>
 	<string name="timezone_picker_search">Zona waktu</string>
 	<string name="timezone_picker_clear_search">Hapus pencarian</string>

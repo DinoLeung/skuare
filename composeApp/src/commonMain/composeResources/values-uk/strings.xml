@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Надати дозволи в налаштуваннях застосунку</string>
 	<string name="pairing_no_watches">Немає сполучених годинників</string>
 	<string name="pairing_no_watches_hint">Натисніть і втримуйте кнопку MODE (внизу ліворуч) на годиннику, потім торкніться +, щоб створити з ним пару.</string>
+	<string name="pairing_no_watch_found">Годинник не знайдено. Натисніть і втримуйте кнопку MODE (внизу ліворуч) на годиннику, потім торкніться +, щоб спробувати ще раз.</string>
 	<string name="pairing_connect_failed">Не вдалося підключитися до годинника. %1$s</string>
 	<string name="paired_watch_forget_button">Забути годинник</string>
 	<string name="paired_watch_forget_title">Забути %1$s?</string>
@@ -131,6 +132,7 @@
 	<string name="clock_world_time">Світовий час</string>
 	<string name="clock_dst">Літ. час</string>
 	<string name="clock_pin">Закріпити</string>
+	<string name="clock_pinned">Закріплено</string>
 	<string name="timezone_picker_title">Виберіть часовий пояс</string>
 	<string name="timezone_picker_search">Часовий пояс</string>
 	<string name="timezone_picker_clear_search">Очистити пошук</string>

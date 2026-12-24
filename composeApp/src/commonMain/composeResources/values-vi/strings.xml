@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Cấp quyền trong cài đặt ứng dụng</string>
 	<string name="pairing_no_watches">Chưa ghép nối đồng hồ nào</string>
 	<string name="pairing_no_watches_hint">Nhấn giữ nút MODE (phía dưới bên trái) trên đồng hồ, rồi nhấn + để ghép nối.</string>
+	<string name="pairing_no_watch_found">Không tìm thấy đồng hồ. Nhấn giữ nút MODE (phía dưới bên trái) trên đồng hồ, rồi nhấn + để thử lại.</string>
 	<string name="pairing_connect_failed">Không thể kết nối với đồng hồ. %1$s</string>
 	<string name="paired_watch_forget_button">Quên đồng hồ</string>
 	<string name="paired_watch_forget_title">Quên %1$s?</string>
@@ -122,6 +123,7 @@
 	<string name="clock_world_time">Giờ thế giới</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Ghim</string>
+	<string name="clock_pinned">Đã ghim</string>
 	<string name="timezone_picker_title">Chọn múi giờ</string>
 	<string name="timezone_picker_search">Múi giờ</string>
 	<string name="timezone_picker_clear_search">Xóa tìm kiếm</string>

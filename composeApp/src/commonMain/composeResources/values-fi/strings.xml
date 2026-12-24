@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Myönnä käyttöoikeudet sovelluksen asetuksissa</string>
 	<string name="pairing_no_watches">Ei pariliitettyjä kelloja</string>
 	<string name="pairing_no_watches_hint">Pidä kellosi MODE-painiketta (vasemmalla alhaalla) painettuna ja pariliitä kello napauttamalla +.</string>
+	<string name="pairing_no_watch_found">Kelloa ei löytynyt. Pidä kellosi MODE-painiketta (vasemmalla alhaalla) painettuna ja yritä uudelleen napauttamalla +.</string>
 	<string name="pairing_connect_failed">Kelloon ei saatu yhteyttä. %1$s</string>
 	<string name="paired_watch_forget_button">Unohda kello</string>
 	<string name="paired_watch_forget_title">Unohdetaanko %1$s?</string>
@@ -125,6 +126,7 @@
 	<string name="clock_world_time">Maailmanaika</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Kiinnitä</string>
+	<string name="clock_pinned">Kiinnitetty</string>
 	<string name="timezone_picker_title">Valitse aikavyöhyke</string>
 	<string name="timezone_picker_search">Aikavyöhyke</string>
 	<string name="timezone_picker_clear_search">Tyhjennä haku</string>

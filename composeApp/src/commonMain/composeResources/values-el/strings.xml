@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Παραχώρηση αδειών από τις ρυθμίσεις της εφαρμογής</string>
 	<string name="pairing_no_watches">Κανένα ζευγαρωμένο ρολόι</string>
 	<string name="pairing_no_watches_hint">Κρατήστε πατημένο το κουμπί MODE (κάτω αριστερά) στο ρολόι σας και μετά πατήστε + για να το ζευγαρώσετε.</string>
+	<string name="pairing_no_watch_found">Δεν βρέθηκε ρολόι. Κρατήστε πατημένο το κουμπί MODE (κάτω αριστερά) στο ρολόι σας και μετά πατήστε + για να δοκιμάσετε ξανά.</string>
 	<string name="pairing_connect_failed">Δεν ήταν δυνατή η σύνδεση με το ρολόι. %1$s</string>
 	<string name="paired_watch_forget_button">Διαγραφή ρολογιού</string>
 	<string name="paired_watch_forget_title">Διαγραφή του %1$s;</string>
@@ -126,6 +127,7 @@
 	<string name="clock_world_time">Ώρα κόσμου</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Καρφίτσωμα</string>
+	<string name="clock_pinned">Καρφιτσωμένο</string>
 	<string name="timezone_picker_title">Επιλογή ζώνης ώρας</string>
 	<string name="timezone_picker_search">Ζώνη ώρας</string>
 	<string name="timezone_picker_clear_search">Εκκαθάριση αναζήτησης</string>
