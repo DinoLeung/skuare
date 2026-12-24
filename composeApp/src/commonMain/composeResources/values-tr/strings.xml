@@ -260,6 +260,7 @@
 		<item quantity="one">En fazla %1$d karakter</item>
 		<item quantity="other">En fazla %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Saat şunları gösteremiyor: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">%1$d saatten kısa olmalı</item>
 		<item quantity="other">%1$d saatten kısa olmalı</item>

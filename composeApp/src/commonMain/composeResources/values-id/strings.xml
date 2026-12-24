@@ -255,6 +255,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">Maksimal %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Jam tidak dapat menampilkan: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">Harus kurang dari %1$d jam</item>
 	</plurals>

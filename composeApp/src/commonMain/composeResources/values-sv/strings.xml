@@ -260,6 +260,7 @@
 		<item quantity="one">Högst %1$d tecken</item>
 		<item quantity="other">Högst %1$d tecken</item>
 	</plurals>
+	<string name="error_unsupported_characters">Klockan kan inte visa: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Måste vara kortare än %1$d timme</item>
 		<item quantity="other">Måste vara kortare än %1$d timmar</item>

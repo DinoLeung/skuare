@@ -264,6 +264,7 @@
 		<item quantity="many">Al massimo %1$d caratteri</item>
 		<item quantity="other">Al massimo %1$d caratteri</item>
 	</plurals>
+	<string name="error_unsupported_characters">L'orologio non può mostrare: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Deve durare meno di %1$d ora</item>
 		<item quantity="many">Deve durare meno di %1$d ore</item>

@@ -263,6 +263,7 @@
 		<item quantity="many">%1$d caractères au maximum</item>
 		<item quantity="other">%1$d caractères au maximum</item>
 	</plurals>
+	<string name="error_unsupported_characters">La montre ne peut pas afficher : %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Doit être inférieur à %1$d heure</item>
 		<item quantity="many">Doit être inférieur à %1$d heures</item>

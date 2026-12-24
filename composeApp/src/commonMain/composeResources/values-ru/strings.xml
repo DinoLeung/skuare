@@ -267,6 +267,7 @@
 		<item quantity="many">Не более %1$d символов</item>
 		<item quantity="other">Не более %1$d символа</item>
 	</plurals>
+	<string name="error_unsupported_characters">Часы не могут показать: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Должно быть меньше %1$d часа</item>
 		<item quantity="few">Должно быть меньше %1$d часов</item>

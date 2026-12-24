@@ -8,6 +8,7 @@ import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.SyncFailure
 import xyz.d1n0.lib.model.DurationTooLongException
 import xyz.d1n0.lib.model.TextTooLongException
+import xyz.d1n0.lib.model.UnsupportedCharactersException
 import xyz.d1n0.lib.model.ValueOutOfRangeException
 import xyz.d1n0.lib.model.WatchErrorPacket
 import xyz.d1n0.lib.model.WatchTimeoutException
@@ -22,6 +23,12 @@ val Throwable.userMessage: String
 	@Composable get() = when (this) {
 		is TextTooLongException ->
 			pluralStringResource(Res.plurals.error_text_too_long, maxLength, maxLength)
+
+		// a space the watch doesn't have, e.g. the full-width one, would be invisible in the list
+		is UnsupportedCharactersException -> stringResource(
+			Res.string.error_unsupported_characters,
+			characters.map { if (it.isBlank()) "␣" else it }.distinct().joinLocalized(),
+		)
 
 		is DurationTooLongException -> limit.inWholeHours.toInt().let { hours ->
 			pluralStringResource(Res.plurals.error_duration_too_long_hours, hours, hours)

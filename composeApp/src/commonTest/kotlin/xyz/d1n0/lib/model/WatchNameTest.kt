@@ -27,6 +27,32 @@ class WatchNameTest {
 	}
 
 	@Test
+	fun usesTheCasioCharacterSet() {
+		val name = WatchName("¥ｱﾝ♪")
+
+		assertContentEquals("2380B1DD8D".hexToByteArray() + ByteArray(15), name.packet)
+		assertEquals(name, WatchName.fromPacket(name.packet))
+	}
+
+	@Test
+	fun rejectsCharactersOutsideTheCharacterSet() {
+		fun rejected(name: String) = assertFailsWith<UnsupportedCharactersException> { WatchName(name) }.characters
+
+		assertEquals(listOf("ë"), rejected("Zoë"))
+		assertEquals(listOf("腕", "時", "計"), rejected("腕時計"))
+		assertEquals(listOf("’"), rejected("Dino’s"))
+		assertEquals(listOf("🎂", "e\u0301"), rejected("🎂 Cafe\u0301"))
+	}
+
+	/** Bytes the character set has no letter for read as ■, and the name can still be saved. */
+	@Test
+	fun readsUnknownBytesAsTheFallbackCharacter() {
+		val name = WatchName.fromPacket("2341E3".hexToByteArray() + ByteArray(17))
+
+		assertEquals("A■", name.value)
+	}
+
+	@Test
 	fun rejectsInvalidNameAndPackets() {
 		assertEquals(19, assertFailsWith<TextTooLongException> { WatchName("12345678901234567890") }.maxLength)
 		assertFailsWith<IllegalArgumentException> { WatchName.fromPacket(packet.copyOf(19)) }

@@ -18,3 +18,6 @@ class DurationTooLongException(val limit: Duration, message: String) : Validatio
 
 /** A number outside [range]. */
 class ValueOutOfRangeException(val range: IntRange, message: String) : ValidationException(message)
+
+/** [characters] are the ones the watch has no byte for. */
+class UnsupportedCharactersException(val characters: List<String>, message: String) : ValidationException(message)

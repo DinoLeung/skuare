@@ -329,6 +329,8 @@
 		<item quantity="one">At most %1$d character</item>
 		<item quantity="other">At most %1$d characters</item>
 	</plurals>
+	<!-- %1$s: the characters the watch has no letter for, e.g. é, ’ -->
+	<string name="error_unsupported_characters">The watch can't show: %1$s</string>
 	<!-- %1$d: hours the duration must be shorter than, e.g. a timer under 24 hours -->
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Must be shorter than %1$d hour</item>

@@ -260,6 +260,7 @@
 		<item quantity="one">Höchstens %1$d Zeichen</item>
 		<item quantity="other">Höchstens %1$d Zeichen</item>
 	</plurals>
+	<string name="error_unsupported_characters">Die Uhr kann Folgendes nicht anzeigen: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Muss kürzer als %1$d Stunde sein</item>
 		<item quantity="other">Muss kürzer als %1$d Stunden sein</item>

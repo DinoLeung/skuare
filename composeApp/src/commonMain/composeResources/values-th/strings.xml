@@ -256,6 +256,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">ไม่เกิน %1$d ตัวอักษร</item>
 	</plurals>
+	<string name="error_unsupported_characters">นาฬิกาแสดงอักขระเหล่านี้ไม่ได้: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">ต้องสั้นกว่า %1$d ชั่วโมง</item>
 	</plurals>

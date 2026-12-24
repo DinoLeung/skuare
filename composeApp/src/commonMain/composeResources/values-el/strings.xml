@@ -259,6 +259,7 @@
 		<item quantity="one">Το πολύ %1$d χαρακτήρας</item>
 		<item quantity="other">Το πολύ %1$d χαρακτήρες</item>
 	</plurals>
+	<string name="error_unsupported_characters">Το ρολόι δεν μπορεί να εμφανίσει: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Πρέπει να είναι μικρότερο από %1$d ώρα</item>
 		<item quantity="other">Πρέπει να είναι μικρότερο από %1$d ώρες</item>
