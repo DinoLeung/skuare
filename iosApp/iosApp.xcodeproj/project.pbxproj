@@ -145,6 +145,7 @@
 				ja,
 				ko,
 				ms,
+				nb,
 				nl,
 				"pt-BR",
 				ro,

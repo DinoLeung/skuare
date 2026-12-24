@@ -20,6 +20,7 @@ the following license:
 - Japanese: `values-ja/`
 - Korean: `values-ko/`
 - Malay: `values-ms/`
+- Norwegian Bokmål: `values-nb/`
 - Portuguese (Brazil): `values-pt-rBR/`
 - Romanian: `values-ro/`
 - Russian: `values-ru/`

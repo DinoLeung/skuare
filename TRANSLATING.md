@@ -22,6 +22,7 @@ Languages so far:
 | Korean | `ko` | `values-ko` |
 | Kriol (Australia), partial | `rop` | `values-rop` |
 | Malay | `ms` | `values-ms` |
+| Norwegian Bokmål | `nb` | `values-nb` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
 | Romanian | `ro` | `values-ro` |
 | Russian | `ru` | `values-ru` |
