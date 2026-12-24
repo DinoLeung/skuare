@@ -218,7 +218,8 @@ Branch 4, `feat/multi-watch-connections`:
       another watch while one is kept by a lower-left long press (the search no longer stops, and skips
       the kept watch if it still advertises), opening a kept watch while another one pairs,
       starting the demo watch while a found watch pairs (the pairing carries on, `startDemo` only
-      stops the scan, as opening a watch does)
+      stops the scan, as opening a watch does), disconnecting a watch from its card during a search
+      (the search stops and the watch isn't paired again, #205)
 
 ## Left for the GBD-H2000 work
 

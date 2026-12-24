@@ -236,7 +236,10 @@ class PairingScreenViewModel(
 			is PairingUiEvent.Open -> watchSessionHandler.findReady(event.watchId)?.let {
 				if (_openRequests.trySend(it).isSuccess) onOpening()
 			}
+			// a search still scanning would find the watch once it is let go, if it advertises again, and
+			// pair it: the user has to search again for that
 			is PairingUiEvent.Disconnect -> watchSessionHandler.findReady(event.watchId)?.let {
+				stopScanning()
 				viewModelScope.launch { disconnect(it) }
 			}
 		}
@@ -246,6 +249,8 @@ class PairingScreenViewModel(
 	private val deferredForgets = mutableListOf<PairingUiEvent.Forget>()
 
 	private fun forget(event: PairingUiEvent.Forget) {
+		// like Disconnect, forgetting a connected watch lets it go
+		stopScanning()
 		viewModelScope.launch {
 			watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
 		}
