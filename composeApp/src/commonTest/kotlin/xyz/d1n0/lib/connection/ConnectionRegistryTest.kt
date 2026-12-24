@@ -270,7 +270,7 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
-	fun evictDisconnectsAndReleasesWithoutReporting() = runTest {
+	fun replacingValueLeavesOtherIdsAloneAndDoesNotReportIt() = runTest {
 		val a = FakeConnection()
 		val b = FakeConnection()
 		val observed = mutableListOf<String>()
@@ -278,11 +278,13 @@ class ConnectionRegistryTest {
 		registry.connect("a") { a }
 		registry.connect("b") { b }
 
-		registry.evict("a")
+		registry.connect("a") { FakeConnection() }
 
 		assertEquals(1, a.disconnectCalls)
 		assertEquals(1, a.closeCalls)
-		assertEquals(setOf("b"), registry.values.value.keys)
+		assertEquals(0, b.disconnectCalls)
+		assertEquals(0, b.closeCalls)
+		assertTrue(registry.values.value["b"] === b)
 
 		// its disconnect showing up later isn't reported either
 		a.disconnected.complete(Unit)
@@ -291,8 +293,9 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
-	fun evictedValueDisconnectingBeforeEvictReturnsIsNotReported() = runTest {
+	fun replacedValueDisconnectingBeforeConnectReturnsIsNotReported() = runTest {
 		val a = FakeConnection()
+		val b = FakeConnection()
 		val observed = mutableListOf<String>()
 		val registry = ConnectionRegistry<String, FakeConnection>(
 			scope = backgroundScope,
@@ -308,16 +311,17 @@ class ConnectionRegistryTest {
 		)
 		registry.connect("a") { a }
 
-		registry.evict("a")
+		registry.connect("a") { b }
 		runCurrent()
 
 		assertEquals(emptyList(), observed)
 		assertEquals(1, a.closeCalls)
-		assertEquals(emptyMap(), registry.values.value)
+		assertEquals(0, b.closeCalls)
+		assertTrue(registry.values.value["a"] === b)
 	}
 
 	@Test
-	fun evictReleasesWithoutReportingWhenDisconnectNeverReturns() = runTest {
+	fun replacedValueIsReleasedWithoutReportingWhenDisconnectNeverReturns() = runTest {
 		val a = FakeConnection()
 		val b = FakeConnection()
 		val observed = mutableListOf<String>()
@@ -336,18 +340,6 @@ class ConnectionRegistryTest {
 		assertEquals(1, a.closeCalls)
 		assertTrue(registry.values.value["a"] === b)
 		assertEquals(emptyList(), observed)
-	}
-
-	@Test
-	fun evictOfUnknownIdDoesNothing() = runTest {
-		val a = FakeConnection()
-		val registry = registry()
-		registry.connect("a") { a }
-
-		registry.evict("b")
-
-		assertEquals(0, a.disconnectCalls)
-		assertTrue(registry.values.value["a"] === a)
 	}
 
 	@Test
