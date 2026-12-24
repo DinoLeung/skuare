@@ -33,6 +33,7 @@ Languages so far:
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
 | Turkish | `tr` | `values-tr` |
+| Ukrainian | `uk` | `values-uk` |
 | Vietnamese | `vi` | `values-vi` |
 
 ## How the app picks a language
