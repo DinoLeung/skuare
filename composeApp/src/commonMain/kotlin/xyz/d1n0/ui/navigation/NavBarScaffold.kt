@@ -67,8 +67,8 @@ import com.juul.kable.State as PeripheralState
  *        leaves it connected.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
  * @param onWatchShown Called with the connection these screens are built for each time they are
- *        shown, also when restored or shown again. That is the one their view models hold, not
- *        necessarily the one connected for the id now.
+ *        shown with its watch still there, also when restored or shown again. That is the one their
+ *        view models hold, not necessarily the one connected for the id now.
  * @param onUnsavedTabs Called with the names of the tabs with unsaved changes whenever they change,
  *        for a request to open another watch to ask before it discards them.
  */
@@ -101,7 +101,8 @@ fun NavBarScaffold(
 	val watchParameters: ParametersDefinition = { parametersOf(watch) }
 
 	val viewModel = koinViewModel<NavBarViewModel>(parameters = watchParameters)
-	LaunchedEffect(viewModel) { onWatchShown(viewModel.watch) }
+	// not for a watch gone already, onClose follows below
+	LaunchedEffect(viewModel) { if (!viewModel.isGone) onWatchShown(viewModel.watch) }
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
 	// so pending changes survive switching tabs and can be saved from the shared FAB
@@ -216,7 +217,9 @@ fun NavBarScaffold(
 	val unsavedTabs = navBarItems
 		.filter { saveStates[it.route]?.hasUpdates == true }
 		.map { stringResource(it.title) }
-	LaunchedEffect(unsavedTabs) { onUnsavedTabs(unsavedTabs) }
+	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
+	// now, and these would replace what those hold
+	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
 	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {
