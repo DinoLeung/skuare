@@ -8,6 +8,7 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| Cantonese | `yue` | `values-yue` |
 | Czech | `cs` | `values-cs` |
 | Danish | `da` | `values-da` |
 | Dutch | `nl` | `values-nl` |

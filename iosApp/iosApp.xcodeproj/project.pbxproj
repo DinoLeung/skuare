@@ -154,6 +154,7 @@
 				th,
 				tr,
 				vi,
+				yue,
 				"zh-CN",
 				"zh-HK",
 				"zh-TW",
