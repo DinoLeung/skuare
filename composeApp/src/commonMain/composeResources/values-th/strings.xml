@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">ให้สิทธิ์ในการตั้งค่าแอป</string>
 	<string name="pairing_no_watches">ไม่มีนาฬิกาที่จับคู่ไว้</string>
 	<string name="pairing_no_watches_hint">กดปุ่ม MODE (ซ้ายล่าง) บนนาฬิกาค้างไว้ แล้วแตะ + เพื่อจับคู่</string>
+	<string name="pairing_no_watch_found">ไม่พบนาฬิกา กดปุ่ม MODE (ซ้ายล่าง) บนนาฬิกาค้างไว้ แล้วแตะ + เพื่อลองอีกครั้ง</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">เชื่อมต่อกับนาฬิกาไม่สำเร็จ %1$s</string>
 	<string name="paired_watch_forget_button">ลืมนาฬิกา</string>

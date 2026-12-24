@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Berechtigungen in den App-Einstellungen erteilen</string>
 	<string name="pairing_no_watches">Keine gekoppelten Uhren</string>
 	<string name="pairing_no_watches_hint">Halte die MODE-Taste (unten links) an deiner Uhr gedrückt und tippe dann auf +, um sie zu koppeln.</string>
+	<string name="pairing_no_watch_found">Keine Uhr gefunden. Halte die MODE-Taste (unten links) an deiner Uhr gedrückt und tippe dann auf +, um es erneut zu versuchen.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Verbindung zur Uhr fehlgeschlagen. %1$s</string>
 	<string name="paired_watch_forget_button">Uhr entfernen</string>

@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Выдать разрешения в настройках приложения</string>
 	<string name="pairing_no_watches">Нет сопряжённых часов</string>
 	<string name="pairing_no_watches_hint">Нажмите и удерживайте кнопку MODE (слева внизу) на часах, затем нажмите +, чтобы выполнить сопряжение.</string>
+	<string name="pairing_no_watch_found">Часы не найдены. Нажмите и удерживайте кнопку MODE (слева внизу) на часах, затем нажмите +, чтобы повторить попытку.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Не удалось подключиться к часам. %1$s</string>
 	<string name="paired_watch_forget_button">Забыть часы</string>
