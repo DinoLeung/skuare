@@ -146,6 +146,7 @@
 				ms,
 				"pt-BR",
 				ro,
+				rop,
 				ru,
 				sv,
 				th,
