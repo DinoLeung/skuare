@@ -37,8 +37,18 @@ class AndroidWatchConnectionNotifier(
 			// The platform refused to start the service, e.g. the app may not start one from the
 			// background. The connect fails and never ends this connection, a later start of the
 			// service would show a notification for a watch that never connected. One the watch had
-			// before this start, e.g. connected already, is still posted and still needs its notice.
-			if (previous == null) notices.discard(watchId) else notices.restore(previous)
+			// before this start is still posted and still needs its notice.
+			if (previous == null) {
+				notices.discard(watchId)
+			} else {
+				notices.restore(previous)
+				// A connect that replaces a watch let its connection go before this start, and reported no
+				// end: the notice is of a connection that is gone, and nothing else would end it. It stays
+				// as it was if that notice wasn't connected.
+				previous.connection?.let { replaced ->
+					runCatching { connectionEnded(watchId, replaced) }.onFailure(e::addSuppressed)
+				}
+			}
 			throw e
 		}
 	}

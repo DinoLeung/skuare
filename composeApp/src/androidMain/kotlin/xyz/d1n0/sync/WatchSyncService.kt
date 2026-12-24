@@ -79,8 +79,17 @@ class WatchSyncService : Service(), KoinComponent {
 		}
 
 		fun connectionEnded(context: Context) {
-			// The service is already running in the foreground, so updating it from the background is
-			// allowed. It waits for any background session to unwind before stopping itself.
+			// A service that isn't running can't be started from the background in the foreground, and
+			// one started without it mustn't be asked to show notifications. It was destroyed while a
+			// watch was connected, e.g. by the system, and has nothing to stop or to show: the ended
+			// notices go, the notifications it had went with it, see onDestroy. One that stops right after
+			// this check is started by the call below, not in the foreground, see onStartCommand.
+			if (!isRunning) {
+				WatchNotifications.cancel(context, WatchNotifications.notices.dropEnded())
+				return
+			}
+			// The service is running, so updating it from the background is allowed. It waits for any
+			// background session to unwind before stopping itself.
 			context.startService(
 				Intent(context, WatchSyncService::class.java).setAction(ACTION_CONNECTION_ENDED)
 			)
@@ -175,7 +184,9 @@ class WatchSyncService : Service(), KoinComponent {
 				// A failed connect ends its connection before the manager clears its id from
 				// connecting, so this may come while it still counts, see stopWhenIdle
 				releaseEndedNotices()
-				stopWhenIdle()
+				// Not foreground yet: this start created the service from the background, see connectionEnded,
+				// and it can't become one. It has nothing to show, so it stops, unless a later start is on its way
+				if (foregroundNotificationId == null) stopSelfResult(startId) else stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()

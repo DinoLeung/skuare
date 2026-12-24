@@ -164,15 +164,19 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	 *
 	 * @param sessionRunning A background session is running.
 	 * @param ringing Find phone is ringing.
-	 * @param foregroundNotificationId The id the service is foreground with, null if none yet.
+	 * @param foregroundNotificationId The id the service is foreground with, null if it isn't yet,
+	 *        e.g. it was just created by a start that is not a foreground one. It is never refreshed
+	 *        then: showing the notifications would make it foreground, which the app may not do from
+	 *        the background. What is left to show waits for the next foreground start.
 	 */
 	fun releaseEnded(sessionRunning: Boolean, ringing: Boolean, foregroundNotificationId: Int?): NoticeRelease {
+		val foreground = foregroundNotificationId != null
 		if (sessionRunning) {
 			// nothing dropped, but the foreground one still moves to a watch that is connected
-			return NoticeRelease(refresh = hasConnected(), cancel = emptyList())
+			return NoticeRelease(refresh = foreground && hasConnected(), cancel = emptyList())
 		}
 		val dropped = dropEnded()
-		val refresh = all.isNotEmpty() || ringing
+		val refresh = foreground && (all.isNotEmpty() || ringing)
 		// With nothing left to show the one the service is foreground with stays until it stops, a
 		// foreground notification can't be cancelled. Else it moves on, and every dropped one goes.
 		return NoticeRelease(

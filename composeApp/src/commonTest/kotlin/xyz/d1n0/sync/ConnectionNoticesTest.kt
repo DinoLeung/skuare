@@ -309,6 +309,22 @@ class ConnectionNoticesTest {
 	}
 
 	@Test
+	fun aRestoredNoticeOfAConnectionThatWasLetGoCanStillBeEnded() {
+		val notices = ConnectionNotices()
+		val letGo = Any()
+		notices.started("a", "A", letGo)
+		val before = notices["a"]!!
+		// a connect replaced it, and its start failed before the replacement posted anything
+		notices.started("a", "A", Any())
+		notices.restore(before)
+
+		assertTrue(notices.ended("a", letGo))
+
+		assertFalse(notices.isConnected("a"))
+		assertEquals(listOf("a"), notices.dropEnded().map { it.watchId })
+	}
+
+	@Test
 	fun aRestoredNoticeIsAsItWasBeforeTheStartThatFailed() {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))
@@ -356,7 +372,7 @@ class ConnectionNoticesReleaseTest {
 		notices.started("b", "B", token("b"))
 		notices.ended("a", token("a"))
 
-		val release = release(notices, sessionRunning = true)
+		val release = release(notices, sessionRunning = true, foregroundNotificationId = 2)
 
 		assertTrue(release.refresh)
 		assertTrue(release.cancel.isEmpty())
@@ -392,6 +408,25 @@ class ConnectionNoticesReleaseTest {
 		assertFalse(release.refresh)
 		assertEquals(listOf(b.notificationId), release.cancel.map { it.notificationId })
 		assertTrue(notices.all.isEmpty())
+	}
+
+	@Test
+	fun aServiceThatIsNotForegroundIsNeverRefreshed() {
+		// created by a start from the background, showing notifications would make it foreground
+		val notices = ConnectionNotices()
+		val a = notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
+
+		val running = release(notices, sessionRunning = true, foregroundNotificationId = null)
+		assertFalse(running.refresh)
+		assertTrue(running.cancel.isEmpty())
+
+		val idle = release(notices, ringing = true, foregroundNotificationId = null)
+		assertFalse(idle.refresh)
+		// the ended one goes, b's stays for the next foreground start
+		assertEquals(listOf(a.notificationId), idle.cancel.map { it.notificationId })
+		assertEquals(listOf("b"), notices.all.map { it.watchId })
 	}
 
 	@Test
