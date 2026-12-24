@@ -148,6 +148,7 @@
 				ms,
 				nb,
 				nl,
+				pl,
 				"pt-BR",
 				ro,
 				rop,
