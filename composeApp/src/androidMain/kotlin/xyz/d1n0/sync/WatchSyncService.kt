@@ -6,7 +6,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -78,7 +80,24 @@ class WatchSyncService : Service(), KoinComponent {
 			)
 		}
 
+		/**
+		 * A watch's connection ended. Runs on the main thread, where the service posts its notifications
+		 * and sets [isRunning]: the check and the removal of the ended notices are one step there. Apart,
+		 * a delayed cancel by notification id could take down the notification of the same watch
+		 * connected again, which keeps its id.
+		 */
 		fun connectionEnded(context: Context) {
+			if (Looper.myLooper() == Looper.getMainLooper()) endConnection(context)
+			else Handler(Looper.getMainLooper()).post { endConnection(context) }
+		}
+
+		private fun endConnection(context: Context) {
+			// Posted, so a refusal can't be thrown at the caller: the connection ended either way
+			runCatching { endConnectionOnMain(context) }
+				.onFailure { Log.w { "Couldn't tell the sync service a connection ended: ${it.message}" } }
+		}
+
+		private fun endConnectionOnMain(context: Context) {
 			// A service that isn't running can't be started from the background in the foreground, and
 			// one started without it mustn't be asked to show notifications. It was destroyed while a
 			// watch was connected, e.g. by the system, and has nothing to stop or to show: the ended
