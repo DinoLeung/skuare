@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Kriol (Australian Kriol, rop). See values/strings.xml for what each string is.
+	Only the phone finder channel is in Kriol. The other strings stay in English until a Kriol
+	speaker can give them, see the note in composeResources/values-rop/strings.xml.
+-->
+<resources>
+    <string name="notification_channel_watch_connection">Watch connection</string>
+    <string name="notification_connected">Connected to %1$s</string>
+    <string name="notification_connected_unnamed">Connected to watch</string>
+    <string name="notification_syncing">Syncing time</string>
+    <string name="notification_saving_location">Saving location</string>
+    <string name="notification_channel_find_phone">Faindim fon</string>
+    <string name="notification_find_phone_title">Your watch is looking for this phone</string>
+    <string name="notification_find_phone_stop">Stop</string>
+</resources>

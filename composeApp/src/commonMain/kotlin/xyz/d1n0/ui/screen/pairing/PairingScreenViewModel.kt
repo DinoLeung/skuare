@@ -43,6 +43,7 @@ import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
+import xyz.d1n0.sync.connectionIn
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -236,7 +237,10 @@ class PairingScreenViewModel(
 			is PairingUiEvent.Open -> watchSessionHandler.findReady(event.watchId)?.let {
 				if (_openRequests.trySend(it).isSuccess) onOpening()
 			}
+			// a search still scanning would find the watch once it is let go, if it advertises again, and
+			// pair it: the user has to search again for that
 			is PairingUiEvent.Disconnect -> watchSessionHandler.findReady(event.watchId)?.let {
+				stopScanning()
 				viewModelScope.launch { disconnect(it) }
 			}
 		}
@@ -246,6 +250,10 @@ class PairingScreenViewModel(
 	private val deferredForgets = mutableListOf<PairingUiEvent.Forget>()
 
 	private fun forget(event: PairingUiEvent.Forget) {
+		// like Disconnect, forgetting a connected watch lets it go. One with no connection on its card
+		// is left out, forgetting it doesn't end the search
+		val watch = _state.value.pairedWatches.firstOrNull { it.address == event.address }
+		if (watch?.connectionIn(_state.value.connections) != null) stopScanning()
 		viewModelScope.launch {
 			watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
 		}

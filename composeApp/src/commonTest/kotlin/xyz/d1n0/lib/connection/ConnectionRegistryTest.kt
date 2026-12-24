@@ -29,7 +29,7 @@ class ConnectionRegistryTest {
 			disconnect = { it.disconnectCalls++ },
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = onDisconnected,
+			onDisconnected = { id, _ -> onDisconnected(id) },
 		)
 
 	@Test
@@ -270,7 +270,7 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
-	fun evictDisconnectsAndReleasesWithoutReporting() = runTest {
+	fun replacingValueLeavesOtherIdsAloneAndDoesNotReportIt() = runTest {
 		val a = FakeConnection()
 		val b = FakeConnection()
 		val observed = mutableListOf<String>()
@@ -278,11 +278,13 @@ class ConnectionRegistryTest {
 		registry.connect("a") { a }
 		registry.connect("b") { b }
 
-		registry.evict("a")
+		registry.connect("a") { FakeConnection() }
 
 		assertEquals(1, a.disconnectCalls)
 		assertEquals(1, a.closeCalls)
-		assertEquals(setOf("b"), registry.values.value.keys)
+		assertEquals(0, b.disconnectCalls)
+		assertEquals(0, b.closeCalls)
+		assertTrue(registry.values.value["b"] === b)
 
 		// its disconnect showing up later isn't reported either
 		a.disconnected.complete(Unit)
@@ -291,8 +293,9 @@ class ConnectionRegistryTest {
 	}
 
 	@Test
-	fun evictedValueDisconnectingBeforeEvictReturnsIsNotReported() = runTest {
+	fun replacedValueDisconnectingBeforeConnectReturnsIsNotReported() = runTest {
 		val a = FakeConnection()
+		val b = FakeConnection()
 		val observed = mutableListOf<String>()
 		val registry = ConnectionRegistry<String, FakeConnection>(
 			scope = backgroundScope,
@@ -304,20 +307,21 @@ class ConnectionRegistryTest {
 			},
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { a }
 
-		registry.evict("a")
+		registry.connect("a") { b }
 		runCurrent()
 
 		assertEquals(emptyList(), observed)
 		assertEquals(1, a.closeCalls)
-		assertEquals(emptyMap(), registry.values.value)
+		assertEquals(0, b.closeCalls)
+		assertTrue(registry.values.value["a"] === b)
 	}
 
 	@Test
-	fun evictReleasesWithoutReportingWhenDisconnectNeverReturns() = runTest {
+	fun replacedValueIsReleasedWithoutReportingWhenDisconnectNeverReturns() = runTest {
 		val a = FakeConnection()
 		val b = FakeConnection()
 		val observed = mutableListOf<String>()
@@ -326,7 +330,7 @@ class ConnectionRegistryTest {
 			disconnect = { awaitCancellation() },
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { a }
 
@@ -336,18 +340,6 @@ class ConnectionRegistryTest {
 		assertEquals(1, a.closeCalls)
 		assertTrue(registry.values.value["a"] === b)
 		assertEquals(emptyList(), observed)
-	}
-
-	@Test
-	fun evictOfUnknownIdDoesNothing() = runTest {
-		val a = FakeConnection()
-		val registry = registry()
-		registry.connect("a") { a }
-
-		registry.evict("b")
-
-		assertEquals(0, a.disconnectCalls)
-		assertTrue(registry.values.value["a"] === a)
 	}
 
 	@Test
@@ -368,6 +360,32 @@ class ConnectionRegistryTest {
 		runCurrent()
 		assertEquals(1, a.closeCalls)
 		assertEquals(listOf("a"), observed)
+	}
+
+	@Test
+	fun onDisconnectedGetsTheResourceThatWasReleased() = runTest {
+		val released = mutableListOf<FakeConnection>()
+		val registry = ConnectionRegistry<String, FakeConnection>(
+			scope = backgroundScope,
+			disconnect = {},
+			awaitDisconnected = { it.disconnected.await() },
+			close = {},
+			onDisconnected = { _, value -> released += value },
+		)
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val third = FakeConnection()
+		registry.connect("a") { first }
+		registry.connect("a") { second }
+
+		// the one a connection replaced isn't reported, the end of the one held now is its own
+		second.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(listOf(second), released)
+
+		registry.connect("a") { third }
+		assertTrue(registry.releaseIfHeld("a", third))
+		assertEquals(listOf(second, third), released)
 	}
 
 	@Test
@@ -419,7 +437,7 @@ class ConnectionRegistryTest {
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
 			// nothing replaces it, so its end is reported, e.g. to end its notification
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { first }
 		registry.connect("b") { other }

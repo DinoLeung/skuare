@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vietnamese. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Kết nối đồng hồ</string>
+    <string name="notification_connected">Đã kết nối với %1$s</string>
+    <string name="notification_connected_unnamed">Đã kết nối với đồng hồ</string>
+    <string name="notification_syncing">Đang đồng bộ giờ</string>
+    <string name="notification_saving_location">Đang lưu vị trí</string>
+    <string name="notification_channel_find_phone">Tìm điện thoại</string>
+    <string name="notification_find_phone_title">Đồng hồ của bạn đang tìm điện thoại này</string>
+    <string name="notification_find_phone_stop">Dừng</string>
+</resources>

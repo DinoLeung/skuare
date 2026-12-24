@@ -11,33 +11,56 @@ package xyz.d1n0.sync
  * connecting.
  */
 interface WatchConnectionNotifier {
-	/** Called immediately before the BLE connection attempt starts with its best known name. */
-	fun connectionStarted(watchId: String, name: String?)
+	/**
+	 * Called immediately before the BLE connection attempt starts with its best known name.
+	 *
+	 * @param connection Stands for this connection, compared by identity: the
+	 *        [xyz.d1n0.lib.model.Watch] being connected. Only its [connectionEnded] ends this
+	 *        notification, so a late end of an earlier connection of the same watch changes nothing.
+	 *        [savingLocation] also ends it, for the connection it is asked for, when the session let the
+	 *        watch go.
+	 */
+	fun connectionStarted(watchId: String, name: String?, connection: Any)
 
-	/** Updates the connected message after the user-defined watch name has been read. */
-	fun connectionNameUpdated(watchId: String, name: String?)
+	/**
+	 * Updates the connected message after the user-defined watch name has been read.
+	 *
+	 * @param connection See [connectionStarted]. This and the other updates of a connection, [timeSyncStarted]
+	 *        and [timeSyncFinished], are ignored if the watch's notification belongs to another connection
+	 *        by now.
+	 */
+	fun connectionNameUpdated(watchId: String, name: String?, connection: Any)
 
 	/** Called immediately before the watch time is adjusted. */
-	fun timeSyncStarted(watchId: String)
+	fun timeSyncStarted(watchId: String, connection: Any)
 
 	/** Restores the connected state after the time adjustment finishes. */
-	fun timeSyncFinished(watchId: String, name: String?)
+	fun timeSyncFinished(watchId: String, name: String?, connection: Any)
 
-	/** Called after the BLE connection ends or its connection attempt fails. */
-	fun connectionEnded(watchId: String)
+	/**
+	 * Called after the BLE connection ends or its connection attempt fails.
+	 *
+	 * @param connection What [connectionStarted] was given. Ignored if the watch's notification
+	 *        belongs to another connection by now.
+	 */
+	fun connectionEnded(watchId: String, connection: Any)
 
 	/**
 	 * Called after a background session let the watch go while the phone's location is still
 	 * being read, until the session ends.
+	 *
+	 * @param connection The connection the session ran on, what [connectionStarted] was given. Ignored if
+	 *        the watch's notification belongs to another connection by now, a late call of a session
+	 *        that ended mustn't change what a later connection shows.
 	 */
-	fun savingLocation(watchId: String)
+	fun savingLocation(watchId: String, connection: Any)
 
 	object None : WatchConnectionNotifier {
-		override fun connectionStarted(watchId: String, name: String?) = Unit
-		override fun connectionNameUpdated(watchId: String, name: String?) = Unit
-		override fun timeSyncStarted(watchId: String) = Unit
-		override fun timeSyncFinished(watchId: String, name: String?) = Unit
-		override fun connectionEnded(watchId: String) = Unit
-		override fun savingLocation(watchId: String) = Unit
+		override fun connectionStarted(watchId: String, name: String?, connection: Any) = Unit
+		override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) = Unit
+		override fun timeSyncStarted(watchId: String, connection: Any) = Unit
+		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) = Unit
+		override fun connectionEnded(watchId: String, connection: Any) = Unit
+		override fun savingLocation(watchId: String, connection: Any) = Unit
 	}
 }

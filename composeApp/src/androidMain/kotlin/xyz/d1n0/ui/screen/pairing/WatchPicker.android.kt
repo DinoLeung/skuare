@@ -28,13 +28,16 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.toJavaUuid
 
 @Composable
-actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit): (() -> Unit)? {
+actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
 	val context = LocalContext.current
 	val currentOnPicked by rememberUpdatedState(onPicked)
+	val currentOnNoWatchFound by rememberUpdatedState(onNoWatchFound)
 
 	val launcher = rememberLauncherForActivityResult(
 		ActivityResultContracts.StartIntentSenderForResult()
 	) { result ->
+		// the dialog gave up on its own. Other results that aren't OK stay quiet, the user closed it
+		if (result.resultCode == CompanionDeviceManager.RESULT_DISCOVERY_TIMEOUT) currentOnNoWatchFound()
 		if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
 		result.data?.pickedDevice(context)
 			?.let { currentOnPicked(Peripheral(it)) }

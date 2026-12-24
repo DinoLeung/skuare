@@ -75,6 +75,22 @@ object WatchNotifications {
 		toCancel.forEach { manager.cancel(it.notificationId) }
 	}
 
+	/**
+	 * Takes down the watch connection notifications an earlier process left, for the start of a
+	 * process: nothing of this one has posted yet. The system removes the foreground service's own
+	 * notification when its process dies, but not the others, and their ids can't be told from this
+	 * process's: they are made in the order the watches are seen, see [ConnectionNotices]. Their
+	 * connections died with the process, so every one on the channel is stale.
+	 *
+	 * @return How many were taken down.
+	 */
+	fun cancelLeftovers(context: Context): Int {
+		val manager = context.getSystemService(NotificationManager::class.java)
+		val leftovers = manager.activeNotifications.filter { it.notification.channelId == CHANNEL_ID }
+		leftovers.forEach { manager.cancel(it.tag, it.id) }
+		return leftovers.size
+	}
+
 	private fun connectedText(context: Context, name: String?): String =
 		name?.let { context.getString(R.string.notification_connected, it) }
 			?: context.getString(R.string.notification_connected_unnamed)

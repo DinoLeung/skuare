@@ -401,7 +401,8 @@ class WatchSessionHandler(
 	 * Runs when the OS woke the app because a paired watch wants to connect.
 	 *
 	 * This function:
-	 * 1. Returns [BackgroundSessionResult.Busy] if this watch is already connected.
+	 * 1. Returns [BackgroundSessionResult.Busy] if this watch is already connected. One the user is
+	 *    disconnecting is waited for first, then connected again.
 	 * 2. Connects and reads the app info and the connect reason.
 	 * 3. Skips watches that aren't paired with this install. Whether the watch connects on its own
 	 *    is up to its auto sync setting, a button press is always handled.
@@ -441,12 +442,14 @@ class WatchSessionHandler(
 		try {
 			// connectIfIdle decides, this only answers before a session is counted: one for a watch the
 			// app holds, e.g. after a repeated presence callback, would show it syncing meanwhile. Not
-			// while it connects, which may fail: the session waits for connectIfIdle's lock instead.
-			// Other watches don't matter
-			if (Watch.idOf(peripheral) in connectionManager.watches.value) {
+			// while it connects, which may fail: the session waits for connectIfIdle's lock instead. Nor
+			// while it is being let go, connectIfIdle waits for that, asked first: a watch dropped between
+			// the two is neither. Other watches don't matter
+			val id = Watch.idOf(peripheral)
+			if (!connectionManager.isDisconnecting(id) && id in connectionManager.watches.value) {
 				return BackgroundSessionResult.Busy.also { log.i { "Background session: $it" } }
 			}
-			return runBackground(Watch.idOf(peripheral), timeout) { stored ->
+			return runBackground(id, timeout) { stored ->
 				handedOver = true
 				connectionManager.connectIfIdle(peripheral, stored)?.let(::KableConnectedWatch)
 			}
@@ -471,13 +474,13 @@ class WatchSessionHandler(
 		val deletionsAtStart = locationDeletions.value
 		// the watch is syncing until it is disconnected, the location read after that isn't counted
 		val result = inSession(peripheralId) {
-			runWatchSession(peripheralId, timeout, connectIfIdle) { request ->
-				locationRead = LocationRead(request, async { readCurrentLocation() }, deletionsAtStart)
+			runWatchSession(peripheralId, timeout, connectIfIdle) { request, connection ->
+				locationRead = LocationRead(request, connection, async { readCurrentLocation() }, deletionsAtStart)
 			}
 		}
 		val read = locationRead ?: return@coroutineScope result
 		// the watch is gone, the notification shouldn't say it's still connected meanwhile
-		if (read.fix.isActive) connectionNotifier.savingLocation(peripheralId)
+		if (read.fix.isActive) connectionNotifier.savingLocation(peripheralId, read.connection)
 		val location = finishLocationRead(read)
 		// the kind only, a Fix holds the phone's position, which doesn't belong in the system log
 		log.i { "Location after the button press: ${location::class.simpleName}" }
@@ -488,13 +491,14 @@ class WatchSessionHandler(
 	 * The part of [runBackground] with the watch connected, disconnects it before returning unless
 	 * it waits for the app.
 	 *
-	 * @param startLocationRead Starts reading the phone's location without waiting for it.
+	 * @param startLocationRead Starts reading the phone's location without waiting for it. Given the
+	 *        connection of the watch the session ran on, see [connection].
 	 */
 	private suspend fun runWatchSession(
 		peripheralId: String,
 		timeout: Duration,
 		connectIfIdle: suspend (stored: PairedWatch?) -> ConnectedWatch?,
-		startLocationRead: (LocationRequest) -> Unit,
+		startLocationRead: (LocationRequest, connection: Any) -> Unit,
 	): BackgroundSessionResult {
 		var watch: ConnectedWatch? = null
 		var keepConnected = false
@@ -503,7 +507,7 @@ class WatchSessionHandler(
 				val connected = connectIfIdle(pairedWatchRepository.findByPeripheralId(peripheralId))
 					?: return@withTimeoutOrNull BackgroundSessionResult.Busy
 				watch = connected
-				backgroundSession(connected, startLocationRead)
+				backgroundSession(connected) { request -> startLocationRead(request, connected.connection) }
 			} ?: BackgroundSessionResult.Failed(IllegalStateException("Timed out after $timeout"))
 			keepConnected = result is BackgroundSessionResult.OpenAppRequested
 			return result.also { log.i { "Background session: $it" } }
@@ -720,11 +724,11 @@ class WatchSessionHandler(
 		acceptUnansweredTimeWrite: Boolean = false,
 	): Throwable? {
 		val connectionName = watchConnectionName(watch, address)
-		connectionNotifier.timeSyncStarted(watch.id)
+		connectionNotifier.timeSyncStarted(watch.id, watch.connection)
 		val adjustError = try {
 			watch.adjustTime().exceptionOrNull()
 		} finally {
-			connectionNotifier.timeSyncFinished(watch.id, connectionName)
+			connectionNotifier.timeSyncFinished(watch.id, connectionName, watch.connection)
 		}
 		val error = if (acceptUnansweredTimeWrite && adjustError is TimeWriteUnansweredException) {
 			log.w { "$address disconnected without answering the time write, counted as synced" }
@@ -851,7 +855,7 @@ class WatchSessionHandler(
 	private suspend fun ConnectedWatch.queryName() {
 		runSuspendCatching { query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read watch name: ${it.message}" } }
-		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, ownAddress(this)))
+		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, ownAddress(this)), connection)
 	}
 
 	/**
@@ -872,11 +876,14 @@ class WatchSessionHandler(
 	/**
 	 * The fresh fix for [request], started at the press.
 	 *
+	 * @property connection The connection of the watch the session ran on, which the notification of
+	 *           the Saving location belongs to, see [connection].
 	 * @property deletionsAtStart [locationDeletions] when the session began, before the watch connected
 	 *           and its address was known, see [finishLocationRead].
 	 */
 	private class LocationRead(
 		val request: LocationRequest,
+		val connection: Any,
 		val fix: Deferred<LocationResult>,
 		val deletionsAtStart: Map<String, Int>,
 	)

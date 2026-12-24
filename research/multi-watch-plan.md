@@ -180,7 +180,9 @@ Branch 4, `feat/multi-watch-connections`:
       Connects are serialized per watch id (`WatchConnectionManager` keeps one lock per id, the
       user's call on 2026-12-22), so two watches connect at the same time and a background
       connect for a watch the app is connecting waits, then finds it connected. A connect
-      still replaces its own watch. `connectIfIdleWatch` is the seam tests use, like `connectWatch`
+      still replaces its own watch. `connectIfIdleWatch` is the seam tests use, like `connectWatch`.
+      A background connect for a watch the user is disconnecting waits until it is dropped, then
+      connects it (#206)
 - [x] `WatchConnectionNotifier` calls take the watch id
 - [x] Android: one ongoing notification per connected watch, each with its own id (`ConnectionNotices`
       hands them out, never shared by two watches) and its own Connected, Syncing or Saving
@@ -218,7 +220,8 @@ Branch 4, `feat/multi-watch-connections`:
       another watch while one is kept by a lower-left long press (the search no longer stops, and skips
       the kept watch if it still advertises), opening a kept watch while another one pairs,
       starting the demo watch while a found watch pairs (the pairing carries on, `startDemo` only
-      stops the scan, as opening a watch does)
+      stops the scan, as opening a watch does), disconnecting a watch from its card during a search
+      (the search stops and the watch isn't paired again, #205)
 
 ## Left for the GBD-H2000 work
 

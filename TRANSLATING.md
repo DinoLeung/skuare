@@ -1,25 +1,42 @@
 # Translating Skuare
 
 Thanks for helping translate Skuare. This guide covers adding a new language and improving an
-existing one. You only edit XML files, no Kotlin is needed.
+existing one. You only edit text files, no Kotlin is needed.
 
 Languages so far:
 
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| Cantonese | `yue` | `values-yue` |
+| Czech | `cs` | `values-cs` |
+| Danish | `da` | `values-da` |
+| Dutch | `nl` | `values-nl` |
+| Finnish | `fi` | `values-fi` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
+| Greek | `el` | `values-el` |
+| Hungarian | `hu` | `values-hu` |
+| Indonesian | `id` | `values-id` and `values-in` |
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
+| Kriol (Australia), partial | `rop` | `values-rop` |
+| Malay | `ms` | `values-ms` |
+| Norwegian Bokmål | `nb` | `values-nb` |
+| Polish | `pl` | `values-pl` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
+| Romanian | `ro` | `values-ro` |
 | Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
 | Spanish | `es` | `values-es` |
+| Swedish | `sv` | `values-sv` |
 | Thai | `th` | `values-th` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
+| Turkish | `tr` | `values-tr` |
+| Ukrainian | `uk` | `values-uk` |
+| Vietnamese | `vi` | `values-vi` |
 
 ## How the app picks a language
 
@@ -28,6 +45,11 @@ Settings > Apps > skuare > Language, iOS: Settings > skuare > Language).
 
 Anything that isn't translated falls back to English, so a partial translation is fine and can be
 completed later.
+
+Some languages have few written resources, for example First Nations languages such as Kriol.
+Their translation can be small and can have errors. It is in the app to include the people who
+speak the language and to show respect for it. If you speak one of these languages, please
+correct the text or add strings. The XML file of the language starts with a note about its state.
 
 Dates, month names and weekday names come from the phone's own locale data, so they need no
 translation.
@@ -45,6 +67,10 @@ The folder name is `values-` plus the language code:
 
 The language code you declare in the files below is the same code without the `r`: `de`,
 `pt-BR`, `zh-HK`.
+
+Indonesian is the one exception: Android still reports it with its old code `in`, iOS with `id`.
+It has the same files in `values-id` and `values-in`, Android's notification strings in
+`res/values-in`, and is declared as `id`. Change both folders together.
 
 Only these two forms are supported. `./gradlew check` doesn't understand script variants such as
 `b+sr+Latn`.
@@ -94,7 +120,13 @@ and are best translated as the region. The Chinese files are an example of all o
 seeded from the [Unicode CLDR](https://cldr.unicode.org/) city names and completed by hand. If
 you seed names from CLDR too, list your files in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-### 4. Declare the language (required)
+### 4. The iOS permission prompts (optional)
+
+In `iosApp/iosApp/InfoPlist.xcstrings`, add the language to the Bluetooth and location texts iOS
+shows when it asks for those permissions. Edit it in Xcode, or copy an existing language's entry
+under each of the three keys. A language you leave out shows them in English.
+
+### 5. Declare the language (required)
 
 Add the code in three places, so both phones offer it in their language settings:
 
@@ -153,7 +185,7 @@ It prints nothing when everything is fine. Otherwise it lists what to fix, for e
 - `… has placeholders [], English has [%1$s]`: a placeholder is missing.
 - `… use positional placeholders`: `%s` instead of `%1$s`.
 - `de has composeResources but is missing from …`: the language isn't declared everywhere, see
-  [Declare the language](#4-declare-the-language-required).
+  [Declare the language](#5-declare-the-language-required).
 
 `./gradlew check` runs this check too, and CI runs it on every pull request.
 
