@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">앱 설정에서 권한 허용</string>
 	<string name="pairing_no_watches">페어링된 시계 없음</string>
 	<string name="pairing_no_watches_hint">시계의 MODE 버튼(왼쪽 아래)을 길게 누른 다음 +를 탭하여 페어링하세요.</string>
+	<string name="pairing_no_watch_found">시계를 찾을 수 없습니다. 시계의 MODE 버튼(왼쪽 아래)을 길게 누른 다음 +를 탭하여 다시 시도하세요.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">시계에 연결하지 못했습니다. %1$s</string>
 	<string name="paired_watch_forget_button">시계 삭제</string>
@@ -124,6 +125,7 @@
 	<string name="clock_world_time">월드 타임</string>
 	<string name="clock_dst">서머타임</string>
 	<string name="clock_pin">고정</string>
+	<string name="clock_pinned">고정됨</string>
 	<string name="timezone_picker_title">시간대 선택</string>
 	<string name="timezone_picker_search">시간대</string>
 	<string name="timezone_picker_clear_search">검색어 지우기</string>

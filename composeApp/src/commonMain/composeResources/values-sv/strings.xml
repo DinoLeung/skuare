@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Ge behörigheter i appens inställningar</string>
 	<string name="pairing_no_watches">Inga ihopparade klockor</string>
 	<string name="pairing_no_watches_hint">Håll in MODE-knappen (nere till vänster) på klockan och tryck sedan på + för att para ihop den.</string>
+	<string name="pairing_no_watch_found">Ingen klocka hittades. Håll in MODE-knappen (nere till vänster) på klockan och tryck sedan på + för att försöka igen.</string>
 	<string name="pairing_connect_failed">Det gick inte att ansluta till klockan. %1$s</string>
 	<string name="paired_watch_forget_button">Glöm klockan</string>
 	<string name="paired_watch_forget_title">Glöm %1$s?</string>
@@ -126,6 +127,7 @@
 	<string name="clock_world_time">Världstid</string>
 	<string name="clock_dst">Sommartid</string>
 	<string name="clock_pin">Fäst</string>
+	<string name="clock_pinned">Fäst</string>
 	<string name="timezone_picker_title">Välj tidszon</string>
 	<string name="timezone_picker_search">Tidszon</string>
 	<string name="timezone_picker_clear_search">Rensa sökningen</string>

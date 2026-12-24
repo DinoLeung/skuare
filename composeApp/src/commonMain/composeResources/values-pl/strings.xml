@@ -36,6 +36,7 @@
 	<string name="pairing_grant_permissions">Przyznaj uprawnienia w ustawieniach aplikacji</string>
 	<string name="pairing_no_watches">Brak sparowanych zegarków</string>
 	<string name="pairing_no_watches_hint">Przytrzymaj przycisk MODE (lewy dolny) na zegarku, a potem naciśnij +, aby go sparować.</string>
+	<string name="pairing_no_watch_found">Nie znaleziono zegarka. Przytrzymaj przycisk MODE (lewy dolny) na zegarku, a potem naciśnij +, aby spróbować ponownie.</string>
 	<string name="pairing_connect_failed">Nie udało się połączyć z zegarkiem. %1$s</string>
 	<string name="paired_watch_forget_button">Zapomnij zegarek</string>
 	<string name="paired_watch_forget_title">Zapomnieć %1$s?</string>
@@ -135,6 +136,7 @@
 	<string name="clock_world_time">Czas światowy</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Przypnij</string>
+	<string name="clock_pinned">Przypięty</string>
 	<string name="timezone_picker_title">Wybierz strefę czasową</string>
 	<string name="timezone_picker_search">Strefa czasowa</string>
 	<string name="timezone_picker_clear_search">Wyczyść wyszukiwanie</string>

@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Beri kebenaran daripada tetapan apl</string>
 	<string name="pairing_no_watches">Tiada jam dipasangkan</string>
 	<string name="pairing_no_watches_hint">Tekan dan tahan butang MODE (kiri bawah) pada jam anda, kemudian ketik + untuk memasangkannya.</string>
+	<string name="pairing_no_watch_found">Tiada jam ditemukan. Tekan dan tahan butang MODE (kiri bawah) pada jam anda, kemudian ketik + untuk mencuba lagi.</string>
 	<string name="pairing_connect_failed">Tidak dapat menyambung ke jam. %1$s</string>
 	<string name="paired_watch_forget_button">Lupakan jam</string>
 	<string name="paired_watch_forget_title">Lupakan %1$s?</string>
@@ -123,6 +124,7 @@
 	<string name="clock_world_time">Masa Dunia</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Semat</string>
+	<string name="clock_pinned">Disemat</string>
 	<string name="timezone_picker_title">Pilih zon masa</string>
 	<string name="timezone_picker_search">Zon masa</string>
 	<string name="timezone_picker_clear_search">Kosongkan carian</string>

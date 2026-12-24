@@ -45,6 +45,8 @@
 	<string name="pairing_grant_permissions">Grant permissions from app settings</string>
 	<string name="pairing_no_watches">No paired watches</string>
 	<string name="pairing_no_watches_hint">Press and hold the MODE button (lower-left) on your watch, then tap + to pair it.</string>
+	<!-- Snackbar: the system's pairing dialog closed by itself because it found no watch -->
+	<string name="pairing_no_watch_found">No watch found. Press and hold the MODE button (lower-left) on your watch, then tap + to try again.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out. An unexpected error keeps its technical English description, see error_unexpected -->
 	<string name="pairing_connect_failed">Couldn't connect to the watch. %1$s</string>
 	<string name="paired_watch_forget_button">Forget watch</string>
@@ -178,6 +180,8 @@
 	<!-- Daylight saving time -->
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Pin</string>
+	<!-- Screen readers only: the state of the clock at the top of the list, see clock_pin -->
+	<string name="clock_pinned">Pinned</string>
 	<string name="timezone_picker_title">Select time zone</string>
 	<string name="timezone_picker_search">Time zone</string>
 	<string name="timezone_picker_clear_search">Clear search</string>

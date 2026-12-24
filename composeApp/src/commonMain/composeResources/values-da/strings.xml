@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Giv tilladelser i appens indstillinger</string>
 	<string name="pairing_no_watches">Ingen parrede ure</string>
 	<string name="pairing_no_watches_hint">Hold MODE-knappen (nederst til venstre) på dit ur nede, og tryk derefter på + for at parre det.</string>
+	<string name="pairing_no_watch_found">Der blev ikke fundet noget ur. Hold MODE-knappen (nederst til venstre) på dit ur nede, og tryk derefter på + for at prøve igen.</string>
 	<string name="pairing_connect_failed">Der kunne ikke oprettes forbindelse til uret. %1$s</string>
 	<string name="paired_watch_forget_button">Glem uret</string>
 	<string name="paired_watch_forget_title">Glem %1$s?</string>
@@ -125,6 +126,7 @@
 	<string name="clock_world_time">Verdenstid</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fastgør</string>
+	<string name="clock_pinned">Fastgjort</string>
 	<string name="timezone_picker_title">Vælg tidszone</string>
 	<string name="timezone_picker_search">Tidszone</string>
 	<string name="timezone_picker_clear_search">Ryd søgning</string>

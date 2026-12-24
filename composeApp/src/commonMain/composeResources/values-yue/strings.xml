@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">去 App 設定開返權限先用得</string>
 	<string name="pairing_no_watches">未配對過隻錶</string>
 	<string name="pairing_no_watches_hint">㩒住隻錶左下角個 MODE 掣，再㩒 + 就可以配對。</string>
+	<string name="pairing_no_watch_found">搵唔到隻錶。㩒住隻錶左下角個 MODE 掣，再㩒 + 試多次。</string>
 	<string name="pairing_connect_failed">收唔到隻錶喎。%1$s</string>
 	<string name="paired_watch_forget_button">忘記呢隻錶</string>
 	<string name="paired_watch_forget_title">真係要忘記 %1$s？</string>
@@ -120,6 +121,7 @@
 	<string name="clock_world_time">世界時間</string>
 	<string name="clock_dst">夏令</string>
 	<string name="clock_pin">置頂</string>
+	<string name="clock_pinned">置咗頂</string>
 	<string name="timezone_picker_title">揀時區</string>
 	<string name="timezone_picker_search">搵時區</string>
 	<string name="timezone_picker_clear_search">清走</string>

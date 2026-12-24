@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Povolit oprávnění v nastavení aplikace</string>
 	<string name="pairing_no_watches">Žádné spárované hodinky</string>
 	<string name="pairing_no_watches_hint">Na hodinkách podržte tlačítko MODE (vlevo dole) a poté klepnutím na + hodinky spárujte.</string>
+	<string name="pairing_no_watch_found">Nebyly nalezeny žádné hodinky. Na hodinkách podržte tlačítko MODE (vlevo dole) a poté to zkuste znovu klepnutím na +.</string>
 	<string name="pairing_connect_failed">K hodinkám se nepodařilo připojit. %1$s</string>
 	<string name="paired_watch_forget_button">Zapomenout hodinky</string>
 	<string name="paired_watch_forget_title">Zapomenout %1$s?</string>
@@ -132,6 +133,7 @@
 	<string name="clock_world_time">Světový čas</string>
 	<string name="clock_dst">Letní čas</string>
 	<string name="clock_pin">Připnout</string>
+	<string name="clock_pinned">Připnuto</string>
 	<string name="timezone_picker_title">Vybrat časové pásmo</string>
 	<string name="timezone_picker_search">Časové pásmo</string>
 	<string name="timezone_picker_clear_search">Smazat hledání</string>

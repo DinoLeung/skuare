@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Engedélyek megadása az alkalmazás beállításaiban</string>
 	<string name="pairing_no_watches">Nincs párosított óra</string>
 	<string name="pairing_no_watches_hint">Tartsa lenyomva az óra MODE gombját (bal alsó), majd a párosításhoz koppintson a + gombra.</string>
+	<string name="pairing_no_watch_found">Nem található óra. Tartsa lenyomva az óra MODE gombját (bal alsó), majd az újrapróbálkozáshoz koppintson a + gombra.</string>
 	<string name="pairing_connect_failed">Nem sikerült csatlakozni az órához. %1$s</string>
 	<string name="paired_watch_forget_button">Óra elfelejtése</string>
 	<string name="paired_watch_forget_title">Elfelejti ezt: %1$s?</string>
@@ -125,6 +126,7 @@
 	<string name="clock_world_time">Világidő</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Kitűzés</string>
+	<string name="clock_pinned">Kitűzve</string>
 	<string name="timezone_picker_title">Időzóna kiválasztása</string>
 	<string name="timezone_picker_search">Időzóna</string>
 	<string name="timezone_picker_clear_search">Keresés törlése</string>

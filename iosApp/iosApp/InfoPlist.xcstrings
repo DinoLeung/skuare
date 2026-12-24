@@ -1,0 +1,543 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare se přes Bluetooth připojuje k hodinkám, aby synchronizovala jejich čas a nastavení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare bruger Bluetooth til at oprette forbindelse til dit ur og synkronisere dets tid og indstillinger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare verbindet sich über Bluetooth mit deiner Uhr, um ihre Uhrzeit und Einstellungen zu synchronisieren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Skuare χρησιμοποιεί το Bluetooth για να συνδέεται με το ρολόι σας και να συγχρονίζει την ώρα και τις ρυθμίσεις του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare uses Bluetooth to connect to your watch, to sync its time and settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare usa Bluetooth para conectarse a tu reloj y sincronizar su hora y sus ajustes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare yhdistää kelloosi Bluetoothilla ja synkronoi sen ajan ja asetukset."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare utilise le Bluetooth pour se connecter à votre montre et synchroniser son heure et ses réglages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Skuare Bluetooth-kapcsolaton keresztül csatlakozik az órájához, hogy szinkronizálja az idejét és a beállításait."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menggunakan Bluetooth untuk terhubung ke jam Anda serta menyinkronkan waktu dan setelannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare usa il Bluetooth per collegarsi al tuo orologio e sincronizzarne l'ora e le impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare は Bluetooth を使ってウォッチに接続し、時刻と設定を同期します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare는 Bluetooth로 시계에 연결하여 시간과 설정을 동기화합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menggunakan Bluetooth untuk menyambung ke jam anda serta menyegerakkan masa dan tetapannya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare bruker Bluetooth til å koble til klokken og synkronisere tiden og innstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare gebruikt Bluetooth om verbinding te maken met je horloge en de tijd en instellingen ervan te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare używa Bluetooth, aby łączyć się z zegarkiem oraz synchronizować jego czas i ustawienia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Skuare usa o Bluetooth para se conectar ao seu relógio e sincronizar a hora e os ajustes dele."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare folosește Bluetooth pentru a se conecta la ceasul tău și a-i sincroniza ora și setările."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare использует Bluetooth, чтобы подключаться к часам и синхронизировать их время и настройки."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare använder Bluetooth för att ansluta till din klocka och synkronisera dess tid och inställningar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare ใช้บลูทูธเพื่อเชื่อมต่อกับนาฬิกาของคุณ และซิงค์เวลากับการตั้งค่าของนาฬิกา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare, saatinize bağlanmak ve saatin zamanını ve ayarlarını eşitlemek için Bluetooth kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare використовує Bluetooth, щоб підключатися до вашого годинника та синхронізувати його час і налаштування."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare dùng Bluetooth để kết nối với đồng hồ của bạn, đồng bộ giờ và cài đặt của đồng hồ."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare 用藍牙連接你隻錶，同步佢嘅時間同設定。"
+          }
+        },
+        "zh-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare 使用蓝牙连接你的手表，以同步手表的时间和设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare 使用藍牙連接你的手錶，以同步手錶的時間和設定。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare 使用藍牙連接你的手錶，以同步手錶的時間和設定。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare uloží, kde se telefon nachází, když krátce stisknete tlačítko vpravo dole na hodinkách, a to i když je Skuare zavřená."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare gemmer, hvor din telefon er, når du trykker kort på knappen nederst til højre på dit ur, også når Skuare er lukket."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare speichert, wo sich dein Telefon befindet, wenn du kurz die Taste unten rechts an deiner Uhr drückst, auch wenn Skuare geschlossen ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Skuare αποθηκεύει πού βρίσκεται το τηλέφωνό σας όταν πατάτε σύντομα το κάτω δεξιά κουμπί του ρολογιού σας, ακόμη και όταν το Skuare είναι κλειστό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare saves where your phone is when you briefly press the lower-right button on your watch, also while Skuare is closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare guarda dónde está tu teléfono cuando pulsas brevemente el botón inferior derecho del reloj, también cuando Skuare está cerrada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare tallentaa puhelimesi sijainnin, kun painat kellosi oikeaa alapainiketta lyhyesti, myös silloin, kun Skuare on suljettu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare enregistre où se trouve votre téléphone lorsque vous appuyez brièvement sur le bouton en bas à droite de votre montre, même lorsque Skuare est fermée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Skuare elmenti a telefon helyét, amikor röviden megnyomja az óra jobb alsó gombját, akkor is, ha a Skuare be van zárva."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menyimpan lokasi ponsel Anda saat Anda menekan sebentar tombol kanan bawah pada jam, juga saat Skuare ditutup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare salva dove si trova il telefono quando premi brevemente il pulsante in basso a destra dell'orologio, anche quando Skuare è chiuso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare は、ウォッチの右下のボタンを短く押したときにスマートフォンの位置を保存します。Skuare を閉じているときも保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare는 시계의 오른쪽 아래 버튼을 짧게 누르면 Skuare가 닫혀 있을 때에도 휴대폰의 위치를 저장합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menyimpan lokasi telefon anda apabila anda menekan butang kanan bawah pada jam anda sekejap, walaupun Skuare ditutup."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare lagrer hvor telefonen er når du trykker kort på knappen nede til høyre på klokken, også når Skuare er lukket."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare slaat op waar je telefoon is wanneer je kort op de knop rechtsonder op je horloge drukt, ook als Skuare gesloten is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare zapisuje, gdzie jest Twój telefon, gdy krótko naciśniesz prawy dolny przycisk na zegarku, także gdy Skuare jest zamknięta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Skuare salva onde o seu celular está quando você pressiona rapidamente o botão inferior direito do relógio, mesmo quando o Skuare está fechado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare salvează unde se află telefonul tău când apeși scurt butonul din dreapta jos al ceasului, chiar și când Skuare este închisă."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare сохраняет, где находится телефон, когда вы кратко нажимаете правую нижнюю кнопку на часах, даже когда Skuare закрыто."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare sparar var din telefon befinner sig när du trycker kort på knappen nere till höger på klockan, även när Skuare är stängd."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare จะบันทึกว่าโทรศัพท์ของคุณอยู่ที่ใดเมื่อคุณกดปุ่มขวาล่างบนนาฬิกาสั้นๆ แม้ในขณะที่ Skuare ปิดอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare, saatinizdeki sağ alt düğmeye kısa bastığınızda, Skuare kapalıyken bile telefonunuzun nerede olduğunu kaydeder."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare зберігає, де перебуває ваш телефон, коли ви коротко натискаєте праву нижню кнопку на годиннику, навіть коли Skuare закрито."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare lưu vị trí điện thoại của bạn khi bạn nhấn nhanh nút phía dưới bên phải trên đồng hồ, kể cả khi Skuare đã đóng."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你㩒一下隻錶右下掣，Skuare 就會記低部手機喺邊，就算 Skuare 閂咗都得。"
+          }
+        },
+        "zh-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手表右下按钮时，Skuare 会保存手机所在的位置，即使 Skuare 已关闭也一样。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手錶右下按鈕時，Skuare 會儲存手機所在的位置，即使 Skuare 已關閉亦然。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手錶右下按鈕時，Skuare 會儲存手機所在的位置，即使 Skuare 已關閉也一樣。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare uloží, kde se telefon nachází, když krátce stisknete tlačítko vpravo dole na hodinkách."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare gemmer, hvor din telefon er, når du trykker kort på knappen nederst til højre på dit ur."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare speichert, wo sich dein Telefon befindet, wenn du kurz die Taste unten rechts an deiner Uhr drückst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Skuare αποθηκεύει πού βρίσκεται το τηλέφωνό σας όταν πατάτε σύντομα το κάτω δεξιά κουμπί του ρολογιού σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare saves where your phone is when you briefly press the lower-right button on your watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare guarda dónde está tu teléfono cuando pulsas brevemente el botón inferior derecho del reloj."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare tallentaa puhelimesi sijainnin, kun painat kellosi oikeaa alapainiketta lyhyesti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare enregistre où se trouve votre téléphone lorsque vous appuyez brièvement sur le bouton en bas à droite de votre montre."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Skuare elmenti a telefon helyét, amikor röviden megnyomja az óra jobb alsó gombját."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menyimpan lokasi ponsel Anda saat Anda menekan sebentar tombol kanan bawah pada jam."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare salva dove si trova il telefono quando premi brevemente il pulsante in basso a destra dell'orologio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare は、ウォッチの右下のボタンを短く押したときにスマートフォンの位置を保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare는 시계의 오른쪽 아래 버튼을 짧게 누르면 휴대폰의 위치를 저장합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare menyimpan lokasi telefon anda apabila anda menekan butang kanan bawah pada jam anda sekejap."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare lagrer hvor telefonen er når du trykker kort på knappen nede til høyre på klokken."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare slaat op waar je telefoon is wanneer je kort op de knop rechtsonder op je horloge drukt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare zapisuje, gdzie jest Twój telefon, gdy krótko naciśniesz prawy dolny przycisk na zegarku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Skuare salva onde o seu celular está quando você pressiona rapidamente o botão inferior direito do relógio."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare salvează unde se află telefonul tău când apeși scurt butonul din dreapta jos al ceasului."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare сохраняет, где находится телефон, когда вы кратко нажимаете правую нижнюю кнопку на часах."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare sparar var din telefon befinner sig när du trycker kort på knappen nere till höger på klockan."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare จะบันทึกว่าโทรศัพท์ของคุณอยู่ที่ใดเมื่อคุณกดปุ่มขวาล่างบนนาฬิกาสั้นๆ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare, saatinizdeki sağ alt düğmeye kısa bastığınızda telefonunuzun nerede olduğunu kaydeder."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare зберігає, де перебуває ваш телефон, коли ви коротко натискаєте праву нижню кнопку на годиннику."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuare lưu vị trí điện thoại của bạn khi bạn nhấn nhanh nút phía dưới bên phải trên đồng hồ."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你㩒一下隻錶右下掣，Skuare 就會記低部手機喺邊。"
+          }
+        },
+        "zh-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手表右下按钮时，Skuare 会保存手机所在的位置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手錶右下按鈕時，Skuare 會儲存手機所在的位置。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短按手錶右下按鈕時，Skuare 會儲存手機所在的位置。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

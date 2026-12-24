@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">İzinleri uygulama ayarlarından verin</string>
 	<string name="pairing_no_watches">Eşlenmiş saat yok</string>
 	<string name="pairing_no_watches_hint">Saatinizdeki MODE düğmesini (sol alt) basılı tutun, ardından eşlemek için + simgesine dokunun.</string>
+	<string name="pairing_no_watch_found">Saat bulunamadı. Saatinizdeki MODE düğmesini (sol alt) basılı tutun, ardından yeniden denemek için + simgesine dokunun.</string>
 	<string name="pairing_connect_failed">Saate bağlanılamadı. %1$s</string>
 	<string name="paired_watch_forget_button">Saati unut</string>
 	<string name="paired_watch_forget_title">%1$s unutulsun mu?</string>
@@ -126,6 +127,7 @@
 	<string name="clock_world_time">Dünya saati</string>
 	<string name="clock_dst">Yaz saati</string>
 	<string name="clock_pin">Sabitle</string>
+	<string name="clock_pinned">Sabitlendi</string>
 	<string name="timezone_picker_title">Saat dilimi seçin</string>
 	<string name="timezone_picker_search">Saat dilimi</string>
 	<string name="timezone_picker_clear_search">Aramayı temizle</string>

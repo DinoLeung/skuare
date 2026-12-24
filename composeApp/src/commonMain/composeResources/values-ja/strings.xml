@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">アプリの設定から権限を許可</string>
 	<string name="pairing_no_watches">ペアリング済みのウォッチはありません</string>
 	<string name="pairing_no_watches_hint">ウォッチの左下の MODE ボタンを長押ししてから、+ をタップしてペアリングします。</string>
+	<string name="pairing_no_watch_found">ウォッチが見つかりません。ウォッチの左下の MODE ボタンを長押ししてから、+ をタップしてもう一度お試しください。</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">ウォッチに接続できませんでした。%1$s</string>
 	<string name="paired_watch_forget_button">ウォッチの登録を解除</string>
@@ -124,6 +125,7 @@
 	<string name="clock_world_time">ワールドタイム</string>
 	<string name="clock_dst">サマータイム</string>
 	<string name="clock_pin">固定</string>
+	<string name="clock_pinned">固定済み</string>
 	<string name="timezone_picker_title">タイムゾーンを選択</string>
 	<string name="timezone_picker_search">タイムゾーン</string>
 	<string name="timezone_picker_clear_search">検索をクリア</string>

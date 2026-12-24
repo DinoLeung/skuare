@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Rechten verlenen via de app-instellingen</string>
 	<string name="pairing_no_watches">Geen gekoppelde horloges</string>
 	<string name="pairing_no_watches_hint">Houd de MODE-knop (linksonder) op je horloge ingedrukt en tik dan op + om het te koppelen.</string>
+	<string name="pairing_no_watch_found">Geen horloge gevonden. Houd de MODE-knop (linksonder) op je horloge ingedrukt en tik dan op + om het opnieuw te proberen.</string>
 	<string name="pairing_connect_failed">Kan geen verbinding maken met het horloge. %1$s</string>
 	<string name="paired_watch_forget_button">Horloge vergeten</string>
 	<string name="paired_watch_forget_title">%1$s vergeten?</string>
@@ -126,6 +127,7 @@
 	<string name="clock_world_time">Wereldtijd</string>
 	<string name="clock_dst">Zomertijd</string>
 	<string name="clock_pin">Vastzetten</string>
+	<string name="clock_pinned">Vastgezet</string>
 	<string name="timezone_picker_title">Tijdzone kiezen</string>
 	<string name="timezone_picker_search">Tijdzone</string>
 	<string name="timezone_picker_clear_search">Zoekopdracht wissen</string>
