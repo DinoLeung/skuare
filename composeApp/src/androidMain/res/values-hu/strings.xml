@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hungarian. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Csatlakozás az órához</string>
+    <string name="notification_connected">Csatlakozva: %1$s</string>
+    <string name="notification_connected_unnamed">Csatlakozva az órához</string>
+    <string name="notification_syncing">Idő szinkronizálása</string>
+    <string name="notification_saving_location">Hely mentése</string>
+    <string name="notification_channel_find_phone">Telefonkereső</string>
+    <string name="notification_find_phone_title">Az órája ezt a telefont keresi</string>
+    <string name="notification_find_phone_stop">Leállítás</string>
+</resources>

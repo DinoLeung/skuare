@@ -14,6 +14,7 @@ Languages so far:
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
 | Greek | `el` | `values-el` |
+| Hungarian | `hu` | `values-hu` |
 | Indonesian | `id` | `values-id` and `values-in` |
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
