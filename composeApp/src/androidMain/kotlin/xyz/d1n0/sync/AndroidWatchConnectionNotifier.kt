@@ -75,8 +75,10 @@ class AndroidWatchConnectionNotifier(
 			val wasConnected = notices.isConnected(watchId)
 			val notice = notices.savingLocation(watchId, connection) ?: return@post
 			if (!isRinging()) WatchNotifications.update(applicationContext, notice)
-			// The registry's end, reported after this, finds the notice ended and sends the service nothing, so
-			// it is sent here: it moves the foreground notification on to a watch that is connected
+			// The registry reports the disconnect in its own coroutine, before or after this. After, it finds
+			// the notice ended and sends the service nothing, so it is sent here, when this ended a connected
+			// notice: it moves the foreground notification on to a watch that is connected. Before, the end
+			// sent it already, and wasConnected is false
 			if (wasConnected && !notice.connected) WatchSyncService.connectionEnded(applicationContext)
 		}
 	}
