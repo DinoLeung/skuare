@@ -62,8 +62,8 @@ class WatchConnectionManager(
 		awaitDisconnected = { watch -> watch.state.first { it is State.Disconnected } },
 		close = Watch::close,
 		evictTimeout = RELEASE_TIMEOUT,
-		onDisconnected = { id ->
-			connectionNotifier.connectionEnded(id)
+		onDisconnected = { id, watch ->
+			connectionNotifier.connectionEnded(id, watch)
 			log.d { "Watch $id disconnected" }
 		},
 	)
@@ -212,21 +212,25 @@ class WatchConnectionManager(
 		// connecting before the connection with this id is let go, so nothing waiting for it to
 		// disconnect, e.g. a kept watch's background session, finds no watch at all meanwhile
 		markConnecting(id) {
+			// the connection registry.connect lets go, if any. Read under the lock, so it is the one
+			// this call replaces
+			val replaced = if (replaceHeld) watches.value[id] else null
 			val connect: suspend () -> Watch = {
-				val stored = try {
-					pairedWatchRepository?.findByPeripheralId(id)
+				val stored: PairedWatch?
+				val watch: Watch
+				try {
+					stored = pairedWatchRepository?.findByPeripheralId(id)
+					watch = newWatch(stored)
 				} catch (e: Throwable) {
-					// no new connection started, so with replaceHeld the notification would
-					// still show the one with this id that registry.connect let go, if any.
-					// Ended here, while this call holds the lock: once it is let go, the
-					// notification may be another connection's, e.g. a background sync's.
-					// Without replaceHeld nothing was let go, and a notification of this id is
-					// not ours to end: a background sync waiting for this lock may have shown
-					// its own. connectPeripheral ends it itself if connecting fails
-					if (replaceHeld) connectionNotifier.connectionEnded(id)
+					// no new connection started, so the notification would still show the one
+					// registry.connect let go, if any, and ends with it. Only that connection's end
+					// counts: a notification that is another connection's by now, e.g. a background
+					// sync's, stays. Without replaceHeld nothing was let go, and connectPeripheral
+					// ends its own notification if connecting fails
+					replaced?.let { runCatching { connectionNotifier.connectionEnded(id, it) }.onFailure(e::addSuppressed) }
 					throw e
 				}
-				connectPeripheral(advertisedName, stored, newWatch)
+				connectPeripheral(advertisedName, stored, watch)
 			}
 			if (replaceHeld) {
 				// the same id is let go by registry.connect
@@ -314,7 +318,7 @@ class WatchConnectionManager(
 			registry.connectIfAbsent(
 				id = id,
 				onPresent = onPresent,
-				connect = { connectPeripheral(advertisedName, stored, newWatch) },
+				connect = { connectPeripheral(advertisedName, stored, newWatch(stored)) },
 			)
 		}
 	}
@@ -325,13 +329,12 @@ class WatchConnectionManager(
 	private suspend fun connectPeripheral(
 		advertisedName: String?,
 		stored: PairedWatch?,
-		newWatch: (stored: PairedWatch?) -> Watch,
+		watch: Watch,
 	): Watch {
-		val watch = newWatch(stored)
-		connectionNotifier.connectionStarted(watch.id, initialNotificationName(stored, advertisedName))
+		connectionNotifier.connectionStarted(watch.id, initialNotificationName(stored, advertisedName), watch)
 		runCatching { watch.connect() }
 			.onFailure {
-				connectionNotifier.connectionEnded(watch.id)
+				connectionNotifier.connectionEnded(watch.id, watch)
 				watch.close()
 			}
 			.getOrThrow()

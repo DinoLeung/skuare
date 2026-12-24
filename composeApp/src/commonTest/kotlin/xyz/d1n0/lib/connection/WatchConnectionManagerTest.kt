@@ -39,17 +39,25 @@ class WatchConnectionManagerTest {
 
 	private class RecordingNotifier : WatchConnectionNotifier {
 		val events = mutableListOf<String>()
-		override fun connectionStarted(watchId: String, name: String?) {
+
+		// the connection of every start and of every end, in order
+		val started = mutableListOf<Any>()
+		val ended = mutableListOf<Any>()
+
+		override fun connectionStarted(watchId: String, name: String?, connection: Any) {
+			started += connection
 			events += "started:$watchId"
 		}
-		override fun connectionNameUpdated(watchId: String, name: String?) = Unit
-		override fun timeSyncStarted(watchId: String) = Unit
-		override fun timeSyncFinished(watchId: String, name: String?) = Unit
-		override fun connectionEnded(watchId: String) {
+
+		override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) = Unit
+		override fun timeSyncStarted(watchId: String, connection: Any) = Unit
+		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) = Unit
+		override fun connectionEnded(watchId: String, connection: Any) {
+			ended += connection
 			events += "ended:$watchId"
 		}
 
-		override fun savingLocation(watchId: String) {
+		override fun savingLocation(watchId: String, connection: Any) {
 			events += "saving location:$watchId"
 		}
 	}
@@ -99,6 +107,73 @@ class WatchConnectionManagerTest {
 		assertEquals(UUID_A, watch.id)
 		assertEquals(listOf("started:$UUID_A"), notifier.events)
 		assertEquals(setOf(UUID_A), manager.watches.value.keys)
+	}
+
+	@Test
+	fun theConnectionsEndAndStartAreTheWatchesThemselves() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+
+		val first = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		val second = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		runCurrent()
+		manager.disconnect(second)
+		runCurrent()
+
+		// the first one was replaced, the second one's end is its own: a late end of the first
+		// one can't be taken for it
+		assertEquals(listOf<Any>(first, second), notifier.started)
+		assertEquals(1, notifier.ended.size)
+		assertTrue(notifier.ended.single() === second)
+	}
+
+	@Test
+	fun aWatchThatCannotBeMadeEndsTheConnectionItLetGo() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val held = manager.connectWatch(UUID_A, null, stand(UUID_A))
+
+		assertFailsWith<IllegalStateException> {
+			manager.connectWatch(UUID_A, null) { _ -> throw IllegalStateException("no watch") }
+		}
+
+		// it was let go before the new one failed, nothing else ends its notice
+		assertEquals(1, notifier.started.size)
+		assertTrue(notifier.ended.single() === held)
+	}
+
+	@Test
+	fun failedConnectEndsTheWatchItTried() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		lateinit var tried: Watch
+
+		assertFailsWith<IllegalStateException> {
+			manager.connectWatch(UUID_A, null) { _ ->
+				stand(UUID_A) { connectFailure = IllegalStateException("no") }(null).also { tried = it }
+			}
+		}
+
+		assertTrue(notifier.started.single() === tried)
+		assertTrue(notifier.ended.single() === tried)
+	}
+
+	@Test
+	fun failedConnectEndsTheConnectionItLetGo() = runTest {
+		val notifier = RecordingNotifier()
+		val repository = FailingOnceRepository()
+		val manager = WatchConnectionManager(
+			connectionNotifier = notifier,
+			pairedWatchRepository = repository.repository,
+			scope = backgroundScope,
+		)
+		val held = manager.connectWatch(UUID_A, null, stand(UUID_A))
+		repository.fail = true
+
+		assertFailsWith<IllegalStateException> { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
+
+		// the one that was let go, not the connect that never started
+		assertTrue(notifier.ended.single() === held)
 	}
 
 	@Test
@@ -204,30 +279,35 @@ class WatchConnectionManagerTest {
 		},
 	)
 
-	// a repository whose lookup fails
-	private fun failingRepository() = PairedWatchRepository(
-		object : PairedWatchDao by FakePairedWatchDao() {
-			override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? =
-				throw IllegalStateException("no database")
-		},
-	)
+	// a repository whose lookup fails once [fail] is set
+	private class FailingOnceRepository {
+		var fail = false
+		val repository = PairedWatchRepository(
+			object : PairedWatchDao by FakePairedWatchDao() {
+				override suspend fun findByPeripheralId(peripheralId: String): PairedWatch? {
+					if (fail) throw IllegalStateException("no database")
+					return null
+				}
+			},
+		)
+	}
 
 	@Test
-	fun aFailedLookupEndsTheNoticeOnlyWhenTheConnectCouldHaveLetAConnectionGo() = runTest {
+	fun aFailedLookupEndsNothingWhenNoConnectionWasLetGo() = runTest {
 		val notifier = RecordingNotifier()
+		val repository = FailingOnceRepository().apply { fail = true }
 		val manager = WatchConnectionManager(
 			connectionNotifier = notifier,
-			pairedWatchRepository = failingRepository(),
+			pairedWatchRepository = repository.repository,
 			scope = backgroundScope,
 		)
 
-		// a search lets nothing go: a notice of the id is another connect's, e.g. a background sync's
+		// a notice of the id is another connect's, e.g. a background sync's: neither a search nor a
+		// connect that replaces nothing has a connection of its own to end
 		assertFailsWith<IllegalStateException> { manager.connectWatchUnlessHeld(UUID_A, null, stand(UUID_A)) }
-		assertEquals(emptyList(), notifier.events)
-
-		// a connect that replaces the one held ends the notice of the one it let go
 		assertFailsWith<IllegalStateException> { manager.connectWatch(UUID_A, null, stand(UUID_A)) }
-		assertEquals(listOf("ended:$UUID_A"), notifier.events)
+
+		assertEquals(emptyList(), notifier.events)
 	}
 
 	@Test

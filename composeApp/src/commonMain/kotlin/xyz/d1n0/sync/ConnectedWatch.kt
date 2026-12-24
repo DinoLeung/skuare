@@ -61,3 +61,11 @@ internal class KableConnectedWatch(internal val watch: Watch) : ConnectedWatch {
 		watch.state.first { it is State.Disconnected }
 	}
 }
+
+/**
+ * What stands for this watch's connection in [WatchConnectionNotifier]: the [Watch] the manager
+ * connected, the one [WatchConnectionNotifier.connectionStarted] was given. A [ConnectedWatch] that
+ * isn't backed by one, e.g. a test's, stands for itself.
+ */
+internal val ConnectedWatch.connection: Any
+	get() = (this as? KableConnectedWatch)?.watch ?: this

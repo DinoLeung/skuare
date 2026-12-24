@@ -6,7 +6,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -78,9 +80,35 @@ class WatchSyncService : Service(), KoinComponent {
 			)
 		}
 
+		/**
+		 * A watch's connection ended. Runs on the main thread, where the service posts its notifications
+		 * and sets [isRunning]: the check and the removal of the ended notices are one step there. Apart,
+		 * a delayed cancel by notification id could take down the notification of the same watch
+		 * connected again, which keeps its id.
+		 */
 		fun connectionEnded(context: Context) {
-			// The service is already running in the foreground, so updating it from the background is
-			// allowed. It waits for any background session to unwind before stopping itself.
+			if (Looper.myLooper() == Looper.getMainLooper()) endConnection(context)
+			else Handler(Looper.getMainLooper()).post { endConnection(context) }
+		}
+
+		private fun endConnection(context: Context) {
+			// Posted, so a refusal can't be thrown at the caller: the connection ended either way
+			runCatching { endConnectionOnMain(context) }
+				.onFailure { Log.w { "Couldn't tell the sync service a connection ended: ${it.message}" } }
+		}
+
+		private fun endConnectionOnMain(context: Context) {
+			// A service that isn't running can't be started from the background in the foreground, and
+			// one started without it mustn't be asked to show notifications. It was destroyed while a
+			// watch was connected, e.g. by the system, and has nothing to stop or to show: the ended
+			// notices go, the notifications it had went with it, see onDestroy. One that stops right after
+			// this check is started by the call below, not in the foreground, see onStartCommand.
+			if (!isRunning) {
+				WatchNotifications.cancel(context, WatchNotifications.notices.dropEnded())
+				return
+			}
+			// The service is running, so updating it from the background is allowed. It waits for any
+			// background session to unwind before stopping itself.
 			context.startService(
 				Intent(context, WatchSyncService::class.java).setAction(ACTION_CONNECTION_ENDED)
 			)
@@ -165,17 +193,27 @@ class WatchSyncService : Service(), KoinComponent {
 				}
 				startBackgroundSession(intent.getStringExtra(EXTRA_ADDRESS))
 			}
-			ACTION_SHOW_CONNECTED -> showNotifications(
-				BackgroundSyncNotice.Connected(
-					intent.getStringExtra(EXTRA_ADVERTISED_NAME),
-					intent.getStringExtra(EXTRA_WATCH_ID),
+			ACTION_SHOW_CONNECTED -> {
+				showNotifications(
+					BackgroundSyncNotice.Connected(
+						intent.getStringExtra(EXTRA_ADVERTISED_NAME),
+						intent.getStringExtra(EXTRA_WATCH_ID),
+					)
 				)
-			)
+				// The connection may have ended before this start came, with the service not running yet, see
+				// connectionEnded, which sends it nothing then. Nothing else would stop it
+				stopWhenIdle()
+			}
 			ACTION_CONNECTION_ENDED -> {
 				// A failed connect ends its connection before the manager clears its id from
 				// connecting, so this may come while it still counts, see stopWhenIdle
 				releaseEndedNotices()
-				stopWhenIdle()
+				// Not foreground yet: this start created the service from the background, see connectionEnded,
+				// and it can't become one. It has no session and nothing to show, a connected watch's notice
+				// waits for the next foreground start, so it stops, unless a later start is on its way
+				// Without checking isIdle: a watch that is connected keeps no service either way, a service that
+				// isn't foreground doesn't keep the process, so this is a gap the next foreground start closes
+				if (foregroundNotificationId == null) stopSelfResult(startId) else stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
