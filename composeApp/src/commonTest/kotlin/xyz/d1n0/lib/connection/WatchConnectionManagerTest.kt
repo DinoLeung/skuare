@@ -25,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -375,6 +376,47 @@ class WatchConnectionManagerTest {
 		// the busy one never showed as connecting, nor started a connection of its own
 		assertEquals(listOf("started:$UUID_A", "started:$UUID_B"), notifier.events)
 		assertEquals(emptySet(), manager.connecting.value)
+	}
+
+	@Test
+	fun connectIfIdleWaitsForAWatchBeingLetGoAndThenConnectsIt() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val old = manager.connectWatch(UUID_A, null, stand(UUID_A) { ignoresDisconnect = true })
+		runCurrent()
+		val disconnect = launch { manager.disconnect(old) }
+		runCurrent()
+		assertTrue(manager.isDisconnecting(UUID_A))
+		var presentCalls = 0
+
+		// a button press on the watch while the user's disconnect still runs
+		val wake = async { manager.connectIfIdleWatch(UUID_A, null, null, { presentCalls++ }, stand(UUID_A)) }
+		runCurrent()
+		assertTrue(wake.isActive)
+		assertEquals(emptySet(), manager.connecting.value)
+
+		val new = wake.await()
+		disconnect.join()
+
+		assertNotNull(new)
+		assertTrue(new !== old)
+		assertEquals(0, presentCalls)
+		// the old one's disconnect left the new connection alone
+		assertTrue(manager.find(UUID_A) === new)
+	}
+
+	@Test
+	fun connectIfIdleDoesNotWaitForAnotherWatchBeingLetGo() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val leaving = manager.connectWatch(UUID_A, null, stand(UUID_A) { ignoresDisconnect = true })
+		runCurrent()
+		val disconnect = launch { manager.disconnect(leaving) }
+		runCurrent()
+
+		val other = manager.connectIfIdleWatch(UUID_B, null, null, {}, stand(UUID_B))
+
+		assertTrue(manager.find(UUID_B) === other)
+		assertTrue(disconnect.isActive)
+		disconnect.join()
 	}
 
 	@Test
