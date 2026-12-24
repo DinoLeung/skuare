@@ -132,14 +132,16 @@ abstract class Timezone {
 		formatOffsetMinutes(currentOffsetMinutes(dstSettings, instant))
 
 	/**
-	 * Returns whether the effective IANA offset at [instant] differs from this lookup entry's
-	 * default [offset].
+	 * Returns whether this timezone is in DST at [instant]: its IANA offset is no longer the table's
+	 * [offset], but that plus [dstDiff]. For a few cities neither matches, e.g. Urumqi is at +6 but
+	 * +8 in the table. DST is off for those, as it can't make the watch's offset right.
 	 */
 	fun isExpectedDst(instant: Instant = KotlinClock.System.now()): Boolean {
 		val currentOffsetSeconds = ianaTimeZone.offsetAt(instant).totalSeconds
 		val defaultOffsetSeconds = (offset * 60 * 60).roundToInt()
+		val dstOffsetSeconds = ((offset + dstDiff) * 60 * 60).roundToInt()
 
-		return currentOffsetSeconds != defaultOffsetSeconds
+		return currentOffsetSeconds != defaultOffsetSeconds && currentOffsetSeconds == dstOffsetSeconds
 	}
 }
 
