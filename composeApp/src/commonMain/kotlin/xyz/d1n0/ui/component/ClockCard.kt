@@ -20,6 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,7 +36,8 @@ import xyz.d1n0.resources.*
 
 /**
  * Shows a clock. If [onPin] is set, pressing and holding the card opens a menu with a "Pin" option.
- * A [pinned] clock is the one shown on the watch's home screen, and gets an accent-coloured border.
+ * A [pinned] clock is the one shown on the watch's home screen, and gets an accent-coloured border,
+ * which screen readers hear as a state.
  */
 @Composable
 fun ClockCard(
@@ -46,12 +49,15 @@ fun ClockCard(
 	onPin: (() -> Unit)? = null,
 ) {
 	var menuExpanded by remember { mutableStateOf(false) }
+	val pinnedState = stringResource(Res.string.clock_pinned)
 
 	Box(modifier = modifier, propagateMinConstraints = true) {
 		CardView(
+			modifier = if (pinned) Modifier.semantics { stateDescription = pinnedState } else Modifier,
 			enabled = enabled,
 			onClick = onClick,
 			onLongClick = onPin?.let { { menuExpanded = true } },
+			onLongClickLabel = onPin?.let { stringResource(Res.string.clock_pin) },
 			border = if (pinned) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
 			leadingIcon = {
 				if (clock is HomeClock) {

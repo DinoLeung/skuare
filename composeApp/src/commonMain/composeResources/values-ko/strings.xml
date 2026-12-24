@@ -125,6 +125,7 @@
 	<string name="clock_world_time">월드 타임</string>
 	<string name="clock_dst">서머타임</string>
 	<string name="clock_pin">고정</string>
+	<string name="clock_pinned">고정됨</string>
 	<string name="timezone_picker_title">시간대 선택</string>
 	<string name="timezone_picker_search">시간대</string>
 	<string name="timezone_picker_clear_search">검색어 지우기</string>

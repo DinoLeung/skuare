@@ -134,6 +134,7 @@
 	<string name="clock_world_time">Мировое время</string>
 	<string name="clock_dst">Летнее время</string>
 	<string name="clock_pin">Закрепить</string>
+	<string name="clock_pinned">Закреплено</string>
 	<string name="timezone_picker_title">Выберите часовой пояс</string>
 	<string name="timezone_picker_search">Часовой пояс</string>
 	<string name="timezone_picker_clear_search">Очистить поиск</string>

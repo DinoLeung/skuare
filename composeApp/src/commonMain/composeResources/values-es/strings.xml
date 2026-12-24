@@ -131,6 +131,7 @@
 	<string name="clock_world_time">Hora mundial</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fijar</string>
+	<string name="clock_pinned">Fijado</string>
 	<string name="timezone_picker_title">Seleccionar zona horaria</string>
 	<string name="timezone_picker_search">Zona horaria</string>
 	<string name="timezone_picker_clear_search">Borrar búsqueda</string>

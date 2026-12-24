@@ -128,6 +128,7 @@
 	<string name="clock_world_time">Weltzeit</string>
 	<string name="clock_dst">Sommerzeit</string>
 	<string name="clock_pin">Anheften</string>
+	<string name="clock_pinned">Angeheftet</string>
 	<string name="timezone_picker_title">Zeitzone auswählen</string>
 	<string name="timezone_picker_search">Zeitzone</string>
 	<string name="timezone_picker_clear_search">Suche löschen</string>

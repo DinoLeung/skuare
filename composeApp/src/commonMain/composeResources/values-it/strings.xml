@@ -131,6 +131,7 @@
 	<string name="clock_world_time">Ora mondiale</string>
 	<string name="clock_dst">Ora legale</string>
 	<string name="clock_pin">Fissa</string>
+	<string name="clock_pinned">Fissato</string>
 	<string name="timezone_picker_title">Seleziona fuso orario</string>
 	<string name="timezone_picker_search">Fuso orario</string>
 	<string name="timezone_picker_clear_search">Cancella ricerca</string>
