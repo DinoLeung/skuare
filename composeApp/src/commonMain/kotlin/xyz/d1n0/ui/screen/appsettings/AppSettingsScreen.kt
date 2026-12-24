@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -291,6 +292,8 @@ private fun SoundRow(
 			soundName ?: stringResource(Res.string.app_settings_find_phone_sound_default),
 		),
 		style = MaterialTheme.typography.bodyMedium,
+		maxLines = 2,
+		overflow = TextOverflow.Ellipsis,
 	)
 	if (state.isCustomSoundMissing) ErrorText(stringResource(Res.string.app_settings_find_phone_sound_missing))
 	when (val rejection = state.soundRejection) {

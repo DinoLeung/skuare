@@ -44,7 +44,7 @@ class FindPhoneSounds(
 
 	/**
 	 * Takes [picked] as the ringtone: checks its size and that the phone can play it, stores a copy,
-	 * then its name.
+	 * then its name, cut to [MAX_NAME_LENGTH].
 	 *
 	 * @return Why it wasn't taken, null if it was.
 	 */
@@ -57,7 +57,7 @@ class FindPhoneSounds(
 				bytes.size > MAX_SIZE_BYTES -> Rejection.TooLarge
 				!ringer.canPlay(bytes) -> Rejection.Unplayable
 				else -> {
-					replace(bytes, picked.displayName)
+					replace(bytes, shortNameOf(picked.displayName))
 					null
 				}
 			}
@@ -109,6 +109,24 @@ class FindPhoneSounds(
 
 	companion object {
 		const val MAX_SIZE_BYTES = 10 * 1024 * 1024
+
+		/**
+		 * The longest name stored and shown. File systems allow about 255 characters, but the
+		 * name comes from the app that provides the file, which can give one of any length.
+		 */
+		const val MAX_NAME_LENGTH = 255
+
+		/**
+		 * [fileName] cut to [MAX_NAME_LENGTH], keeping its extension, which is the player hint when
+		 * the copy is saved again, see [extensionOf].
+		 */
+		internal fun shortNameOf(fileName: String): String {
+			if (fileName.length <= MAX_NAME_LENGTH) return fileName
+			val suffix = if (extensionOf(fileName).isEmpty()) "" else fileName.substring(fileName.lastIndexOf('.'))
+			val start = fileName.take(MAX_NAME_LENGTH - suffix.length)
+			// not half of a character that takes two, e.g. an emoji
+			return (if (start.last().isHighSurrogate()) start.dropLast(1) else start) + suffix
+		}
 
 		/** e.g. mp3 for Ringtone.MP3, a hint for the player, empty without one. */
 		internal fun extensionOf(fileName: String): String =
