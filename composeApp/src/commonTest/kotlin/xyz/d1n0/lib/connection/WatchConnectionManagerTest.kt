@@ -414,6 +414,7 @@ class WatchConnectionManagerTest {
 
 		val other = manager.connectIfIdleWatch(UUID_B, null, null, {}, stand(UUID_B))
 
+		assertNotNull(other)
 		assertTrue(manager.find(UUID_B) === other)
 		assertTrue(disconnect.isActive)
 		disconnect.join()
