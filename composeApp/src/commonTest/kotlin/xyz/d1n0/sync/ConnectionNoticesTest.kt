@@ -183,6 +183,20 @@ class ConnectionNoticesTest {
 	}
 
 	@Test
+	fun savingLocationBeforeTheEndIsReportedEndsTheNoticeAndTheLateEndChangesNothing() {
+		val notices = ConnectionNotices()
+		notices.started("a", "A", token("a"))
+
+		// the session let the watch go, the registry hasn't reported it yet
+		val saving = notices.savingLocation("a", token("a"))!!
+
+		assertEquals(NoticeStatus.SavingLocation, saving.status)
+		assertFalse(saving.connected)
+		assertFalse(notices.ended("a", token("a")))
+		assertEquals(NoticeStatus.SavingLocation, notices["a"]?.status)
+	}
+
+	@Test
 	fun savingLocationForAWatchWithNoNotificationGivesItItsOwn() {
 		val notices = ConnectionNotices()
 		val a = notices.started("a", "A", token("a"))

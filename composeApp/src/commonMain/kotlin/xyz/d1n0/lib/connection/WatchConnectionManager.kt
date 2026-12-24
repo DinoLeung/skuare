@@ -227,7 +227,7 @@ class WatchConnectionManager(
 					// counts: a notification that is another connection's by now, e.g. a background
 					// sync's, stays. Without replaceHeld nothing was let go, and connectPeripheral
 					// ends its own notification if connecting fails
-					replaced?.let { connectionNotifier.connectionEnded(id, it) }
+					replaced?.let { runCatching { connectionNotifier.connectionEnded(id, it) }.onFailure(e::addSuppressed) }
 					throw e
 				}
 				connectPeripheral(advertisedName, stored, watch)

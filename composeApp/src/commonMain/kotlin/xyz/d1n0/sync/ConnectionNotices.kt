@@ -95,7 +95,8 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	/**
 	 * Saving location of [connection], for a watch that disconnected already. Keeps its notification,
 	 * or gives it one if it had none, until [dropEnded]. The notice is [connection]'s from then on, so
-	 * its end still finds it.
+	 * its end still finds it, or finds it ended already if that came after this: the notice is ended here
+	 * too, the watch is let go when this is asked.
 	 *
 	 * Only the notice's own connection may change it: the location work belongs to the session of
 	 * [connection], and a late call after another connection of the watch started, or started and
@@ -110,8 +111,9 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 				old == null ->
 					ConnectionNotice(watchId, id, null, NoticeStatus.SavingLocation, connected = false, connection = connection)
 				old.connection !== connection -> null
-				old.connected -> old
-				else -> old.copy(status = NoticeStatus.SavingLocation)
+				// not reported as ended yet: the session let the watch go, and the registry reports it a moment
+				// after it dropped it. The end that comes then finds it ended already
+				else -> old.copy(connected = false, status = NoticeStatus.SavingLocation)
 			}
 		}
 

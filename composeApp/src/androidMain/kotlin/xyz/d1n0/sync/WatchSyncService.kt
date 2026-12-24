@@ -190,8 +190,9 @@ class WatchSyncService : Service(), KoinComponent {
 				// connecting, so this may come while it still counts, see stopWhenIdle
 				releaseEndedNotices()
 				// Not foreground yet: this start created the service from the background, see connectionEnded,
-				// and it can't become one. It has nothing to show, so it stops if it is idle, unless a later start is on its way
-				if (foregroundNotificationId == null && isIdle()) stopSelfResult(startId) else stopWhenIdle()
+				// and it can't become one. It has no session and nothing to show, a connected watch's notice
+				// waits for the next foreground start, so it stops, unless a later start is on its way
+				if (foregroundNotificationId == null) stopSelfResult(startId) else stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
 				phoneFinder.stop()
