@@ -214,6 +214,8 @@ Branch 4, `feat/multi-watch-connections`:
       as back (`LeaveDialog`). The list can't open one while the screens are on top, so it is
       a request from outside, e.g. a notification tap, that asks. It waits for the answer
 - [x] README: tick "Handle multiple paired watches are connect"
+- [x] Watch screens with unsaved changes left for another watch are set aside, not dropped, until
+      its screens have it. A watch that goes in between brings them back (#233)
 - [ ] Device check (user): two watches connected, both notifications and tapping each (app
       open, in the background, and closed), opening each from the list in turn, a background
       sync of one while the other is open, switching with unsaved changes, a search for
