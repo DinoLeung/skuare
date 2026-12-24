@@ -12,6 +12,7 @@ the following license:
 - Italian: `values-it/`
 - Japanese: `values-ja/`
 - Korean: `values-ko/`
+- Malay: `values-ms/`
 - Portuguese (Brazil): `values-pt-rBR/`
 - Russian: `values-ru/`
 - Simplified Chinese: `values-zh-rCN/`
