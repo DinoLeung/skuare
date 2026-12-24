@@ -22,6 +22,7 @@ the following license:
 - Korean: `values-ko/`
 - Malay: `values-ms/`
 - Norwegian Bokmål: `values-nb/`
+- Polish: `values-pl/`
 - Portuguese (Brazil): `values-pt-rBR/`
 - Romanian: `values-ro/`
 - Russian: `values-ru/`

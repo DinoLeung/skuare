@@ -23,8 +23,8 @@
 	<string name="nav_timezones">Strefy</string>
 	<string name="nav_alarms">Alarmy</string>
 	<string name="nav_timer">Timer</string>
-	<string name="nav_reminders">Przyp.</string>
-	<string name="nav_settings">Ustaw.</string>
+	<string name="nav_reminders">Przypomnienia</string>
+	<string name="nav_settings">Ustawienia</string>
 	<string name="nav_adjust_watch_features">Dostosuj funkcje zegarka</string>
 	<string name="nav_this_watch">Ten zegarek</string>
 	<string name="nav_demo_watch">Zegarek demo</string>
@@ -59,10 +59,10 @@
 	<string name="app_settings_title">Ustawienia aplikacji</string>
 	<string name="app_settings_back">Wstecz</string>
 	<string name="app_settings_location_title">Zapisuj lokalizację</string>
-	<string name="app_settings_location_switch">Zapisz lokalizację telefonu po krótkim naciśnięciu prawego dolnego przycisku</string>
+	<string name="app_settings_location_switch">Zapisuj lokalizację telefonu po krótkim naciśnięciu prawego dolnego przycisku</string>
 	<string name="app_settings_location_description">Zegarek synchronizuje czas jak zwykle, a Skuare zapisuje, gdzie jest telefon. Wymaga dokładnej lokalizacji dostępnej cały czas.</string>
 	<string name="app_settings_location_disclosure_title">Zezwolić na lokalizację w tle?</string>
-	<string name="app_settings_location_disclosure_text">Skuare zbiera dane lokalizacji, aby zapisać miejsce pobytu telefonu po krótkim naciśnięciu prawego dolnego przycisku na zegarku, nawet gdy aplikacja Skuare jest zamknięta lub nieużywana. Lokalizacje pozostają na tym telefonie — Skuare nigdy ich nigdzie nie wysyła. Następnie zezwól na dokładną lokalizację, a potem na dostęp przez cały czas.</string>
+	<string name="app_settings_location_disclosure_text">Skuare zbiera dane o lokalizacji, aby zapisać, gdzie jest Twój telefon, gdy krótko naciśniesz prawy dolny przycisk na zegarku, nawet gdy Skuare jest zamknięta lub nieużywana. Lokalizacje zostają na tym telefonie, Skuare nigdzie ich nie wysyła. Następnie zezwól na dokładną lokalizację, a potem na dostęp przez cały czas.</string>
 	<string name="app_settings_location_disclosure_continue">Dalej</string>
 	<string name="app_settings_location_permission_missing">Lokalizacja nie jest dozwolona przez cały czas, więc miejsca nie są zapisywane.</string>
 	<string name="app_settings_location_permission_denied">Nie zezwolono na lokalizację. Zezwól na dokładną lokalizację przez cały czas w ustawieniach systemu.</string>
@@ -232,9 +232,9 @@
 	<string name="custom_model_time_zone_location">Lokalizacja strefy czasowej</string>
 	<string name="custom_model_time_zone_location_hint">Wysyła też lokalizację i stację radiową dla strefy czasowej każdego miasta.</string>
 	<string name="custom_model_hand_adjustment">Kalibracja wskazówek</string>
-	<string name="custom_model_hand_adjustment_hint">Zegarek ma wskazówki do kalibracji (godzinową i trybu), jak GA-B2100.</string>
+	<string name="custom_model_hand_adjustment_hint">Zegarek ma wskazówki do kalibracji (zegara i trybu), jak GA-B2100.</string>
 	<string name="custom_model_warning">Włączenie funkcji, której zegarek nie posiada, może zepsuć synchronizację. Jeśli przestanie działać, wyłącz ją z powrotem.</string>
-	<string name="custom_model_disconnects_on_save">Zegarek zwrócił błąd; zapisanie rozłączy go, aby mógł się zresetować. Następnie połącz go ponownie z zegarka.</string>
+	<string name="custom_model_disconnects_on_save">Zegarek zwrócił błąd; zapisanie rozłączy go, aby mógł wrócić do normalnego działania. Następnie połącz go ponownie z zegarka.</string>
 	<string name="custom_model_unsaved_other_tabs">Niezapisane zmiany w innych kartach zostaną odrzucone.</string>
 	<string name="custom_model_intro_title">%1$s nie jest jeszcze w pełni obsługiwany</string>
 	<string name="custom_model_intro_text">Włączone są tylko podstawy: zegar domowy i jeden czas światowy. Wybierz Dostosuj funkcje zegarka w menu na pasku tytułu, aby włączyć pozostałe funkcje.</string>
