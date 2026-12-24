@@ -143,6 +143,7 @@
 				ms,
 				"pt-BR",
 				ru,
+				sv,
 				th,
 				tr,
 				"zh-CN",

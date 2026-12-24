@@ -19,6 +19,7 @@ Languages so far:
 | Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
 | Spanish | `es` | `values-es` |
+| Swedish | `sv` | `values-sv` |
 | Thai | `th` | `values-th` |
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
