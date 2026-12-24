@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Kriol (Australian Kriol, rop). See values/strings.xml for what each string is.
+	This translation is small and may be wrong. We know this. We add it to include Kriol speakers
+	and to show respect for the language. Only words we are sure of are here, every other string
+	shows in English. Corrections and more strings from Kriol speakers are welcome, see
+	TRANSLATING.md.
+-->
+<resources>
+	<!-- Tabs and title bar -->
+	<string name="nav_alarms">Alam</string>
+	<string name="nav_this_watch">Dijan wotj</string>
+
+	<!-- App settings -->
+	<string name="app_settings_find_phone_title">Faindim fon</string>
+
+	<!-- Recorded locations -->
+	<string name="locations_name">Neim</string>
+
+	<!-- Alarms -->
+	<string name="alarms_title">Alam</string>
+	<string name="alarms_alarm">Alam %1$d</string>
+
+	<!-- Settings -->
+	<string name="settings_watch_name">Wotj neim</string>
+</resources>

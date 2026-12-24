@@ -8,14 +8,22 @@ Languages so far:
 | Language | Code | Folder |
 | --- | --- | --- |
 | English (base) | `en` | `values` |
+| Cantonese | `yue` | `values-yue` |
+| Czech | `cs` | `values-cs` |
 | Danish | `da` | `values-da` |
+| Dutch | `nl` | `values-nl` |
+| Finnish | `fi` | `values-fi` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
 | Greek | `el` | `values-el` |
+| Hungarian | `hu` | `values-hu` |
+| Indonesian | `id` | `values-id` and `values-in` |
 | Italian | `it` | `values-it` |
 | Japanese | `ja` | `values-ja` |
 | Korean | `ko` | `values-ko` |
+| Kriol (Australia), partial | `rop` | `values-rop` |
 | Malay | `ms` | `values-ms` |
+| Norwegian Bokmål | `nb` | `values-nb` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
 | Romanian | `ro` | `values-ro` |
 | Russian | `ru` | `values-ru` |
@@ -26,6 +34,8 @@ Languages so far:
 | Traditional Chinese (Hong Kong) | `zh-HK` | `values-zh-rHK` |
 | Traditional Chinese (Taiwan) | `zh-TW` | `values-zh-rTW` |
 | Turkish | `tr` | `values-tr` |
+| Ukrainian | `uk` | `values-uk` |
+| Vietnamese | `vi` | `values-vi` |
 
 ## How the app picks a language
 
@@ -34,6 +44,11 @@ Settings > Apps > skuare > Language, iOS: Settings > skuare > Language).
 
 Anything that isn't translated falls back to English, so a partial translation is fine and can be
 completed later.
+
+Some languages have few written resources, for example First Nations languages such as Kriol.
+Their translation can be small and can have errors. It is in the app to include the people who
+speak the language and to show respect for it. If you speak one of these languages, please
+correct the text or add strings. The XML file of the language starts with a note about its state.
 
 Dates, month names and weekday names come from the phone's own locale data, so they need no
 translation.
@@ -51,6 +66,10 @@ The folder name is `values-` plus the language code:
 
 The language code you declare in the files below is the same code without the `r`: `de`,
 `pt-BR`, `zh-HK`.
+
+Indonesian is the one exception: Android still reports it with its old code `in`, iOS with `id`.
+It has the same files in `values-id` and `values-in`, Android's notification strings in
+`res/values-in`, and is declared as `id`. Change both folders together.
 
 Only these two forms are supported. `./gradlew check` doesn't understand script variants such as
 `b+sr+Latn`.

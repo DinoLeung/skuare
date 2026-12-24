@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Norwegian Bokmål names of the cities in values/home_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (nb, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Berlin or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="home_tz_30002">Addis Abeba</string>
+	<string name="home_tz_30003">Alger</string>
+	<string name="home_tz_30013">Kairo</string>
+	<string name="home_tz_30018">Dar-es-Salaam</string>
+	<string name="home_tz_30092">Caymanøyene</string>
+	<string name="home_tz_30159">Mexico by</string>
+	<string name="home_tz_30236">Aqtöbe</string>
+	<string name="home_tz_30237">Asjkhabad</string>
+	<string name="home_tz_30239">Bagdad</string>
+	<string name="home_tz_30244">Bisjkek</string>
+	<string name="home_tz_30252">Damaskus</string>
+	<string name="home_tz_30256">Dusjanbe</string>
+	<string name="home_tz_30261">Hongkong</string>
+	<string name="home_tz_30266">Jajapura</string>
+	<string name="home_tz_30269">Kamtsjatka</string>
+	<string name="home_tz_30272">Katmandu</string>
+	<string name="home_tz_30276">Krasnojarsk</string>
+	<string name="home_tz_30285">Muskat</string>
+	<string name="home_tz_30286">Nikosia</string>
+	<string name="home_tz_30305">Tasjkent</string>
+	<string name="home_tz_30307">Teheran</string>
+	<string name="home_tz_30310">Thimpu</string>
+	<string name="home_tz_30313">Ulan Bator</string>
+	<string name="home_tz_30319">Jakutsk</string>
+	<string name="home_tz_30320">Jekaterinburg</string>
+	<string name="home_tz_30321">Jerevan</string>
+	<string name="home_tz_30322">Asorene</string>
+	<string name="home_tz_30325">Kapp Verde</string>
+	<string name="home_tz_30330">Reykjavík</string>
+	<string name="home_tz_30331">Sør-Georgia</string>
+	<string name="home_tz_30373">Påskeøya</string>
+	<string name="home_tz_30417">Athen</string>
+	<string name="home_tz_30419">Beograd</string>
+	<string name="home_tz_30422">Brussel</string>
+	<string name="home_tz_30423">București</string>
+	<string name="home_tz_30427">København</string>
+	<string name="home_tz_30431">Helsingfors</string>
+	<string name="home_tz_30437">Lisboa</string>
+	<string name="home_tz_30440">Luxemburg</string>
+	<string name="home_tz_30446">Moskva</string>
+	<string name="home_tz_30447">Nikosia</string>
+	<string name="home_tz_30451">Praha</string>
+	<string name="home_tz_30453">Roma</string>
+	<string name="home_tz_30466">Vatikanstaten</string>
+	<string name="home_tz_30467">Wien</string>
+	<string name="home_tz_30470">Warszawa</string>
+	<string name="home_tz_30473">Zürich</string>
+	<string name="home_tz_30491">Maldivene</string>
+	<string name="home_tz_30533">Midwayøyene</string>
+	<string name="home_tz_30578">Tsjita</string>
+	<string name="home_tz_30588">Uljanovsk</string>
+</resources>

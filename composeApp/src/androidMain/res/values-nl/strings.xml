@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Verbinding met horloge</string>
+    <string name="notification_connected">Verbonden met %1$s</string>
+    <string name="notification_connected_unnamed">Verbonden met horloge</string>
+    <string name="notification_syncing">Tijd synchroniseren</string>
+    <string name="notification_saving_location">Locatie opslaan</string>
+    <string name="notification_channel_find_phone">Telefoon zoeken</string>
+    <string name="notification_find_phone_title">Je horloge zoekt deze telefoon</string>
+    <string name="notification_find_phone_stop">Stoppen</string>
+</resources>
