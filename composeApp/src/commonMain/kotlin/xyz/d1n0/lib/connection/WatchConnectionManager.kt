@@ -260,8 +260,8 @@ class WatchConnectionManager(
 
 	/**
 	 * Like [connect], but leaves a connected watch with [peripheral]'s id alone. Used by background
-	 * sync, so it never takes over a watch the UI is connected to. Other connected watches don't
-	 * matter.
+	 * sync, so it never takes over a watch the UI is connected to. One being let go, see
+	 * [disconnecting], is waited for and then connected. Other connected watches don't matter.
 	 *
 	 * @param peripheral The peripheral to connect to, closed if its watch is connected, or if
 	 *        connecting fails or is cancelled.
@@ -308,6 +308,7 @@ class WatchConnectionManager(
 		onPresent: () -> Unit,
 		newWatch: (stored: PairedWatch?) -> Watch,
 	): Watch? = lockFor(id).withLock {
+		awaitLetGo(id)
 		// checked before marking it connecting: a connected watch isn't connecting again, it
 		// would show as such for a moment. The registry checks again as the connection is held
 		if (id in watches.value) {
@@ -321,6 +322,17 @@ class WatchConnectionManager(
 				connect = { connectPeripheral(advertisedName, stored, newWatch(stored)) },
 			)
 		}
+	}
+
+	/**
+	 * Waits until the watch [id] is dropped if it is being let go, so a wake that arrives meanwhile, e.g.
+	 * a button press just after Disconnect, connects it again rather than finding it held. Returns at
+	 * once otherwise. [disconnect] drops it after [RELEASE_TIMEOUT] at the latest.
+	 */
+	private suspend fun awaitLetGo(id: String) {
+		val held = watches.value[id] ?: return
+		// by instance and not by isDisconnecting: one dropped since the line above isn't in it either
+		if (_disconnecting.value.any { it === held }) watches.first { it[id] !== held }
 	}
 
 	private fun lockFor(id: String): Mutex =

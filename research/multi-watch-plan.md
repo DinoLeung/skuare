@@ -180,7 +180,9 @@ Branch 4, `feat/multi-watch-connections`:
       Connects are serialized per watch id (`WatchConnectionManager` keeps one lock per id, the
       user's call on 2026-12-22), so two watches connect at the same time and a background
       connect for a watch the app is connecting waits, then finds it connected. A connect
-      still replaces its own watch. `connectIfIdleWatch` is the seam tests use, like `connectWatch`
+      still replaces its own watch. `connectIfIdleWatch` is the seam tests use, like `connectWatch`.
+      A background connect for a watch the user is disconnecting waits until it is dropped, then
+      connects it (#206)
 - [x] `WatchConnectionNotifier` calls take the watch id
 - [x] Android: one ongoing notification per connected watch, each with its own id (`ConnectionNotices`
       hands them out, never shared by two watches) and its own Connected, Syncing or Saving
