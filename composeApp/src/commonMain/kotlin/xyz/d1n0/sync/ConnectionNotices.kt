@@ -88,18 +88,27 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 		change(watchId) { old, _ -> old?.takeIf { it.connected }?.copy(status = NoticeStatus.Syncing) }
 
 	/**
-	 * Saving location, for a watch that disconnected already. Keeps its notification, or gives it
-	 * one if it had none, until [dropEnded]. A watch that is connected again by now keeps what it
-	 * shows, the location work belongs to its earlier connection.
+	 * Saving location of [connection], for a watch that disconnected already. Keeps its notification,
+	 * or gives it one if it had none, until [dropEnded]. The notice is [connection]'s from then on, so
+	 * its end still finds it.
+	 *
+	 * Only the notice's own connection may change it: the location work belongs to the session of
+	 * [connection], and a late call after another connection of the watch started, or started and
+	 * ended, leaves what that one shows.
+	 *
+	 * @param connection What [started] was given, compared by identity.
+	 * @return The notice to show, null if it belongs to another connection.
 	 */
-	fun savingLocation(watchId: String): ConnectionNotice =
+	fun savingLocation(watchId: String, connection: Any): ConnectionNotice? =
 		change(watchId) { old, id ->
 			when {
-				old == null -> ConnectionNotice(watchId, id, name = null, NoticeStatus.SavingLocation, connected = false)
+				old == null ->
+					ConnectionNotice(watchId, id, null, NoticeStatus.SavingLocation, connected = false, connection = connection)
+				old.connection !== connection -> null
 				old.connected -> old
 				else -> old.copy(status = NoticeStatus.SavingLocation)
 			}
-		}!!
+		}
 
 	/**
 	 * [connection] of the watch disconnected or its connection attempt failed. Its notification

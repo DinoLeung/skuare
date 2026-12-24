@@ -144,7 +144,7 @@ class ConnectionNoticesTest {
 	@Test
 	fun anEndNoConnectionOwnsLeavesAWatchThatOnlyShowsSavingLocation() {
 		val notices = ConnectionNotices()
-		val saving = notices.savingLocation("a")
+		val saving = notices.savingLocation("a", token("a"))
 
 		assertFalse(notices.ended("a", Any()))
 
@@ -157,7 +157,7 @@ class ConnectionNoticesTest {
 		val started = notices.started("a", "A", token("a"))
 		notices.ended("a", token("a"))
 
-		val saving = notices.savingLocation("a")
+		val saving = notices.savingLocation("a", token("a"))!!
 
 		assertEquals(started.notificationId, saving.notificationId)
 		assertEquals(NoticeStatus.SavingLocation, saving.status)
@@ -170,7 +170,7 @@ class ConnectionNoticesTest {
 		val notices = ConnectionNotices()
 		val a = notices.started("a", "A", token("a"))
 
-		val saving = notices.savingLocation("b")
+		val saving = notices.savingLocation("b", token("b"))!!
 
 		assertNotEquals(a.notificationId, saving.notificationId)
 		assertEquals(NoticeStatus.SavingLocation, notices["b"]?.status)
@@ -224,7 +224,7 @@ class ConnectionNoticesTest {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))
 		notices.ended("a", token("a"))
-		notices.savingLocation("a")
+		notices.savingLocation("a", token("a"))
 		notices.started("b", "B", token("b"))
 
 		assertEquals("b", notices.foreground("a")?.watchId)
@@ -261,16 +261,50 @@ class ConnectionNoticesTest {
 	}
 
 	@Test
+	fun aLateSavingLocationLeavesTheNoticeOfAConnectionThatStartedAndEndedSince() {
+		val notices = ConnectionNotices()
+		val old = Any()
+		val newer = Any()
+		notices.started("a", "A", old)
+		notices.ended("a", old)
+		notices.started("a", "A", newer)
+		notices.syncing("a")
+		notices.ended("a", newer)
+		val before = notices["a"]
+
+		assertNull(notices.savingLocation("a", old))
+
+		assertEquals(before, notices["a"])
+		assertEquals(NoticeStatus.Syncing, notices["a"]?.status)
+	}
+
+	@Test
+	fun savingLocationOfASessionWithNoNoticeBelongsToItsConnection() {
+		val notices = ConnectionNotices()
+		val session = Any()
+
+		val saving = notices.savingLocation("a", session)
+
+		assertEquals(NoticeStatus.SavingLocation, saving?.status)
+		assertFalse(saving!!.connected)
+		// another connection's end doesn't match it, and it is not connected for the session's own to end
+		assertFalse(notices.ended("a", Any()))
+		assertFalse(notices.ended("a", session))
+		assertEquals(listOf("a"), notices.dropEnded().map { it.watchId })
+	}
+
+	@Test
 	fun aWatchConnectedAgainKeepsItsStatusWhenALateSavingLocationComes() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A", token("a"))
-		notices.ended("a", token("a"))
-		notices.started("a", "A", token("a"))
+		val old = Any()
+		notices.started("a", "A", old)
+		notices.ended("a", old)
+		notices.started("a", "A", Any())
 
-		val saving = notices.savingLocation("a")
+		// the session of the old connection asks, the new one owns the notice now
+		assertNull(notices.savingLocation("a", old))
 
-		assertEquals(NoticeStatus.Connected, saving.status)
-		assertTrue(saving.connected)
+		assertTrue(notices.isConnected("a"))
 		assertEquals(NoticeStatus.Connected, notices["a"]?.status)
 	}
 
@@ -279,7 +313,7 @@ class ConnectionNoticesTest {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))
 		notices.ended("a", token("a"))
-		notices.savingLocation("a")
+		notices.savingLocation("a", token("a"))
 		val before = notices["a"]!!
 
 		notices.started("a", "A", token("a"))
@@ -378,7 +412,7 @@ class ConnectionNoticesReleaseTest {
 		val notices = ConnectionNotices()
 		val a = notices.started("a", "A", token("a"))
 		notices.ended("a", token("a"))
-		notices.savingLocation("a")
+		notices.savingLocation("a", token("a"))
 
 		// asked after the first session ended, with the second one running
 		assertTrue(release(notices, sessionRunning = true).cancel.isEmpty())

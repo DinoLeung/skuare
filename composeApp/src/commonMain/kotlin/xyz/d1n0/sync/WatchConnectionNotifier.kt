@@ -40,8 +40,12 @@ interface WatchConnectionNotifier {
 	/**
 	 * Called after a background session let the watch go while the phone's location is still
 	 * being read, until the session ends.
+	 *
+	 * @param connection The connection the session ran on, what [connectionStarted] was given. Ignored if
+	 *        the watch's notification belongs to another connection by now, a late call of a session
+	 *        that ended mustn't change what a later connection shows.
 	 */
-	fun savingLocation(watchId: String)
+	fun savingLocation(watchId: String, connection: Any)
 
 	object None : WatchConnectionNotifier {
 		override fun connectionStarted(watchId: String, name: String?, connection: Any) = Unit
@@ -49,6 +53,6 @@ interface WatchConnectionNotifier {
 		override fun timeSyncStarted(watchId: String) = Unit
 		override fun timeSyncFinished(watchId: String, name: String?) = Unit
 		override fun connectionEnded(watchId: String, connection: Any) = Unit
-		override fun savingLocation(watchId: String) = Unit
+		override fun savingLocation(watchId: String, connection: Any) = Unit
 	}
 }

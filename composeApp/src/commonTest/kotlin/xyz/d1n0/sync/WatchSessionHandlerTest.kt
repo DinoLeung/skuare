@@ -109,6 +109,9 @@ class WatchSessionHandlerTest {
 		// the watch id of every call, in order
 		val watchIds = mutableListOf<String>()
 
+		// the connection of every Saving location
+		val savingLocationConnections = mutableListOf<Any>()
+
 		override fun connectionStarted(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
@@ -134,7 +137,8 @@ class WatchSessionHandlerTest {
 			events += "disconnected"
 		}
 
-		override fun savingLocation(watchId: String) {
+		override fun savingLocation(watchId: String, connection: Any) {
+			savingLocationConnections += connection
 			watchIds += watchId
 			events += "saving location"
 		}
@@ -1629,6 +1633,8 @@ class WatchSessionHandlerTest {
 		assertTrue(stored.pressedAt in before..Clock.System.now())
 		assertEquals(1, watch.disconnectCount)
 		assertEquals("saving location", fixture.connectionNotifier.events.last())
+		// for the connection of the session that let the watch go, which the notification belongs to
+		assertTrue(fixture.connectionNotifier.savingLocationConnections.single() === watch)
 	}
 
 	@Test
