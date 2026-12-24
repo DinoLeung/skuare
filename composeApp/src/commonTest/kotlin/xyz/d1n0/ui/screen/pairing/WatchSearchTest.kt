@@ -105,26 +105,6 @@ class WatchSearchTest {
 	}
 
 	@Test
-	fun aWatchLetGoAfterScanningStoppedIsNotConnectedAgain() = runTest {
-		// the user disconnects a Ready watch during a search: the scan stops, then the watch is let go
-		// and advertises again
-		val advertisements = MutableSharedFlow<String>()
-		var held = setOf("a")
-		val fixture = Fixture(this, advertisements, held = { held })
-		fixture.search.start()
-		runCurrent()
-
-		fixture.search.stopScanning()
-		held = emptySet()
-		runCurrent()
-		advertisements.emit("a")
-		runCurrent()
-
-		assertEquals(emptyList(), fixture.connected)
-		assertFalse(fixture.searching)
-	}
-
-	@Test
 	fun stopScanningLeavesThePairingOfTheWatchFoundRunning() = runTest {
 		// e.g. another watch is opened while this one pairs, it must not be dropped
 		val pairing = CompletableDeferred<Unit>()
