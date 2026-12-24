@@ -111,6 +111,9 @@ class WatchSessionHandler(
 		/** The oldest last known location that still counts as where the phone was at the press. */
 		val LOCATION_MAX_AGE = 2.minutes
 
+		/** A BLE address, e.g. ED:A1:AF:D5:A2:40, what [ConnectedWatch.id] is on Android. */
+		val BLE_ADDRESS = Regex("[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}")
+
 		/**
 		 * How long a session waits for its disconnected watch to be released before it stops
 		 * counting, for a watch [WatchConnectionManager] doesn't hold, which bounds its own wait.
@@ -296,11 +299,11 @@ class WatchSessionHandler(
 	/**
 	 * Whether [watch] has a paired watch card: a row for the address it reported. Not a row found
 	 * by its peripheral id, which may be another watch's, see [runForeground]. False if it hasn't
-	 * reported its address, which the watch screens need, or if the lookup fails, no card is known
-	 * to match then.
+	 * reported its address, which the watch screens need, if it reported another device's address
+	 * (see [ownAddress]), or if the lookup fails, no card is known to match then.
 	 */
 	private suspend fun hasPairedRow(watch: ConnectedWatch): Boolean {
-		val address = watch.info.value.address ?: return false
+		val address = ownAddress(watch) ?: return false
 		return runSuspendCatching { pairedWatchRepository.find(address) != null }
 			.onFailure { log.e { "Failed to look up the stored watch: ${it.message}" } }
 			.getOrDefault(false)
@@ -325,6 +328,10 @@ class WatchSessionHandler(
 	 * Only pairing errors fail the result, a failed watch name, row lookup, watch status or time
 	 * adjustment is logged. Every time adjustment is stored in [PairedWatch], like a background sync.
 	 *
+	 * A device that reports another address than the one the phone connected to isn't paired, and
+	 * the row for the address it reported isn't read or changed, it may be another watch's, see
+	 * [ownAddress].
+	 *
 	 * @param watch A connected watch.
 	 * @return A [Result] that fails if the watch could not be paired.
 	 */
@@ -333,7 +340,8 @@ class WatchSessionHandler(
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
 			watch.query(OpCode.CONNECT_REASON)
 			watch.queryName()
-			val address = checkNotNull(watch.info.value.address) { "Watch address unknown" }
+			val reported = checkNotNull(watch.info.value.address) { "Watch address unknown" }
+			val address = checkNotNull(ownAddress(watch)) { "${watch.id} reported the address $reported, not its own" }
 			pair(watch, address, appInfo)
 		}.onFailure { error ->
 			log.e { "Failed to pair watch: ${error.message}" }
@@ -351,24 +359,43 @@ class WatchSessionHandler(
 			confirmed?.customModel?.let { if (watch.model is CustomWatchModel) watch.useCustomModel(it) }
 		}
 		watch.requestWatchStatus()
-		adjustTimeAndRecord(watch, watch.info.value.address)
+		adjustTimeAndRecord(watch, ownAddress(watch))
 		return result
 	}
 
 	/**
-	 * The stored row for the address the watch reported, null if the address is unknown or has no
-	 * row. Never throws, except for cancellation: a failed lookup is logged and returned, so
-	 * [runForeground] still adjusts the time.
+	 * The stored row for the address the watch reported, null if the address is unknown, another
+	 * device's, see [ownAddress], or has no row. Never throws, except for cancellation: a failed
+	 * lookup is logged and returned, so [runForeground] still adjusts the time.
 	 */
 	private suspend fun findReportedRow(watch: ConnectedWatch): Result<PairedWatch?> =
 		try {
-			Result.success(watch.info.value.address?.let { pairedWatchRepository.find(it) })
+			Result.success(ownAddress(watch)?.let { pairedWatchRepository.find(it) })
 		} catch (e: CancellationException) {
 			throw e
 		} catch (e: Exception) {
 			log.e { "Failed to look up the stored watch: ${e.message}" }
 			Result.failure(e)
 		}
+
+	/**
+	 * The address [watch] reported, null if it hasn't reported one, or if the phone knows the BLE
+	 * address it connected to and the watch reported another one.
+	 *
+	 * On Android [ConnectedWatch.id] is that BLE address, and a watch reports the same one in its
+	 * connect reason, see [WatchInfo.parseConnectReasonPacket]. A device that reports another
+	 * address isn't that watch: the row for the reported address may be another paired watch's,
+	 * which pairing would overwrite. iOS gives a UUID instead of the BLE address, so there the
+	 * reported address is all there is to go by.
+	 *
+	 * On Android it is [ConnectedWatch.id] itself, in the case the phone uses, so a row is never
+	 * stored under another spelling of the same address.
+	 */
+	private fun ownAddress(watch: ConnectedWatch): String? {
+		val reported = watch.info.value.address ?: return null
+		if (!BLE_ADDRESS.matches(watch.id)) return reported
+		return watch.id.takeIf { reported.equals(it, ignoreCase = true) }
+	}
 
 	/**
 	 * Runs when the OS woke the app because a paired watch wants to connect.
@@ -828,7 +855,7 @@ class WatchSessionHandler(
 	private suspend fun ConnectedWatch.queryName() {
 		runSuspendCatching { query(OpCode.WATCH_NAME) }
 			.onFailure { log.w { "Failed to read watch name: ${it.message}" } }
-		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, info.value.address), connection)
+		connectionNotifier.connectionNameUpdated(id, watchConnectionName(this, ownAddress(this)), connection)
 	}
 
 	/**

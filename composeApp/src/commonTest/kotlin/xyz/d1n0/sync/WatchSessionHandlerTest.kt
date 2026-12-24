@@ -1345,6 +1345,53 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun foregroundDoesNotPairADeviceThatReportsAnotherWatchsAddress() = runTest {
+		val fixture = Fixture()
+		val other = fixture.pair(address = OTHER_ADDRESS, displayName = "Other watch", peripheralId = OTHER_ADDRESS)
+		// Android, the phone connected to ADDRESS, but the device says it is the other paired watch
+		val device = FakeConnectedWatch(address = OTHER_ADDRESS, appInfo = OTHER_APP_INFO, reportedName = "Look-alike")
+
+		val result = fixture.handler.connectForeground(ADDRESS) { device }
+
+		assertTrue(result.isFailure)
+		// it isn't given our app info, and the other watch's row is as it was, its sync record too
+		assertEquals(0, device.appInfoWriteCount)
+		assertEquals(other, fixture.repository.find(OTHER_ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS))
+		assertEquals(emptyList(), fixture.presenceMonitor.registered)
+		// the other watch's card isn't this device's, nothing would disconnect it
+		assertEquals(1, device.disconnectCount)
+	}
+
+	@Test
+	fun foregroundPairsAWatchThatReportsItsAddressInAnotherCase() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(address = ADDRESS.lowercase(), appInfo = OTHER_APP_INFO)
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isSuccess)
+		assertEquals(1, watch.appInfoWriteCount)
+		// stored under the address the phone connected to, not the spelling the watch reported
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS.lowercase()))
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundPairsAWatchWhoseIdIsNotItsBleAddress() = runTest {
+		val fixture = Fixture()
+		// iOS, the phone only knows a UUID, the reported address has nothing to be checked against
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
+
+		val result = fixture.handler.connectForeground(IOS_PERIPHERAL_ID) { watch }
+
+		assertTrue(result.isSuccess)
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
 	fun foregroundSessionThatFailsToConnectLeavesNoSession() = runTest {
 		val fixture = Fixture()
 
