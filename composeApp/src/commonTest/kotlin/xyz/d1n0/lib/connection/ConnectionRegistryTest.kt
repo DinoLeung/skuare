@@ -29,7 +29,7 @@ class ConnectionRegistryTest {
 			disconnect = { it.disconnectCalls++ },
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = onDisconnected,
+			onDisconnected = { id, _ -> onDisconnected(id) },
 		)
 
 	@Test
@@ -307,7 +307,7 @@ class ConnectionRegistryTest {
 			},
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { a }
 
@@ -330,7 +330,7 @@ class ConnectionRegistryTest {
 			disconnect = { awaitCancellation() },
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { a }
 
@@ -360,6 +360,32 @@ class ConnectionRegistryTest {
 		runCurrent()
 		assertEquals(1, a.closeCalls)
 		assertEquals(listOf("a"), observed)
+	}
+
+	@Test
+	fun onDisconnectedGetsTheResourceThatWasReleased() = runTest {
+		val released = mutableListOf<FakeConnection>()
+		val registry = ConnectionRegistry<String, FakeConnection>(
+			scope = backgroundScope,
+			disconnect = {},
+			awaitDisconnected = { it.disconnected.await() },
+			close = {},
+			onDisconnected = { _, value -> released += value },
+		)
+		val first = FakeConnection()
+		val second = FakeConnection()
+		val third = FakeConnection()
+		registry.connect("a") { first }
+		registry.connect("a") { second }
+
+		// the one a connection replaced isn't reported, the end of the one held now is its own
+		second.disconnected.complete(Unit)
+		runCurrent()
+		assertEquals(listOf(second), released)
+
+		registry.connect("a") { third }
+		assertTrue(registry.releaseIfHeld("a", third))
+		assertEquals(listOf(second, third), released)
 	}
 
 	@Test
@@ -411,7 +437,7 @@ class ConnectionRegistryTest {
 			awaitDisconnected = { it.disconnected.await() },
 			close = { it.closeCalls++ },
 			// nothing replaces it, so its end is reported, e.g. to end its notification
-			onDisconnected = { observed += it },
+			onDisconnected = { id, _ -> observed += id },
 		)
 		registry.connect("a") { first }
 		registry.connect("b") { other }

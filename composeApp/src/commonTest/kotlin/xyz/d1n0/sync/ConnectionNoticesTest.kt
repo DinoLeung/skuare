@@ -7,26 +7,36 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+// one connection per watch id, compared by identity like the real ones: a class has its own
+// tokens, every test gets a new instance of it
+private class Tokens {
+	private val tokens = mutableMapOf<String, Any>()
+
+	operator fun invoke(watchId: String): Any = tokens.getOrPut(watchId) { Any() }
+}
+
 class ConnectionNoticesTest {
+	private val token = Tokens()
+
 	@Test
 	fun everyWatchGetsItsOwnNotificationIdAndKeepsIt() {
 		val notices = ConnectionNotices(firstNotificationId = 2)
-		val a = notices.started("a", "A")
-		val b = notices.started("b", "B")
+		val a = notices.started("a", "A", token("a"))
+		val b = notices.started("b", "B", token("b"))
 
 		assertEquals(2, a.notificationId)
 		assertEquals(3, b.notificationId)
-		notices.ended("a")
+		notices.ended("a", token("a"))
 		notices.dropEnded()
-		assertEquals(2, notices.started("a", "A").notificationId)
+		assertEquals(2, notices.started("a", "A", token("a")).notificationId)
 		assertEquals(listOf("b", "a"), notices.all.map { it.watchId })
 	}
 
 	@Test
 	fun eachWatchKeepsItsOwnNameAndStatus() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", null)
+		notices.started("a", "A", token("a"))
+		notices.started("b", null, token("b"))
 
 		notices.syncing("a")
 		notices.connected("b", "B")
@@ -40,7 +50,7 @@ class ConnectionNoticesTest {
 	@Test
 	fun connectedAfterSyncingShowsConnectedAgain() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
 		notices.syncing("a")
 
 		assertEquals(NoticeStatus.Connected, notices.connected("a", "A")?.status)
@@ -49,8 +59,8 @@ class ConnectionNoticesTest {
 	@Test
 	fun anUpdateForAWatchThatIsNotConnectedChangesNothing() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 
 		assertNull(notices.connected("a", "A2"))
 		assertNull(notices.syncing("a"))
@@ -62,20 +72,20 @@ class ConnectionNoticesTest {
 	@Test
 	fun endingReportsWhetherTheWatchWasConnected() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
 
-		assertTrue(notices.ended("a"))
+		assertTrue(notices.ended("a", token("a")))
 		// ended again, e.g. after the failure that ended it
-		assertFalse(notices.ended("a"))
-		assertFalse(notices.ended("unknown"))
+		assertFalse(notices.ended("a", token("a")))
+		assertFalse(notices.ended("unknown", token("unknown")))
 	}
 
 	@Test
 	fun anEndedWatchKeepsItsNotificationUntilItIsDropped() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", "B")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
 
 		assertFalse(notices.isConnected("a"))
 		assertTrue(notices.isConnected("b"))
@@ -88,20 +98,64 @@ class ConnectionNoticesTest {
 	@Test
 	fun noConnectedWatchIsLeftOnceTheLastEnds() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", "B")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
 		assertTrue(notices.hasConnected())
-		notices.ended("b")
+		notices.ended("b", token("b"))
 
 		assertFalse(notices.hasConnected())
 	}
 
 	@Test
+	fun aLateEndOfAnEarlierConnectionLeavesTheNoticeOfTheReplacingOne() {
+		val notices = ConnectionNotices()
+		val old = Any()
+		val replacement = Any()
+		notices.started("a", "A", old)
+		notices.started("a", "A", replacement)
+
+		// the old connection's disconnect shows up after the replacement published its notice
+		assertFalse(notices.ended("a", old))
+
+		assertTrue(notices.isConnected("a"))
+		assertEquals(emptyList(), notices.dropEnded())
+		// later updates still find the notice
+		assertEquals(NoticeStatus.Syncing, notices.syncing("a")?.status)
+		assertEquals(NoticeStatus.Connected, notices.connected("a", "A2")?.status)
+
+		assertTrue(notices.ended("a", replacement))
+		assertFalse(notices.isConnected("a"))
+	}
+
+	@Test
+	fun anEndOfAnotherWatchesConnectionChangesNothing() {
+		val notices = ConnectionNotices()
+		val a = Any()
+		notices.started("a", "A", a)
+		notices.started("b", "B", Any())
+
+		assertFalse(notices.ended("b", a))
+
+		assertTrue(notices.isConnected("a"))
+		assertTrue(notices.isConnected("b"))
+	}
+
+	@Test
+	fun anEndNoConnectionOwnsLeavesAWatchThatOnlyShowsSavingLocation() {
+		val notices = ConnectionNotices()
+		val saving = notices.savingLocation("a")
+
+		assertFalse(notices.ended("a", Any()))
+
+		assertEquals(saving, notices["a"])
+	}
+
+	@Test
 	fun savingLocationKeepsTheNotificationOfTheWatchThatLetGo() {
 		val notices = ConnectionNotices()
-		val started = notices.started("a", "A")
-		notices.ended("a")
+		val started = notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 
 		val saving = notices.savingLocation("a")
 
@@ -114,7 +168,7 @@ class ConnectionNoticesTest {
 	@Test
 	fun savingLocationForAWatchWithNoNotificationGivesItItsOwn() {
 		val notices = ConnectionNotices()
-		val a = notices.started("a", "A")
+		val a = notices.started("a", "A", token("a"))
 
 		val saving = notices.savingLocation("b")
 
@@ -131,9 +185,9 @@ class ConnectionNoticesTest {
 	@Test
 	fun theForegroundNotificationStaysWithItsWatchWhenAnotherConnects() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
 		val foreground = notices.foreground(null)?.watchId
-		notices.started("b", "B")
+		notices.started("b", "B", token("b"))
 
 		assertEquals("a", foreground)
 		assertEquals("a", notices.foreground("a")?.watchId)
@@ -144,10 +198,10 @@ class ConnectionNoticesTest {
 	@Test
 	fun theForegroundNotificationMovesToAConnectedWatchWhenItsEnds() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", "B")
-		notices.started("c", "C")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.started("c", "C", token("c"))
+		notices.ended("a", token("a"))
 
 		assertEquals("b", notices.foreground("a")?.watchId)
 		notices.dropEnded()
@@ -158,8 +212,8 @@ class ConnectionNoticesTest {
 	@Test
 	fun theForegroundNotificationStaysWithAnEndedWatchWhileNoneIsConnected() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 
 		assertEquals("a", notices.foreground("a")?.watchId)
 		assertEquals("a", notices.foreground(null)?.watchId)
@@ -168,10 +222,10 @@ class ConnectionNoticesTest {
 	@Test
 	fun aConnectedWatchTakesTheForegroundFromOneThatEndedButStillShowsSavingLocation() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 		notices.savingLocation("a")
-		notices.started("b", "B")
+		notices.started("b", "B", token("b"))
 
 		assertEquals("b", notices.foreground("a")?.watchId)
 		assertEquals(NoticeStatus.SavingLocation, notices["a"]?.status)
@@ -180,9 +234,9 @@ class ConnectionNoticesTest {
 	@Test
 	fun startingAWatchAgainReplacesWhatItShowed() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
 		notices.syncing("a")
-		notices.started("a", "A2")
+		notices.started("a", "A2", token("a"))
 
 		assertEquals(NoticeStatus.Connected, notices["a"]?.status)
 		assertEquals("A2", notices["a"]?.name)
@@ -192,9 +246,9 @@ class ConnectionNoticesTest {
 	@Test
 	fun aDiscardedWatchLeavesNothingBehindAndTheOthersStay() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", "B")
-		notices.ended("b")
+		notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("b", token("b"))
 
 		notices.discard("a")
 
@@ -209,9 +263,9 @@ class ConnectionNoticesTest {
 	@Test
 	fun aWatchConnectedAgainKeepsItsStatusWhenALateSavingLocationComes() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
+		notices.started("a", "A", token("a"))
 
 		val saving = notices.savingLocation("a")
 
@@ -223,12 +277,12 @@ class ConnectionNoticesTest {
 	@Test
 	fun aRestoredNoticeIsAsItWasBeforeTheStartThatFailed() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 		notices.savingLocation("a")
 		val before = notices["a"]!!
 
-		notices.started("a", "A")
+		notices.started("a", "A", token("a"))
 		notices.restore(before)
 
 		assertEquals(before, notices["a"])
@@ -238,6 +292,8 @@ class ConnectionNoticesTest {
 }
 
 class ConnectionNoticesReleaseTest {
+	private val token = Tokens()
+
 	private fun release(
 		notices: ConnectionNotices,
 		sessionRunning: Boolean = false,
@@ -248,8 +304,8 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun aRunningSessionKeepsEveryEndedNotification() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 
 		val release = release(notices, sessionRunning = true)
 
@@ -262,9 +318,9 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun aRunningSessionStillMovesTheForegroundToAConnectedWatch() {
 		val notices = ConnectionNotices()
-		notices.started("a", "A")
-		notices.started("b", "B")
-		notices.ended("a")
+		notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
 
 		val release = release(notices, sessionRunning = true)
 
@@ -276,9 +332,9 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun withNoSessionTheEndedNotificationsAreDroppedAndTheForegroundRefreshed() {
 		val notices = ConnectionNotices()
-		val a = notices.started("a", "A")
-		notices.started("b", "B")
-		notices.ended("a")
+		val a = notices.started("a", "A", token("a"))
+		notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
 
 		val release = release(notices, foregroundNotificationId = a.notificationId)
 
@@ -292,10 +348,10 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun theForegroundNotificationIsNotCancelledWhenNothingIsLeftToShow() {
 		val notices = ConnectionNotices()
-		val a = notices.started("a", "A")
-		val b = notices.started("b", "B")
-		notices.ended("a")
-		notices.ended("b")
+		val a = notices.started("a", "A", token("a"))
+		val b = notices.started("b", "B", token("b"))
+		notices.ended("a", token("a"))
+		notices.ended("b", token("b"))
 
 		val release = release(notices, foregroundNotificationId = a.notificationId)
 
@@ -307,8 +363,8 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun ringingRefreshesEvenWhenNoNoticeIsLeft() {
 		val notices = ConnectionNotices()
-		val a = notices.started("a", "A")
-		notices.ended("a")
+		val a = notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 
 		val release = release(notices, ringing = true, foregroundNotificationId = a.notificationId)
 
@@ -320,8 +376,8 @@ class ConnectionNoticesReleaseTest {
 	@Test
 	fun aSessionThatReplacedTheOneThatEndedKeepsTheNotificationsUntilItEnds() {
 		val notices = ConnectionNotices()
-		val a = notices.started("a", "A")
-		notices.ended("a")
+		val a = notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
 		notices.savingLocation("a")
 
 		// asked after the first session ended, with the second one running

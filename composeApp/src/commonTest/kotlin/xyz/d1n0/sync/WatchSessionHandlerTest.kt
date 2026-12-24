@@ -109,7 +109,7 @@ class WatchSessionHandlerTest {
 		// the watch id of every call, in order
 		val watchIds = mutableListOf<String>()
 
-		override fun connectionStarted(watchId: String, name: String?) {
+		override fun connectionStarted(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}
@@ -129,7 +129,7 @@ class WatchSessionHandlerTest {
 			events += "connected:$name"
 		}
 
-		override fun connectionEnded(watchId: String) {
+		override fun connectionEnded(watchId: String, connection: Any) {
 			watchIds += watchId
 			events += "disconnected"
 		}

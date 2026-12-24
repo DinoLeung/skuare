@@ -22,6 +22,8 @@ enum class NoticeStatus {
  * @param name The watch's name for [NoticeStatus.Connected], null if it isn't known.
  * @param connected Whether the watch is still connected. One that isn't keeps its notification
  *        until [ConnectionNotices.dropEnded], e.g. for a background session to finish with it.
+ * @param connection The connection it was started for, see [WatchConnectionNotifier.connectionStarted].
+ *        Null for one made only to show Saving location, which no connection owns.
  */
 data class ConnectionNotice(
 	val watchId: String,
@@ -29,6 +31,7 @@ data class ConnectionNotice(
 	val name: String?,
 	val status: NoticeStatus,
 	val connected: Boolean,
+	val connection: Any? = null,
 )
 
 /**
@@ -60,9 +63,14 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	/** Whether any watch with a notification is connected. */
 	fun hasConnected(): Boolean = all.any { it.connected }
 
-	/** A connection started, with its best known [name]. Replaces what the watch showed before. */
-	fun started(watchId: String, name: String?): ConnectionNotice =
-		change(watchId) { _, id -> ConnectionNotice(watchId, id, name, NoticeStatus.Connected, connected = true) }!!
+	/**
+	 * A connection started, with its best known [name]. Replaces what the watch showed before, and
+	 * belongs to [connection] from now on: only its end ends the notice, see [ended].
+	 */
+	fun started(watchId: String, name: String?, connection: Any): ConnectionNotice =
+		change(watchId) { _, id ->
+			ConnectionNotice(watchId, id, name, NoticeStatus.Connected, connected = true, connection = connection)
+		}!!
 
 	/**
 	 * Back to Connected, with the [name] the watch has now.
@@ -94,19 +102,24 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 		}!!
 
 	/**
-	 * The watch disconnected or its connection attempt failed. Its notification stays as it was
-	 * until [dropEnded].
+	 * [connection] of the watch disconnected or its connection attempt failed. Its notification
+	 * stays as it was until [dropEnded].
 	 *
-	 * @return Whether it was connected. False for a watch that isn't, which is ended again, e.g.
-	 *         after the failure that ended it.
+	 * Only the notice's own connection ends it. An end that comes late, after another connection of
+	 * the same watch started, is for a connection that is gone and changes nothing.
+	 *
+	 * @param connection What [started] was given, compared by identity.
+	 * @return Whether it ended a connected notice. False for a watch that isn't connected, which is
+	 *         ended again, e.g. after the failure that ended it, and for a [connection] that isn't
+	 *         the notice's current one.
 	 */
-	fun ended(watchId: String): Boolean {
+	fun ended(watchId: String, connection: Any): Boolean {
 		val before = state.getAndUpdate { current ->
 			current.copy(notices = current.notices.map {
-				if (it.watchId == watchId) it.copy(connected = false) else it
+				if (it.watchId == watchId && it.connection === connection) it.copy(connected = false) else it
 			})
 		}
-		return before.notices.any { it.watchId == watchId && it.connected }
+		return before.notices.any { it.watchId == watchId && it.connection === connection && it.connected }
 	}
 
 	/** Removes the notifications of watches that aren't connected. @return The ones removed. */

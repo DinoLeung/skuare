@@ -28,9 +28,9 @@ class AndroidWatchConnectionNotifier(
 	// read on the main thread too, see showConnected
 	private val notices = WatchNotifications.notices
 
-	override fun connectionStarted(watchId: String, name: String?) {
+	override fun connectionStarted(watchId: String, name: String?, connection: Any) {
 		val previous = notices[watchId]
-		notices.started(watchId, name)
+		notices.started(watchId, name, connection)
 		try {
 			WatchSyncService.showConnected(applicationContext, watchId, name)
 		} catch (e: Throwable) {
@@ -54,9 +54,10 @@ class AndroidWatchConnectionNotifier(
 
 	override fun timeSyncFinished(watchId: String, name: String?) = showConnected(watchId, name)
 
-	override fun connectionEnded(watchId: String) {
-		// the service ends this watch's notification, and its own if it was the one
-		if (notices.ended(watchId)) WatchSyncService.connectionEnded(applicationContext)
+	override fun connectionEnded(watchId: String, connection: Any) {
+		// the service ends this watch's notification, and its own if it was the one. A connection
+		// that isn't the notice's current one ends nothing
+		if (notices.ended(watchId, connection)) WatchSyncService.connectionEnded(applicationContext)
 	}
 
 	// Not gated on the watch being connected: it disconnected already. WatchSyncService keeps
