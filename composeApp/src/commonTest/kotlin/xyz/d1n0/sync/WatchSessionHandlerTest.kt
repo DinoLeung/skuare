@@ -1368,7 +1368,9 @@ class WatchSessionHandlerTest {
 
 		assertTrue(result.isSuccess)
 		assertEquals(1, watch.appInfoWriteCount)
-		assertNotNull(fixture.repository.find(ADDRESS.lowercase()))
+		// stored under the address the phone connected to, not the spelling the watch reported
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS.lowercase()))
 		assertEquals(0, watch.disconnectCount)
 	}
 

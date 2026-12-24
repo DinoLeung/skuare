@@ -299,8 +299,8 @@ class WatchSessionHandler(
 	/**
 	 * Whether [watch] has a paired watch card: a row for the address it reported. Not a row found
 	 * by its peripheral id, which may be another watch's, see [runForeground]. False if it hasn't
-	 * reported its address, which the watch screens need, if it reported another device's, see
-	 * [ownAddress], or if the lookup fails, no card is known to match then.
+	 * reported its address, which the watch screens need, if it reported another device's address
+	 * (see [ownAddress]), or if the lookup fails, no card is known to match then.
 	 */
 	private suspend fun hasPairedRow(watch: ConnectedWatch): Boolean {
 		val address = ownAddress(watch) ?: return false
@@ -387,9 +387,15 @@ class WatchSessionHandler(
 	 * address isn't that watch: the row for the reported address may be another paired watch's,
 	 * which pairing would overwrite. iOS gives a UUID instead of the BLE address, so there the
 	 * reported address is all there is to go by.
+	 *
+	 * On Android it is [ConnectedWatch.id] itself, in the case the phone uses, so a row is never
+	 * stored under another spelling of the same address.
 	 */
-	private fun ownAddress(watch: ConnectedWatch): String? =
-		watch.info.value.address?.takeIf { !BLE_ADDRESS.matches(watch.id) || it.equals(watch.id, ignoreCase = true) }
+	private fun ownAddress(watch: ConnectedWatch): String? {
+		val reported = watch.info.value.address ?: return null
+		if (!BLE_ADDRESS.matches(watch.id)) return reported
+		return watch.id.takeIf { reported.equals(it, ignoreCase = true) }
+	}
 
 	/**
 	 * Runs when the OS woke the app because a paired watch wants to connect.
