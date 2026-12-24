@@ -17,6 +17,8 @@ interface WatchConnectionNotifier {
 	 * @param connection Stands for this connection, compared by identity: the
 	 *        [xyz.d1n0.lib.model.Watch] being connected. Only its [connectionEnded] ends this
 	 *        notification, so a late end of an earlier connection of the same watch changes nothing.
+	 *        [savingLocation] also ends it, for the connection it is asked for, when the session let the
+	 *        watch go.
 	 */
 	fun connectionStarted(watchId: String, name: String?, connection: Any)
 

@@ -38,16 +38,9 @@ class AndroidWatchConnectionNotifier(
 			// background. The connect fails and never ends this connection, a later start of the
 			// service would show a notification for a watch that never connected. One the watch had
 			// before this start is still posted and still needs its notice.
-			if (previous == null) {
-				notices.discard(watchId)
-			} else {
-				notices.restore(previous)
-				// A connect that replaces a watch let its connection go before this start, and reported no
-				// end: the notice is of a connection that is gone, and nothing else would end it. It stays
-				// as it was if that notice wasn't connected.
-				previous.connection?.let { replaced ->
-					runCatching { connectionEnded(watchId, replaced) }.onFailure(e::addSuppressed)
-				}
+			// A notice of a connection a replacing connect let go is ended, see failedStart
+			if (notices.failedStart(watchId, previous)) {
+				runCatching { WatchSyncService.connectionEnded(applicationContext) }.onFailure(e::addSuppressed)
 			}
 			throw e
 		}
@@ -79,8 +72,12 @@ class AndroidWatchConnectionNotifier(
 	override fun savingLocation(watchId: String, connection: Any) {
 		mainThread.post {
 			if (!WatchSyncService.isRunning) return@post
+			val wasConnected = notices.isConnected(watchId)
 			val notice = notices.savingLocation(watchId, connection) ?: return@post
 			if (!isRinging()) WatchNotifications.update(applicationContext, notice)
+			// The registry's end, reported after this, finds the notice ended and sends the service nothing, so
+			// it is sent here: it moves the foreground notification on to a watch that is connected
+			if (wasConnected && !notice.connected) WatchSyncService.connectionEnded(applicationContext)
 		}
 	}
 

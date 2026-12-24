@@ -164,6 +164,26 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	}
 
 	/**
+	 * A connection failed to start after [started] replaced the notice of [watchId], which was
+	 * [previous]: the platform refused to show it. Takes it back to [previous], or removes it if there
+	 * was none.
+	 *
+	 * A connect that replaces a watch lets its connection go before it starts, and reports no end for it,
+	 * so a [previous] that is still connected is of a connection that is gone. It is ended here, nothing
+	 * else would, and what shows it is told by the return value.
+	 *
+	 * @return Whether a connected notice was ended, as [ended] does.
+	 */
+	fun failedStart(watchId: String, previous: ConnectionNotice?): Boolean {
+		if (previous == null) {
+			discard(watchId)
+			return false
+		}
+		restore(previous)
+		return previous.connection?.let { ended(watchId, it) } == true
+	}
+
+	/**
 	 * Decides what happens to the notifications of the watches that disconnected, after one did or a
 	 * background session ended. Drops them unless a session is running: it may still need the one of
 	 * its watch, e.g. for Saving location, until it ends. Asked again then, a session that replaced

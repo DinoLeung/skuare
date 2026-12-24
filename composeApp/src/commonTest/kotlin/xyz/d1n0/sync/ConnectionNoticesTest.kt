@@ -356,6 +356,44 @@ class ConnectionNoticesTest {
 	}
 
 	@Test
+	fun aFailedStartWithNoNoticeBeforeRemovesIt() {
+		val notices = ConnectionNotices()
+		notices.started("a", "A", token("a"))
+
+		assertFalse(notices.failedStart("a", null))
+
+		assertNull(notices["a"])
+	}
+
+	@Test
+	fun aFailedStartRestoresAnEndedNoticeAndEndsNothing() {
+		val notices = ConnectionNotices()
+		notices.started("a", "A", token("a"))
+		notices.ended("a", token("a"))
+		val before = notices["a"]!!
+		notices.started("a", "A", Any())
+
+		assertFalse(notices.failedStart("a", before))
+
+		assertEquals(before, notices["a"])
+	}
+
+	@Test
+	fun aFailedStartEndsTheRestoredNoticeOfAConnectionThatWasLetGo() {
+		val notices = ConnectionNotices()
+		val letGo = Any()
+		notices.started("a", "A", letGo)
+		val before = notices["a"]!!
+		notices.started("a", "A", Any())
+
+		assertTrue(notices.failedStart("a", before))
+
+		assertFalse(notices.isConnected("a"))
+		// a second end of it changes nothing
+		assertFalse(notices.ended("a", letGo))
+	}
+
+	@Test
 	fun aRestoredNoticeIsAsItWasBeforeTheStartThatFailed() {
 		val notices = ConnectionNotices()
 		notices.started("a", "A", token("a"))

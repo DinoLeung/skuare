@@ -192,6 +192,8 @@ class WatchSyncService : Service(), KoinComponent {
 				// Not foreground yet: this start created the service from the background, see connectionEnded,
 				// and it can't become one. It has no session and nothing to show, a connected watch's notice
 				// waits for the next foreground start, so it stops, unless a later start is on its way
+				// Without checking isIdle: a watch that is connected keeps no service either way, a service that
+				// isn't foreground doesn't keep the process, so this is a gap the next foreground start closes
 				if (foregroundNotificationId == null) stopSelfResult(startId) else stopWhenIdle()
 			}
 			ACTION_STOP_RINGING -> scope.launch {
