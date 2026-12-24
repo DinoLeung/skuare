@@ -150,6 +150,7 @@
 				sv,
 				th,
 				tr,
+				vi,
 				"zh-CN",
 				"zh-HK",
 				"zh-TW",

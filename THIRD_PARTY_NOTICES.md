@@ -26,6 +26,7 @@ the following license:
 - Thai: `values-th/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
 - Turkish: `values-tr/`
+- Vietnamese: `values-vi/`
 
 ```
 UNICODE LICENSE V3
