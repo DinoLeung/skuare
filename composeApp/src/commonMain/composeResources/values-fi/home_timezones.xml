@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Finnish names of the cities in values/home_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (fi, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Helsinki or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="home_tz_30002">Addis Abeba</string>
+	<string name="home_tz_30003">Alger</string>
+	<string name="home_tz_30013">Kairo</string>
+	<string name="home_tz_30028">Khartum</string>
+	<string name="home_tz_30073">Asunción</string>
+	<string name="home_tz_30083">Bogotá</string>
+	<string name="home_tz_30123">Havanna</string>
+	<string name="home_tz_30136">Jamaika</string>
+	<string name="home_tz_30193">Santiago de Chile</string>
+	<string name="home_tz_30195">São Paulo</string>
+	<string name="home_tz_30201">Saint Kitts</string>
+	<string name="home_tz_30202">Saint Lucia</string>
+	<string name="home_tz_30203">Saint Thomas</string>
+	<string name="home_tz_30204">Saint Vincent</string>
+	<string name="home_tz_30237">Ašgabat</string>
+	<string name="home_tz_30239">Bagdad</string>
+	<string name="home_tz_30244">Biškek</string>
+	<string name="home_tz_30252">Damaskos</string>
+	<string name="home_tz_30256">Dušanbe</string>
+	<string name="home_tz_30261">Hongkong</string>
+	<string name="home_tz_30269">Kamtšatka</string>
+	<string name="home_tz_30274">Handyga</string>
+	<string name="home_tz_30275">Kalkutta</string>
+	<string name="home_tz_30276">Krasnojarsk</string>
+	<string name="home_tz_30281">Macao</string>
+	<string name="home_tz_30285">Masqat</string>
+	<string name="home_tz_30286">Nikosia</string>
+	<string name="home_tz_30290">Uralsk</string>
+	<string name="home_tz_30293">Pjongjang</string>
+	<string name="home_tz_30297">Riad</string>
+	<string name="home_tz_30299">Sahalin</string>
+	<string name="home_tz_30301">Soul</string>
+	<string name="home_tz_30305">Taškent</string>
+	<string name="home_tz_30307">Teheran</string>
+	<string name="home_tz_30311">Tokio</string>
+	<string name="home_tz_30313">Ulan Bator</string>
+	<string name="home_tz_30319">Jakutsk</string>
+	<string name="home_tz_30320">Jekaterinburg</string>
+	<string name="home_tz_30321">Jerevan</string>
+	<string name="home_tz_30322">Azorit</string>
+	<string name="home_tz_30325">Kap Verde</string>
+	<string name="home_tz_30330">Reykjavík</string>
+	<string name="home_tz_30331">Etelä-Georgia</string>
+	<string name="home_tz_30332">Saint Helena</string>
+	<string name="home_tz_30373">Pääsiäissaari</string>
+	<string name="home_tz_30417">Ateena</string>
+	<string name="home_tz_30419">Belgrad</string>
+	<string name="home_tz_30420">Berliini</string>
+	<string name="home_tz_30422">Bryssel</string>
+	<string name="home_tz_30423">Bukarest</string>
+	<string name="home_tz_30427">Kööpenhamina</string>
+	<string name="home_tz_30432">Mansaari</string>
+	<string name="home_tz_30436">Kiova</string>
+	<string name="home_tz_30437">Lissabon</string>
+	<string name="home_tz_30439">Lontoo</string>
+	<string name="home_tz_30440">Luxemburg</string>
+	<string name="home_tz_30443">Maarianhamina</string>
+	<string name="home_tz_30446">Moskova</string>
+	<string name="home_tz_30447">Nikosia</string>
+	<string name="home_tz_30449">Pariisi</string>
+	<string name="home_tz_30451">Praha</string>
+	<string name="home_tz_30452">Riika</string>
+	<string name="home_tz_30453">Rooma</string>
+	<string name="home_tz_30460">Tukholma</string>
+	<string name="home_tz_30461">Tallinna</string>
+	<string name="home_tz_30466">Vatikaani</string>
+	<string name="home_tz_30467">Wien</string>
+	<string name="home_tz_30468">Vilna</string>
+	<string name="home_tz_30470">Varsova</string>
+	<string name="home_tz_30473">Zürich</string>
+	<string name="home_tz_30491">Malediivit</string>
+	<string name="home_tz_30497">Jamaika</string>
+	<string name="home_tz_30520">Fidži</string>
+	<string name="home_tz_30523">Gambiersaaret</string>
+	<string name="home_tz_30578">Tšita</string>
+	<string name="home_tz_30586">Astrahan</string>
+	<string name="home_tz_30588">Uljanovsk</string>
+	<string name="home_tz_30596">Kiova</string>
+</resources>

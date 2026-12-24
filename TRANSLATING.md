@@ -12,6 +12,7 @@ Languages so far:
 | Czech | `cs` | `values-cs` |
 | Danish | `da` | `values-da` |
 | Dutch | `nl` | `values-nl` |
+| Finnish | `fi` | `values-fi` |
 | French | `fr` | `values-fr` |
 | German | `de` | `values-de` |
 | Greek | `el` | `values-el` |

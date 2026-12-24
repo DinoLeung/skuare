@@ -11,6 +11,7 @@ the following license:
 - Czech: `values-cs/`
 - Danish: `values-da/`
 - Dutch: `values-nl/`
+- Finnish: `values-fi/`
 - French: `values-fr/`
 - German: `values-de/`
 - Greek: `values-el/`
