@@ -19,7 +19,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skuare verbindet sich über Bluetooth mit deiner Uhr, um ihre Uhrzeit und Einstellungen zu synchronisieren."
+            "value" : "Skuare verbindet sich über Bluetooth mit der Uhr, um ihre Uhrzeit und Einstellungen zu synchronisieren."
           }
         },
         "el" : {
@@ -198,7 +198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skuare speichert, wo sich dein Telefon befindet, wenn du kurz die Taste unten rechts an deiner Uhr drückst, auch wenn Skuare geschlossen ist."
+            "value" : "Skuare speichert, wo sich das Handy befindet, wenn die Taste unten rechts an der Uhr kurz gedrückt wird, auch wenn Skuare geschlossen ist."
           }
         },
         "el" : {
@@ -377,7 +377,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skuare speichert, wo sich dein Telefon befindet, wenn du kurz die Taste unten rechts an deiner Uhr drückst."
+            "value" : "Skuare speichert, wo sich das Handy befindet, wenn die Taste unten rechts an der Uhr kurz gedrückt wird."
           }
         },
         "el" : {
