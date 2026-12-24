@@ -21,11 +21,8 @@ import xyz.d1n0.ui.screen.appsettings.AppSettingsScreen
 import xyz.d1n0.ui.screen.locations.LocationsScreen
 import xyz.d1n0.ui.screen.pairing.PairingScreen
 
-/**
- * The watch screens with unsaved changes that another watch's are replacing, what brings them back
- * should that watch be gone before its screens have it.
- */
-private class SetAsideScreens(
+/** What brings back watch screens held by [SetAsideScreens]. */
+private class WatchScreens(
 	val watchId: String?,
 	val watch: Watch?,
 	val startRoute: String?,
@@ -60,9 +57,13 @@ fun RootNavGraph() {
 	// are shown
 	var boundWatch by remember { mutableStateOf<Watch?>(null) }
 
-	// their navigation state, view models included, is saved until the screens replacing them are
-	// shown, see SetAsideScreens
-	var setAside by remember { mutableStateOf<SetAsideScreens?>(null) }
+	// screens with unsaved changes being replaced by another watch's, their navigation state and
+	// view models saved until those have it
+	val setAside = remember(rootNavHostController) {
+		SetAsideScreens<WatchScreens>(
+			discard = { rootNavHostController.clearBackStack(RootNavRoute.Watch.route) },
+		)
+	}
 
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
 	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
@@ -74,8 +75,9 @@ fun RootNavGraph() {
 		if (!shown || id != watchId) {
 			// the user chose to leave unsaved changes for this watch, not for the list: kept until
 			// its screens have it
-			val keep = shown && unsavedTabs.isNotEmpty()
-			if (keep) setAside = SetAsideScreens(watchId, openedWatch, watchStartRoute, unsavedTabs)
+			val keep = setAside.onReplace(shown, unsavedTabs) {
+				WatchScreens(watchId, openedWatch, watchStartRoute, unsavedTabs)
+			}
 			boundWatch = ready
 			watchId = id
 			watchStartRoute = null
@@ -198,10 +200,7 @@ fun RootNavGraph() {
 	val onWatchShown = { shownWatch: Watch ->
 		openedWatch = shownWatch
 		boundWatch = null
-		if (setAside != null) {
-			setAside = null
-			rootNavHostController.clearBackStack(RootNavRoute.Watch.route)
-		}
+		setAside.drop()
 	}
 
 	// back to the list, whether the watch disconnected or the user left it connected. Unless the
@@ -209,12 +208,13 @@ fun RootNavGraph() {
 	val onClose: () -> Unit = {
 		// nothing unsaved is left to ask about
 		leaveGate.drop()
-		val previous = setAside
+		val previous = setAside.takeBack()
 		if (previous == null) {
 			unsavedTabs = emptyList()
+			boundWatch = null
+			openedWatch = null
 			rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 		} else {
-			setAside = null
 			watchId = previous.watchId
 			// the connection they are built for. They close as usual if it is gone by now
 			boundWatch = previous.watch
