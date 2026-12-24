@@ -16,6 +16,7 @@ Languages so far:
 | Korean | `ko` | `values-ko` |
 | Malay | `ms` | `values-ms` |
 | Portuguese (Brazil) | `pt-BR` | `values-pt-rBR` |
+| Romanian | `ro` | `values-ro` |
 | Russian | `ru` | `values-ru` |
 | Simplified Chinese (mainland China) | `zh-CN` | `values-zh-rCN` |
 | Spanish | `es` | `values-es` |

@@ -142,6 +142,7 @@
 				ko,
 				ms,
 				"pt-BR",
+				ro,
 				ru,
 				sv,
 				th,

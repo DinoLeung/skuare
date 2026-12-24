@@ -15,6 +15,7 @@ the following license:
 - Korean: `values-ko/`
 - Malay: `values-ms/`
 - Portuguese (Brazil): `values-pt-rBR/`
+- Romanian: `values-ro/`
 - Russian: `values-ru/`
 - Simplified Chinese: `values-zh-rCN/`
 - Spanish: `values-es/`
