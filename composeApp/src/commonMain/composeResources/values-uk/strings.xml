@@ -28,15 +28,15 @@
 
 	<!-- Pairing -->
 	<string name="pairing_stop_searching">Зупинити пошук</string>
-	<string name="pairing_pair_new_watch">Підключити новий годинник</string>
+	<string name="pairing_pair_new_watch">Створити пару з новим годинником</string>
 	<string name="pairing_connect_demo_watch">Підключитися до демо-годинника</string>
 	<string name="pairing_grant_permissions">Надати дозволи в налаштуваннях застосунку</string>
-	<string name="pairing_no_watches">Немає підключених годинників</string>
-	<string name="pairing_no_watches_hint">Натисніть і втримуйте кнопку MODE (внизу ліворуч) на годиннику, потім торкніться +, щоб підключити його.</string>
+	<string name="pairing_no_watches">Немає сполучених годинників</string>
+	<string name="pairing_no_watches_hint">Натисніть і втримуйте кнопку MODE (внизу ліворуч) на годиннику, потім торкніться +, щоб створити з ним пару.</string>
 	<string name="pairing_connect_failed">Не вдалося підключитися до годинника. %1$s</string>
 	<string name="paired_watch_forget_button">Забути годинник</string>
 	<string name="paired_watch_forget_title">Забути %1$s?</string>
-	<string name="paired_watch_forget_text">Він не коригуватиме свій час у фоновому режимі, доки ви не підключите його знову.</string>
+	<string name="paired_watch_forget_text">Він не коригуватиме свій час у фоновому режимі, доки ви знову не створите з ним пару.</string>
 	<string name="paired_watch_forget_confirm">Забути</string>
 	<string name="paired_watch_never_synced">Ніколи не синхронізовано</string>
 	<string name="paired_watch_last_synced">Остання синхронізація: %1$s</string>
@@ -205,7 +205,7 @@
 	<string name="disconnect_title">Від’єднати годинник?</string>
 	<string name="disconnect_unsaved_changes">Незбережені зміни (%1$s) буде скасовано. Щоб зберегти їх, спершу збережіть.</string>
 
-	<string name="watch_back">Назад до підключених годинників</string>
+	<string name="watch_back">Назад до сполучених годинників</string>
 	<string name="leave_title">Вийти без збереження змін?</string>
 	<string name="leave_unsaved_changes">Незбережені зміни (%1$s) буде скасовано. Годинник залишиться підключеним.</string>
 	<string name="leave_confirm">Вийти</string>

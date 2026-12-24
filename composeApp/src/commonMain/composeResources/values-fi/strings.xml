@@ -28,15 +28,15 @@
 
 	<!-- Pairing -->
 	<string name="pairing_stop_searching">Lopeta haku</string>
-	<string name="pairing_pair_new_watch">Yhdistä uusi kello</string>
+	<string name="pairing_pair_new_watch">Pariliitä uusi kello</string>
 	<string name="pairing_connect_demo_watch">Yhdistä esittelykelloon</string>
 	<string name="pairing_grant_permissions">Myönnä käyttöoikeudet sovelluksen asetuksissa</string>
-	<string name="pairing_no_watches">Ei yhdistettyjä kelloja</string>
-	<string name="pairing_no_watches_hint">Pidä kellosi MODE-painiketta (vasemmalla alhaalla) painettuna ja yhdistä kello napauttamalla +.</string>
+	<string name="pairing_no_watches">Ei pariliitettyjä kelloja</string>
+	<string name="pairing_no_watches_hint">Pidä kellosi MODE-painiketta (vasemmalla alhaalla) painettuna ja pariliitä kello napauttamalla +.</string>
 	<string name="pairing_connect_failed">Kelloon ei saatu yhteyttä. %1$s</string>
 	<string name="paired_watch_forget_button">Unohda kello</string>
 	<string name="paired_watch_forget_title">Unohdetaanko %1$s?</string>
-	<string name="paired_watch_forget_text">Kello ei säädä aikaansa taustalla, ennen kuin se yhdistetään uudelleen.</string>
+	<string name="paired_watch_forget_text">Kello ei säädä aikaansa taustalla, ennen kuin se pariliitetään uudelleen.</string>
 	<string name="paired_watch_forget_confirm">Unohda</string>
 	<string name="paired_watch_never_synced">Ei koskaan synkronoitu</string>
 	<string name="paired_watch_last_synced">Viimeksi synkronoitu %1$s</string>
@@ -199,7 +199,7 @@
 	<string name="disconnect_title">Katkaistaanko kellon yhteys?</string>
 	<string name="disconnect_unsaved_changes">Tallentamattomat muutokset kohdissa %1$s hylätään. Tallenna ne ensin, jos haluat säilyttää ne.</string>
 
-	<string name="watch_back">Takaisin yhdistettyihin kelloihin</string>
+	<string name="watch_back">Takaisin pariliitettyihin kelloihin</string>
 	<string name="leave_title">Poistutaanko tallentamatta muutoksia?</string>
 	<string name="leave_unsaved_changes">Tallentamattomat muutokset kohdissa %1$s hylätään. Kellon yhteys säilyy.</string>
 	<string name="leave_confirm">Poistu</string>
