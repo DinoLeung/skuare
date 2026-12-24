@@ -11,14 +11,11 @@ import android.os.IBinder
 import android.os.Looper
 import com.juul.kable.Peripheral
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
@@ -27,7 +24,6 @@ import xyz.d1n0.Log
 import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.lib.connection.watchBluetoothDevice
 import xyz.d1n0.phone.PhoneFinder
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Instant
 
 /**
@@ -127,15 +123,19 @@ class WatchSyncService : Service(), KoinComponent {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 	/**
-	 * The background session job of each watch, by address (the watch id on Android). Started on the
-	 * main thread, one per watch, so another watch coming in range gets its own while one runs. A job
-	 * removes itself when it ends, and ends when its watch is done with, a kept one included, see
-	 * [runSession]. Read from any thread.
+	 * The background sessions by address (the watch id on Android). Started on the main thread, one per
+	 * watch, so another watch coming in range gets its own while one runs, and so does the same watch
+	 * once its session let it go. A session ends when its watch is done with, a kept one included, see
+	 * [runSession].
 	 */
-	private val sessions = ConcurrentHashMap<String, Job>()
-
-	/** The addresses with a session job running. */
-	private fun sessionIds(): Set<String> = sessions.filterValues { it.isActive }.keys
+	private val sessions = BackgroundSessions(
+		scope = scope,
+		// The watch is Ready or gone by now, see runSession. Other sessions, and any watch the app
+		// connected meanwhile, keep the service and their notifications, the ones of watches that are
+		// gone are taken down. A long press leaves the phone ringing, the service stays for that too.
+		onEnded = ::sessionEnded,
+		run = ::runSession,
+	)
 
 	private val notices = WatchNotifications.notices
 
@@ -181,7 +181,7 @@ class WatchSyncService : Service(), KoinComponent {
 				// backgroundSyncNotice for what the service shows before the watch has one
 				when (val notice = backgroundSyncNotice(
 					hasNotice = notices.all.isNotEmpty(),
-					sessionIds = sessionIds(),
+					sessionIds = sessions.ids,
 					connectedIds = watchConnectionManager.watches.value.keys,
 					connecting = watchConnectionManager.connecting.value,
 					incomingName = intent.getStringExtra(EXTRA_ADVERTISED_NAME),
@@ -236,14 +236,18 @@ class WatchSyncService : Service(), KoinComponent {
 		super.onDestroy()
 	}
 
-	private suspend fun runSession(address: String) {
+	private suspend fun runSession(address: String, onLettingGo: () -> Unit, onWatchReleased: () -> Unit) {
 		// A watch left connected after a lower-left long press (OpenAppRequested) ends its session
 		// here too: it is Ready on the paired watch list until it disconnects, and the job doesn't wait for
 		// that, so another watch coming in range gets its own job. The watch's ongoing notification
 		// remains through the connection, see WatchConnectionNotifier, and opens the app on it once it
 		// is Ready. The service stays while it is connected, see isServiceIdle, and
 		// ACTION_CONNECTION_ENDED stops it after.
-		watchSessionHandler.runBackground(Peripheral(watchBluetoothDevice(address)))
+		watchSessionHandler.runBackground(
+			peripheral = Peripheral(watchBluetoothDevice(address)),
+			onLettingGo = onLettingGo,
+			onWatchReleased = onWatchReleased,
+		)
 	}
 
 	/**
@@ -304,7 +308,7 @@ class WatchSyncService : Service(), KoinComponent {
 	 */
 	private fun releaseEndedNotices() {
 		val release = notices.releaseEnded(
-			sessionRunning = sessionIds().isNotEmpty(),
+			sessionRunning = sessions.ids.isNotEmpty(),
 			ringing = phoneFinder.ringing.value,
 			foregroundNotificationId = foregroundNotificationId,
 		)
@@ -325,7 +329,7 @@ class WatchSyncService : Service(), KoinComponent {
 
 	/** See [isServiceIdle]. */
 	private fun isIdle() = isServiceIdle(
-		sessionIds = sessionIds(),
+		sessionIds = sessions.ids,
 		ringing = phoneFinder.ringing.value,
 		connectionActive = notices.hasConnected(),
 		connectedIds = watchConnectionManager.watches.value.keys,
@@ -373,26 +377,7 @@ class WatchSyncService : Service(), KoinComponent {
 			// connection may.
 			address == null -> stopWhenIdle()
 			// The presence callback can fire more than once for one connection.
-			sessions[address]?.isActive == true -> log.d { "Background session already running, ignoring $address" }
-			else -> {
-				// Started lazily, after it is in the map: a session that ends at once removes itself
-				// from the map, which must come after it was put there. Only the main thread starts
-				// jobs, so the check above and the put can't interleave with another start.
-				val job = scope.launch(start = CoroutineStart.LAZY) {
-					try {
-						runSession(address)
-					} finally {
-						sessions.remove(address, coroutineContext.job)
-						// The watch is Ready or gone by now, see runSession. Other watches' sessions, and any
-						// the app connected meanwhile, keep the service and their notifications, the ones of
-						// watches that are gone are taken down. A long press leaves the phone ringing, the
-						// service stays for that too.
-						sessionEnded()
-					}
-				}
-				sessions[address] = job
-				job.start()
-			}
+			!sessions.start(address) -> log.d { "Background session already running, ignoring $address" }
 		}
 	}
 }

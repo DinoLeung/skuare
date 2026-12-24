@@ -58,7 +58,7 @@ class WatchConnectionManagerTest {
 			events += "ended:$watchId"
 		}
 
-		override fun savingLocation(watchId: String, connection: Any) {
+		override fun savingLocation(watchId: String, connection: Any?) {
 			events += "saving location:$watchId"
 		}
 	}

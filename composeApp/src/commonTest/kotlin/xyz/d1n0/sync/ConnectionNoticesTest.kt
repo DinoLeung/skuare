@@ -209,6 +209,20 @@ class ConnectionNoticesTest {
 	}
 
 	@Test
+	fun savingLocationOfASessionThatNeverConnectedChangesOnlyANoticeThatEnded() {
+		val notices = ConnectionNotices()
+		assertNull(notices.savingLocation("a", connection = null))
+
+		notices.started("a", "A", token("a"))
+		assertNull(notices.savingLocation("a", connection = null))
+		assertEquals(NoticeStatus.Connected, notices["a"]?.status)
+
+		// the attempt failed
+		notices.ended("a", token("a"))
+		assertEquals(NoticeStatus.SavingLocation, notices.savingLocation("a", connection = null)?.status)
+	}
+
+	@Test
 	fun noNotificationsHaveNoForegroundOne() {
 		assertNull(ConnectionNotices().foreground(null))
 	}

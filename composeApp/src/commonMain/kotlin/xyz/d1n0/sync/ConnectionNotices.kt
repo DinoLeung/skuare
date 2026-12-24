@@ -102,12 +102,14 @@ class ConnectionNotices(private val firstNotificationId: Int = 2) {
 	 * [connection], and a late call after another connection of the watch started, or started and
 	 * ended, leaves what that one shows.
 	 *
-	 * @param connection What [started] was given, compared by identity.
+	 * @param connection What [started] was given, compared by identity. Null if the session never
+	 *        connected: only a notice that ended already changes then, e.g. its failed attempt's.
 	 * @return The notice to show, null if it belongs to another connection.
 	 */
-	fun savingLocation(watchId: String, connection: Any): ConnectionNotice? =
+	fun savingLocation(watchId: String, connection: Any?): ConnectionNotice? =
 		change(watchId) { old, id ->
 			when {
+				connection == null -> old?.takeIf { !it.connected }?.copy(status = NoticeStatus.SavingLocation)
 				old == null ->
 					ConnectionNotice(watchId, id, null, NoticeStatus.SavingLocation, connected = false, connection = connection)
 				old.connection !== connection -> null

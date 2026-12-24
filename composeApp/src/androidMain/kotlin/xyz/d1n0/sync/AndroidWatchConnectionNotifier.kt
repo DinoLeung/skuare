@@ -69,7 +69,7 @@ class AndroidWatchConnectionNotifier(
 	// running, with this notification, until the background session that calls this ends. Gated on
 	// the service running instead: posted after it stopped, the ongoing notification would stay
 	// with nothing to remove it.
-	override fun savingLocation(watchId: String, connection: Any) {
+	override fun savingLocation(watchId: String, connection: Any?) {
 		mainThread.post {
 			if (!WatchSyncService.isRunning) return@post
 			val wasConnected = notices.isConnected(watchId)
