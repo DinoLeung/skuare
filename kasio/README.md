@@ -2,8 +2,8 @@
 
 kasio is a Kotlin library that connects to Casio G-Shock watches over Bluetooth Low Energy and
 reads or writes their settings, such as the clock, alarms, timer, reminders and watch
-settings. It has no user interface and no network code. It runs on Android and on iOS and macOS
-(arm64).
+settings. It has no user interface and no network code. It runs on Android 13 (API 33) or later,
+and on iOS and macOS (arm64).
 
 kasio is the protocol library behind [Skuare](../README.md), a companion app for G-Shock watches.
 Skuare is the first user of kasio, and kasio is developed in the same repository.
@@ -39,6 +39,23 @@ Then depend on it in your module:
 implementation("xyz.d1n0:kasio")
 ```
 
+## Permissions
+
+kasio does not declare or ask for any permission, your app does.
+
+On Android, declare the Bluetooth permissions in your manifest, and ask the user to grant them
+before you scan or connect. Without the `neverForLocation` flag, scanning also needs the location
+permission.
+
+```xml
+<uses-permission
+	android:name="android.permission.BLUETOOTH_SCAN"
+	android:usesPermissionFlags="neverForLocation" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+```
+
+On iOS, add `NSBluetoothAlwaysUsageDescription` to your `Info.plist`.
+
 ## Connect and read
 
 Find a watch with `Watch.scanner`, then connect to it with a `Watch`:
@@ -46,10 +63,14 @@ Find a watch with `Watch.scanner`, then connect to it with a `Watch`:
 ```kotlin
 Watch.scanner.advertisements.first().let { advertisement ->
 	val watch = Watch(advertisement.peripheral(), advertisedName = advertisement.name)
-	watch.connect()
-	// Read or write settings here
-	watch.disconnect()
-	watch.close()
+	try {
+		watch.connect()
+		val name = watch.readName().getOrThrow()
+		val timer = watch.readTimer().getOrThrow()
+	} finally {
+		watch.disconnect()
+		watch.close()
+	}
 }
 ```
 
