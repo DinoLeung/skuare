@@ -35,7 +35,8 @@ fun NavBar(
 					) {
 						Icon(
 							imageVector = it.icon,
-							contentDescription = title,
+							// the label names the item, a description here would be read twice
+							contentDescription = null,
 						)
 					}
 				},
