@@ -261,8 +261,8 @@ fun NavBarScaffold(
 	// straight to the list then: nothing is unsaved yet, and a demo watch left connected is let go
 	// once the list is shown, see PairingScreenViewModel.onListShown
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-	// composed before the tabs' NavHost, whose own back handler then goes first while it has a tab
-	// to go back from
+	// the tabs' NavHost never has a tab to go back from, see onItemClick: it keeps a single tab in
+	// its back stack, so back from any tab ends up here
 	NavigationBackHandler(
 		state = rememberNavigationEventState(NavigationEventInfo.None),
 		isBackEnabled = lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
@@ -339,12 +339,17 @@ fun NavBarScaffold(
 					currentRoute = currentBottomNavBarRoute,
 					unsavedRoutes = saveStates.filterValues { it.hasUpdates }.keys,
 					onItemClick = { item ->
-						navHostController.navigate(item.route.route) {
-							navHostController.graph.startDestinationRoute?.let {
-								popUpTo(it) { saveState = false }
+						// the tab already shown: nothing to open, and navigating would replay its enter
+						// animation
+						if (item.route != currentBottomNavBarRoute) {
+							navHostController.navigate(item.route.route) {
+								// the tab left is replaced, never kept below: the tabs' NavHost would
+								// take back to it, but back leaves the watch from every tab
+								navHostController.currentDestination?.route?.let {
+									popUpTo(it) { inclusive = true }
+								}
+								launchSingleTop = true
 							}
-							launchSingleTop = true
-							restoreState = true
 						}
 					},
 				)
