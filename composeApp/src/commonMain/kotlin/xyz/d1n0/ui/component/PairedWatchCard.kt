@@ -80,7 +80,11 @@ fun PairedWatchCard(
 				style = MaterialTheme.typography.bodyMedium,
 			)
 			watch.lastSyncFailureMessage?.let { ErrorText(it) }
-			FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+			// aligned to the end, so Forget is always the last button, in the lower end corner
+			FlowRow(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+			) {
 				if (isReady) {
 					TextButton(onClick = onOpen, enabled = canOpen) { Text(stringResource(Res.string.paired_watch_open)) }
 					TextButton(onClick = onDisconnect, enabled = canDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
