@@ -64,6 +64,41 @@ class ClockTimezoneTest {
 	}
 
 	@Test
+	fun dstIsOffWhereTheTableOffsetDoesNotMatchTheIanaRules() {
+		val january = Instant.parse("2026-01-15T00:00:00Z")
+		val july = Instant.parse("2026-07-15T00:00:00Z")
+
+		listOf("Africa/Juba", "Asia/Kashgar", "Asia/Urumqi", "Antarctica/Vostok", "Pacific/Samoa").forEach {
+			assertFalse(homeTimezone(it).isExpectedDst(january), "$it in January")
+			assertFalse(homeTimezone(it).isExpectedDst(july), "$it in July")
+		}
+	}
+
+	@Test
+	fun dstIsOnOnlyWhileTheTableOffsetPlusDstMatchesTheIanaRules() {
+		val january = Instant.parse("2026-01-15T00:00:00Z")
+		val july = Instant.parse("2026-07-15T00:00:00Z")
+
+		// -1 in the table, -2 in winter and -1 in summer
+		val scoresbysund = homeTimezone("America/Scoresbysund")
+		assertFalse(scoresbysund.isExpectedDst(january))
+		assertFalse(scoresbysund.isExpectedDst(july))
+
+		// +11 in the table, +11 in summer and +10 in winter
+		val macquarie = homeTimezone("Antarctica/Macquarie")
+		assertFalse(macquarie.isExpectedDst(january))
+		assertFalse(macquarie.isExpectedDst(july))
+
+		// The DST difference is 30 minutes
+		val lordHowe = homeTimezone("Australia/Lord_Howe")
+		assertTrue(lordHowe.isExpectedDst(january))
+		assertFalse(lordHowe.isExpectedDst(july))
+	}
+
+	private fun homeTimezone(timeZone: String) =
+		HomeTimezoneData.values.first { it.timeZone == timeZone }
+
+	@Test
 	fun homeTimezoneUsesEquivalentWorldCoordinates() {
 		val worldAdelaide = WorldTimezoneData.values.first { it.cityName == adelaideHome.cityName }
 
