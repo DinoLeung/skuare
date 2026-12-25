@@ -10,6 +10,7 @@
 	<string name="common_more_options">További lehetőségek</string>
 	<string name="common_others">Egyéb</string>
 	<string name="common_save">Mentés</string>
+	<string name="common_save_failed">Nem minden módosítás lett elmentve az órára</string>
 	<string name="common_selected">Kiválasztva</string>
 	<string name="common_unknown_error">Ismeretlen hiba</string>
 	<string name="common_list_join">%1$s, %2$s</string>

@@ -16,6 +16,7 @@
 	<string name="common_more_options">More options</string>
 	<string name="common_others">Others</string>
 	<string name="common_save">Save</string>
+	<string name="common_save_failed">Not all changes were saved to the watch</string>
 	<string name="common_selected">Selected</string>
 	<string name="common_unknown_error">Unknown error</string>
 	<!-- Joins two items of a list, applied repeatedly for longer ones: "Alarms, Timer, Settings" -->

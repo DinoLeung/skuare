@@ -55,6 +55,11 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	private val _isSaving = MutableStateFlow(false)
 	val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
+	private val _saveFailed = MutableStateFlow(false)
+
+	/** Whether the watch didn't take all of the last save's changes, until [dismissSaveFailure]. */
+	val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
 	// known by now, the watch screens only open after the session read it
 	private val address: String? = watch.info.value.address
 
@@ -156,16 +161,23 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	fun saveAll(screens: Collection<SaveableScreen>) {
 		if (_isSaving.value) return
 		_isSaving.value = true
+		_saveFailed.value = false
 
 		watch.scope.launch {
 			try {
-				screens
+				// map, not all, so a failed screen doesn't keep the next ones from saving
+				val taken = screens
 					.filter { it.saveState.value.canSave }
-					.forEach { it.save() }
+					.map { it.save() }
+				_saveFailed.value = taken.any { !it }
 			} finally {
 				_isSaving.value = false
 			}
 		}
+	}
+
+	fun dismissSaveFailure() {
+		_saveFailed.value = false
 	}
 
 	fun dismissCustomModelIntro() {

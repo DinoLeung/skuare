@@ -94,7 +94,7 @@ class TimerScreenViewModelTest {
 
 		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
 		assertTrue(viewModel.saveState.value.hasUpdates)
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(3.minutes, watch.timer.value.timer?.duration)
 		assertEquals(3.minutes, viewModel.uiState.value.savedTimer.duration)
@@ -123,7 +123,7 @@ class TimerScreenViewModelTest {
 		val saved = viewModel.uiState.value.savedTimer
 
 		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		// the read-back equals what the watch had, so the timer never changed and only save can end it
 		val state = viewModel.uiState.value

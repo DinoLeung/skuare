@@ -14,18 +14,33 @@ import kotlinx.coroutines.flow.update
  * be saved again.
  *
  * The save also ends when it's cancelled, e.g. by a disconnect.
+ *
+ * @return What [onReadBack] got, to check with [wasTaken] that the watch took the changes.
  */
 suspend fun <S, T> MutableStateFlow<S>.writeAndReadBack(
 	write: suspend () -> Result<T>,
 	onReadBack: S.(reported: T?) -> S,
-) {
+): T? {
 	var reported: T? = null
 	try {
 		reported = write().getOrNull()
 	} finally {
 		update { it.onReadBack(reported) }
 	}
+	return reported
 }
+
+/**
+ * Whether the watch took the change from [before] to [requested], going by what it [reported] after
+ * the write. False if it couldn't be read back, or still reports [before]. A watch reporting
+ * another value took it, e.g. a name it shows differently. True if nothing was to change.
+ */
+fun <T> wasTaken(before: T, requested: T, reported: T?): Boolean =
+	requested == before || (reported != null && reported != before)
+
+/** [wasTaken] for every entry. */
+fun <T> List<T>.wereTaken(before: List<T>, reported: List<T?>?): Boolean =
+	indices.all { wasTaken(before[it], this[it], reported?.getOrNull(it)) }
 
 /**
  * What a pending value becomes when the watch reports [reported]: the watch's value wins when it

@@ -9,6 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.juul.kable.State
 import kotlinx.coroutines.test.TestScope
@@ -31,6 +33,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -116,5 +119,46 @@ class NavBarViewModelTest {
 
 		assertEquals(DemoWatch.model, watch.model)
 		assertTrue(reloads.isEmpty())
+	}
+
+	/** A screen with a change to save, which the watch takes or not. */
+	private class FakeScreen(private val taken: Boolean) : SaveableScreen {
+		override val saveState = MutableStateFlow(SaveState(hasUpdates = true))
+		var saved = false
+
+		override suspend fun save(): Boolean {
+			saved = true
+			return taken
+		}
+	}
+
+	@Test
+	fun aChangeTheWatchDidntTakeIsShownUntilDismissed() = runTest {
+		watch.connect()
+		val (viewModel, _) = viewModel()
+		val failing = FakeScreen(taken = false)
+		val next = FakeScreen(taken = true)
+
+		viewModel.saveAll(listOf(failing, next))
+		testScheduler.advanceUntilIdle()
+		viewModel.saveFailed.first { it }
+		// a failed screen doesn't keep the next one from saving
+		assertTrue(next.saved)
+
+		viewModel.dismissSaveFailure()
+		assertFalse(viewModel.saveFailed.value)
+	}
+
+	@Test
+	fun aSaveTheWatchTookShowsNothing() = runTest {
+		watch.connect()
+		val (viewModel, _) = viewModel()
+		val screen = FakeScreen(taken = true)
+
+		viewModel.saveAll(listOf(screen))
+		viewModel.isSaving.first { !it }
+
+		assertTrue(screen.saved)
+		assertFalse(viewModel.saveFailed.value)
 	}
 }
