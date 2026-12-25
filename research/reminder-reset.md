@@ -1,6 +1,7 @@
-# Reminder reset (parked idea)
+# Reminder reset
 
-Requested 2026-11-14, parked before implementation. Not part of the CASIOAK work.
+Requested 2026-11-14. Not part of the CASIOAK work. Built with the choices under
+[Decisions](#decisions), not tried on a watch yet.
 
 ## Request
 
@@ -26,6 +27,16 @@ What skuare would write for an "empty" reminder isn't quite the same:
   packets built directly, or `DEFAULT_DATE` encoded as `000000`. Whether the watch treats the
   two differently is unknown.
 
+## Decisions
+
+- **When the reset reaches the watch:** pending until Save.
+- **Entry point:** a ⋮ menu with "Reset" in the title row, beside the switch, so the card keeps its
+  height. No header and no press and hold.
+- **Factory value:** skuare's empty reminder (`000101` dates). True zeros (`000000`) still need a
+  try on a GA-B2100.
+
+The rest of this file is the comparison made before building it.
+
 ## Existing code to build on
 
 - `ui/component/ClockCard.kt`: press and hold opens a `DropdownMenu` (`CardView.onLongClick`).
@@ -36,7 +47,7 @@ What skuare would write for an "empty" reminder isn't quite the same:
   emission of `watch.reminders` overwrites the pending titles and configs of **all** reminders
   with what the watch sent.
 
-## Open decisions
+## Options compared
 
 1. **When the reset reaches the watch:**
    - *Pending until Save* (recommended): confirming fills that card with factory values as

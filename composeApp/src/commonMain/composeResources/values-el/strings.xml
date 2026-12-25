@@ -156,6 +156,9 @@
 	<string name="reminder_every_day">Κάθε μέρα</string>
 	<string name="reminder_never">Ποτέ</string>
 	<string name="reminder_starts_on">Ξεκινά στις</string>
+	<string name="reminder_reset">Επαναφορά</string>
+	<string name="reminder_reset_title">Επαναφορά υπενθύμισης %1$d;</string>
+	<string name="reminder_reset_text">Ο τίτλος, οι ημερομηνίες και η επανάληψη επιστρέφουν στις εργοστασιακές τιμές. Το ρολόι αλλάζει μόλις αποθηκεύσετε.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Οθόνη</string>

@@ -156,6 +156,9 @@
 	<string name="reminder_every_day">Elke dag</string>
 	<string name="reminder_never">Nooit</string>
 	<string name="reminder_starts_on">Begint op</string>
+	<string name="reminder_reset">Resetten</string>
+	<string name="reminder_reset_title">Herinnering %1$d resetten?</string>
+	<string name="reminder_reset_text">De titel, datums en herhaling gaan terug naar de fabriekswaarden. Het horloge verandert wanneer je opslaat.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Weergave</string>

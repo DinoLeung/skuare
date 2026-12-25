@@ -161,6 +161,9 @@
 	<string name="reminder_every_day">Щодня</string>
 	<string name="reminder_never">Ніколи</string>
 	<string name="reminder_starts_on">Початок</string>
+	<string name="reminder_reset">Скинути</string>
+	<string name="reminder_reset_title">Скинути нагадування %1$d?</string>
+	<string name="reminder_reset_text">Назва, дати й повторення повернуться до заводських значень. Годинник зміниться після збереження.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Дисплей</string>

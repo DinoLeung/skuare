@@ -155,6 +155,9 @@
 	<string name="reminder_every_day">Minden nap</string>
 	<string name="reminder_never">Soha</string>
 	<string name="reminder_starts_on">Kezdő nap</string>
+	<string name="reminder_reset">Visszaállítás</string>
+	<string name="reminder_reset_title">Visszaállítja a(z) %1$d. teendőt?</string>
+	<string name="reminder_reset_text">A cím, a dátumok és az ismétlődés visszaáll a gyári értékekre. Az óra a mentéskor változik meg.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Kijelző</string>

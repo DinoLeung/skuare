@@ -151,6 +151,9 @@
 	<string name="reminder_every_day">每天</string>
 	<string name="reminder_never">從不</string>
 	<string name="reminder_starts_on">開始日期</string>
+	<string name="reminder_reset">重設</string>
+	<string name="reminder_reset_title">要重設提醒 %1$d 嗎？</string>
+	<string name="reminder_reset_text">標題、日期和重複會還原為原廠設定。儲存後手錶才會更改。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">顯示</string>

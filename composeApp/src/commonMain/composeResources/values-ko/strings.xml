@@ -154,6 +154,9 @@
 	<string name="reminder_every_day">매일</string>
 	<string name="reminder_never">안 함</string>
 	<string name="reminder_starts_on">시작일</string>
+	<string name="reminder_reset">초기화</string>
+	<string name="reminder_reset_title">리마인더 %1$d을(를) 초기화할까요?</string>
+	<string name="reminder_reset_text">제목, 날짜, 반복이 초기값으로 돌아갑니다. 저장하면 시계에 반영됩니다.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">디스플레이</string>
