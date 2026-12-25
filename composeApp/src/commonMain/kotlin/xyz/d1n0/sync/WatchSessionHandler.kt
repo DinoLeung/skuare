@@ -55,7 +55,8 @@ sealed interface BackgroundSessionResult {
 	data object Busy : BackgroundSessionResult
 
 	/**
-	 * Not paired with this install, disconnected without writing anything.
+	 * Nothing to do for this connection, e.g. the watch isn't paired with this install. Disconnected
+	 * without writing anything.
 	 */
 	data class Skipped(val reason: String) : BackgroundSessionResult
 
@@ -627,6 +628,10 @@ class WatchSessionHandler(
 				BackgroundSessionResult.OpenAppRequested(watch, adjustTimeAndRecord(watch, address))
 
 			ConnectReason.FIND -> BackgroundSessionResult.FoundPhone(rang = ringIfEnabled())
+
+			// the app that ran the update restores the watch, a sync from us isn't wanted here
+			ConnectReason.FIRMWARE_UPDATE ->
+				BackgroundSessionResult.Skipped("$address reconnected after a firmware update")
 		}
 	}
 

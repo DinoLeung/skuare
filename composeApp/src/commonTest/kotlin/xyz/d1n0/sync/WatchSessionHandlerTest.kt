@@ -1403,6 +1403,19 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun reconnectAfterFirmwareUpdateDisconnectsWithoutSync() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch(connectReason = ConnectReason.FIRMWARE_UPDATE)
+
+		val result = fixture.handler.runBackground(ADDRESS) { watch }
+
+		assertIs<BackgroundSessionResult.Skipped>(result)
+		assertEquals(0, watch.adjustCount)
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
 	fun findWithFindPhoneOffOnlyDisconnects() = runTest {
 		val fixture = Fixture(phoneFinderScope = backgroundScope)
 		fixture.pair()
