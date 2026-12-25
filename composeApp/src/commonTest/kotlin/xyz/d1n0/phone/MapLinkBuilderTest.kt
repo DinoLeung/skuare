@@ -17,7 +17,7 @@ class MapLinkBuilderTest {
 	@Test
 	fun appleMapsLinkPinsThePositionWithALabel() {
 		assertEquals(
-			"maps://?ll=22.27930,114.16281&q=22%20Nov%202026%2C%2014%3A05",
+			"https://maps.apple.com/?ll=22.27930,114.16281&q=22%20Nov%202026%2C%2014%3A05",
 			AppleMapsLinks.link(point, "22 Nov 2026, 14:05"),
 		)
 	}
@@ -26,7 +26,7 @@ class MapLinkBuilderTest {
 	fun smallAndNegativeCoordinatesStayDecimal() {
 		// Double.toString would give 1.0E-5, which no map app reads
 		assertEquals(
-			"maps://?ll=-0.00001,-151.20929&q=x",
+			"https://maps.apple.com/?ll=-0.00001,-151.20929&q=x",
 			AppleMapsLinks.link(GeoPoint(-0.00001, -151.20929), "x"),
 		)
 	}
