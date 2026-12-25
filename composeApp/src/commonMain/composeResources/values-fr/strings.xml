@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Accorder les autorisations dans les réglages de l'app</string>
 	<string name="pairing_no_watches">Aucune montre associée</string>
 	<string name="pairing_no_watches_hint">Maintenez le bouton MODE (en bas à gauche) de votre montre enfoncé, puis touchez + pour l'associer.</string>
+	<string name="pairing_no_watch_found">Aucune montre trouvée. Maintenez le bouton MODE (en bas à gauche) de votre montre enfoncé, puis touchez + pour réessayer.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Impossible de se connecter à la montre. %1$s</string>
 	<string name="paired_watch_forget_button">Oublier la montre</string>
@@ -130,6 +131,7 @@
 	<string name="clock_world_time">Heure mondiale</string>
 	<string name="clock_dst">Heure d'été</string>
 	<string name="clock_pin">Épingler</string>
+	<string name="clock_pinned">Épinglé</string>
 	<string name="timezone_picker_title">Choisir le fuseau horaire</string>
 	<string name="timezone_picker_search">Fuseau horaire</string>
 	<string name="timezone_picker_clear_search">Effacer la recherche</string>

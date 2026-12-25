@@ -22,6 +22,7 @@ import xyz.d1n0.lib.model.requestAlarms
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -144,6 +145,58 @@ class AlarmsScreenViewModelTest {
 	}
 
 	@Test
+	fun savingTheHourlySignalKeepsAlarmsThatWereNotRead() = runTest {
+		val demo = DemoWatch().apply { erroredRequests = setOf(OpCode.ALARM_B) }
+		watch.close()
+		watch = Watch.demo(demo)
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value
+		assertFalse(saved.isAlarmsInitialized)
+		demo.erroredRequests = emptySet()
+		val before = demo.reply(OpCode.ALARM_B, position = null, clockCount = 6)
+
+		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
+		viewModel.save()
+
+		assertContentEquals(before, demo.reply(OpCode.ALARM_B, position = null, clockCount = 6))
+		assertEquals(!saved.savedHourlySignal.enable, watch.alarms.value.hourlySignal?.enable)
+	}
+
+	@Test
+	fun savingTheSnoozeAlarmKeepsTheFirstAlarmThatWasNotRead() = runTest {
+		val demo = DemoWatch().apply { erroredRequests = setOf(OpCode.ALARM_A) }
+		watch.close()
+		watch = Watch.demo(demo)
+		val viewModel = loadedViewModel()
+		val saved = viewModel.uiState.value
+		assertFalse(saved.isHourlySignalInitialized)
+		demo.erroredRequests = emptySet()
+		val before = demo.reply(OpCode.ALARM_A, position = null, clockCount = 6)
+
+		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
+		viewModel.save()
+
+		assertContentEquals(before, demo.reply(OpCode.ALARM_A, position = null, clockCount = 6))
+		assertEquals(!saved.savedSnoozeAlarm.enable, watch.alarms.value.snoozeAlarm?.enable)
+	}
+
+	@Test
+	fun aSavedSnoozeAlarmIsNotLeftUnsavedWhenTheFirstAlarmCannotBeRead() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { erroredRequests = setOf(OpCode.ALARM_A) })
+		val viewModel = loadedViewModel()
+		val enable = !viewModel.uiState.value.savedSnoozeAlarm.enable
+
+		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = enable))
+		viewModel.save()
+
+		// the watch has it, nothing is left to save
+		val state = viewModel.uiState.value
+		assertEquals(enable, state.savedSnoozeAlarm.enable)
+		assertFalse(state.hasUpdates)
+	}
+
+	@Test
 	fun aReplyToAlarmAKeepsAnUnsavedEditInAlarmB() = runTest {
 		val viewModel = loadedViewModel()
 		val saved = viewModel.uiState.value
@@ -158,5 +211,12 @@ class AlarmsScreenViewModelTest {
 		assertEquals(hourlySignal, state.pendingHourlySignal)
 		assertEquals(!saved.savedSnoozeAlarm.enable, state.pendingSnoozeAlarm.enable)
 		assertTrue(state.hasUpdates)
+	}
+
+	@Test
+	fun oneAlarmErrorBlocksSaving() {
+		val state = AlarmsUiState(pendingAlarmsErrors = listOf(IllegalArgumentException(), null, null, null))
+
+		assertTrue(state.hasErrors)
 	}
 }

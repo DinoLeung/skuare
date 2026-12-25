@@ -58,14 +58,17 @@ import com.juul.kable.State as PeripheralState
 /**
  * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onClose] is called
  *        instead if it isn't [xyz.d1n0.sync.ConnectionStatus.Ready].
+ * @param boundWatch The connection the screens are being opened for, found when they were asked
+ *        for. Used instead of looking [watchId] up again, which may be gone by now: they would close
+ *        with the screens they replaced already left. Null for screens shown again or restored.
  * @param startRoute Route of the tab to open on, e.g. the one the user was on before a reload.
  *        Timezones if null or the watch has no such tab.
  * @param onClose Back to the paired watch list, after the watch disconnected or when the user
  *        leaves it connected.
  * @param onReload Rebuilds the watch screens, with the route of the tab the user is on.
  * @param onWatchShown Called with the connection these screens are built for each time they are
- *        shown, also when restored or shown again. That is the one their view models hold, not
- *        necessarily the one connected for the id now.
+ *        shown with its watch still there, also when restored or shown again. That is the one their
+ *        view models hold, not necessarily the one connected for the id now.
  * @param onUnsavedTabs Called with the names of the tabs with unsaved changes whenever they change,
  *        for a request to open another watch to ask before it discards them.
  */
@@ -73,6 +76,7 @@ import com.juul.kable.State as PeripheralState
 @Composable
 fun NavBarScaffold(
 	watchId: String?,
+	boundWatch: Watch?,
 	startRoute: String?,
 	onClose: () -> Unit,
 	onReload: (NavBarRoute?) -> Unit,
@@ -86,7 +90,9 @@ fun NavBarScaffold(
 	// restored after its process was stopped. Found then only if something connected it again
 	// meanwhile, e.g. background sync: a session still running on it keeps it from Ready, the user
 	// opens it from the list once it is
-	val watch = remember(watchId) { watchId?.let(sessionHandler::findReady) }
+	val watch = remember(watchId) {
+		boundWatch?.takeIf { it.id == watchId } ?: watchId?.let(sessionHandler::findReady)
+	}
 	if (watch == null) {
 		LaunchedEffect(Unit) { onClose() }
 		return
@@ -95,7 +101,8 @@ fun NavBarScaffold(
 	val watchParameters: ParametersDefinition = { parametersOf(watch) }
 
 	val viewModel = koinViewModel<NavBarViewModel>(parameters = watchParameters)
-	LaunchedEffect(viewModel) { onWatchShown(viewModel.watch) }
+	// not for a watch gone already, onClose follows below
+	LaunchedEffect(viewModel) { if (!viewModel.isGone) onWatchShown(viewModel.watch) }
 
 	// Screen view models are scoped here rather than to each tab's back stack entry,
 	// so pending changes survive switching tabs and can be saved from the shared FAB
@@ -210,7 +217,9 @@ fun NavBarScaffold(
 	val unsavedTabs = navBarItems
 		.filter { saveStates[it.route]?.hasUpdates == true }
 		.map { stringResource(it.title) }
-	LaunchedEffect(unsavedTabs) { onUnsavedTabs(unsavedTabs) }
+	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
+	// now, and these would replace what those hold
+	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
 	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {
@@ -252,8 +261,8 @@ fun NavBarScaffold(
 	// straight to the list then: nothing is unsaved yet, and a demo watch left connected is let go
 	// once the list is shown, see PairingScreenViewModel.onListShown
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-	// composed before the tabs' NavHost, whose own back handler then goes first while it has a tab
-	// to go back from
+	// the tabs' NavHost never has a tab to go back from, see onItemClick: it keeps a single tab in
+	// its back stack, so back from any tab ends up here
 	NavigationBackHandler(
 		state = rememberNavigationEventState(NavigationEventInfo.None),
 		isBackEnabled = lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
@@ -330,12 +339,17 @@ fun NavBarScaffold(
 					currentRoute = currentBottomNavBarRoute,
 					unsavedRoutes = saveStates.filterValues { it.hasUpdates }.keys,
 					onItemClick = { item ->
-						navHostController.navigate(item.route.route) {
-							navHostController.graph.startDestinationRoute?.let {
-								popUpTo(it) { saveState = false }
+						// the tab already shown: nothing to open, and navigating would replay its enter
+						// animation
+						if (item.route != currentBottomNavBarRoute) {
+							navHostController.navigate(item.route.route) {
+								// the tab left is replaced, never kept below: the tabs' NavHost would
+								// take back to it, but back leaves the watch from every tab
+								navHostController.currentDestination?.route?.let {
+									popUpTo(it) { inclusive = true }
+								}
+								launchSingleTop = true
 							}
-							launchSingleTop = true
-							restoreState = true
 						}
 					},
 				)

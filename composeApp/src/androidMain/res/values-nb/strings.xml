@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Norwegian Bokmål. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Klokketilkobling</string>
+    <string name="notification_connected">Koblet til %1$s</string>
+    <string name="notification_connected_unnamed">Koblet til klokken</string>
+    <string name="notification_syncing">Synkroniserer tiden</string>
+    <string name="notification_saving_location">Lagrer posisjon</string>
+    <string name="notification_channel_find_phone">Finn telefonen</string>
+    <string name="notification_find_phone_title">Klokken din leter etter denne telefonen</string>
+    <string name="notification_find_phone_stop">Stopp</string>
+</resources>

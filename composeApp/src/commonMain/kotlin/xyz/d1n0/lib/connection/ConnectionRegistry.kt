@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.seconds
  * for different ids run at the same time.
  *
  * @param scope Where each held resource is awaited until it disconnects.
- * @param onDisconnected Called with the id of a resource that was released without another one
+ * @param onDisconnected Called with the id and the resource that was released without another one
  *        taking its place, e.g. to end its notification.
  * @param evictTimeout How long an eviction waits for a resource's [disconnect] to return, it is
  *        released after that anyway.
@@ -32,10 +32,10 @@ internal class ConnectionRegistry<K, T>(
 	private val disconnect: suspend (T) -> Unit,
 	private val awaitDisconnected: suspend (T) -> Unit,
 	private val close: (T) -> Unit,
-	private val onDisconnected: (K) -> Unit = {},
+	private val onDisconnected: (K, T) -> Unit = { _, _ -> },
 	private val evictTimeout: Duration = 5.seconds,
 ) {
-	// one lock per id, kept once created: there are as few ids as paired watches
+	// one lock per id, kept once created: one for each id ever held, each a small Mutex
 	private val locks = MutableStateFlow<Map<K, Mutex>>(emptyMap())
 	private val _values = MutableStateFlow<Map<K, T>>(emptyMap())
 
@@ -50,21 +50,14 @@ internal class ConnectionRegistry<K, T>(
 	/**
 	 * Connects a resource for [id], disconnecting and closing the one held for [id] first, if any.
 	 * Resources held for other ids are left alone.
+	 *
+	 * The replaced resource isn't reported to `onDisconnected`: the one taking its place stands for
+	 * it. A failed disconnect still releases it. A cancelled one releases it too, and then reports
+	 * it, nothing takes its place.
 	 */
 	suspend fun connect(id: K, connect: suspend () -> T): T = lockFor(id).withLock {
 		evictLocked(id)
 		connect().also { hold(id, it) }
-	}
-
-	/**
-	 * Disconnects and closes the resource held for [id], if any, without reporting it to
-	 * `onDisconnected`: the caller reports its end, e.g. a connection taking its place does.
-	 *
-	 * A failed disconnect still releases it. A cancelled one releases it too, and then reports it,
-	 * nothing takes its place.
-	 */
-	suspend fun evict(id: K) {
-		lockFor(id).withLock { evictLocked(id) }
 	}
 
 	private suspend fun evictLocked(id: K) {
@@ -76,7 +69,7 @@ internal class ConnectionRegistry<K, T>(
 				// caller, and every connect waiting behind it, for good
 				withTimeoutOrNull(evictTimeout) { runSuspendCatching { disconnect(previous) } }
 			} catch (e: Throwable) {
-				if (release(id, previous)) onDisconnected(id)
+				if (release(id, previous)) onDisconnected(id, previous)
 				throw e
 			}
 			release(id, previous)
@@ -121,7 +114,7 @@ internal class ConnectionRegistry<K, T>(
 	 * @return true if [expected] was released here, false if it was already gone.
 	 */
 	fun releaseIfHeld(id: K, expected: T): Boolean =
-		release(id, expected).also { if (it) onDisconnected(id) }
+		release(id, expected).also { if (it) onDisconnected(id, expected) }
 
 	private fun lockFor(id: K): Mutex =
 		locks.updateAndGet { if (id in it) it else it + (id to Mutex()) }.getValue(id)
@@ -133,7 +126,7 @@ internal class ConnectionRegistry<K, T>(
 			// the disconnect of an eviction: it releases the resource itself, without reporting it.
 			// Racing it to release first would report a resource that a connection is replacing
 			if (evicting.value[id] === value) return@launch
-			if (release(id, value)) onDisconnected(id)
+			if (release(id, value)) onDisconnected(id, value)
 		}
 	}
 

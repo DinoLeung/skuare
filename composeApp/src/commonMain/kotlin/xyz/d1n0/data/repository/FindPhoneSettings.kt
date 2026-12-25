@@ -1,6 +1,7 @@
 package xyz.d1n0.data.repository
 
 import xyz.d1n0.data.database.AppSettings
+import xyz.d1n0.phone.FindPhoneSounds
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -27,12 +28,15 @@ data class FindPhoneSettings(
 	companion object {
 		val DEFAULT_RING_LENGTH = AppSettings.DEFAULT_RING_SECONDS.seconds
 
-		/** A stored length that isn't positive, which the screen doesn't allow, rings for a minute. */
+		/**
+		 * A stored length that isn't positive, which the screen doesn't allow, rings for a minute. A
+		 * stored name over [FindPhoneSounds.MAX_NAME_LENGTH], from before it was limited, is cut.
+		 */
 		fun from(settings: AppSettings) = FindPhoneSettings(
 			enabled = settings.findPhoneEnabled,
 			ringUntilStopped = settings.findPhoneRingUntilStopped,
 			ringLength = settings.findPhoneRingSeconds.takeIf { it > 0 }?.seconds ?: DEFAULT_RING_LENGTH,
-			soundName = settings.findPhoneSoundName,
+			soundName = settings.findPhoneSoundName?.let(FindPhoneSounds::shortNameOf),
 			maxVolume = settings.findPhoneMaxVolume,
 		)
 	}

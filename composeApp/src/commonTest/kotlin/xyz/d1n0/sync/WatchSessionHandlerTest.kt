@@ -52,6 +52,7 @@ import xyz.d1n0.lib.model.WatchFeatures
 import xyz.d1n0.lib.model.WatchInfo
 import xyz.d1n0.lib.model.WatchModel
 import xyz.d1n0.lib.model.WatchName
+import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.resolveWatchModel
 import xyz.d1n0.lib.model.shouldSwitchToCustomModel
 import kotlin.coroutines.cancellation.CancellationException
@@ -108,32 +109,36 @@ class WatchSessionHandlerTest {
 		// the watch id of every call, in order
 		val watchIds = mutableListOf<String>()
 
-		override fun connectionStarted(watchId: String, name: String?) {
+		// the connection of every Saving location
+		val savingLocationConnections = mutableListOf<Any>()
+
+		override fun connectionStarted(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun connectionNameUpdated(watchId: String, name: String?) {
+		override fun connectionNameUpdated(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun timeSyncStarted(watchId: String) {
+		override fun timeSyncStarted(watchId: String, connection: Any) {
 			watchIds += watchId
 			events += "syncing"
 		}
 
-		override fun timeSyncFinished(watchId: String, name: String?) {
+		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
 			events += "connected:$name"
 		}
 
-		override fun connectionEnded(watchId: String) {
+		override fun connectionEnded(watchId: String, connection: Any) {
 			watchIds += watchId
 			events += "disconnected"
 		}
 
-		override fun savingLocation(watchId: String) {
+		override fun savingLocation(watchId: String, connection: Any) {
+			savingLocationConnections += connection
 			watchIds += watchId
 			events += "saving location"
 		}
@@ -280,11 +285,12 @@ class WatchSessionHandlerTest {
 			customModel: CustomWatchModel? = null,
 			customModelIntroShown: Boolean = false,
 			peripheralId: String? = null,
+			pairedAt: Instant = PAIRED_AT,
 		): PairedWatch = PairedWatch(
 			address = address,
 			advertisedName = advertisedName,
 			displayName = displayName,
-			pairedAt = PAIRED_AT,
+			pairedAt = pairedAt,
 			customModel = customModel,
 			customModelIntroShown = customModelIntroShown,
 			peripheralId = peripheralId,
@@ -1205,6 +1211,56 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun foregroundSessionOfAWatchHeldMeanwhileRunsNothing() = runTest {
+		val fixture = Fixture()
+		var sessionsWhileConnecting: Set<String>? = null
+
+		// the watch was connected, e.g. by a background sync, before this connect's turn
+		val result = fixture.handler.foregroundSession(ADDRESS) {
+			sessionsWhileConnecting = fixture.handler.sessionIds
+			null
+		}
+
+		assertNull(result)
+		assertEquals(setOf(ADDRESS), sessionsWhileConnecting)
+		// not left counted, the watch isn't shown as syncing for good
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+		assertEquals(emptyList(), fixture.connectionNotifier.watchIds)
+	}
+
+	@Test
+	fun aWatchWithASessionWaitingToConnectIsHeld() = runTest {
+		val fixture = Fixture()
+		assertFalse(fixture.handler.isHeld(ADDRESS))
+		var heldWhileWaiting: Boolean? = null
+
+		// e.g. a button press whose background connect waits for the watch's lock: not in the
+		// manager yet, but a search connecting it now would take its place
+		fixture.handler.runBackground(ADDRESS) {
+			heldWhileWaiting = fixture.handler.isHeld(ADDRESS)
+			null
+		}
+
+		assertEquals(true, heldWhileWaiting)
+		assertFalse(fixture.handler.isHeld(ADDRESS))
+	}
+
+	@Test
+	fun aConnectedWatchIsHeldAndAnotherIsNot() = runTest {
+		// a Watch logs through Koin
+		startKoin { modules(module { single { Log } }) }
+		try {
+			val fixture = Fixture()
+			fixture.connectionManager.connectDemo()
+
+			assertTrue(fixture.handler.isHeld(Watch.DEMO_ID))
+			assertFalse(fixture.handler.isHeld(ADDRESS))
+		} finally {
+			stopKoin()
+		}
+	}
+
+	@Test
 	fun foregroundDisconnectsNewWatchThatFailedToPair() = runTest {
 		val fixture = Fixture()
 		// the watch ignores the app info write, so pairing fails and stores no row
@@ -1285,6 +1341,53 @@ class WatchSessionHandlerTest {
 
 		assertTrue(result.isFailure)
 		// its card shows it Ready, the user can open or disconnect it there
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundDoesNotPairADeviceThatReportsAnotherWatchsAddress() = runTest {
+		val fixture = Fixture()
+		val other = fixture.pair(address = OTHER_ADDRESS, displayName = "Other watch", peripheralId = OTHER_ADDRESS)
+		// Android, the phone connected to ADDRESS, but the device says it is the other paired watch
+		val device = FakeConnectedWatch(address = OTHER_ADDRESS, appInfo = OTHER_APP_INFO, reportedName = "Look-alike")
+
+		val result = fixture.handler.connectForeground(ADDRESS) { device }
+
+		assertTrue(result.isFailure)
+		// it isn't given our app info, and the other watch's row is as it was, its sync record too
+		assertEquals(0, device.appInfoWriteCount)
+		assertEquals(other, fixture.repository.find(OTHER_ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS))
+		assertEquals(emptyList(), fixture.presenceMonitor.registered)
+		// the other watch's card isn't this device's, nothing would disconnect it
+		assertEquals(1, device.disconnectCount)
+	}
+
+	@Test
+	fun foregroundPairsAWatchThatReportsItsAddressInAnotherCase() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(address = ADDRESS.lowercase(), appInfo = OTHER_APP_INFO)
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isSuccess)
+		assertEquals(1, watch.appInfoWriteCount)
+		// stored under the address the phone connected to, not the spelling the watch reported
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS.lowercase()))
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun foregroundPairsAWatchWhoseIdIsNotItsBleAddress() = runTest {
+		val fixture = Fixture()
+		// iOS, the phone only knows a UUID, the reported address has nothing to be checked against
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID, appInfo = OTHER_APP_INFO)
+
+		val result = fixture.handler.connectForeground(IOS_PERIPHERAL_ID) { watch }
+
+		assertTrue(result.isSuccess)
+		assertEquals(IOS_PERIPHERAL_ID, assertNotNull(fixture.repository.find(ADDRESS)).peripheralId)
 		assertEquals(0, watch.disconnectCount)
 	}
 
@@ -1577,6 +1680,8 @@ class WatchSessionHandlerTest {
 		assertTrue(stored.pressedAt in before..Clock.System.now())
 		assertEquals(1, watch.disconnectCount)
 		assertEquals("saving location", fixture.connectionNotifier.events.last())
+		// for the connection of the session that let the watch go, which the notification belongs to
+		assertTrue(fixture.connectionNotifier.savingLocationConnections.single() === watch)
 	}
 
 	@Test
@@ -1800,6 +1905,47 @@ class WatchSessionHandlerTest {
 
 			assertTrue(fixture.locationDao.all.isEmpty(), "deleteLocations = $deleteLocations")
 		}
+	}
+
+	@Test
+	fun aLocationReadForAForgottenWatchIsStoredForItsNewPairingOnlyIfItsLocationsWereKept() = runTest {
+		listOf(true, false).forEach { deleteLocations ->
+			val fixture = Fixture()
+			fixture.pair()
+			fixture.enableLocationRecording()
+			val answer = CompletableDeferred<Unit>()
+			fixture.locationProvider.answer = answer
+			val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+
+			val session = async { fixture.handler.runBackground(ADDRESS) { watch } }
+			watch.disconnected.await()
+			// forgotten, then paired again before the read finishes
+			fixture.handler.forget(ADDRESS, deleteLocations = deleteLocations, findConnectedWatch = { null })
+			fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
+			answer.complete(Unit)
+			session.await()
+
+			// the user asked for the locations gone, or chose to keep them
+			assertEquals(!deleteLocations, fixture.locationDao.all.isNotEmpty(), "deleteLocations = $deleteLocations")
+		}
+	}
+
+	@Test
+	fun aLocationOfAPressWhoseWatchWasForgottenBeforeItConnectedIsNotStoredAfterItsLocationsWereDeleted() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+
+		// forgotten with its locations deleted and paired again while the session waits to connect,
+		// before the press is known
+		fixture.handler.runBackground(ADDRESS) {
+			fixture.handler.forget(ADDRESS, deleteLocations = true, findConnectedWatch = { null })
+			fixture.pair(pairedAt = PAIRED_AT + 1.seconds)
+			watch
+		}
+
+		assertTrue(fixture.locationDao.all.isEmpty())
 	}
 
 	@Test

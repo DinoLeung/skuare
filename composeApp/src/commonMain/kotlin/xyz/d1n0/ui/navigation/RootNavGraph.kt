@@ -21,6 +21,14 @@ import xyz.d1n0.ui.screen.appsettings.AppSettingsScreen
 import xyz.d1n0.ui.screen.locations.LocationsScreen
 import xyz.d1n0.ui.screen.pairing.PairingScreen
 
+/** What brings back watch screens held by [SetAsideScreens]. */
+private class WatchScreens(
+	val watchId: String?,
+	val watch: Watch?,
+	val startRoute: String?,
+	val unsavedTabs: List<String>,
+)
+
 @Composable
 fun RootNavGraph() {
 	val rootNavHostController = rememberNavController()
@@ -43,22 +51,53 @@ fun RootNavGraph() {
 	// they are in the back stack, see watchScreensOpen
 	var unsavedTabs by remember { mutableStateOf<List<String>>(emptyList()) }
 
+	// the connection found for the watch the screens are being opened for, handed to them so they bind
+	// to it rather than look it up again: a watch going between this and their first composition
+	// would close them to the list with the screens they replaced already gone. Cleared once they
+	// are shown
+	var boundWatch by remember { mutableStateOf<Watch?>(null) }
+
+	// screens with unsaved changes being replaced by another watch's, their navigation state and
+	// view models saved until those have it
+	val setAside = remember(rootNavHostController) {
+		SetAsideScreens<WatchScreens>(
+			discard = { rootNavHostController.clearBackStack(RootNavRoute.Watch.route) },
+		)
+	}
+
 	// on top of the pairing screen, which stays below so back returns to the list. The same watch
 	// already shown stays as it is. Another watch, e.g. a request taken just as the list left, gets
-	// a new back stack entry, so no view model built for the previous watch is reused. The list
-	// takes requests only while it is on top, see PairingScreen, so none lands on App settings
-	val onOpen = { id: String ->
+	// a new back stack entry, so no view model built for the previous watch is reused. [ready] is the
+	// connection found for the watch, see boundWatch. The list takes requests only while it is on
+	// top, see PairingScreen, so none lands on App settings
+	val openReady = { id: String, ready: Watch ->
 		val shown = rootNavHostController.currentDestination?.route == RootNavRoute.Watch.route
 		if (!shown || id != watchId) {
+			// the user chose to leave unsaved changes for this watch, not for the list: kept until
+			// its screens have it
+			val keep = setAside.onReplace(shown, unsavedTabs) {
+				WatchScreens(watchId, openedWatch, watchStartRoute, unsavedTabs)
+			}
+			boundWatch = ready
 			watchId = id
 			watchStartRoute = null
 			unsavedTabs = emptyList()
 			// the new screens report their own, not the connection of the ones they replace
 			openedWatch = null
 			rootNavHostController.navigate(RootNavRoute.Watch.route) {
-				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
+				popUpTo(RootNavRoute.Watch.route) {
+					inclusive = true
+					saveState = keep
+				}
 			}
 		}
+	}
+
+	// a watch that isn't ready any more is not opened, the screens as they are stay. The list, which
+	// marked itself as opening it, is told, see WatchOpenRequests.declined
+	val onOpen: (String) -> Unit = { id ->
+		val ready = sessionHandler.findReady(id)
+		if (ready != null) openReady(id, ready) else openRequests.declined(id)
 	}
 
 	// the user opening a watch themselves, a request still waiting for another mustn't open it over
@@ -87,13 +126,28 @@ fun RootNavGraph() {
 		id == watchId && (openedWatch == null || openedWatch === sessionHandler.findReady(id))
 	}
 	val openFromOutside: (String) -> Unit = open@{ id ->
+		// went since it was taken, e.g. while the question about leaving was open: nothing is left
+		// for the request, and the screens open stay as they are, with their unsaved changes. Also
+		// App settings or Locations on top, the user is left where they are rather than moved to the
+		// list for a watch that can't be opened
+		val ready = sessionHandler.findReady(id)
+		if (ready == null) {
+			openRequests.declined(id)
+			return@open
+		}
 		if (onCoveringScreen()) {
 			val backOnWatch = watchScreensCurrent(id) &&
 				rootNavHostController.popBackStack(RootNavRoute.Watch.route, inclusive = false)
 			if (backOnWatch) return@open
-			rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
+			// another watch's screens with unsaved changes go back on top, so openReady can set
+			// them aside. Else back to the list
+			val keep = id != watchId && unsavedTabs.isNotEmpty() && watchScreensOpen()
+			val below = if (keep) RootNavRoute.Watch else RootNavRoute.Pairing
+			rootNavHostController.popBackStack(below.route, inclusive = false)
 		}
-		onOpen(id)
+		// the connection found above, not looked up again after the screens on top were left: the
+		// request would be lost with them gone
+		openReady(id, ready)
 	}
 	val currentOpenFromOutside by rememberUpdatedState(openFromOutside)
 
@@ -136,16 +190,42 @@ fun RootNavGraph() {
 					val goneWatchOpen = outcome.watchId == watchId && watchScreensOpen()
 					if (goneWatchOpen) rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
 				}
+				// only ever on WatchOpenRequests.outcomes, for the list
+				is WatchOpenOutcome.Declined -> Unit
 			}
 		}
 	}
 
-	// back to the list, whether the watch disconnected or the user left it connected
+	// the screens being opened have their watch: the ones set aside for them aren't needed any more
+	val onWatchShown = { shownWatch: Watch ->
+		openedWatch = shownWatch
+		boundWatch = null
+		setAside.drop()
+	}
+
+	// back to the list, whether the watch disconnected or the user left it connected. Unless the
+	// watch went before its screens had it, then back to the ones set aside for them
 	val onClose: () -> Unit = {
-		unsavedTabs = emptyList()
 		// nothing unsaved is left to ask about
 		leaveGate.drop()
-		rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
+		val previous = setAside.takeBack()
+		if (previous == null) {
+			unsavedTabs = emptyList()
+			boundWatch = null
+			openedWatch = null
+			rootNavHostController.popBackStack(RootNavRoute.Pairing.route, inclusive = false)
+		} else {
+			watchId = previous.watchId
+			// the connection they are built for. They close as usual if it is gone by now
+			boundWatch = previous.watch
+			openedWatch = previous.watch
+			watchStartRoute = previous.startRoute
+			unsavedTabs = previous.unsavedTabs
+			rootNavHostController.navigate(RootNavRoute.Watch.route) {
+				popUpTo(RootNavRoute.Watch.route) { inclusive = true }
+				restoreState = true
+			}
+		}
 	}
 
 	// a new back stack entry, so every watch screen view model is created again for the
@@ -185,10 +265,11 @@ fun RootNavGraph() {
 		composable(RootNavRoute.Watch.route) {
 			NavBarScaffold(
 				watchId = watchId,
+				boundWatch = boundWatch,
 				startRoute = watchStartRoute,
 				onClose = onClose,
 				onReload = onReload,
-				onWatchShown = { openedWatch = it },
+				onWatchShown = onWatchShown,
 				onUnsavedTabs = { unsavedTabs = it },
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,

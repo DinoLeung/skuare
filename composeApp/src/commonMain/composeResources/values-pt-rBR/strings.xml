@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Conceder permissões nas configurações do app</string>
 	<string name="pairing_no_watches">Nenhum relógio pareado</string>
 	<string name="pairing_no_watches_hint">Mantenha pressionado o botão MODE (inferior esquerdo) do relógio e toque em + para pareá-lo.</string>
+	<string name="pairing_no_watch_found">Nenhum relógio encontrado. Mantenha pressionado o botão MODE (inferior esquerdo) do relógio e toque em + para tentar novamente.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Não foi possível conectar ao relógio. %1$s</string>
 	<string name="paired_watch_forget_button">Esquecer relógio</string>
@@ -130,6 +131,7 @@
 	<string name="clock_world_time">Hora Mundial</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fixar</string>
+	<string name="clock_pinned">Fixado</string>
 	<string name="timezone_picker_title">Selecionar fuso horário</string>
 	<string name="timezone_picker_search">Fuso horário</string>
 	<string name="timezone_picker_clear_search">Limpar busca</string>

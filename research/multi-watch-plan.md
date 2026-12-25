@@ -11,9 +11,9 @@ merged the same day (PR #108), its device check is still open. Branches 3 and 4 
 
 ## What blocks it today
 
-- `WatchConnectionManager` holds one connection per id in `ConnectionRegistry`, but still
-  connects one watch at a time: a connect from the app disconnects the other watches, and a
-  background connect returns `Busy` if any watch is connected.
+- `WatchConnectionManager` holds one connection per id in `ConnectionRegistry`. It used to connect
+  one watch at a time (a connect from the app disconnected the other watches, and a background
+  connect returned `Busy` if any watch was connected), branch 4 lifted that.
 - `PairingScreenViewModel.connect()` calls `onConnect()` right after the session, and so does
   its collector of `pendingForegroundWatch` (a watch held after a lower-left long press while
   the app was closed).
@@ -150,8 +150,8 @@ Branch 3, `feat/select-connected-watch` (still one watch at a time):
       `WatchSessionHandler.connections` from `WatchConnectionManager.connecting`, the sessions
       the handler counts per id (from before connecting until disconnected or kept) and the
       watches the manager is letting go, which show nothing. No Kable `State`
-- [x] `PairedWatchCard` shows the status, matched by peripheral id, then by address (as the id
-      for a row from before v10, or the one the watch reported). A `Ready` card has Open and
+- [x] `PairedWatchCard` shows the status, matched by address (as the id on Android, or the one
+      the watch reported), so on iOS only once the watch reported it. A `Ready` card has Open and
       Disconnect buttons, the card itself isn't clickable (the user's call). A `Syncing` one
       can't be opened, the background session disconnects it when done
 - [x] Remove both automatic openings and `pendingForegroundWatch`, a held watch is a `Ready`
@@ -175,8 +175,14 @@ Branch 3, `feat/select-connected-watch` (still one watch at a time):
 
 Branch 4, `feat/multi-watch-connections`:
 
-- [ ] Lift the one-at-a-time rule: the app's connect leaves other watches alone, background
+- [x] Lift the one-at-a-time rule: the app's connect leaves other watches alone, background
       sync is `Busy` only when that same watch is connected
+      Connects are serialized per watch id (`WatchConnectionManager` keeps one lock per id, the
+      user's call on 2026-12-22), so two watches connect at the same time and a background
+      connect for a watch the app is connecting waits, then finds it connected. A connect
+      still replaces its own watch. `connectIfIdleWatch` is the seam tests use, like `connectWatch`.
+      A background connect for a watch the user is disconnecting waits until it is dropped, then
+      connects it (#206)
 - [x] `WatchConnectionNotifier` calls take the watch id
 - [x] Android: one ongoing notification per connected watch, each with its own id (`ConnectionNotices`
       hands them out, never shared by two watches) and its own Connected, Syncing or Saving
@@ -207,10 +213,17 @@ Branch 4, `feat/multi-watch-connections`:
 - [x] Opening another watch while the open one has unsaved changes asks the same confirmation
       as back (`LeaveDialog`). The list can't open one while the screens are on top, so it is
       a request from outside, e.g. a notification tap, that asks. It waits for the answer
-- [ ] README: tick "Handle multiple paired watches are connect"
+- [x] README: tick "Handle multiple paired watches are connect"
+- [x] Watch screens with unsaved changes left for another watch are set aside, not dropped, until
+      its screens have it. A watch that goes in between brings them back (#233)
 - [ ] Device check (user): two watches connected, both notifications and tapping each (app
       open, in the background, and closed), opening each from the list in turn, a background
-      sync of one while the other is open, switching with unsaved changes
+      sync of one while the other is open, switching with unsaved changes, a search for
+      another watch while one is kept by a lower-left long press (the search no longer stops, and skips
+      the kept watch if it still advertises), opening a kept watch while another one pairs,
+      starting the demo watch while a found watch pairs (the pairing carries on, `startDemo` only
+      stops the scan, as opening a watch does), disconnecting a watch from its card during a search
+      (the search stops and the watch isn't paired again, #205)
 
 ## Left for the GBD-H2000 work
 

@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,8 +63,10 @@ import xyz.d1n0.ui.component.appVersion
 import xyz.d1n0.ui.text.userMessage
 import kotlin.time.Instant
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import xyz.d1n0.resources.*
 
 @Composable
@@ -107,7 +111,16 @@ fun PairingScreen(
 			viewModel.onEvent(PairingUiEvent.ConnectErrorShown(connectError))
 		}
 	}
-	val watchPicker = rememberWatchPicker { viewModel.onEvent(PairingUiEvent.Connect(it)) }
+	val scope = rememberCoroutineScope()
+	val watchPicker = rememberWatchPicker(
+		onPicked = { viewModel.onEvent(PairingUiEvent.Connect(it)) },
+		onNoWatchFound = {
+			// long, it says what to do on the watch
+			scope.launch {
+				snackbarHostState.showSnackbar(getString(Res.string.pairing_no_watch_found), duration = SnackbarDuration.Long)
+			}
+		},
+	)
 
 	BindEffect(viewModel.permissionsController)
 	LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {

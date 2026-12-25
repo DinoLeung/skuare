@@ -27,6 +27,8 @@ data class ReminderUiState(
 	val savedTitles: List<ReminderTitle> = defaultReminderTitles,
 	val pendingTitles: List<ReminderTitle> = defaultReminderTitles,
 	val pendingTitleErrors: List<Throwable?> = List(5) { null },
+	/** A refused title as typed, so its field shows what to delete, see [titleTexts]. */
+	val rejectedTitles: List<String?> = List(5) { null },
 
 	val isConfigsInitialized: Boolean = false,
 	val isConfigsLoading: Boolean = false,
@@ -41,6 +43,10 @@ data class ReminderUiState(
 			Reminder(title = title, config = config)
 		}
 
+	/** What the title fields show. */
+	val titleTexts: List<String>
+		get() = pendingTitles.mapIndexed { index, title -> rejectedTitles[index] ?: title.value }
+
 	val hasUpdates: Boolean
 		get() = isReminderTitlesUpdated || isReminderConfigsUpdated
 
@@ -52,7 +58,7 @@ data class ReminderUiState(
 		get() = isTitlesLoading || isConfigsLoading || isSaving
 
 	val hasErrors: Boolean
-		get() = pendingTitleErrors.all { it != null } || pendingConfigErrors.all { it != null }
+		get() = pendingTitleErrors.any { it != null } || pendingConfigErrors.any { it != null }
 
 	val isReminderTitlesUpdated: Boolean
 		get() = savedTitles != pendingTitles
@@ -243,10 +249,14 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			copy(
 				pendingTitles = pendingTitles.replaceAt(index, it),
 				pendingTitleErrors = pendingTitleErrors.replaceAt(index, null),
+				rejectedTitles = rejectedTitles.replaceAt(index, null),
 			)
 		},
 		onFailure = {
-			copy(pendingTitleErrors = pendingTitleErrors.replaceAt(index, it))
+			copy(
+				pendingTitleErrors = pendingTitleErrors.replaceAt(index, it),
+				rejectedTitles = rejectedTitles.replaceAt(index, title),
+			)
 		}
 	)
 

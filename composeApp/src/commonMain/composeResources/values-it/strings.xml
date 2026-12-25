@@ -33,6 +33,7 @@
 	<string name="pairing_grant_permissions">Concedi le autorizzazioni dalle impostazioni dell'app</string>
 	<string name="pairing_no_watches">Nessun orologio associato</string>
 	<string name="pairing_no_watches_hint">Tieni premuto il pulsante MODE (in basso a sinistra) dell'orologio, poi tocca + per associarlo.</string>
+	<string name="pairing_no_watch_found">Nessun orologio trovato. Tieni premuto il pulsante MODE (in basso a sinistra) dell'orologio, poi tocca + per riprovare.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Impossibile connettersi all'orologio. %1$s</string>
 	<string name="paired_watch_forget_button">Dimentica orologio</string>
@@ -130,6 +131,7 @@
 	<string name="clock_world_time">Ora mondiale</string>
 	<string name="clock_dst">Ora legale</string>
 	<string name="clock_pin">Fissa</string>
+	<string name="clock_pinned">Fissato</string>
 	<string name="timezone_picker_title">Seleziona fuso orario</string>
 	<string name="timezone_picker_search">Fuso orario</string>
 	<string name="timezone_picker_clear_search">Cancella ricerca</string>

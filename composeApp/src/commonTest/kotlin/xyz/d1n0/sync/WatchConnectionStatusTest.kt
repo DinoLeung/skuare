@@ -81,10 +81,22 @@ class WatchConnectionStatusTest {
 	}
 
 	@Test
-	fun cardFindsConnectionByPeripheralIdBeforeTheWatchReportsItsAddress() {
-		val connection = WatchConnection(IOS_PERIPHERAL_ID, null, ConnectionStatus.Connecting)
+	fun cardFindsConnectionByAddressAsIdBeforeTheWatchReportsItsAddress() {
+		// Android, where the id and the peripheral id are the address
+		val connection = WatchConnection(ADDRESS, null, ConnectionStatus.Connecting)
 
-		assertEquals(connection, paired(peripheralId = IOS_PERIPHERAL_ID).connectionIn(listOf(connection)))
+		assertEquals(connection, paired(peripheralId = ADDRESS).connectionIn(listOf(connection)))
+	}
+
+	@Test
+	fun noCardTakesAPeripheralIdBeforeTheWatchReportsItsAddress() {
+		// iOS, a stale row still holds the peripheral id that is now another watch's
+		val connection = WatchConnection(IOS_PERIPHERAL_ID, null, ConnectionStatus.Connecting)
+		val stale = paired(peripheralId = IOS_PERIPHERAL_ID)
+		val other = paired(address = OTHER_ADDRESS)
+
+		assertNull(stale.connectionIn(listOf(connection)))
+		assertNull(other.connectionIn(listOf(connection)))
 	}
 
 	@Test
@@ -109,15 +121,6 @@ class WatchConnectionStatusTest {
 		val connection = WatchConnection(IOS_PERIPHERAL_ID, ADDRESS, ConnectionStatus.Ready)
 
 		assertEquals(connection, paired().connectionIn(listOf(connection)))
-	}
-
-	@Test
-	fun peripheralIdMatchComesFirst() {
-		// another watch reported this row's address, e.g. a stale row
-		val byAddress = WatchConnection(OTHER_ADDRESS, ADDRESS, ConnectionStatus.Ready)
-		val byId = WatchConnection(IOS_PERIPHERAL_ID, null, ConnectionStatus.Connecting)
-
-		assertEquals(byId, paired(peripheralId = IOS_PERIPHERAL_ID).connectionIn(listOf(byAddress, byId)))
 	}
 
 	@Test

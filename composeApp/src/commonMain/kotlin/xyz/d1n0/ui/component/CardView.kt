@@ -18,6 +18,7 @@ fun CardView(
 	enabled: Boolean = true,
 	onClick: (() -> Unit)? = null,
 	onLongClick: (() -> Unit)? = null,
+	onLongClickLabel: String? = null,
 	border: BorderStroke? = null,
 	leadingIcon: @Composable (() -> Unit)? = null,
 	title: @Composable (() -> Unit)? = null,
@@ -51,6 +52,7 @@ fun CardView(
 				.combinedClickable(
 					enabled = enabled,
 					onClick = onClick ?: {},
+					onLongClickLabel = onLongClickLabel,
 					onLongClick = onLongClick,
 				),
 			shape = MaterialTheme.shapes.medium,

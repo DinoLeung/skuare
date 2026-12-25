@@ -7,17 +7,33 @@ The city names in these folders of `composeApp/src/commonMain/composeResources/`
 the [Unicode Common Locale Data Repository (CLDR)](https://cldr.unicode.org/), version 49, under
 the following license:
 
+- Cantonese: `values-yue/` (from the Traditional Chinese (Hong Kong) names)
+- Czech: `values-cs/`
+- Danish: `values-da/`
+- Dutch: `values-nl/`
+- Finnish: `values-fi/`
 - French: `values-fr/`
 - German: `values-de/`
+- Greek: `values-el/`
+- Hungarian: `values-hu/`
+- Indonesian: `values-id/` and `values-in/`
 - Italian: `values-it/`
 - Japanese: `values-ja/`
 - Korean: `values-ko/`
+- Malay: `values-ms/`
+- Norwegian Bokmål: `values-nb/`
+- Polish: `values-pl/`
 - Portuguese (Brazil): `values-pt-rBR/`
+- Romanian: `values-ro/`
 - Russian: `values-ru/`
 - Simplified Chinese: `values-zh-rCN/`
 - Spanish: `values-es/`
+- Swedish: `values-sv/`
 - Thai: `values-th/`
 - Traditional Chinese: `values-zh-rHK/` and `values-zh-rTW/`
+- Turkish: `values-tr/`
+- Ukrainian: `values-uk/`
+- Vietnamese: `values-vi/`
 
 ```
 UNICODE LICENSE V3

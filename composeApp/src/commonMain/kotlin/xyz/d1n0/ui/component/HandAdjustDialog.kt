@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import xyz.d1n0.lib.constant.HandGroup
+import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.StringResource
@@ -106,7 +107,7 @@ fun HandAdjustDialog(
 		// only Finish closes it, see onFinish
 		onDismissRequest = {},
 		properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-		title = { Text(state.group.toString()) },
+		title = { Text(stringResource(state.group.label)) },
 		text = {
 			Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 				if (state.isMoving) {
