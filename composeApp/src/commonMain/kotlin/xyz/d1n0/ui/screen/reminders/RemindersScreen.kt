@@ -18,6 +18,8 @@ import xyz.d1n0.lib.model.ReminderTitle
 import xyz.d1n0.ui.component.ReminderCard
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.jetbrains.compose.resources.stringResource
+import xyz.d1n0.resources.*
 
 @Composable
 fun RemindersScreen(viewModel: RemindersScreenViewModel) {
@@ -49,6 +51,7 @@ private fun RemindersScreenContent(
 				ReminderCard(
 					modifier = Modifier.fillMaxWidth(),
 					reminder = reminder,
+					label = stringResource(Res.string.reminder_name, index + 1),
 					titleText = state.titleTexts[index],
 					titleEnabled = state.isTitlesInitialized && state.isLoading == false,
 					titleIsError = state.pendingTitleErrors[index] != null,

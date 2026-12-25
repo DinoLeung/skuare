@@ -147,6 +147,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titel</string>
+	<string name="reminder_name">Påmindelse %1$d</string>
 	<string name="reminder_recurrence">Gentagelse</string>
 	<string name="reminder_date_on">Den</string>
 	<string name="reminder_from">Fra</string>

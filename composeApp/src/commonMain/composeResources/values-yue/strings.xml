@@ -142,6 +142,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">標題</string>
+	<string name="reminder_name">提醒 %1$d</string>
 	<string name="reminder_recurrence">重複</string>
 	<string name="reminder_date_on">日期</string>
 	<string name="reminder_from">由</string>

@@ -146,6 +146,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">제목</string>
+	<string name="reminder_name">리마인더 %1$d</string>
 	<string name="reminder_recurrence">반복</string>
 	<string name="reminder_date_on">날짜</string>
 	<string name="reminder_from">시작</string>

@@ -152,6 +152,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Título</string>
+	<string name="reminder_name">Recordatorio %1$d</string>
 	<string name="reminder_recurrence">Repetición</string>
 	<string name="reminder_date_on">El</string>
 	<string name="reminder_from">Desde</string>

@@ -157,6 +157,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Tytuł</string>
+	<string name="reminder_name">Przypomnienie %1$d</string>
 	<string name="reminder_recurrence">Powtarzanie</string>
 	<string name="reminder_date_on">Dnia</string>
 	<string name="reminder_from">Od</string>

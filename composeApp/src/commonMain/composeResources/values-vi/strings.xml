@@ -144,6 +144,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Tiêu đề</string>
+	<string name="reminder_name">Nhắc nhở %1$d</string>
 	<string name="reminder_recurrence">Lặp lại</string>
 	<string name="reminder_date_on">Vào</string>
 	<string name="reminder_from">Từ</string>
