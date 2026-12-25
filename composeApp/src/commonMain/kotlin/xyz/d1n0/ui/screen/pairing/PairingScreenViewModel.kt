@@ -411,7 +411,13 @@ class PairingScreenViewModel(
 
 	private fun checkPermissions() = viewModelScope.launch {
 		_state.update {
-			it.copy(
+			// not asked for where the picker grants them: on iOS asking creates a CBCentralManager, too
+			// early for AccessorySetupKit
+			if (watchPickerGrantsBluetooth) it.copy(
+				scanPermissionState = PermissionState.Granted,
+				connectPermissionState = PermissionState.Granted,
+			)
+			else it.copy(
 				scanPermissionState = permissionsController.getPermissionState(Permission.BLUETOOTH_SCAN),
 				connectPermissionState = permissionsController.getPermissionState(Permission.BLUETOOTH_CONNECT)
 			)
