@@ -1,8 +1,13 @@
 package xyz.d1n0
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import xyz.d1n0.data.database.databaseBuilder
+import xyz.d1n0.lib.connection.WatchConnectionManager
 import xyz.d1n0.phone.IosLocationProvider
 import xyz.d1n0.phone.AppleMapsLinks
 import xyz.d1n0.phone.CustomSoundStore
@@ -12,6 +17,10 @@ import xyz.d1n0.phone.PhoneRinger
 import xyz.d1n0.phone.UnsupportedCustomSoundStore
 import xyz.d1n0.phone.UnsupportedPhoneRinger
 import xyz.d1n0.sync.AccessoryWatchPresenceMonitor
+import xyz.d1n0.sync.BackgroundTaskRunner
+import xyz.d1n0.sync.CoreBluetoothWatchLinks
+import xyz.d1n0.sync.IosWatchSyncRunner
+import xyz.d1n0.sync.PendingWatchConnects
 import xyz.d1n0.sync.WatchAccessorySession
 import xyz.d1n0.sync.WatchConnectionNotifier
 import xyz.d1n0.sync.WatchPresenceMonitor
@@ -21,7 +30,30 @@ import xyz.d1n0.ui.text.LocaleFormatter
 actual val platformModule: Module = module {
 	single { databaseBuilder() }
 	single { WatchAccessorySession(log = get()) }
-	single<WatchPresenceMonitor> { AccessoryWatchPresenceMonitor(accessorySession = get(), log = get()) }
+	single { CoreBluetoothWatchLinks(log = get()) }
+	single { IosWatchSyncRunner(watchSessionHandler = get(), log = get()) }
+	single {
+		val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+		val connectionManager = get<WatchConnectionManager>()
+		val links = get<CoreBluetoothWatchLinks>()
+		// lazy, the runner's WatchSessionHandler needs this monitor
+		val syncRunner = inject<IosWatchSyncRunner>()
+		AccessoryWatchPresenceMonitor(
+			accessorySession = get(),
+			pairedWatchRepository = get(),
+			links = links,
+			pendingConnects = PendingWatchConnects(
+				links = links,
+				held = connectionManager.held,
+				awake = BackgroundTaskRunner(log = get()),
+				scope = scope,
+				runSession = { id -> syncRunner.value.run(id) },
+			),
+			syncRunner = syncRunner,
+			scope = scope,
+			log = get(),
+		)
+	} bind WatchPresenceMonitor::class
 	single<WatchConnectionNotifier> { WatchConnectionNotifier.None }
 	single<LocaleFormatter> { IosLocaleFormatter() }
 	single<LocationProvider> { IosLocationProvider() }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.koin.core.context.startKoin
@@ -256,6 +257,21 @@ class WatchConnectionManagerTest {
 		assertEquals(mapOf(UUID_B to second), manager.watches.value)
 		assertTrue(second.state.value is State.Connected)
 		assertEquals(listOf("started:$UUID_A", "started:$UUID_B", "ended:$UUID_A"), notifier.events)
+	}
+
+	@Test
+	fun aConnectingWatchStaysHeldUntilItIsConnected() = runTest {
+		val manager = WatchConnectionManager(scope = backgroundScope)
+		val held = mutableListOf<Boolean>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+			manager.held.collect { held += UUID_A in it }
+		}
+
+		manager.connectWatch(UUID_A, "CASIO GMW-B5000#", stand(UUID_A))
+		runCurrent()
+
+		// not held, then held without a gap
+		assertEquals(listOf(false, true), held.filterIndexed { i, isHeld -> i == 0 || isHeld != held[i - 1] })
 	}
 
 	@Test

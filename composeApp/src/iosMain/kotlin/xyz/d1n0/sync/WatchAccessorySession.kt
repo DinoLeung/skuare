@@ -74,6 +74,9 @@ internal class WatchAccessorySession(private val log: Log) {
 		session.activateWithQueue(dispatch_get_main_queue()) { event -> event?.let(::onEvent) }
 	}
 
+	/** Waits until iOS reports the session active, for good if it never does. */
+	suspend fun awaitActivated() = activated.await()
+
 	private fun onEvent(event: ASAccessoryEvent) {
 		when (event.eventType) {
 			ASAccessoryEventTypeActivated -> {

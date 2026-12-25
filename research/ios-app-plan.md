@@ -17,9 +17,9 @@ directly, not with skuare's code or Kable, so they still have to be repeated her
 | --- | --- | --- |
 | Connect from the app, pair, watch screens | done | shared code, never run on a device |
 | Choosing a watch when pairing | CDM picker (`rememberWatchPicker`) | AccessorySetupKit picker, compile-only, never run on a device |
-| Background time adjustment | done, CDM + `WatchSyncService` | `AccessoryWatchPresenceMonitor`, `isSupported = false`, only removes a forgotten watch |
-| Lower-left long press opens the app | done, the connection notification | nothing, needs background sync, no notification on iOS (decided) |
-| Location recording (lower-right short press) | done | `IosLocationProvider` written, hidden until background sync |
+| Background time adjustment | done, CDM + `WatchSyncService` | `AccessoryWatchPresenceMonitor` + `IosWatchSyncRunner`, compile-only, never run on a device |
+| Lower-left long press opens the app | done, the connection notification | the watch is kept connected, compile-only, no notification on iOS (decided) |
+| Location recording (lower-right short press) | done | `IosLocationProvider` written, shown in App settings now, never run on a device |
 | Find phone (lower-right long press) | done, `AndroidPhoneRinger` + notification with Stop | `UnsupportedPhoneRinger`, card shows "not available" |
 | Custom find phone sound | done | `UnsupportedCustomSoundStore`, no picker |
 | Recorded locations, map link | done, `geo:` | `AppleMapsLinks` with `maps://`, see below |
@@ -84,7 +84,7 @@ what's missing is the iOS implementations, an iOS app entry point and Info.plist
 
 | Seam | Android | iOS today | Fits iOS? |
 | --- | --- | --- | --- |
-| `WatchPresenceMonitor` | `CompanionWatchPresenceMonitor` | `AccessoryWatchPresenceMonitor`, `isSupported = false` | Yes. `register` starts a pending connect to `PairedWatch.peripheralId`, `unregister` cancels it and removes the AccessorySetupKit accessory, as Android disassociates from CDM. iOS also has to arm every paired watch again at each launch, CDM keeps its own list. That's an iOS-only start function, not an interface change |
+| `WatchPresenceMonitor` | `CompanionWatchPresenceMonitor` | `AccessoryWatchPresenceMonitor`, compile-only | Yes. `register` starts a pending connect to `PairedWatch.peripheralId`, `unregister` cancels it and removes the AccessorySetupKit accessory, as Android disassociates from CDM. iOS also has to arm every paired watch again at each launch, CDM keeps its own list. That's an iOS-only start function, not an interface change |
 | `WatchConnectionNotifier` | `AndroidWatchConnectionNotifier`, foreground service notification | `None` | Yes, `None` stays. iOS has no ongoing notification. The ringing notification is driven by `PhoneFinder.ringing`, as on Android. No open-app notification on iOS, see the lower-left long press |
 | `LocationProvider` | `AndroidLocationProvider` | `IosLocationProvider`, bound | Yes |
 | `PhoneRinger` | `AndroidPhoneRinger` | `UnsupportedPhoneRinger` | Yes. `canForceMaxVolume = false` is already handled by App settings. `isSupported` is a constant, background playback is shown to work (see Device findings) |
@@ -330,7 +330,27 @@ picker still lists it.
 
 ### Branch 3: background time adjustment, `feat/ios-background-sync`, #93
 
-- [ ] `IosWatchPresenceMonitor`: `register` arms a pending connect to `PairedWatch.peripheralId`,
+Written compile-only, before the spike. The boxes stay open until it has run on a phone. How it works
+and what it takes for granted:
+
+- Hand-off option 2: `CoreBluetoothWatchLinks` has its own `CBCentralManager` with its own restore
+  identifier for the pending connects, the session connects to the same UUID through Kable. Our
+  connection is dropped once the session let the watch go, not before.
+- Taken for granted: two central managers in one app can hold the same watch, and the link stays up
+  until both let it go.
+- `PendingWatchConnects` (commonMain, with tests) holds the order: wait, session, let go, wait again.
+  It waits again before the background task ends. A watch that is connected, e.g. kept after a
+  lower-left long press, is waited for once it disconnects.
+- Kable's `stateRestoration` is only there for such a kept watch: iOS should relaunch an app it
+  ended when that watch disconnects, and the launch then waits for it again.
+- Kable finds no peripheral by its UUID until its own manager reports Bluetooth on, and doesn't tell
+  when. `IosWatchSyncRunner` tries for 5 s, and once at launch so a session needn't wait.
+- When the background time runs out the session is cancelled, so the watch is let go, rather than
+  suspended halfway.
+- After a restart, before the first unlock, the paired watches can't be read. It waits for every
+  picked watch then.
+
+- [ ] `AccessoryWatchPresenceMonitor`: `register` arms a pending connect to `PairedWatch.peripheralId`,
   `unregister` cancels it and removes the accessory (`removeAccessory`), `isSupported = true`
 - [ ] The entry function arms every paired watch the session lists as authorized, at each launch
 - [ ] The iOS session runner (the `WatchSyncService` counterpart): runs `runBackground` on a
