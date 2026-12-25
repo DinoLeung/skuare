@@ -97,7 +97,11 @@ kotlin {
 
 extensions.configure<ApplicationExtension> {
 	namespace = "xyz.d1n0"
-	compileSdk = libs.versions.android.compileSdk.get().toInt()
+	compileSdk {
+		version = release(libs.versions.android.compileSdk.get().toInt()) {
+			minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+		}
+	}
 
 	defaultConfig {
 		applicationId = "xyz.d1n0"
