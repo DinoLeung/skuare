@@ -2,16 +2,12 @@ package xyz.d1n0.data.database
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlin.time.Instant
 
-/**
- * In-memory [PressedLocationDao] that follows the same rules as the Room queries, joining the
- * watch names from [pairedWatchDao].
- */
-internal class FakePressedLocationDao(private val pairedWatchDao: PairedWatchDao) : PressedLocationDao {
+/** In-memory [PressedLocationDao] that follows the same rules as the Room queries. */
+internal class FakePressedLocationDao : PressedLocationDao {
 	private val locations = MutableStateFlow<List<PressedLocation>>(emptyList())
 	private var nextId = 1L
 
@@ -27,16 +23,14 @@ internal class FakePressedLocationDao(private val pairedWatchDao: PairedWatchDao
 		}
 	}
 
-	override fun observeAll(): Flow<List<PressedLocationWithWatch>> =
-		combine(locations, pairedWatchDao.observeAll()) { stored, watches ->
-			stored
-				.sortedWith(compareByDescending<PressedLocation> { it.pressedAt }.thenByDescending { it.id })
-				.map { location ->
-					PressedLocationWithWatch(
-						location = location,
-						pairedDisplayName = watches.firstOrNull { it.address == location.watchAddress }?.displayName,
-					)
-				}
+	override suspend fun insertMissing(locations: List<PressedLocation>) {
+		val present = all.map { it.id }.toSet()
+		locations.filterNot { it.id in present }.forEach { insert(it) }
+	}
+
+	override fun observeAll(): Flow<List<PressedLocation>> =
+		this.locations.map { stored ->
+			stored.sortedWith(compareByDescending<PressedLocation> { it.pressedAt }.thenByDescending { it.id })
 		}
 
 	override fun observeCounts(): Flow<List<PressedLocationCount>> =

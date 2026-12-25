@@ -3,7 +3,10 @@ package xyz.d1n0
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import xyz.d1n0.data.database.LocationDatabase
+import xyz.d1n0.data.database.buildLocationDatabase
 import xyz.d1n0.data.database.databaseBuilder
+import xyz.d1n0.data.database.locationDatabaseBuilder
 import xyz.d1n0.phone.AndroidCustomSoundStore
 import xyz.d1n0.phone.AndroidLocationProvider
 import xyz.d1n0.phone.AndroidPhoneRinger
@@ -22,6 +25,8 @@ import xyz.d1n0.ui.text.LocaleFormatter
 
 actual val platformModule: Module = module {
 	single { databaseBuilder(androidContext()) }
+	// built here: Koin ignores type arguments, so a second Room builder would replace the first
+	single<LocationDatabase> { locationDatabaseBuilder(androidContext()).buildLocationDatabase() }
 	single<WatchPresenceMonitor> { CompanionWatchPresenceMonitor(androidContext()) }
 	single<WatchConnectionNotifier> {
 		// looked up when asked, PhoneFinder needs the PhoneRinger below

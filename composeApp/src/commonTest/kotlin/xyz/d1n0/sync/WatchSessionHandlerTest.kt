@@ -23,6 +23,7 @@ import kotlinx.coroutines.withTimeout
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppConfigDao
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.FakeOldLocationTable
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.FakePressedLocationDao
 import org.koin.core.context.startKoin
@@ -255,7 +256,8 @@ class WatchSessionHandlerTest {
 		val installationRepository = InstallationRepository(FakeAppConfigDao(OUR_APP_INFO.id))
 		val settingsDao = FakeAppSettingsDao()
 		val appSettingsRepository = AppSettingsRepository(settingsDao)
-		val locationDao = FakePressedLocationDao(dao)
+		val locationDao = FakePressedLocationDao()
+		val locationRepository = PressedLocationRepository(locationDao, dao, FakeOldLocationTable())
 		val phoneFinder = PhoneFinder(ringer, loadSound = { TONE }, scope = phoneFinderScope)
 		val connectionManager = WatchConnectionManager()
 		val handler = WatchSessionHandler(
@@ -264,7 +266,7 @@ class WatchSessionHandlerTest {
 			installationRepository = installationRepository,
 			presenceMonitor = presenceMonitor,
 			appSettingsRepository = appSettingsRepository,
-			pressedLocationRepository = PressedLocationRepository(locationDao),
+			pressedLocationRepository = locationRepository,
 			locationProvider = locationProvider,
 			phoneFinder = phoneFinder,
 			connectionNotifier = connectionNotifier,
@@ -1864,7 +1866,7 @@ class WatchSessionHandlerTest {
 
 	@Test
 	fun forgetDeletesLocationsOnlyWhenAsked() = runTest {
-		suspend fun Fixture.recordFor(address: String) = PressedLocationRepository(locationDao).record(
+		suspend fun Fixture.recordFor(address: String) = locationRepository.record(
 			watchAddress = address,
 			watchName = "Watch $address",
 			pressedAt = PAIRED_AT,

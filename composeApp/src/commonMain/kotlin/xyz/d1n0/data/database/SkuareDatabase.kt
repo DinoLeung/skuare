@@ -44,7 +44,8 @@ abstract class SkuareDatabase : RoomDatabase() {
 	abstract fun pairedWatchDao(): PairedWatchDao
 	abstract fun appConfigDao(): AppConfigDao
 	abstract fun appSettingsDao(): AppSettingsDao
-	abstract fun pressedLocationDao(): PressedLocationDao
+	/** Recorded locations are in [LocationDatabase], this reads the ones from before it. */
+	abstract fun oldLocationDao(): OldLocationDao
 }
 
 // Room generates the actual implementations

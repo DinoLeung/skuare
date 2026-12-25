@@ -10,6 +10,9 @@ import platform.Foundation.NSUserDomainMask
 fun databaseBuilder(): RoomDatabase.Builder<SkuareDatabase> =
 	Room.databaseBuilder<SkuareDatabase>(name = "${documentDirectory()}/$DATABASE_NAME")
 
+fun locationDatabaseBuilder(): RoomDatabase.Builder<LocationDatabase> =
+	Room.databaseBuilder<LocationDatabase>(name = "${documentDirectory()}/$LOCATION_DATABASE_NAME")
+
 @OptIn(ExperimentalForeignApi::class)
 private fun documentDirectory(): String {
 	val documentDirectory = NSFileManager.defaultManager.URLForDirectory(

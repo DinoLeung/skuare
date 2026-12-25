@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.TimeZone
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.data.database.FakeOldLocationTable
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.FakePressedLocationDao
 import xyz.d1n0.data.repository.AppSettingsRepository
@@ -27,8 +28,8 @@ class LocationsScreenViewModelTest {
 		const val ADDRESS = "ED:A1:AF:D5:A2:40"
 	}
 
-	private val dao = FakePressedLocationDao(FakePairedWatchDao())
-	private val repository = PressedLocationRepository(dao)
+	private val dao = FakePressedLocationDao()
+	private val repository = PressedLocationRepository(dao, FakePairedWatchDao(), FakeOldLocationTable())
 
 	/** The view model's clock, a test moves it to let time pass. */
 	private var now = Instant.parse("2026-11-22T12:00:00Z")

@@ -4,10 +4,15 @@
     (AndroidCustomSoundStore): a large one could take Auto Backup over its 25 MB quota, which skips
     the whole app, the database with the installation id included. Without the copy, find phone rings
     with the built-in tone and App settings says the custom sound is missing.
+
+    Cloud backups also leave out the recorded locations (LocationDatabase), which the app promises to
+    keep on the phone. Android leaves out a database's journal and write-ahead log with it. A transfer
+    straight to another phone takes them along.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="find_phone/" />
+        <exclude domain="database" path="locations.db" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="find_phone/" />

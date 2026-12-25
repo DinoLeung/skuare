@@ -2,7 +2,10 @@ package xyz.d1n0
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import xyz.d1n0.data.database.LocationDatabase
+import xyz.d1n0.data.database.buildLocationDatabase
 import xyz.d1n0.data.database.databaseBuilder
+import xyz.d1n0.data.database.locationDatabaseBuilder
 import xyz.d1n0.phone.IosLocationProvider
 import xyz.d1n0.phone.AppleMapsLinks
 import xyz.d1n0.phone.CustomSoundStore
@@ -19,6 +22,8 @@ import xyz.d1n0.ui.text.LocaleFormatter
 
 actual val platformModule: Module = module {
 	single { databaseBuilder() }
+	// built here: Koin ignores type arguments, so a second Room builder would replace the first
+	single<LocationDatabase> { locationDatabaseBuilder().buildLocationDatabase() }
 	single<WatchPresenceMonitor> { UnsupportedWatchPresenceMonitor() }
 	single<WatchConnectionNotifier> { WatchConnectionNotifier.None }
 	single<LocaleFormatter> { IosLocaleFormatter() }

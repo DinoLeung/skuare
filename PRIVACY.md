@@ -74,7 +74,7 @@ Skuare does not operate a backend service and does not transmit app or watch dat
 
 Pairing and background presence detection use Android's system-provided Companion Device Manager. Bluetooth communication occurs directly between your device and your watch.
 
-If Android backup is enabled on your device, the operating system may include Skuare's local app data in a device backup or device-to-device transfer. These features are controlled by you and your operating-system or backup provider. Skuare's developer does not receive or have access to those backups. The copy of a **Phone finder** sound is left out of backups and transfers, after a restore Skuare rings with its built-in tone until you choose the sound again.
+If Android backup is enabled on your device, the operating system may include Skuare's local app data in a device backup or device-to-device transfer. These features are controlled by you and your operating-system or backup provider. Skuare's developer does not receive or have access to those backups. Recorded locations are left out of cloud backups, so a phone restored from one has none of them. A direct device-to-device transfer includes them. The copy of a **Phone finder** sound is left out of backups and transfers, after a restore Skuare rings with its built-in tone until you choose the sound again.
 
 ## Permissions
 

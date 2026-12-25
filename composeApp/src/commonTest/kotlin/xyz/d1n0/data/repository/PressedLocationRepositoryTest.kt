@@ -2,12 +2,15 @@ package xyz.d1n0.data.repository
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import xyz.d1n0.data.database.FakeOldLocationTable
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.FakePressedLocationDao
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.PressedLocation
 import xyz.d1n0.phone.GeoPoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
@@ -29,7 +32,7 @@ class PressedLocationRepositoryTest {
 				pairedAt = EARLIER,
 			)
 		)
-		return PressedLocationRepository(FakePressedLocationDao(watches)).apply {
+		return PressedLocationRepository(FakePressedLocationDao(), watches, FakeOldLocationTable()).apply {
 			record(PAIRED, watchName = "Old name", pressedAt = EARLIER, point = GeoPoint(1.0, 2.0))
 			record(FORGOTTEN, watchName = "CASIO GA-B2100", pressedAt = LATER, point = GeoPoint(3.0, 4.0))
 		}
@@ -75,5 +78,62 @@ class PressedLocationRepositoryTest {
 		repository.record(PAIRED, watchName = "Renamed square", pressedAt = LATER, point = GeoPoint(5.0, 6.0))
 
 		assertEquals(mapOf(PAIRED to 2, FORGOTTEN to 1), repository.observeCounts().first())
+	}
+
+	private fun recorded(id: Long, pressedAt: Instant, name: String? = null) = PressedLocation(
+		id = id,
+		watchAddress = PAIRED,
+		watchName = "CASIO GW-B5600",
+		pressedAt = pressedAt,
+		latitude = 1.0,
+		longitude = 2.0,
+		accuracyMeters = 5.0,
+		name = name,
+	)
+
+	@Test
+	fun movesTheLocationsRecordedInTheAppDatabaseAsTheyWere() = runTest {
+		val rows = listOf(recorded(3, EARLIER, name = "Secret hideout"), recorded(7, LATER))
+		val old = FakeOldLocationTable(rows)
+		val dao = FakePressedLocationDao()
+		val repository = PressedLocationRepository(dao, FakePairedWatchDao(), old)
+
+		assertEquals(rows.reversed(), repository.observeAll().first().map { it.location })
+		assertEquals(emptyList(), old.rows)
+		assertEquals(1, old.erasures)
+	}
+
+	@Test
+	fun movesBeforeRecordingSoTheNewLocationGetsAnIdOfItsOwn() = runTest {
+		val old = FakeOldLocationTable(listOf(recorded(1, EARLIER)))
+		val dao = FakePressedLocationDao()
+		val repository = PressedLocationRepository(dao, FakePairedWatchDao(), old)
+
+		repository.record(PAIRED, watchName = "CASIO GW-B5600", pressedAt = LATER, point = GeoPoint(3.0, 4.0))
+
+		assertEquals(listOf(1L, 2L), dao.all.map { it.id })
+		assertEquals(emptyList(), old.rows)
+	}
+
+	@Test
+	fun anInterruptedMoveRunsAgainWithoutCopyingTwice() = runTest {
+		val old = FakeOldLocationTable(listOf(recorded(1, EARLIER))).apply { failNextErase = true }
+		val dao = FakePressedLocationDao()
+		val repository = PressedLocationRepository(dao, FakePairedWatchDao(), old)
+
+		assertFails { repository.moveFromAppDatabase() }
+		repository.moveFromAppDatabase()
+
+		assertEquals(listOf(recorded(1, EARLIER)), dao.all)
+		assertEquals(emptyList(), old.rows)
+	}
+
+	@Test
+	fun leavesAnEmptyAppDatabaseTableAlone() = runTest {
+		val old = FakeOldLocationTable()
+
+		PressedLocationRepository(FakePressedLocationDao(), FakePairedWatchDao(), old).moveFromAppDatabase()
+
+		assertEquals(0, old.erasures)
 	}
 }

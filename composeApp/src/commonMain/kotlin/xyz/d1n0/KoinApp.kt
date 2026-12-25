@@ -6,6 +6,7 @@ import co.touchlab.kermit.koin.KermitKoinLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -14,6 +15,9 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import xyz.d1n0.data.database.SkuareDatabase
 import xyz.d1n0.data.database.buildSkuareDatabase
+import xyz.d1n0.data.database.AppDatabaseLocations
+import xyz.d1n0.data.database.LocationDatabase
+import xyz.d1n0.data.database.OldLocationTable
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -45,7 +49,8 @@ val coreModule = module {
 	single { get<SkuareDatabase>().pairedWatchDao() }
 	single { get<SkuareDatabase>().appConfigDao() }
 	single { get<SkuareDatabase>().appSettingsDao() }
-	single { get<SkuareDatabase>().pressedLocationDao() }
+	single { get<LocationDatabase>().pressedLocationDao() }
+	single<OldLocationTable> { AppDatabaseLocations(get()) }
 	singleOf(::PairedWatchRepository)
 	singleOf(::InstallationRepository)
 	singleOf(::AppSettingsRepository)
@@ -99,9 +104,14 @@ val uiModule = module {
  */
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 	if (KoinPlatform.getKoinOrNull() != null) return
-	startKoin {
+	val koin = startKoin {
 		logger(KermitKoinLogger(Logger.withTag("koin")))
 		appDeclaration()
 		modules(platformModule, coreModule, uiModule)
+	}.koin
+	// Not left to the first use: until they are moved, locations are still in what Android backs up
+	CoroutineScope(Dispatchers.Default).launch {
+		runCatching { koin.get<PressedLocationRepository>().moveFromAppDatabase() }
+			.onFailure { Log.w { "Couldn't move the recorded locations: ${it.message}" } }
 	}
 }

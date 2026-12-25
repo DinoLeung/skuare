@@ -1,6 +1,5 @@
 package xyz.d1n0.data.database
 
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -10,8 +9,8 @@ import kotlin.time.Instant
  * Where the phone was when the watch's lower-right button was pressed briefly, recorded when the
  * user turned on [AppSettings.locationRecordingEnabled]. Kept until the user deletes it.
  *
- * There is no foreign key to [PairedWatch]: forgetting a watch asks whether to delete its rows, so
- * they can outlive it.
+ * Stored in [LocationDatabase]. Nothing ties a row to its [PairedWatch]: forgetting a watch asks
+ * whether to delete its locations, so they can outlive it.
  *
  * @property watchAddress BLE address of the watch, see [PairedWatch.address].
  * @property watchName The watch's display name at the press, the only name left once the watch is
@@ -40,7 +39,7 @@ data class PressedLocation(
  * A [PressedLocation] with the current name of its watch, null once the watch is forgotten.
  */
 data class PressedLocationWithWatch(
-	@Embedded val location: PressedLocation,
+	val location: PressedLocation,
 	val pairedDisplayName: String?,
 ) {
 	/** The watch's current name while it is paired, else its name at the press. */
