@@ -17,7 +17,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 15,5,1,0,ASHGABAT,Turkmenistan,Ashgabat,58.39154,37.94143
 16,3,1,0,ASMARA,Eritrea,Asmara,38.92617,15.33236
 17,5,1,0,ASTANA,Kazakhstan,Astana,71.43333,51.16667
-18,-4,1,9,ASUNCION,Paraguay,Asuncion,-57.6351,-25.2822
+18,-3,1,0,ASUNCION,Paraguay,Asuncion,-57.6351,-25.2822
 19,2,1,2,ATHENS,Greece,Athens,23.72931,37.98372
 20,-5,1,1,ATLANTA,United States,Atlanta,-84.38798,33.749
 21,12,1,5,AUCKLAND,New Zealand,Auckland,174.76333,-36.84846
@@ -52,12 +52,12 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 50,1,1,2,BUDAPEST,Hungary,Budapest,19.04023,47.49791
 51,-3,1,0,BUENOS AIRES,Argentina,Buenos Aires,-58.38159,-34.60372
 52,2,1,22,CAIRO,Egypt,Cairo,31.23571,30.04442
-53,-7,1,1,CALGARY,Canada,Calgary,-114.0581,51.04532
+53,-6,1,0,CALGARY,Canada,Calgary,-114.0581,51.04532
 54,10,1,4,CANBERRA,Australia,Canberra,149.12868,-35.282
 55,2,1,0,CAPE TOWN,South Africa,Cape Town,18.42406,-33.92487
 56,-4,1,0,CARACAS,Venezuela,Caracas,-66.90206,10.49102
 57,0,1,2,CARDIFF,Wales,Cardiff,-3.17909,51.48158
-58,0,1,15,CASABLANCA,Morocco,Casablanca,-7.58333,33.53333
+58,0,1,0,CASABLANCA,Morocco,Casablanca,-7.58333,33.53333
 59,1,1,2,CATANZARO,Italy,Catanzaro,16.58765,38.90979
 60,-3,1,0,CAYENNE,French Guiana,Cayenne,-52.3269,4.9227
 61,-5,1,1,CHARLOTTE,United States,Charlotte,-80.84313,35.22709
@@ -95,7 +95,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 93,5,1,0,DUSHANBE,Tajikistan,Dushanbe,68.78,38.53667
 94,-6,1,28,EASTER ISLAND,Chile,Easter Island,-109.41914,-27.14817
 95,0,1,2,EDINBURGH,Scotland,Edinburgh,-3.18827,55.95325
-96,-7,1,1,EDMONTON,Canada,Edmonton,-113.49093,53.54439
+96,-6,1,0,EDMONTON,Canada,Edmonton,-113.49093,53.54439
 97,-7,1,1,EL PASO,United States,El Paso,-106.49681,31.76996
 98,-2,1,0,FERNANDO DE NORONHA,Brazil,Fernando de Noronha,-32.41202,-3.8466
 99,1,1,2,FLORENCE,Italy,Florence,11.248,43.77103
@@ -235,7 +235,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 233,-1,1,0,PRAIA,Cabo Verde,Praia,-23.51267,14.93046
 234,9,1,0,PYONGYANG,North Korea,Pyongyang,125.75377,39.03186
 235,-5,1,0,QUITO,Ecuador,Quito,-78.49601,-0.20082
-236,0,1,15,RABAT,Morocco,Rabat,-6.83272,34.01505
+236,0,1,0,RABAT,Morocco,Rabat,-6.83272,34.01505
 237,-3,1,0,RECIFE,Brazil,Recife,-34.87738,-8.04707
 238,-6,1,0,REGINA,Canada,Regina,-104.60667,50.45472
 239,0,1,0,REYKJAVIK,Iceland,Reykjavik,-21.89521,64.13534
@@ -269,7 +269,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 267,2,1,2,SOFIA,Bulgaria,Sofia,23.32167,42.69784
 268,-3.5,1,1,ST. JOHN'S,Canada,St. John's,-52.71448,47.55985
 269,1,1,2,STOCKHOLM,Sweden,Stockholm,18.06491,59.32893
-270,12,1,19,SUVA,Fiji,Suva,178.4419,-18.1416
+270,12,1,0,SUVA,Fiji,Suva,178.4419,-18.1416
 271,10,1,4,SYDNEY,Australia,Sydney,151.20699,-33.86749
 272,8,1,0,TAIPEI,Taiwan,Taipei,121.53837,25.059
 273,2,1,2,TALLINN,Estonia,Tallinn,24.75357,59.43696
@@ -289,7 +289,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 287,8,1,0,ULAANBAATAR,Mongolia,Ulaanbaatar,106.90554,47.92138
 288,1,1,2,VADUZ,Liechtenstein,Vaduz,9.5207,47.14137
 289,1,1,2,VALLETTA,Malta,Valletta,14.51411,35.89779
-290,-8,1,1,VANCOUVER,Canada,Vancouver,-123.11393,49.26123
+290,-7,1,0,VANCOUVER,Canada,Vancouver,-123.11393,49.26123
 291,1,1,2,VERONA,Italy,Verona,10.99166,45.43836
 292,4,1,0,VICTORIA,Seychelles,Victoria,55.45238,-4.62126
 293,1,1,2,VIENNA,Austria,Vienna,16.37382,48.20817
@@ -299,7 +299,7 @@ ID,Offset,DST Diff,DST Rule,Name,Country,City,Longitude,Latitude
 297,1,1,2,WARSAW,Poland,Warsaw,21.01223,52.22968
 298,-5,1,1,WASHINGTON DC,United States,Washington DC,-77.03646,38.90723
 299,12,1,5,WELLINGTON,New Zealand,Wellington,174.77624,-41.28646
-300,-6,1,1,WINNIPEG,Canada,Winnipeg,-97.13749,49.89975
+300,-5,1,0,WINNIPEG,Canada,Winnipeg,-97.13749,49.89975
 301,9,1,0,YAKUTSK,Russia,Yakutsk,129.73333,62.03333
 302,0,1,0,YAMOUSSOUKRO,Cote d'lvoire,Yamoussoukro,-5.27334,6.80719
 303,6.5,1,0,YANGON,Myanmar,Yangon,96.15,16.8
