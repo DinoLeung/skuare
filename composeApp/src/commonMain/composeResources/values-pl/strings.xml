@@ -13,6 +13,7 @@
 	<string name="common_more_options">Więcej opcji</string>
 	<string name="common_others">Inne</string>
 	<string name="common_save">Zapisz</string>
+	<string name="common_save_failed">Nie wszystkie zmiany zostały zapisane w zegarku</string>
 	<string name="common_selected">Wybrano</string>
 	<string name="common_unknown_error">Nieznany błąd</string>
 	<string name="common_list_join">%1$s, %2$s</string>

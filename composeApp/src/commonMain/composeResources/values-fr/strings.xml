@@ -10,6 +10,7 @@
 	<string name="common_more_options">Plus d'options</string>
 	<string name="common_others">Autres</string>
 	<string name="common_save">Enregistrer</string>
+	<string name="common_save_failed">Certaines modifications n'ont pas été enregistrées sur la montre</string>
 	<string name="common_selected">Sélectionné</string>
 	<string name="common_unknown_error">Erreur inconnue</string>
 	<string name="common_list_join">%1$s, %2$s</string>

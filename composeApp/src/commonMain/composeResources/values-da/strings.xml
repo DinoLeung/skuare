@@ -10,6 +10,7 @@
 	<string name="common_more_options">Flere valgmuligheder</string>
 	<string name="common_others">Andre</string>
 	<string name="common_save">Gem</string>
+	<string name="common_save_failed">Ikke alle ændringer blev gemt på uret</string>
 	<string name="common_selected">Valgt</string>
 	<string name="common_unknown_error">Ukendt fejl</string>
 	<string name="common_list_join">%1$s, %2$s</string>

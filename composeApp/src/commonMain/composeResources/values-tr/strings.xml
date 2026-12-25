@@ -10,6 +10,7 @@
 	<string name="common_more_options">Diğer seçenekler</string>
 	<string name="common_others">Diğerleri</string>
 	<string name="common_save">Kaydet</string>
+	<string name="common_save_failed">Değişikliklerin tümü saate kaydedilmedi</string>
 	<string name="common_selected">Seçili</string>
 	<string name="common_unknown_error">Bilinmeyen hata</string>
 	<string name="common_list_join">%1$s, %2$s</string>

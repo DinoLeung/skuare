@@ -10,6 +10,7 @@
 	<string name="common_more_options">Weitere Optionen</string>
 	<string name="common_others">Sonstige</string>
 	<string name="common_save">Speichern</string>
+	<string name="common_save_failed">Nicht alle Änderungen wurden auf der Uhr gespeichert</string>
 	<string name="common_selected">Ausgewählt</string>
 	<string name="common_unknown_error">Unbekannter Fehler</string>
 	<string name="common_list_join">%1$s, %2$s</string>

@@ -10,6 +10,7 @@
 	<string name="common_more_options">Другие параметры</string>
 	<string name="common_others">Другое</string>
 	<string name="common_save">Сохранить</string>
+	<string name="common_save_failed">Не все изменения сохранены в часах</string>
 	<string name="common_selected">Выбрано</string>
 	<string name="common_unknown_error">Неизвестная ошибка</string>
 	<string name="common_list_join">%1$s, %2$s</string>

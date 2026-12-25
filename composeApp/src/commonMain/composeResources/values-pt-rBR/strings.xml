@@ -10,6 +10,7 @@
 	<string name="common_more_options">Mais opções</string>
 	<string name="common_others">Outros</string>
 	<string name="common_save">Salvar</string>
+	<string name="common_save_failed">Nem todas as alterações foram salvas no relógio</string>
 	<string name="common_selected">Selecionado</string>
 	<string name="common_unknown_error">Erro desconhecido</string>
 	<string name="common_list_join">%1$s, %2$s</string>

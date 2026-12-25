@@ -90,7 +90,7 @@ class AlarmsScreenViewModelTest {
 		viewModel.onEvent(AlarmsUiEvent.AlarmToggle(index = 1, enable = true))
 		viewModel.onEvent(AlarmsUiEvent.AlarmTimeChange(index = 1, time = LocalTime(7, 30)))
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmTimeChange(time = LocalTime(6, 45)))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		val alarms = watch.alarms.value
 		assertEquals(!hourlySignal, alarms.hourlySignal?.enable)
@@ -134,7 +134,7 @@ class AlarmsScreenViewModelTest {
 
 		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		// the read-back equals what the watch had, so the alarms never changed and only save can end it
 		val state = viewModel.uiState.value

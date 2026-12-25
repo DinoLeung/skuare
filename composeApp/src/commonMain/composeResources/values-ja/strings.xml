@@ -10,6 +10,7 @@
 	<string name="common_more_options">その他のオプション</string>
 	<string name="common_others">その他</string>
 	<string name="common_save">保存</string>
+	<string name="common_save_failed">一部の変更がウォッチに保存されませんでした</string>
 	<string name="common_selected">選択済み</string>
 	<string name="common_unknown_error">不明なエラー</string>
 	<string name="common_list_join">%1$s、%2$s</string>
