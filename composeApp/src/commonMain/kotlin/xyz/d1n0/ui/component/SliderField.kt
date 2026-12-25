@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +72,8 @@ fun SliderField(
 			focused -> colors.focusedTextColor
 			else -> colors.unfocusedTextColor
 		}
+		// room for the box's padding and two digits at any text size
+		val boxWidth = with(LocalDensity.current) { LocalTextStyle.current.fontSize.toDp() } * 2 + 32.dp
 		CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
 			BasicTextField(
 				value = textFieldValue,
@@ -83,6 +86,7 @@ fun SliderField(
 					if (errorMessage != null) error(errorMessage)
 				},
 				enabled = enabled,
+				singleLine = true,
 				textStyle = LocalTextStyle.current.merge(TextStyle(color = textColor)),
 				cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
 				keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
@@ -95,14 +99,14 @@ fun SliderField(
 						Text(
 							text = label,
 							style = MaterialTheme.typography.bodyMedium,
-							modifier = Modifier.weight(5f),
+							modifier = Modifier.weight(1f),
 						)
-						Box(modifier = Modifier.weight(1f)) {
+						Box(modifier = Modifier.width(boxWidth)) {
 							OutlinedTextFieldDefaults.DecorationBox(
 								value = textFieldValue.text,
 								innerTextField = innerTextField,
 								enabled = enabled,
-								singleLine = false,
+								singleLine = true,
 								visualTransformation = VisualTransformation.None,
 								interactionSource = interactionSource,
 								isError = isError,
