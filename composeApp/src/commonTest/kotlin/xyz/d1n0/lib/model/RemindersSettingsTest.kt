@@ -45,9 +45,24 @@ class RemindersSettingsTest {
 
 	@Test
 	fun endDateCannotPrecedeStartDate() {
-		val adjusted = config.copy(endDate = LocalDate(2025, 3, 1))
+		val adjusted = config.withDates(endDate = LocalDate(2025, 3, 1))
 
 		assertEquals(adjusted.startDate, adjusted.endDate)
+	}
+
+	@Test
+	fun laterStartDateMovesTheEndDate() {
+		val adjusted = config.withDates(startDate = LocalDate(2025, 4, 1))
+
+		assertEquals(LocalDate(2025, 4, 1), adjusted.endDate)
+	}
+
+	@Test
+	fun parsedEndDateCannotPrecedeStartDate() {
+		// configPacket with its end date moved to 2025-03-01
+		val parsed = ReminderConfig.fromBytes("052503252503012200".hexToByteArray())
+
+		assertEquals(parsed.startDate, parsed.endDate)
 	}
 
 	@Test
