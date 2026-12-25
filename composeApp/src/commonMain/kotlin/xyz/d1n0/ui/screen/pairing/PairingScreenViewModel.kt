@@ -425,7 +425,10 @@ class PairingScreenViewModel(
 		if (hasRequestedPermissions) return@launch
 		hasRequestedPermissions = true
 		if (_state.value.scanPermissionState != PermissionState.Granted) requestScanPermission()
-		if (_state.value.connectPermissionState != PermissionState.Granted) requestConnectionPermission()
+		// Android asks for both with the same Nearby devices prompt, so not right after a denial of it
+		if (_state.value.scanPermissionState == PermissionState.Granted &&
+			_state.value.connectPermissionState != PermissionState.Granted
+		) requestConnectionPermission()
 		// Required for Android to show the ongoing connection notification in the notification shade.
 		if (presenceMonitor.isSupported) requestNotificationPermission()
 	}
