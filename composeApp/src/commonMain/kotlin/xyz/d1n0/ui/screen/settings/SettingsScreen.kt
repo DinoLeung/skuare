@@ -224,9 +224,10 @@ private fun SettingsScreenContent(
 							}
 						},
 						onValueChange = {
-							nameFieldValue = it
-							onEvent(SettingsUiEvent.NameInputChange(it.text))
+							nameFieldValue = it.copy(text = it.text.toSingleLine())
+							onEvent(SettingsUiEvent.NameInputChange(nameFieldValue.text))
 						},
+						singleLine = true,
 						modifier = Modifier.fillMaxWidth()
 					)
 					SwitchField(
