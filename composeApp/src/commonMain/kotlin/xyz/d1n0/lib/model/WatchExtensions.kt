@@ -496,8 +496,6 @@ suspend fun Watch.endClockUpdateSession() = writeOrThrow(ClocksSettings.clocksUp
  *
  * If an error occurs during parsing, the function logs an appropriate error message.
  *
- * TODO: now all top level properties are MutableStateFlow, should make all underlying properties val
- *
  * @param packet A [ByteArray] containing the raw BLE packet data received from the peripheral.
  */
 suspend fun Watch.handlePacket(packet: ByteArray) = when (packet.firstOrNull()?.let { OpCode.fromByte(it) }) {
