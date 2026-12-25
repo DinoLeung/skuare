@@ -305,6 +305,8 @@ private fun SettingsScreenContent(
  * [first] and [second] side by side, or one above the other when half the width is too narrow for
  * their text at the user's font size, which would cut off their values. [second] can be left out,
  * [first] then takes the whole width.
+ *
+ * Both stay where they are composed when the layout changes, so an open menu stays open.
  */
 @Composable
 private fun SideBySideOrStacked(
@@ -312,21 +314,15 @@ private fun SideBySideOrStacked(
 	second: (@Composable (Modifier) -> Unit)?,
 ) {
 	val minWidth = 140.dp * LocalDensity.current.fontScale
-	BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-		if (second == null || maxWidth >= minWidth * 2 + 8.dp) {
-			Row(
-				modifier = Modifier.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(8.dp)
-			) {
-				first(Modifier.weight(1f))
-				second?.invoke(Modifier.weight(1f))
-			}
-		} else {
-			Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-				first(Modifier.fillMaxWidth())
-				second(Modifier.fillMaxWidth())
-			}
-		}
+	FlowRow(
+		modifier = Modifier.fillMaxWidth(),
+		horizontalArrangement = Arrangement.spacedBy(8.dp),
+		verticalArrangement = Arrangement.spacedBy(8.dp),
+	) {
+		// the width decides where the line breaks, the weight then fills the line. Not widthIn, a
+		// text field's own minimum is wider than half a phone
+		first(Modifier.weight(1f).width(minWidth))
+		second?.invoke(Modifier.weight(1f).width(minWidth))
 	}
 }
 
