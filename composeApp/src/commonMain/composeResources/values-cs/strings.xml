@@ -268,6 +268,7 @@
 		<item quantity="many">Nejvýše %1$d znaku</item>
 		<item quantity="other">Nejvýše %1$d znaků</item>
 	</plurals>
+	<string name="error_unsupported_characters">Hodinky neumí zobrazit: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Musí být kratší než %1$d hodina</item>
 		<item quantity="few">Musí být kratší než %1$d hodiny</item>

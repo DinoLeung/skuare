@@ -1,13 +1,16 @@
 package xyz.d1n0.lib.model
 
 import xyz.d1n0.lib.constant.OpCode
+import xyz.d1n0.lib.helper.fromCasioByteArray
 import xyz.d1n0.lib.helper.requireOpCode
+import xyz.d1n0.lib.helper.toCasioByte
 
 data class WatchName(val value: String) {
 	init {
 		if (value.length > MAX_LENGTH) {
 			throw TextTooLongException(MAX_LENGTH, "Watch name must not exceed $MAX_LENGTH characters")
 		}
+		requireCasioCharacters(value, "Watch name")
 	}
 
 	companion object {
@@ -19,8 +22,9 @@ data class WatchName(val value: String) {
 				"Watch name packet must be exactly 20 bytes long, e.g. 23 43 41 53 49 4F 20 47 57 2D 42 35 36 30 30 23 00 00 00 00"
 			}
 			return WatchName(
-				packet.drop(1).takeWhile { it != 0x00.toByte() }.toByteArray()
-					.decodeToString()
+				String.fromCasioByteArray(
+					packet.drop(1).takeWhile { it != 0x00.toByte() }.toByteArray()
+				)
 			)
 		}
 	}
@@ -29,7 +33,7 @@ data class WatchName(val value: String) {
 		get() = ByteArray(20) { index ->
 			when (index) {
 				0 -> OpCode.WATCH_NAME.byte
-				in 1..value.length -> value[index - 1].code.toByte()
+				in 1..value.length -> value[index - 1].toCasioByte()
 				else -> 0x00.toByte()
 			}
 		}

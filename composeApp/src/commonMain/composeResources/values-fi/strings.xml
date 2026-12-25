@@ -258,6 +258,7 @@
 		<item quantity="one">Enintään %1$d merkki</item>
 		<item quantity="other">Enintään %1$d merkkiä</item>
 	</plurals>
+	<string name="error_unsupported_characters">Kello ei voi näyttää merkkejä: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Pitää olla lyhyempi kuin %1$d tunti</item>
 		<item quantity="other">Pitää olla lyhyempi kuin %1$d tuntia</item>

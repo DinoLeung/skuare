@@ -19,6 +19,7 @@ import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.model.DemoWatch
 import xyz.d1n0.lib.model.TextTooLongException
+import xyz.d1n0.lib.model.UnsupportedCharactersException
 import xyz.d1n0.lib.model.ValueOutOfRangeException
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.lib.model.WatchName
@@ -212,6 +213,18 @@ class SettingsScreenViewModelTest {
 		assertEquals("MY WATCH", state.savedName.value)
 		assertFalse(state.isLoading)
 		assertFalse(state.hasUpdates)
+	}
+
+	@Test
+	fun aNameTheWatchCannotShowBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoë"))
+		assertIs<UnsupportedCharactersException>(viewModel.uiState.value.pendingNameError)
+		assertTrue(viewModel.uiState.value.hasErrors)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoe"))
+		assertFalse(viewModel.uiState.value.hasErrors)
 	}
 
 	@Test

@@ -345,3 +345,34 @@ fun String.Companion.fromCasioByteArray(bytes: ByteArray): String =
  * @return a ByteArray containing the Casio-encoded bytes for this string.
  */
 fun String.toCasioByteArray(): ByteArray = this.map { it.toCasioByte() }.toByteArray()
+
+/**
+ * The characters of this String that the Casio character set doesn't have, each one once. An emoji
+ * or a letter with combining marks is several [Char]s, they stay together as one entry.
+ */
+fun String.unsupportedCasioCharacters(): List<String> {
+	val characters = mutableListOf<String>()
+	forEach {
+		val previous = characters.lastOrNull()
+		if (previous != null && (it.continuesCharacter || previous.endsWith(ZERO_WIDTH_JOINER))) {
+			characters[characters.lastIndex] = previous + it
+		} else {
+			characters += it.toString()
+		}
+	}
+	return characters
+		.filter { character -> character.any { Char.fromCasioByte(it.toCasioByte()) != it } }
+		.distinct()
+}
+
+/** Joins the emoji before and after it into one, e.g. 👩 and 💻 into a woman at a computer. */
+private const val ZERO_WIDTH_JOINER = '\u200D'
+
+/** Whether this belongs to the character before it: half of an emoji, a combining mark or a joiner. */
+private val Char.continuesCharacter: Boolean
+	get() = isLowSurrogate() || category in setOf(
+		CharCategory.NON_SPACING_MARK,
+		CharCategory.COMBINING_SPACING_MARK,
+		CharCategory.ENCLOSING_MARK,
+		CharCategory.FORMAT,
+	)

@@ -258,6 +258,7 @@
 		<item quantity="one">Maksimalt %1$d tegn</item>
 		<item quantity="other">Maksimalt %1$d tegn</item>
 	</plurals>
+	<string name="error_unsupported_characters">Klokken kan ikke vise: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Må være kortere enn %1$d time</item>
 		<item quantity="other">Må være kortere enn %1$d timer</item>

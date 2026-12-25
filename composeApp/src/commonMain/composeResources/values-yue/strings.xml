@@ -253,6 +253,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">最多 %1$d 個字</item>
 	</plurals>
+	<string name="error_unsupported_characters">隻錶顯示唔到：%1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">要少過 %1$d 個鐘</item>
 	</plurals>

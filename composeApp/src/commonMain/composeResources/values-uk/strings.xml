@@ -267,6 +267,7 @@
 		<item quantity="many">Не більше %1$d символів</item>
 		<item quantity="other">Не більше %1$d символу</item>
 	</plurals>
+	<string name="error_unsupported_characters">Годинник не може показати: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Має бути менше за %1$d годину</item>
 		<item quantity="few">Має бути менше за %1$d години</item>
