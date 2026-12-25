@@ -13,14 +13,14 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30011,1,1,0,BRAZZAVILLE,Africa/Brazzaville,Brazzaville
 30012,2,1,0,BUJUMBURA,Africa/Bujumbura,Bujumbura
 30013,2,1,22,CAIRO,Africa/Cairo,Cairo
-30014,0,1,15,CASABLANCA,Africa/Casablanca,Casablanca
+30014,0,1,0,CASABLANCA,Africa/Casablanca,Casablanca
 30015,1,1,2,CEUTA,Africa/Ceuta,Ceuta
 30016,0,1,0,CONAKRY,Africa/Conakry,Conakry
 30017,0,1,0,DAKAR,Africa/Dakar,Dakar
 30018,3,1,0,DAR ES SALAAM,Africa/Dar_es_Salaam,Dar es Salaam
 30019,3,1,0,DJIBOUTI,Africa/Djibouti,Djibouti
 30020,1,1,0,DOUALA,Africa/Douala,Douala
-30021,0,1,15,EL AAIUN,Africa/El_Aaiun,El Aaiun
+30021,0,1,0,EL AAIUN,Africa/El_Aaiun,El Aaiun
 30022,0,1,0,FREETOWN,Africa/Freetown,Freetown
 30023,2,1,0,GABORONE,Africa/Gaborone,Gaborone
 30024,2,1,0,HARARE,Africa/Harare,Harare
@@ -72,7 +72,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30070,-3,1,0,TUCUMAN,America/Argentina/Tucuman,Tucuman
 30071,-3,1,0,USHUAIA,America/Argentina/Ushuaia,Ushuaia
 30072,-4,1,0,ARUBA,America/Aruba,Aruba
-30073,-4,1,9,ASUNCION,America/Asuncion,Asuncion
+30073,-3,1,0,ASUNCION,America/Asuncion,Asuncion
 30074,-5,1,0,ATIKOKAN,America/Atikokan,Atikokan
 30075,-10,1,1,ATKA,America/Atka,Atka
 30076,-3,1,0,BAHIA,America/Bahia,Bahia
@@ -101,12 +101,12 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30099,-4,1,0,CUIABA,America/Cuiaba,Cuiaba
 30100,-4,1,0,CURACAO,America/Curacao,Curacao
 30101,0,1,0,DANMARKSHAVN,America/Danmarkshavn,Danmarkshavn
-30102,-8,1,1,DAWSON,America/Dawson,Dawson
+30102,-7,1,0,DAWSON,America/Dawson,Dawson
 30103,-7,1,0,DAWSON CREEK,America/Dawson_Creek,Dawson Creek
 30104,-7,1,1,DENVER,America/Denver,Denver
 30105,-5,1,1,DETROIT,America/Detroit,Detroit
 30106,-4,1,0,DOMINICA,America/Dominica,Dominica
-30107,-7,1,1,EDMONTON,America/Edmonton,Edmonton
+30107,-6,1,0,EDMONTON,America/Edmonton,Edmonton
 30108,-5,1,0,EIRUNEPE,America/Eirunepe,Eirunepe
 30109,-6,1,0,EL SALVADOR,America/El_Salvador,El Salvador
 30110,-8,1,1,ENSENADA,America/Ensenada,Ensenada
@@ -133,7 +133,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30131,-5,1,1,VINCENNES,America/Indiana/Vincennes,Vincennes
 30132,-5,1,1,WINAMAC,America/Indiana/Winamac,Winamac
 30133,-5,1,1,INDIANAPOLIS,America/Indianapolis,Indianapolis
-30134,-7,1,1,INUVIK,America/Inuvik,Inuvik
+30134,-6,1,0,INUVIK,America/Inuvik,Inuvik
 30135,-5,1,1,IQALUIT,America/Iqaluit,Iqaluit
 30136,-5,1,0,JAMAICA,America/Jamaica,Jamaica
 30137,-3,1,0,JUJUY,America/Jujuy,Jujuy
@@ -173,7 +173,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30171,-6,1,1,BEULAH,America/North_Dakota/Beulah,Beulah
 30172,-6,1,1,CENTER,America/North_Dakota/Center,Center
 30173,-6,1,1,NEW SALEM,America/North_Dakota/New_Salem,New Salem
-30174,-6,1,0,OJINAGA,America/Ojinaga,Ojinaga
+30174,-6,1,1,OJINAGA,America/Ojinaga,Ojinaga
 30175,-5,1,0,PANAMA,America/Panama,Panama
 30176,-5,1,1,PANGNIRTUNG,America/Pangnirtung,Pangnirtung
 30177,-3,1,0,PARAMARIBO,America/Paramaribo,Paramaribo
@@ -183,7 +183,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30181,-5,1,0,PORTO ACRE,America/Porto_Acre,Porto Acre
 30182,-4,1,0,PORTO VELHO,America/Porto_Velho,Porto Velho
 30183,-4,1,0,PUERTO RICO,America/Puerto_Rico,Puerto Rico
-30184,-6,1,1,RAINY RIVER,America/Rainy_River,Rainy River
+30184,-5,1,0,RAINY RIVER,America/Rainy_River,Rainy River
 30185,-6,1,1,RANKIN INLET,America/Rankin_Inlet,Rankin Inlet
 30186,-3,1,0,RECIFE,America/Recife,Recife
 30187,-6,1,0,REGINA,America/Regina,Regina
@@ -211,12 +211,12 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30209,-8,1,1,TIJUANA,America/Tijuana,Tijuana
 30210,-5,1,1,TORONTO,America/Toronto,Toronto
 30211,-4,1,0,TORTOLA,America/Tortola,Tortola
-30212,-8,1,1,VANCOUVER,America/Vancouver,Vancouver
+30212,-7,1,0,VANCOUVER,America/Vancouver,Vancouver
 30213,-4,1,0,VIRGIN,America/Virgin,Virgin
-30214,-8,1,1,WHITEHORSE,America/Whitehorse,Whitehorse
-30215,-6,1,1,WINNIPEG,America/Winnipeg,Winnipeg
+30214,-7,1,0,WHITEHORSE,America/Whitehorse,Whitehorse
+30215,-5,1,0,WINNIPEG,America/Winnipeg,Winnipeg
 30216,-9,1,1,YAKUTAT,America/Yakutat,Yakutat
-30217,-7,1,1,YELLOWKNIFE,America/Yellowknife,Yellowknife
+30217,-6,1,0,YELLOWKNIFE,America/Yellowknife,Yellowknife
 30218,8,1,0,CASEY,Antarctica/Casey,Casey
 30219,7,1,0,DAVIS,Antarctica/Davis,Davis
 30220,10,1,0,DUMONTDURVILLE,Antarctica/DumontDUrville,Dumont d'Urville
@@ -363,18 +363,18 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30361,1,1,2,CET,CET,CET
 30362,-6,1,1,CST6CDT,CST6CDT,CST6CDT
 30363,-4,1,1,ATLANTIC,Canada/Atlantic,Atlantic
-30364,-6,1,1,CENTRAL,Canada/Central,Central
+30364,-5,1,0,CENTRAL,Canada/Central,Central
 30365,-6,1,0,EAST-SASKATCHEWAN,America/Regina,East Saskatchewan
 30366,-5,1,1,EASTERN,Canada/Eastern,Eastern
-30367,-7,1,1,MOUNTAIN,Canada/Mountain,Mountain
+30367,-6,1,0,MOUNTAIN,Canada/Mountain,Mountain
 30368,-3.5,1,1,NEWFOUNDLAND,Canada/Newfoundland,Newfoundland
-30369,-8,1,1,PACIFIC,Canada/Pacific,Pacific
+30369,-7,1,0,PACIFIC,Canada/Pacific,Pacific
 30370,-6,1,0,SASKATCHEWAN,Canada/Saskatchewan,Saskatchewan
-30371,-8,1,0,YUKON,Canada/Yukon,Yukon
+30371,-7,1,0,YUKON,Canada/Yukon,Yukon
 30372,-4,1,27,CONTINENTAL,Chile/Continental,Continental
 30373,-6,1,28,EASTERISLAND,Chile/EasterIsland,Easter Island
 30374,-5,1,21,CUBA,Cuba,Cuba
-30375,2,1,0,EET ,EET,EET
+30375,2,1,2,EET ,EET,EET
 30376,-5,1,0,EST ,Etc/GMT+5,EST
 30377,-5,1,1,EST5EDT,EST5EDT,EST5EDT
 30378,2,1,22,EGYPT,Egypt,Egypt
@@ -519,7 +519,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30517,11,1,0,EFATE,Pacific/Efate,Efate
 30518,13,1,0,ENDERBURY,Pacific/Enderbury,Enderbury
 30519,13,1,0,FAKAOFO,Pacific/Fakaofo,Fakaofo
-30520,12,1,19,FIJI,Pacific/Fiji,Fiji
+30520,12,1,0,FIJI,Pacific/Fiji,Fiji
 30521,12,1,0,FUNAFUTI,Pacific/Funafuti,Funafuti
 30522,-6,1,0,GALAPAGOS,Pacific/Galapagos,Galapagos
 30523,-9,1,0,GAMBIER,Pacific/Gambier,Gambier

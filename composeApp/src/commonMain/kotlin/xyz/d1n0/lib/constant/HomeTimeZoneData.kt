@@ -136,7 +136,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30014,
 		offset = 0.0,
 		dstDiff = 1.0,
-		dstRules = 15
+		dstRules = 0
 	),
 	30015 to HomeTimezone(
 		timeZone = "Africa/Ceuta",
@@ -199,7 +199,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30021,
 		offset = 0.0,
 		dstDiff = 1.0,
-		dstRules = 15
+		dstRules = 0
 	),
 	30022 to HomeTimezone(
 		timeZone = "Africa/Freetown",
@@ -665,9 +665,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "ASUNCION",
 		cityCode = "ASU",
 		identifier = 30073,
-		offset = -4.0,
+		offset = -3.0,
 		dstDiff = 1.0,
-		dstRules = 9
+		dstRules = 0
 	),
 	30074 to HomeTimezone(
 		timeZone = "America/Atikokan",
@@ -926,9 +926,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "DAWSON",
 		cityCode = "YDA",
 		identifier = 30102,
-		offset = -8.0,
+		offset = -7.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30103 to HomeTimezone(
 		timeZone = "America/Dawson_Creek",
@@ -971,9 +971,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "EDMONTON",
 		cityCode = "YEA",
 		identifier = 30107,
-		offset = -7.0,
+		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30108 to HomeTimezone(
 		timeZone = "America/Eirunepe",
@@ -1214,9 +1214,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "INUVIK",
 		cityCode = "YEV",
 		identifier = 30134,
-		offset = -7.0,
+		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30135 to HomeTimezone(
 		timeZone = "America/Iqaluit",
@@ -1576,7 +1576,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30174,
 		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 0
+		dstRules = 1
 	),
 	30175 to HomeTimezone(
 		timeZone = "America/Panama",
@@ -1664,9 +1664,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "RAINY RIVER",
 		cityCode = null,
 		identifier = 30184,
-		offset = -6.0,
+		offset = -5.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30185 to HomeTimezone(
 		timeZone = "America/Rankin_Inlet",
@@ -1916,9 +1916,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "VANCOUVER",
 		cityCode = "YVR",
 		identifier = 30212,
-		offset = -8.0,
+		offset = -7.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30213 to HomeTimezone(
 		timeZone = "America/Virgin",
@@ -1934,18 +1934,18 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "WHITEHORSE",
 		cityCode = "YXY",
 		identifier = 30214,
-		offset = -8.0,
+		offset = -7.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30215 to HomeTimezone(
 		timeZone = "America/Winnipeg",
 		cityName = "WINNIPEG",
 		cityCode = "YWG",
 		identifier = 30215,
-		offset = -6.0,
+		offset = -5.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30216 to HomeTimezone(
 		timeZone = "America/Yakutat",
@@ -1961,9 +1961,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "YELLOWKNIFE",
 		cityCode = "YZF",
 		identifier = 30217,
-		offset = -7.0,
+		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30218 to HomeTimezone(
 		timeZone = "Antarctica/Casey",
@@ -3284,9 +3284,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "CENTRAL",
 		cityCode = null,
 		identifier = 30364,
-		offset = -6.0,
+		offset = -5.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30365 to HomeTimezone(
 		timeZone = "America/Regina",
@@ -3311,9 +3311,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "MOUNTAIN",
 		cityCode = null,
 		identifier = 30367,
-		offset = -7.0,
+		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30368 to HomeTimezone(
 		timeZone = "Canada/Newfoundland",
@@ -3329,9 +3329,9 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "PACIFIC",
 		cityCode = null,
 		identifier = 30369,
-		offset = -8.0,
+		offset = -7.0,
 		dstDiff = 1.0,
-		dstRules = 1
+		dstRules = 0
 	),
 	30370 to HomeTimezone(
 		timeZone = "Canada/Saskatchewan",
@@ -3347,7 +3347,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		cityName = "YUKON",
 		cityCode = null,
 		identifier = 30371,
-		offset = -8.0,
+		offset = -7.0,
 		dstDiff = 1.0,
 		dstRules = 0
 	),
@@ -3385,7 +3385,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30375,
 		offset = 2.0,
 		dstDiff = 1.0,
-		dstRules = 0
+		dstRules = 2
 	),
 	30376 to HomeTimezone(
 		timeZone = "Etc/GMT+5",
@@ -4690,7 +4690,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30520,
 		offset = 12.0,
 		dstDiff = 1.0,
-		dstRules = 19
+		dstRules = 0
 	),
 	30521 to HomeTimezone(
 		timeZone = "Pacific/Funafuti",
