@@ -8,6 +8,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -75,35 +76,36 @@ private fun SettingsScreenContent(
 						enabled = state.isWatchSettingsInitialized && state.isLoading == false,
 						modifier = Modifier.fillMaxWidth()
 					)
-					Row(
-						modifier = Modifier.fillMaxWidth(),
-						horizontalArrangement = Arrangement.spacedBy(8.dp)
-					) {
-						EnumDropdown(
-							label = stringResource(Res.string.settings_date_format),
-							selectedOption = state.pendingWatchSettings.dateFormat,
-							optionLabel = { it.label },
-							onOptionSelected = {
-								onEvent(SettingsUiEvent.DateFormatChange(it))
-							},
-							enabled = state.isWatchSettingsInitialized && state.isLoading == false,
-							options = DateFormat.values().toSet(),
-							modifier = Modifier.weight(1f)
-						)
-						if (state.hasWeekdayLanguage) {
+					SideBySideOrStacked(
+						first = { modifier ->
 							EnumDropdown(
-								label = stringResource(Res.string.settings_weekday_language),
-								selectedOption = state.pendingWatchSettings.weekdayLanguage,
-								optionLabel = { stringResource(it.label) },
+								label = stringResource(Res.string.settings_date_format),
+								selectedOption = state.pendingWatchSettings.dateFormat,
+								optionLabel = { it.label },
 								onOptionSelected = {
-									onEvent(SettingsUiEvent.WeekdayLanguageChange(it))
+									onEvent(SettingsUiEvent.DateFormatChange(it))
 								},
 								enabled = state.isWatchSettingsInitialized && state.isLoading == false,
-								options = WeekdayLanguage.values().toSet(),
-								modifier = Modifier.weight(1f)
+								options = DateFormat.values().toSet(),
+								modifier = modifier
 							)
-						}
-					}
+						},
+						second = if (state.hasWeekdayLanguage) {
+							{ modifier ->
+								EnumDropdown(
+									label = stringResource(Res.string.settings_weekday_language),
+									selectedOption = state.pendingWatchSettings.weekdayLanguage,
+									optionLabel = { stringResource(it.label) },
+									onOptionSelected = {
+										onEvent(SettingsUiEvent.WeekdayLanguageChange(it))
+									},
+									enabled = state.isWatchSettingsInitialized && state.isLoading == false,
+									options = WeekdayLanguage.values().toSet(),
+									modifier = modifier
+								)
+							}
+						} else null,
+					)
 					if (state.hasFontStyle) {
 						EnumDropdown(
 							label = stringResource(Res.string.settings_font_style),
@@ -296,6 +298,35 @@ private fun SettingsScreenContent(
 			onSet = { onEvent(SettingsUiEvent.HandAdjustSet) },
 			onFinish = { onEvent(SettingsUiEvent.HandAdjustFinish) },
 		)
+	}
+}
+
+/**
+ * [first] and [second] side by side, or one above the other when half the width is too narrow for
+ * their text at the user's font size, which would cut off their values. [second] can be left out,
+ * [first] then takes the whole width.
+ */
+@Composable
+private fun SideBySideOrStacked(
+	first: @Composable (Modifier) -> Unit,
+	second: (@Composable (Modifier) -> Unit)?,
+) {
+	val minWidth = 140.dp * LocalDensity.current.fontScale
+	BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+		if (second == null || maxWidth >= minWidth * 2 + 8.dp) {
+			Row(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.spacedBy(8.dp)
+			) {
+				first(Modifier.weight(1f))
+				second?.invoke(Modifier.weight(1f))
+			}
+		} else {
+			Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+				first(Modifier.fillMaxWidth())
+				second(Modifier.fillMaxWidth())
+			}
+		}
 	}
 }
 
