@@ -57,8 +57,9 @@ database and no display text. `composeApp` is the app, UI included, and depends 
 - Check the standard library before adding a dependency or an expect declaration: `kotlin.time`
   has `Clock` and `Instant`, and kotlinx-datetime 0.8 no longer ships them.
 - Tests go in `commonTest` with `kotlin.test` and `kotlinx-coroutines-test`, so they run without a
-  device. The one exception is `KoinModulesVerifyTest` in `androidUnitTest`: Koin's `verify()`
-  reads constructors by reflection, which is JVM only.
+  device. The two exceptions are in `androidUnitTest`: `KoinModulesVerifyTest`, because Koin's
+  `verify()` reads constructors by reflection, which is JVM only, and `RightToLeftLayoutTest`,
+  because Compose UI tests need Robolectric on the JVM.
 - `kasio` uses AGP 9's KMP library plugin (`com.android.kotlin.multiplatform.library`) and
   targets Android, `iosArm64`, `iosSimulatorArm64`, `iosX64` and `macosArm64`. Kable is an
   `implementation` dependency of `kasio`: keep Kable types out of its public API.

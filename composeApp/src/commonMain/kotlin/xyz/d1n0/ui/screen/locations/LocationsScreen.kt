@@ -122,7 +122,7 @@ fun LocationsScreen(onBack: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LocationsScreenContent(
+internal fun LocationsScreenContent(
 	state: LocationsUiState,
 	snackbarHostState: SnackbarHostState,
 	onBack: () -> Unit,
