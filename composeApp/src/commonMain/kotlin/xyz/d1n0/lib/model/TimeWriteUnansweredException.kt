@@ -28,10 +28,11 @@ private val UNANSWERED_DISCONNECT_WAIT = 1.seconds
  * @param awaitDisconnected Returns once the watch is disconnected.
  */
 internal suspend fun timeWriteFailure(error: Exception, awaitDisconnected: suspend () -> Unit): Exception =
-	if (error !is NotConnectedException &&
-		withTimeoutOrNull(UNANSWERED_DISCONNECT_WAIT) { awaitDisconnected() } != null
-	) {
+	if (error !is NotConnectedException && disconnectsSoon(awaitDisconnected)) {
 		TimeWriteUnansweredException(error)
 	} else {
 		error
 	}
+
+internal suspend fun disconnectsSoon(awaitDisconnected: suspend () -> Unit): Boolean =
+	withTimeoutOrNull(UNANSWERED_DISCONNECT_WAIT) { awaitDisconnected() } != null

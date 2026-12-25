@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
+import xyz.d1n0.data.database.SyncFailure
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
@@ -34,6 +35,7 @@ import xyz.d1n0.lib.model.AppInfo
 import xyz.d1n0.lib.model.CustomWatchModel
 import xyz.d1n0.lib.model.TimeWriteUnansweredException
 import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.lib.model.disconnectsSoon
 import xyz.d1n0.phone.LocationProvider
 import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
@@ -739,11 +741,17 @@ class WatchSessionHandler(
 		address?.let {
 			pairedWatchRepository.recordSync(
 				address = it,
-				failure = error?.syncFailure,
+				failure = error?.let { syncFailure(it, watch) },
 				errorDetail = error?.syncErrorDetail,
 			)
 		}
 		return error
+	}
+
+	private suspend fun syncFailure(error: Throwable, watch: ConnectedWatch): SyncFailure {
+		val failure = error.syncFailure
+		if (failure != SyncFailure.OTHER) return failure
+		return if (disconnectsSoon(watch::awaitDisconnected)) SyncFailure.CONNECTION_LOST else failure
 	}
 
 	/**
