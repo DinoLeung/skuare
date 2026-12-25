@@ -173,7 +173,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30171,-6,1,1,BEULAH,America/North_Dakota/Beulah,Beulah
 30172,-6,1,1,CENTER,America/North_Dakota/Center,Center
 30173,-6,1,1,NEW SALEM,America/North_Dakota/New_Salem,New Salem
-30174,-6,1,0,OJINAGA,America/Ojinaga,Ojinaga
+30174,-6,1,1,OJINAGA,America/Ojinaga,Ojinaga
 30175,-5,1,0,PANAMA,America/Panama,Panama
 30176,-5,1,1,PANGNIRTUNG,America/Pangnirtung,Pangnirtung
 30177,-3,1,0,PARAMARIBO,America/Paramaribo,Paramaribo
@@ -374,7 +374,7 @@ ID,Offset,DST Diff,DST Rule,Name,Timezone,City
 30372,-4,1,27,CONTINENTAL,Chile/Continental,Continental
 30373,-6,1,28,EASTERISLAND,Chile/EasterIsland,Easter Island
 30374,-5,1,21,CUBA,Cuba,Cuba
-30375,2,1,0,EET ,EET,EET
+30375,2,1,2,EET ,EET,EET
 30376,-5,1,0,EST ,Etc/GMT+5,EST
 30377,-5,1,1,EST5EDT,EST5EDT,EST5EDT
 30378,2,1,22,EGYPT,Egypt,Egypt

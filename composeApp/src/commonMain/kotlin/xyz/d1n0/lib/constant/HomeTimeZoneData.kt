@@ -1576,7 +1576,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30174,
 		offset = -6.0,
 		dstDiff = 1.0,
-		dstRules = 0
+		dstRules = 1
 	),
 	30175 to HomeTimezone(
 		timeZone = "America/Panama",
@@ -3385,7 +3385,7 @@ val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(
 		identifier = 30375,
 		offset = 2.0,
 		dstDiff = 1.0,
-		dstRules = 0
+		dstRules = 2
 	),
 	30376 to HomeTimezone(
 		timeZone = "Etc/GMT+5",

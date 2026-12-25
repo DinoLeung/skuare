@@ -68,6 +68,14 @@ class TimezoneDataTest {
 		}
 	}
 
+	// identifier, offset, DST difference of one hour, then the rule other places with the same
+	// switch dates use: 1 as Chicago, 2 as Athens
+	@Test
+	fun placesThatChangeClocksSendTheirDstRule() {
+		assertContentEquals(byteArrayOf(0xDE.toByte(), 0x75, -24, 4, 1), HomeTimezoneData.getValue(30174).bytes, "Ojinaga")
+		assertContentEquals(byteArrayOf(0xA7.toByte(), 0x76, 8, 4, 2), HomeTimezoneData.getValue(30375).bytes, "EET")
+	}
+
 	private fun assertSendsOffsetWithoutDstRules(
 		quarterHoursById: Map<Int, Int>,
 		table: Map<Int, Timezone>,
