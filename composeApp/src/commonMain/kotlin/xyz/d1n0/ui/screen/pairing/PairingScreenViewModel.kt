@@ -168,7 +168,12 @@ class PairingScreenViewModel(
 		}
 	}
 
-	private var hasRequestedNotificationPermission = false
+	/**
+	 * The permissions are asked for once while this view model lives. A closed prompt resumes the
+	 * screen, which would ask again at once, and coming back from the watch screens, which keep it
+	 * on the back stack, would too.
+	 */
+	private var hasRequestedPermissions = false
 
 	init {
 		viewModelScope.launch {
@@ -416,10 +421,16 @@ class PairingScreenViewModel(
 				connectPermissionState = permissionsController.getPermissionState(Permission.BLUETOOTH_CONNECT)
 			)
 		}
+		// later resumes only read the states, e.g. after the user allowed them in the settings
+		if (hasRequestedPermissions) return@launch
+		hasRequestedPermissions = true
 		if (_state.value.scanPermissionState != PermissionState.Granted) requestScanPermission()
-		if (_state.value.connectPermissionState != PermissionState.Granted) requestConnectionPermission()
+		// Android asks for both with the same Nearby devices prompt, so not right after a denial of it
+		if (_state.value.scanPermissionState == PermissionState.Granted &&
+			_state.value.connectPermissionState != PermissionState.Granted
+		) requestConnectionPermission()
 		// Required for Android to show the ongoing connection notification in the notification shade.
-		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
+		if (presenceMonitor.isSupported) requestNotificationPermission()
 	}
 
 	private suspend fun requestScanPermission() = requestBluetoothPermission(
@@ -457,12 +468,7 @@ class PairingScreenViewModel(
 		}
 	}
 
-	/**
-	 * Asks once while this view model lives, so denying it doesn't bring the dialog back on every
-	 * resume, nor after coming back from the watch screens, which keep it on the back stack.
-	 */
 	private suspend fun requestNotificationPermission() {
-		hasRequestedNotificationPermission = true
 		val permissionState = permissionsController.getPermissionState(Permission.REMOTE_NOTIFICATION)
 		if (permissionState == PermissionState.Granted || permissionState == PermissionState.DeniedAlways) return
 		runSuspendCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
