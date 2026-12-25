@@ -212,4 +212,11 @@ class AlarmsScreenViewModelTest {
 		assertEquals(!saved.savedSnoozeAlarm.enable, state.pendingSnoozeAlarm.enable)
 		assertTrue(state.hasUpdates)
 	}
+
+	@Test
+	fun oneAlarmErrorBlocksSaving() {
+		val state = AlarmsUiState(pendingAlarmsErrors = listOf(IllegalArgumentException(), null, null, null))
+
+		assertTrue(state.hasErrors)
+	}
 }

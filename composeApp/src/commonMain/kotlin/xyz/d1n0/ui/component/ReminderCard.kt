@@ -25,6 +25,7 @@ fun ReminderCard(
 	modifier: Modifier = Modifier,
 	reminder: Reminder,
 
+	titleText: String = reminder.title.value,
 	onTitleChange: (String) -> Unit,
 	titleEnabled: Boolean = true,
 	titleIsError: Boolean = false,
@@ -49,7 +50,7 @@ fun ReminderCard(
 				title = {
 					OutlinedTextField(
 						modifier = Modifier.fillMaxWidth(),
-						value = reminder.title.value,
+						value = titleText,
 						label = { Text(stringResource(Res.string.reminder_title)) },
 						onValueChange = onTitleChange,
 						enabled = titleEnabled,

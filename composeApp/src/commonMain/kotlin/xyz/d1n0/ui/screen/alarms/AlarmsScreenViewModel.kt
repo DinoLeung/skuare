@@ -61,7 +61,7 @@ data class AlarmsUiState(
 	val hasErrors: Boolean
 		get() = pendingHourlySignalError != null ||
 				pendingSnoozeAlarmError != null ||
-				pendingAlarmsErrors.all { it != null }
+				pendingAlarmsErrors.any { it != null }
 
 	val isHourlySignalUpdated: Boolean
 		get() = savedHourlySignal != pendingHourlySignal

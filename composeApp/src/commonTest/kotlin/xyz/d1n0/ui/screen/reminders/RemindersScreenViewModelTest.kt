@@ -132,6 +132,23 @@ class RemindersScreenViewModelTest {
 	}
 
 	@Test
+	fun aTitleThatIsTooLongBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+		val longest = "A".repeat(ReminderTitle.MAX_LENGTH)
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest))
+		assertFalse(viewModel.saveState.value.hasErrors)
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest + "B"))
+		assertTrue(viewModel.saveState.value.hasErrors)
+		// the field keeps the text that was typed, so the user sees what to delete
+		assertEquals(longest + "B", viewModel.uiState.value.titleTexts[0])
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest))
+		assertFalse(viewModel.saveState.value.hasErrors)
+		assertEquals(longest, viewModel.uiState.value.titleTexts[0])
+	}
+
+	@Test
 	fun savingNothingWritesNothing() = runTest {
 		val viewModel = loadedViewModel()
 		retitleSecondReminderOnWatch()
