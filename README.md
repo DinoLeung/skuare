@@ -60,9 +60,11 @@ develop Skuare—a minimal app that speaks the G-Shock Bluetooth protocol.
 G-Shock watches are renowned for their robustness, and Skuare delivers the same level of
 resilience-ensure no personal data is ever transmitted over the internet.
 
-The underlying protocol was reverse-engineered from the official Casio app, with significant
-assistance from
-[GShockAPI](https://github.com/izivkov/GShockAPI/tree/main).
+The Bluetooth protocol was worked out mainly by capturing and analysing traffic between the official
+Casio app and my own watches.
+[GShockAPI](https://github.com/izivkov/GShockAPI) was a valuable starting point for this research and
+helped identify several packet opcodes.
+Skuare's code is written from scratch.
 
 ## Compatibility
 
