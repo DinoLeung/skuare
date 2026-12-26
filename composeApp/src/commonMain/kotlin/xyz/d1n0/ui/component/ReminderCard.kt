@@ -1,12 +1,19 @@
 package xyz.d1n0.ui.component
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.min
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.d1n0.lib.constant.ReminderDayOfWeek
@@ -14,6 +21,8 @@ import xyz.d1n0.lib.constant.ReminderRecurrence
 import xyz.d1n0.lib.model.Reminder
 import xyz.d1n0.lib.model.ReminderConfig
 import xyz.d1n0.lib.model.ReminderTitle
+import xyz.d1n0.ui.text.LocalLocaleFormatter
+import xyz.d1n0.ui.text.formatShortDate
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
@@ -65,12 +74,19 @@ fun ReminderCard(
 				modifier = Modifier.fillMaxWidth()
 			)
 
-			Row(
-				modifier = Modifier.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(8.dp),
-				verticalAlignment = Alignment.CenterVertically
-			) {
-				Box(modifier = Modifier.weight(1f)) {
+			BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+				val recurrenceWidth = recurrenceWidth()
+				val rowWidth = maxWidth - RowSpacing
+				val datesWidth = datesWidth(reminder.config, daysWidth = rowWidth / 3)
+				// only Daily, with its two dates, moves them below the recurrence
+				val stacked = reminder.config.recurrence == ReminderRecurrence.REPEAT_DAILY &&
+					recurrenceWidth + datesWidth > rowWidth
+				// on one row the date comes first, but the menu keeps at least a third of it
+				val menuWidth = min(recurrenceWidth, max(rowWidth - datesWidth, rowWidth / 3))
+				// with a very large font, From and To do not fit side by side on a row of their own
+				val datesStacked = datesWidth > maxWidth
+
+				val recurrence: @Composable (Modifier) -> Unit = { fieldModifier ->
 					EnumDropdown(
 						selectedOption = reminder.config.recurrence,
 						optionLabel = { stringResource(it.label) },
@@ -78,9 +94,10 @@ fun ReminderCard(
 						label = stringResource(Res.string.reminder_recurrence),
 						onOptionSelected = recurrenceChange,
 						enabled = configEnabled,
+						modifier = fieldModifier,
 					)
 				}
-				Box(modifier = Modifier.weight(2f)) {
+				val dates: @Composable () -> Unit = {
 					when (reminder.config.recurrence) {
 						ReminderRecurrence.ONCE -> {
 							SingleDatePickerField(
@@ -96,23 +113,34 @@ fun ReminderCard(
 						}
 
 						ReminderRecurrence.REPEAT_DAILY -> {
-							Row(
-								horizontalArrangement = Arrangement.spacedBy(8.dp),
-							) {
+							val from: @Composable (Modifier) -> Unit = { fieldModifier ->
 								SingleDatePickerField(
 									value = reminder.config.startDate,
 									onValueChange = { startDateChange(it) },
-									modifier = Modifier.weight(1f),
+									modifier = fieldModifier,
 									label = stringResource(Res.string.reminder_from),
 									enabled = configEnabled
 								)
+							}
+							val to: @Composable (Modifier) -> Unit = { fieldModifier ->
 								SingleDatePickerField(
 									value = reminder.config.endDate,
 									onValueChange = { endDateChange(it) },
-									modifier = Modifier.weight(1f),
+									modifier = fieldModifier,
 									label = stringResource(Res.string.reminder_to),
 									enabled = configEnabled
 								)
+							}
+							if (datesStacked) {
+								Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
+									from(Modifier.fillMaxWidth())
+									to(Modifier.fillMaxWidth())
+								}
+							} else {
+								Row(horizontalArrangement = Arrangement.spacedBy(FieldSpacing)) {
+									from(Modifier.weight(1f))
+									to(Modifier.weight(1f))
+								}
 							}
 						}
 
@@ -125,7 +153,8 @@ fun ReminderCard(
 								allSelectedText = stringResource(Res.string.reminder_every_day),
 								noneSelectedText = stringResource(Res.string.reminder_never),
 								label = stringResource(Res.string.reminder_days_on),
-								enabled = configEnabled
+								enabled = configEnabled,
+								modifier = Modifier.fillMaxWidth()
 							)
 						}
 
@@ -143,10 +172,77 @@ fun ReminderCard(
 						}
 					}
 				}
+
+				if (stacked) {
+					Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
+						recurrence(Modifier.fillMaxWidth())
+						dates()
+					}
+				} else {
+					Row(
+						horizontalArrangement = Arrangement.spacedBy(RowSpacing),
+						verticalAlignment = Alignment.CenterVertically
+					) {
+						recurrence(Modifier.width(menuWidth))
+						Box(modifier = Modifier.weight(1f)) { dates() }
+					}
+				}
 			}
 			configError?.let { ErrorText(text = it.userMessage) }
 		}
 	}
+}
+
+private val FieldSpacing = 8.dp
+
+// less than FieldSpacing, to leave the second field more of a narrow card
+private val RowSpacing = 4.dp
+
+/** The space of a text field beside its value: the padding, and the arrow of a dropdown. */
+private val FieldInsets = 32.dp
+private val DropdownInsets = 68.dp
+
+/** The width that shows each recurrence, and the field's label, in full. */
+@Composable
+private fun recurrenceWidth(): Dp {
+	val typography = MaterialTheme.typography
+	val longest = ReminderRecurrence.entries.maxOf {
+		textWidth(stringResource(it.label), typography.bodyLarge)
+	}
+	val label = textWidth(stringResource(Res.string.reminder_recurrence), typography.bodySmall)
+	return max(longest + DropdownInsets, label + FieldInsets)
+}
+
+/**
+ * The narrowest width that shows the dates of [config] in full. A list of days of the week can be as
+ * long as the choice, so Weekly asks for [daysWidth] and its field cuts off the rest.
+ */
+@Composable
+private fun datesWidth(config: ReminderConfig, daysWidth: Dp): Dp {
+	val formatter = LocalLocaleFormatter.current
+	val style = MaterialTheme.typography.bodyLarge
+
+	@Composable
+	fun dateWidth(date: LocalDate): Dp =
+		textWidth(formatter.formatShortDate(date), style) + FieldInsets
+
+	return when (config.recurrence) {
+		// From and To share the width equally
+		ReminderRecurrence.REPEAT_DAILY ->
+			max(dateWidth(config.startDate), dateWidth(config.endDate)) * 2 + FieldSpacing
+
+		ReminderRecurrence.REPEAT_WEEKLY -> daysWidth
+
+		ReminderRecurrence.ONCE,
+		ReminderRecurrence.REPEAT_MONTHLY,
+		ReminderRecurrence.REPEAT_YEARLY -> dateWidth(config.startDate)
+	}
+}
+
+@Composable
+private fun textWidth(text: String, style: TextStyle): Dp {
+	val measurer = rememberTextMeasurer()
+	return with(LocalDensity.current) { measurer.measure(text, style).size.width.toDp() }
 }
 
 @Preview
