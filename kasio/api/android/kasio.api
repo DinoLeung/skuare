@@ -944,7 +944,6 @@ public final class xyz/d1n0/kasio/model/Watch {
 	public final fun getIdentity ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getInfo ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getIoDataObserverJob ()Lkotlinx/coroutines/Job;
-	public final fun getLog ()Lxyz/d1n0/kasio/KasioLog;
 	public final fun getModel ()Lxyz/d1n0/kasio/model/WatchFeatures;
 	public final fun getPackets ()Lkotlinx/coroutines/flow/SharedFlow;
 	public final fun getReminders ()Lkotlinx/coroutines/flow/StateFlow;
@@ -988,7 +987,6 @@ public final class xyz/d1n0/kasio/model/WatchExtensionsKt {
 	public static synthetic fun adjustTime-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static final fun endClockUpdateSession (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun handAdjuster (Lxyz/d1n0/kasio/model/Watch;)Lxyz/d1n0/kasio/model/HandAdjuster;
-	public static final fun handlePacket (Lxyz/d1n0/kasio/model/Watch;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun readAlarms (Lxyz/d1n0/kasio/model/Watch;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun readClocks-8Mi8wO0 (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun readClocks-8Mi8wO0$default (Lxyz/d1n0/kasio/model/Watch;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;

@@ -139,7 +139,7 @@ class Watch private constructor(
 		val scanner: WatchScanner by lazy { WatchScanner() }
 	}
 
-	val log: KasioLog = KasioLog
+	internal val log: KasioLog = KasioLog
 
 	/** Whether this is the demo watch, see [demo]. */
 	val isDemo: Boolean get() = demo != null
@@ -269,7 +269,8 @@ class Watch private constructor(
 	private val _packets = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
 
 	/**
-	 * Packets received on the IO characteristic, emitted after [handlePacket] has processed them.
+	 * Packets received on the IO characteristic, emitted after the watch's state has been updated
+	 * from them.
 	 */
 	val packets: SharedFlow<ByteArray> = _packets.asSharedFlow()
 
@@ -285,7 +286,7 @@ class Watch private constructor(
 	 * A coroutine Job that continuously observes the peripheral’s IO characteristic.
 	 *
 	 * This job is launched in the [peripheral]'s coroutine scope and collects data packets emitted by the IO characteristic.
-	 * Each received packet is processed by the [handlePacket] function, then emitted to [packets].
+	 * Each received packet updates the watch's state, then is emitted to [packets].
 	 * The job will automatically be cancelled when the peripheral's scope is cancelled. Null on
 	 * the demo watch, its replies are handled where they are made, see [receive].
 	 */
@@ -373,7 +374,7 @@ class Watch private constructor(
 
 	/**
 	 * Sends a request and waits for the reply, for when the caller needs the reply before it can
-	 * continue. The reply is also processed by [handlePacket] as usual.
+	 * continue. The reply also updates the watch's state as usual.
 	 *
 	 * @param opCode The command to be sent to the peripheral.
 	 * @param timeout How long to wait for the reply.
@@ -447,8 +448,8 @@ class Watch private constructor(
 	 * see [BatchPacket]. Like the official app, notifications on the batch transfer characteristic are
 	 * enabled for the request, but only while it waits, so watches without it are never affected.
 	 *
-	 * Each record of the reply is processed by [handlePacket] and emitted to [packets], the same as
-	 * a reply on the IO characteristic, so waits on [packets] work either way.
+	 * Each record of the reply updates the watch's state and is emitted to [packets], the same as a
+	 * reply on the IO characteristic, so waits on [packets] work either way.
 	 *
 	 * @param requests Opcode and index of each record, e.g. [OpCode.CLOCK] to 0.
 	 * @param timeout How long to wait for the reply.
