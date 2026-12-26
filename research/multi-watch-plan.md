@@ -195,7 +195,9 @@ Branch 4, `feat/multi-watch-connections`:
       A kept watch's job ends when `runBackground` returns (`awaitReleased` is gone), its
       notification and the service stay through the connection. `isServiceIdle` and
       `backgroundSyncNotice` take the ids of the watches with a job. `ConnectionNotices.releaseEnded`
-      still asks whether any job runs, so an ended watch's notification waits for the others' jobs
+      still asks whether any job runs, so an ended watch's notification waits for the others' jobs.
+      A watch that was let go while its phone location is still saved gets a second job for its next
+      press (`BackgroundSessions`, #244)
 - [ ] Device check (user, #164): one watch, a background sync, a lower-left long press that
       keeps the watch, and the service stopping after it disconnects
 - [x] Each notification has its own `PendingIntent` and carries its watch id, otherwise Android

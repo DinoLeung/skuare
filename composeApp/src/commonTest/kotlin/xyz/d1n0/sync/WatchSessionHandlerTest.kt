@@ -2,6 +2,7 @@ package xyz.d1n0.sync
 
 import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.TestScope
@@ -110,7 +112,7 @@ class WatchSessionHandlerTest {
 		val watchIds = mutableListOf<String>()
 
 		// the connection of every Saving location
-		val savingLocationConnections = mutableListOf<Any>()
+		val savingLocationConnections = mutableListOf<Any?>()
 
 		override fun connectionStarted(watchId: String, name: String?, connection: Any) {
 			watchIds += watchId
@@ -137,7 +139,7 @@ class WatchSessionHandlerTest {
 			events += "disconnected"
 		}
 
-		override fun savingLocation(watchId: String, connection: Any) {
+		override fun savingLocation(watchId: String, connection: Any?) {
 			savingLocationConnections += connection
 			watchIds += watchId
 			events += "saving location"
@@ -1682,6 +1684,150 @@ class WatchSessionHandlerTest {
 		assertEquals("saving location", fixture.connectionNotifier.events.last())
 		// for the connection of the session that let the watch go, which the notification belongs to
 		assertTrue(fixture.connectionNotifier.savingLocationConnections.single() === watch)
+	}
+
+	@Test
+	fun aPressWhileTheLocationOfThePressBeforeIsSavedRunsItsOwnSession() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val first = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+		val second = FakeConnectedWatch(connectReason = ConnectReason.FIND)
+		val released = CompletableDeferred<Unit>()
+
+		val session = async {
+			fixture.handler.runBackground(ADDRESS, onWatchReleased = { released.complete(Unit) }) { first }
+		}
+		// told while the location read is still open, with the watch let go
+		released.await()
+		assertEquals(1, first.disconnectCount)
+		assertTrue(session.isActive)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+
+		val next = fixture.handler.runBackground(ADDRESS) { second }
+
+		assertIs<BackgroundSessionResult.FoundPhone>(next)
+		assertEquals(1, second.disconnectCount)
+		assertTrue(session.isActive)
+		// the notification is the second connection's by now, and that one is gone too
+		assertEquals("saving location", fixture.connectionNotifier.events.last())
+		assertTrue(fixture.connectionNotifier.savingLocationConnections.last() === second)
+
+		answer.complete(Unit)
+		assertIs<LocationResult.Fix>(assertIs<BackgroundSessionResult.Synced>(session.await()).location)
+		assertEquals(1, fixture.locationDao.all.size)
+	}
+
+	@Test
+	fun aPressThatCannotConnectShowsTheLocationOfThePressBeforeIsStillSaved() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val first = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+		val released = CompletableDeferred<Unit>()
+
+		val session = async {
+			fixture.handler.runBackground(ADDRESS, onWatchReleased = { released.complete(Unit) }) { first }
+		}
+		released.await()
+		runCurrent()
+		val next = fixture.handler.runBackground(ADDRESS) { error("connect failed") }
+
+		assertIs<BackgroundSessionResult.Failed>(next)
+		// no connection to name, see ConnectionNotices.savingLocation
+		assertEquals(listOf<Any?>(first, null), fixture.connectionNotifier.savingLocationConnections)
+		answer.complete(Unit)
+		session.await()
+	}
+
+	@Test
+	fun aPressWithItsLocationReadyShowsTheLocationOfThePressBeforeIsStillSaved() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val first = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+		val second = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC).also { it.adjustDuration = 1.seconds }
+		val released = CompletableDeferred<Unit>()
+
+		val session = async {
+			fixture.handler.runBackground(ADDRESS, onWatchReleased = { released.complete(Unit) }) { first }
+		}
+		released.await()
+		runCurrent()
+		// read while the time of the second press is adjusted
+		fixture.locationProvider.answer = null
+		assertIs<BackgroundSessionResult.Synced>(fixture.handler.runBackground(ADDRESS) { second })
+
+		assertTrue(session.isActive)
+		assertTrue(fixture.connectionNotifier.savingLocationConnections.last() === second)
+		answer.complete(Unit)
+		session.await()
+	}
+
+	@Test
+	fun theLocationIsMarkedAsBeingSavedBeforeTheWatchIsReleased() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val first = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+		val second = FakeConnectedWatch(connectReason = ConnectReason.FIND)
+		var next: Deferred<BackgroundSessionResult>? = null
+
+		val session = async {
+			// the next press's session runs to its end while the first is still in this call
+			fixture.handler.runBackground(ADDRESS, onWatchReleased = {
+				next = async(UnconfinedTestDispatcher(testScheduler)) { fixture.handler.runBackground(ADDRESS) { second } }
+			}) { first }
+		}
+		runCurrent()
+
+		assertTrue(assertNotNull(next).isCompleted)
+		assertTrue(fixture.connectionNotifier.savingLocationConnections.first() === second)
+		answer.complete(Unit)
+		session.await()
+	}
+
+	@Test
+	fun lettingTheWatchGoIsToldBeforeItIsDisconnected() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val watch = FakeConnectedWatch()
+		val disconnectsWhenTold = mutableListOf<Int>()
+
+		fixture.handler.runBackground(ADDRESS, onLettingGo = { disconnectsWhenTold += watch.disconnectCount }) { watch }
+
+		assertEquals(listOf(0), disconnectsWhenTold)
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun aWatchKeptForTheAppIsNotShownAsSavingTheLocationOfThePressBefore() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.enableLocationRecording()
+		val answer = CompletableDeferred<Unit>()
+		fixture.locationProvider.answer = answer
+		val first = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC)
+		val kept = FakeConnectedWatch(connectReason = ConnectReason.DEFAULT)
+		val released = CompletableDeferred<Unit>()
+
+		val session = async {
+			fixture.handler.runBackground(ADDRESS, onWatchReleased = { released.complete(Unit) }) { first }
+		}
+		released.await()
+		assertIs<BackgroundSessionResult.OpenAppRequested>(fixture.handler.runBackground(ADDRESS) { kept })
+
+		assertFalse(fixture.connectionNotifier.savingLocationConnections.any { it === kept })
+		answer.complete(Unit)
+		session.await()
 	}
 
 	@Test

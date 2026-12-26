@@ -51,9 +51,10 @@ interface WatchConnectionNotifier {
 	 *
 	 * @param connection The connection the session ran on, what [connectionStarted] was given. Ignored if
 	 *        the watch's notification belongs to another connection by now, a late call of a session
-	 *        that ended mustn't change what a later connection shows.
+	 *        that ended mustn't change what a later connection shows. Null for a session that failed to
+	 *        connect while an earlier one still saves its location: ignored if the watch is connected.
 	 */
-	fun savingLocation(watchId: String, connection: Any)
+	fun savingLocation(watchId: String, connection: Any?)
 
 	object None : WatchConnectionNotifier {
 		override fun connectionStarted(watchId: String, name: String?, connection: Any) = Unit
@@ -61,6 +62,6 @@ interface WatchConnectionNotifier {
 		override fun timeSyncStarted(watchId: String, connection: Any) = Unit
 		override fun timeSyncFinished(watchId: String, name: String?, connection: Any) = Unit
 		override fun connectionEnded(watchId: String, connection: Any) = Unit
-		override fun savingLocation(watchId: String, connection: Any) = Unit
+		override fun savingLocation(watchId: String, connection: Any?) = Unit
 	}
 }
