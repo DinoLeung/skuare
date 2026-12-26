@@ -2,9 +2,10 @@ package xyz.d1n0
 
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import xyz.d1n0.donation.DonationStore
-import xyz.d1n0.donation.UnsupportedDonationStore
+import xyz.d1n0.donation.PlayDonationStore
 import xyz.d1n0.data.database.databaseBuilder
 import xyz.d1n0.phone.AndroidCustomSoundStore
 import xyz.d1n0.phone.AndroidLocationProvider
@@ -33,6 +34,6 @@ actual val platformModule: Module = module {
 	single<LocationProvider> { AndroidLocationProvider(androidContext()) }
 	single<PhoneRinger> { AndroidPhoneRinger(androidContext()) }
 	single<CustomSoundStore> { AndroidCustomSoundStore(androidContext()) }
-	single<DonationStore> { UnsupportedDonationStore() }
+	single { PlayDonationStore(androidContext()) } bind DonationStore::class
 	single<MapLinkBuilder> { GeoUriMapLinks }
 }

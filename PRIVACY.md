@@ -1,6 +1,6 @@
 # Privacy Policy for Skuare
 
-**Effective date:** November 22, 2026
+**Effective date:** December 26, 2026
 
 Skuare is an independent, open-source companion app for supported Bluetooth Casio G-Shock watches. Skuare is developed and maintained by Dino Leung.
 
@@ -11,7 +11,7 @@ This Privacy Policy explains what information Skuare accesses, how that informat
 Skuare is designed to communicate directly with your watch over Bluetooth. The app:
 
 - does not require an account;
-- does not include advertising or analytics SDKs;
+- does not include advertising or analytics SDKs, apart from what Google's billing library does itself (see **Donations**);
 - does not send your watch data or app data to the developer's servers;
 - does not sell or share your personal data with advertisers or data brokers; and
 - uses your device's location only if you turn on **Record location**, and keeps those locations on your device.
@@ -37,6 +37,12 @@ Bluetooth scan access is used only to find supported watches. Skuare declares th
 **Phone finder** in Skuare's App settings is off by default. If you turn it on, Skuare asks for permission to show notifications, where the Stop button is, and then rings your device when you hold the lower-right button on a paired watch. It rings like an alarm, also in silent mode, and vibrates. Unless you turn off **Ring at full alarm volume**, Skuare raises the alarm volume while it rings and sets it back afterwards.
 
 If you choose your own sound for the **Phone finder**, Skuare reads only the audio file you pick in the system's file picker, and keeps a copy of it in its private storage, so it keeps working if the original is moved or deleted. Skuare doesn't access any other files.
+
+## Donations (optional)
+
+The Android app can take a donation through Google Play, from the title bar menu. Google handles the payment under its own privacy policy. Skuare never sees your payment details. It asks Play for the amounts and their prices, and for your unfinished donations so it can complete them. It stores only a note that a donation may still need completing.
+
+For this, Skuare includes Google's Play Billing Library. The library adds the Internet and network state permissions to the app, and it may send Google technical information about its billing calls. Skuare creates the billing client only when you open the donation screen, or at a later start while a donation is unfinished. Skuare itself sends nothing over the network.
 
 ## Information stored on your device
 
@@ -70,7 +76,7 @@ Skuare uses the information it accesses only to provide its watch-companion feat
 
 ## Data transmission and sharing
 
-Skuare does not operate a backend service and does not transmit app or watch data to the developer. Skuare does not sell, rent, or share this data with third parties for advertising, analytics, profiling, or marketing.
+Skuare does not operate a backend service and does not transmit app or watch data to the developer. Play Billing is described under **Donations**. Skuare does not sell, rent, or share this data with third parties for advertising, analytics, profiling, or marketing.
 
 Pairing and background presence detection use Android's system-provided Companion Device Manager. Bluetooth communication occurs directly between your device and your watch.
 
@@ -86,6 +92,7 @@ Skuare may request or use these Android permissions and capabilities:
 - **Foreground service:** maintains an active Bluetooth synchronization session, and keeps the phone ringing for the **Phone finder** after the watch disconnects.
 - **Notifications:** informs you about synchronization activity, asks you to open Skuare when watch interaction requires it, and shows the Stop button while the phone rings for the **Phone finder**.
 - **Vibration:** vibrates while the phone rings for the **Phone finder**.
+- **Google Play billing, Internet and network state:** added by Google's Play Billing Library, for donations.
 
 You can deny or revoke optional permissions through Android settings. Some app features will not work without the permissions they require.
 
