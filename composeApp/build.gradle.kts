@@ -46,6 +46,7 @@ kotlin {
 			implementation(libs.androidx.lifecycle.viewmodel.compose)
 			implementation(libs.androidx.navigation.common)
 			implementation(libs.androidx.navigation.compose)
+			implementation(libs.androidx.navigationevent.compose)
 			implementation(libs.kotlinx.coroutines)
 			implementation(libs.kotlinx.datetime)
 
