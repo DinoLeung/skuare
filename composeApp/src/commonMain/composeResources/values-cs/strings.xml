@@ -162,6 +162,9 @@
 	<string name="reminder_every_day">Každý den</string>
 	<string name="reminder_never">Nikdy</string>
 	<string name="reminder_starts_on">Začíná</string>
+	<string name="reminder_reset">Resetovat</string>
+	<string name="reminder_reset_title">Resetovat připomínku %1$d?</string>
+	<string name="reminder_reset_text">Název, data a opakování se vrátí na tovární hodnoty. Hodinky se změní po uložení.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Displej</string>

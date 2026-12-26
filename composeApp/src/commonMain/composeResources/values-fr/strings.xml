@@ -160,6 +160,9 @@
 	<string name="reminder_every_day">Tous les jours</string>
 	<string name="reminder_never">Jamais</string>
 	<string name="reminder_starts_on">Commence le</string>
+	<string name="reminder_reset">Réinitialiser</string>
+	<string name="reminder_reset_title">Réinitialiser le rappel %1$d ?</string>
+	<string name="reminder_reset_text">Le titre, les dates et la répétition reprennent leurs valeurs d'usine. La montre change lorsque vous enregistrez.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Affichage</string>

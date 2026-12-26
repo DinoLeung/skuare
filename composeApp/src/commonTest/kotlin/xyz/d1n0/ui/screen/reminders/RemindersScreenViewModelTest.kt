@@ -22,6 +22,7 @@ import xyz.d1n0.lib.model.requestReminderTitles
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -224,5 +225,44 @@ class RemindersScreenViewModelTest {
 		states.drop(1).dropLast(1).forEach { assertTrue(it.isLoading) }
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
+	}
+
+	@Test
+	fun aResetWaitsForSaveAndKeepsTheOtherEdits() = runTest {
+		val viewModel = loadedViewModel()
+		val onWatch = watch.reminders.value
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 1, title = "STANDUP"))
+
+		viewModel.onEvent(RemindersUiEvent.ReminderReset(index = 0))
+
+		// nothing is written yet
+		watch.requestReminderTitles()
+		watch.requestReminderConfigs()
+		assertEquals(onWatch, watch.reminders.value)
+		assertEquals("", viewModel.uiState.value.titleTexts[0])
+		assertEquals("STANDUP", viewModel.uiState.value.titleTexts[1])
+		assertTrue(viewModel.saveState.value.hasUpdates)
+
+		viewModel.save()
+
+		val saved = watch.reminders.value
+		assertContentEquals(byteArrayOf(0x30, 1) + ByteArray(18), saved.reminderTitlePackets[0])
+		assertContentEquals(byteArrayOf(0x31, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0), saved.reminderConfigPackets[0])
+		assertEquals(ReminderTitle("STANDUP"), saved.reminderTitles[1])
+		assertEquals(onWatch.reminderConfigs.drop(1), saved.reminderConfigs.drop(1))
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aResetClearsATitleThatIsTooLong() = runTest {
+		val viewModel = loadedViewModel()
+		val tooLong = "A".repeat(ReminderTitle.MAX_LENGTH + 1)
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = tooLong))
+		assertTrue(viewModel.saveState.value.hasErrors)
+
+		viewModel.onEvent(RemindersUiEvent.ReminderReset(index = 0))
+
+		assertFalse(viewModel.saveState.value.hasErrors)
+		assertEquals("", viewModel.uiState.value.titleTexts[0])
 	}
 }

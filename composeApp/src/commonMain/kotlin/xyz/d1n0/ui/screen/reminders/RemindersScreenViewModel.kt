@@ -87,6 +87,8 @@ sealed interface RemindersUiEvent {
 
 	data class ReminderDaysChange(val index: Int, val days: Set<ReminderDayOfWeek>) :
 		RemindersUiEvent
+
+	data class ReminderReset(val index: Int) : RemindersUiEvent
 }
 
 class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
@@ -175,6 +177,8 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			index = event.index,
 			date = event.date
 		)
+
+		is RemindersUiEvent.ReminderReset -> onReminderReset(index = event.index)
 	}
 
 	private fun requestReminders() = watch.scope.launch {
@@ -313,15 +317,28 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			copy(pendingConfigErrors = pendingConfigErrors.replaceAt(index, it))
 		}
 	)
+
+	/** Empties the reminder as an unsaved edit, [save] writes it to the watch. */
+	private fun onReminderReset(index: Int) = _uiState.update {
+		it.copy(
+			pendingTitles = it.pendingTitles.replaceAt(index, defaultReminderTitle),
+			pendingTitleErrors = it.pendingTitleErrors.replaceAt(index, null),
+			rejectedTitles = it.rejectedTitles.replaceAt(index, null),
+			pendingConfigs = it.pendingConfigs.replaceAt(index, defaultReminderConfig),
+			pendingConfigErrors = it.pendingConfigErrors.replaceAt(index, null),
+		)
+	}
 }
 
-private val defaultReminderTitles = List(5) { ReminderTitle("") }
-private val defaultReminderConfigs = List(5) {
-	ReminderConfig(
-		enable = false,
-		recurrence = ReminderRecurrence.ONCE,
-		startDate = ReminderConfig.DEFAULT_DATE,
-		endDate = ReminderConfig.DEFAULT_DATE,
-		daysOfWeek = setOf()
-	)
-}
+// A reminder that was never set reads back as these. The config writes its dates as 00 01 01, the
+// watch's own are 00 00 00, see research/reminder-reset.md.
+private val defaultReminderTitle = ReminderTitle("")
+private val defaultReminderConfig = ReminderConfig(
+	enable = false,
+	recurrence = ReminderRecurrence.ONCE,
+	startDate = ReminderConfig.DEFAULT_DATE,
+	endDate = ReminderConfig.DEFAULT_DATE,
+	daysOfWeek = setOf()
+)
+private val defaultReminderTitles = List(5) { defaultReminderTitle }
+private val defaultReminderConfigs = List(5) { defaultReminderConfig }

@@ -165,6 +165,9 @@
 	<string name="reminder_every_day">Codziennie</string>
 	<string name="reminder_never">Nigdy</string>
 	<string name="reminder_starts_on">Zaczyna się</string>
+	<string name="reminder_reset">Resetuj</string>
+	<string name="reminder_reset_title">Zresetować przypomnienie %1$d?</string>
+	<string name="reminder_reset_text">Tytuł, daty i powtarzanie wrócą do wartości fabrycznych. Zegarek zmieni się po zapisaniu.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Wyświetlacz</string>

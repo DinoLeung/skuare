@@ -163,6 +163,9 @@
 	<string name="reminder_every_day">Каждый день</string>
 	<string name="reminder_never">Никогда</string>
 	<string name="reminder_starts_on">Начало</string>
+	<string name="reminder_reset">Сбросить</string>
+	<string name="reminder_reset_title">Сбросить напоминание %1$d?</string>
+	<string name="reminder_reset_text">Название, даты и повторение вернутся к заводским значениям. Часы изменятся после сохранения.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Дисплей</string>

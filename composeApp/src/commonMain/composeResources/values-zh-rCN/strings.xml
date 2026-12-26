@@ -151,6 +151,9 @@
 	<string name="reminder_every_day">每天</string>
 	<string name="reminder_never">永不</string>
 	<string name="reminder_starts_on">开始日期</string>
+	<string name="reminder_reset">重置</string>
+	<string name="reminder_reset_title">要重置提醒 %1$d 吗？</string>
+	<string name="reminder_reset_text">标题、日期和重复会恢复为出厂值。保存后手表才会更改。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">显示</string>

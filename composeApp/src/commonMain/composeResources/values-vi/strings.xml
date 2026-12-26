@@ -152,6 +152,9 @@
 	<string name="reminder_every_day">Mỗi ngày</string>
 	<string name="reminder_never">Không bao giờ</string>
 	<string name="reminder_starts_on">Bắt đầu vào</string>
+	<string name="reminder_reset">Đặt lại</string>
+	<string name="reminder_reset_title">Đặt lại nhắc nhở %1$d?</string>
+	<string name="reminder_reset_text">Tiêu đề, ngày và lặp lại sẽ trở về giá trị gốc. Đồng hồ thay đổi khi bạn lưu.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Hiển thị</string>

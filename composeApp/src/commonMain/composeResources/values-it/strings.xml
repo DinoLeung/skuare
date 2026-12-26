@@ -160,6 +160,9 @@
 	<string name="reminder_every_day">Ogni giorno</string>
 	<string name="reminder_never">Mai</string>
 	<string name="reminder_starts_on">Inizia il</string>
+	<string name="reminder_reset">Ripristina</string>
+	<string name="reminder_reset_title">Ripristinare il promemoria %1$d?</string>
+	<string name="reminder_reset_text">Il titolo, le date e la ripetizione tornano ai valori di fabbrica. L'orologio cambia quando salvi.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Display</string>

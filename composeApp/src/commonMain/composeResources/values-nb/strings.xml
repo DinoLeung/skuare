@@ -155,6 +155,9 @@
 	<string name="reminder_every_day">Hver dag</string>
 	<string name="reminder_never">Aldri</string>
 	<string name="reminder_starts_on">Starter</string>
+	<string name="reminder_reset">Tilbakestill</string>
+	<string name="reminder_reset_title">Tilbakestille påminnelse %1$d?</string>
+	<string name="reminder_reset_text">Tittel, datoer og gjentakelse settes tilbake til fabrikkverdiene. Klokken endres når du lagrer.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Skjerm</string>

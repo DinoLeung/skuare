@@ -156,6 +156,9 @@
 	<string name="reminder_every_day">Varje dag</string>
 	<string name="reminder_never">Aldrig</string>
 	<string name="reminder_starts_on">Börjar den</string>
+	<string name="reminder_reset">Återställ</string>
+	<string name="reminder_reset_title">Återställa påminnelse %1$d?</string>
+	<string name="reminder_reset_text">Titel, datum och upprepning återgår till fabriksvärdena. Klockan ändras när du sparar.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Display</string>
