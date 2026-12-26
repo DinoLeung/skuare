@@ -1,6 +1,6 @@
 package xyz.d1n0.lib.constant
 
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 
 enum class DateFormat(val byte: Byte) {
 	MMDD(0),
@@ -14,6 +14,6 @@ enum class DateFormat(val byte: Byte) {
 		val FALLBACK = DDMM
 
 		fun fromByte(byte: Byte) = DateFormat.entries.firstOrNull { it.byte == byte }
-			?: FALLBACK.also { Log.w { "Unknown date format value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
+			?: FALLBACK.also { KasioLog.w { "Unknown date format value: ${byte.toHexString(HexFormat.UpperCase)}, read as $it" } }
 	}
 }
