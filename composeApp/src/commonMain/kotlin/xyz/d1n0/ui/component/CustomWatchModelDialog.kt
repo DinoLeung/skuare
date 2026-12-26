@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.lib.model.ValueOutOfRangeException
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
@@ -43,6 +44,9 @@ fun CustomWatchModelDialog(
 	onDismiss: () -> Unit,
 ) {
 	var draft by remember(initial) { mutableStateOf(initial) }
+	// a typed number out of range stays in its field, the draft keeps the last valid one
+	var clockError by remember(initial) { mutableStateOf<ValueOutOfRangeException?>(null) }
+	var reminderError by remember(initial) { mutableStateOf<ValueOutOfRangeException?>(null) }
 
 	AlertDialog(
 		onDismissRequest = onDismiss,
@@ -58,9 +62,10 @@ fun CustomWatchModelDialog(
 						value = draft.clockCount,
 						range = CustomWatchModel.CLOCK_COUNT_RANGE,
 						onValueChange = {
-							draft = draft.copy(clockCount = it.coerceIn(CustomWatchModel.CLOCK_COUNT_RANGE))
+							clockError = rangeError(it, CustomWatchModel.CLOCK_COUNT_RANGE)
+							if (clockError == null) draft = draft.copy(clockCount = it)
 						},
-						error = null,
+						error = clockError,
 					)
 					Hint(stringResource(Res.string.custom_model_clocks_hint))
 				}
@@ -70,9 +75,10 @@ fun CustomWatchModelDialog(
 						value = draft.reminderCount,
 						range = CustomWatchModel.REMINDER_COUNT_RANGE,
 						onValueChange = {
-							draft = draft.copy(reminderCount = it.coerceIn(CustomWatchModel.REMINDER_COUNT_RANGE))
+							reminderError = rangeError(it, CustomWatchModel.REMINDER_COUNT_RANGE)
+							if (reminderError == null) draft = draft.copy(reminderCount = it)
 						},
-						error = null,
+						error = reminderError,
 					)
 					Hint(stringResource(Res.string.custom_model_reminders_hint))
 				}
@@ -145,7 +151,7 @@ fun CustomWatchModelDialog(
 		confirmButton = {
 			TextButton(
 				onClick = { onSave(draft) },
-				enabled = draft != initial,
+				enabled = draft != initial && clockError == null && reminderError == null,
 			) { Text(stringResource(Res.string.common_save)) }
 		},
 		dismissButton = {
@@ -153,6 +159,10 @@ fun CustomWatchModelDialog(
 		},
 	)
 }
+
+/** Why [value] can't be used as a number in [range], null if it can. */
+internal fun rangeError(value: Int, range: IntRange): ValueOutOfRangeException? =
+	if (value in range) null else ValueOutOfRangeException(range, "$value is not in $range")
 
 @Composable
 private fun FeatureHint(content: @Composable () -> Unit) {
