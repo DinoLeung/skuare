@@ -2,8 +2,8 @@ package xyz.d1n0.data.database
 
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.SQLiteConnection
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.WatchModel
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.WatchModel
 
 /**
  * Database version 1 to 2. Gives every watch paired before custom models existed the model its

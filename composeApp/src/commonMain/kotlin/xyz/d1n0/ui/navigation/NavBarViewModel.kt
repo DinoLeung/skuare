@@ -8,14 +8,14 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchErrorPacket
-import com.juul.kable.State as PeripheralState
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchErrorPacket
 
 /**
  * @property watch The connection these screens are built for, kept for as long as they live: the
@@ -26,7 +26,7 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	private val connectionManager: WatchConnectionManager by inject()
 	private val log: Log by inject()
 
-	val watchState: StateFlow<PeripheralState> get() = watch.state
+	val watchState: StateFlow<ConnectionState> get() = watch.state
 
 	// the model these screens are built for, a different one rebuilds them, see reloadEvents
 	private val builtForModel = watch.model
@@ -106,11 +106,11 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	 * disconnect that never got there.
 	 */
 	val isGone: Boolean
-		get() = watchState.value is PeripheralState.Disconnected || connectionManager.find(watch.id) !== watch
+		get() = watchState.value is ConnectionState.Disconnected || connectionManager.find(watch.id) !== watch
 
 	init {
 		merge(
-			watchState.filterIsInstance<PeripheralState.Disconnected>(),
+			watchState.filterIsInstance<ConnectionState.Disconnected>(),
 			// held when these screens opened, see NavBarScaffold
 			connectionManager.watches
 				.map { it[watch.id] === watch }

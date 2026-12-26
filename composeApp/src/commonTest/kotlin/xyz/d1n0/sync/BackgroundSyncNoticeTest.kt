@@ -1,6 +1,6 @@
 package xyz.d1n0.sync
 
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

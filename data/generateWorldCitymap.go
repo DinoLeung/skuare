@@ -488,8 +488,8 @@ func pointInRing(longitude, latitude float64, points ring) bool {
 
 func generateKotlin(cities []*cityRecord, ianaVersion, boundaryVersion string) string {
 	var kotlinMap strings.Builder
-	kotlinMap.WriteString("package xyz.d1n0.lib.constant\n\n")
-	kotlinMap.WriteString("import xyz.d1n0.lib.model.WorldTimezone\n\n")
+	kotlinMap.WriteString("package xyz.d1n0.kasio.constant\n\n")
+	kotlinMap.WriteString("import xyz.d1n0.kasio.model.WorldTimezone\n\n")
 	fmt.Fprintf(
 		&kotlinMap,
 		"// IANA timezone data %s; timezone-boundary-builder %s.\n",
