@@ -1,6 +1,6 @@
 package xyz.d1n0.sync
 
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 
 /**
  * What the foreground service shows when a paired watch comes in range, see

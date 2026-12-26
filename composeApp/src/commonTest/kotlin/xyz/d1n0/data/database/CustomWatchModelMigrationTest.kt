@@ -1,6 +1,6 @@
 package xyz.d1n0.data.database
 
-import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.kasio.model.CustomWatchModel
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

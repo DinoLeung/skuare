@@ -22,8 +22,8 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.helper.fromHHMMSS
-import xyz.d1n0.lib.helper.toHHMMSSString
+import xyz.d1n0.kasio.helper.fromHHMMSS
+import xyz.d1n0.kasio.helper.toHHMMSSString
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes

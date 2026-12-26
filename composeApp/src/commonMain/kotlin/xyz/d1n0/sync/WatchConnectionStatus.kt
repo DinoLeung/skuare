@@ -23,7 +23,7 @@ enum class ConnectionStatus {
 /**
  * A watch that is connecting or connected.
  *
- * @property id See [xyz.d1n0.lib.model.Watch.id], known before connecting.
+ * @property id See [xyz.d1n0.kasio.model.Watch.id], known before connecting.
  * @property address The address the watch reported, null until it does, partway through its
  *           session.
  */
@@ -35,7 +35,7 @@ data class WatchConnection(
 
 /**
  * The connections from what [WatchSessionHandler] and
- * [xyz.d1n0.lib.connection.WatchConnectionManager] know.
+ * [xyz.d1n0.connection.WatchConnectionManager] know.
  *
  * A watch connecting is [ConnectionStatus.Connecting], also while an older connection of it is let
  * go. A connected watch is [ConnectionStatus.Syncing] while a session runs for its id, until it is
