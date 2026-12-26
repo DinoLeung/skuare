@@ -1,6 +1,6 @@
 # Privacy Policy for Skuare
 
-**Effective date:** November 22, 2026
+**Effective date:** December 26, 2026
 
 Skuare is an independent, open-source companion app for supported Bluetooth Casio G-Shock watches. Skuare is developed and maintained by Dino Leung.
 
@@ -44,7 +44,8 @@ Skuare stores the following information in its local app database so that paired
 
 - Bluetooth address and watch names;
 - the Android companion-device association identifier;
-- if you turned on **Record location**, each recorded location: latitude, longitude, accuracy, the date and time of the button press, and the watch's address and name;
+- if you turned on **Record location**, each recorded location: latitude, longitude, accuracy, the date and time of the button press, and the watch's address and name, and the name you give a location if you rename it;
+- for a watch that Skuare doesn't recognize, the watch features set for it;
 - your App settings, such as whether **Phone finder** is on, how long it rings and, if you chose your own sound, the sound file's name;
 - pairing and last-synchronization times;
 - the most recent synchronization error, if any; and
@@ -84,7 +85,7 @@ Skuare may request or use these Android permissions and capabilities:
 - **Companion-device presence and background operation:** detects a paired watch and supports synchronization while the app is not open.
 - **Location, including background location (optional):** records your device's location when you briefly press the watch's lower-right button, only after you turn on **Record location**. The press is handled while the app is closed, which is why it needs location allowed all the time.
 - **Foreground service:** maintains an active Bluetooth synchronization session, and keeps the phone ringing for the **Phone finder** after the watch disconnects.
-- **Notifications:** informs you about synchronization activity, asks you to open Skuare when watch interaction requires it, and shows the Stop button while the phone rings for the **Phone finder**.
+- **Notifications:** informs you about synchronization activity, shows which watch is connected, opens Skuare when you tap the notification, and shows the Stop button while the phone rings for the **Phone finder**.
 - **Vibration:** vibrates while the phone rings for the **Phone finder**.
 
 You can deny or revoke optional permissions through Android settings. Some app features will not work without the permissions they require.
