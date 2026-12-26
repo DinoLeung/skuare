@@ -35,7 +35,7 @@ data class WatchConnection(
 
 /**
  * The connections from what [WatchSessionHandler] and
- * [xyz.d1n0.lib.connection.WatchConnectionManager] know.
+ * [xyz.d1n0.connection.WatchConnectionManager] know.
  *
  * A watch connecting is [ConnectionStatus.Connecting], also while an older connection of it is let
  * go. A connected watch is [ConnectionStatus.Syncing] while a session runs for its id, until it is

@@ -1,7 +1,7 @@
 package xyz.d1n0.lib.model
 
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.lib.constant.AlarmBitMask
 import xyz.d1n0.lib.helper.fromByteArray
 import xyz.d1n0.lib.helper.toByteArray
@@ -26,7 +26,7 @@ data class Alarm(
 				"Alarm bytes must be exactly 4 bytes long, e.g. 40 00 17 3B"
 			}
 			if (bytes[2].toInt() !in HOURS || bytes[3].toInt() !in MINUTES) {
-				Log.w {
+				KasioLog.w {
 					"Alarm time out of range: ${bytes.toHexString(HexFormat.UpperCase)}, read as disabled at $FALLBACK_TIME"
 				}
 				return Alarm(enable = false, time = FALLBACK_TIME)

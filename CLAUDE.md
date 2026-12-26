@@ -16,7 +16,7 @@ One Gradle module, `composeApp`, holds everything, UI included.
 
 - `commonMain/.../lib/constant`: protocol constants (opcodes, bitmasks, lookup tables)
 - `commonMain/.../lib/model`: packet models and the watch model definitions
-- `commonMain/.../lib/connection`, `commonMain/.../sync`: connection handling and background sync
+- `commonMain/.../connection`, `commonMain/.../sync`: the app's connection handling and background sync
 - `commonMain/.../data`: Room database, DAOs, migrations and repositories
 - `commonMain/.../ui`: shared Compose UI
 - `androidMain`, `iosMain`: platform actuals only. Android background sync (Companion Device

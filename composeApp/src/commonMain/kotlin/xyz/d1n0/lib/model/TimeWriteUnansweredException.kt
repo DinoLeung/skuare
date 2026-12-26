@@ -1,7 +1,7 @@
 package xyz.d1n0.lib.model
 
-import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.withTimeoutOrNull
+import xyz.d1n0.lib.connection.WatchNotConnectedException
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -22,13 +22,13 @@ private val UNANSWERED_DISCONNECT_WAIT = 1.seconds
  * within a second, [error] otherwise. Android fails the pending write and reports the disconnect
  * at the same moment, so the disconnect may only arrive just after the failure.
  *
- * A [NotConnectedException] is always [error]: Kable throws it when the link was already gone, so
+ * A [WatchNotConnectedException] is always [error]: it is thrown when the link was already gone, so
  * the time packet was never sent.
  *
  * @param awaitDisconnected Returns once the watch is disconnected.
  */
 internal suspend fun timeWriteFailure(error: Exception, awaitDisconnected: suspend () -> Unit): Exception =
-	if (error !is NotConnectedException &&
+	if (error !is WatchNotConnectedException &&
 		withTimeoutOrNull(UNANSWERED_DISCONNECT_WAIT) { awaitDisconnected() } != null
 	) {
 		TimeWriteUnansweredException(error)
