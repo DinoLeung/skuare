@@ -2,9 +2,12 @@ import UIKit
 import SwiftUI
 import ComposeApp
 
+// created once: it finishes unfinished transactions for as long as the app runs
+private let donationStoreKit = DonationStoreKit()
+
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        MainViewControllerKt.MainViewController(storeKit: donationStoreKit)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

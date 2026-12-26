@@ -267,4 +267,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d menit</item>
 	</plurals>
+
+	<string name="donate_title">Donasi</string>
+	<string name="donate_back">Kembali</string>
+	<string name="donate_description">Skuare gratis dan bersumber terbuka. Donasi membantu membayar biaya penerbitannya, seperti biaya developer tahunan untuk App Store. Donasi tidak membuka fitur apa pun.</string>
+	<string name="donate_unavailable">Donasi sedang tidak tersedia.</string>
+	<string name="donate_retry">Coba lagi</string>
+	<string name="donate_thanks">Terima kasih atas dukungan Anda!</string>
+	<string name="donate_pending">Donasi Anda menunggu persetujuan. Terima kasih!</string>
+	<string name="donate_failed">Donasi tidak berhasil.</string>
 </resources>

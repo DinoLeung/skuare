@@ -265,4 +265,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d 分钟</item>
 	</plurals>
+
+	<string name="donate_title">捐款</string>
+	<string name="donate_back">返回</string>
+	<string name="donate_description">Skuare 是免费的开源应用。捐款用于支付发布费用，例如 App Store 的开发者年费。捐款不会解锁任何功能。</string>
+	<string name="donate_unavailable">暂时无法捐款。</string>
+	<string name="donate_retry">重试</string>
+	<string name="donate_thanks">感谢你的支持！</string>
+	<string name="donate_pending">你的捐款正在等待批准，谢谢！</string>
+	<string name="donate_failed">捐款未成功。</string>
 </resources>

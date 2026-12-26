@@ -268,4 +268,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d분</item>
 	</plurals>
+
+	<string name="donate_title">기부</string>
+	<string name="donate_back">뒤로</string>
+	<string name="donate_description">Skuare는 무료 오픈소스 앱입니다. 기부금은 App Store 연간 개발자 요금과 같은 배포 비용에 보탬이 됩니다. 기부해도 잠금 해제되는 기능은 없습니다.</string>
+	<string name="donate_unavailable">지금은 기부할 수 없습니다.</string>
+	<string name="donate_retry">다시 시도</string>
+	<string name="donate_thanks">후원해 주셔서 감사합니다!</string>
+	<string name="donate_pending">기부가 승인을 기다리고 있습니다. 감사합니다!</string>
+	<string name="donate_failed">기부가 완료되지 않았습니다.</string>
 </resources>

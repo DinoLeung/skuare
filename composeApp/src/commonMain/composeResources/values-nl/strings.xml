@@ -273,4 +273,13 @@
 		<item quantity="one">%1$d minuut</item>
 		<item quantity="other">%1$d minuten</item>
 	</plurals>
+
+	<string name="donate_title">Doneren</string>
+	<string name="donate_back">Terug</string>
+	<string name="donate_description">Skuare is gratis en opensource. Een donatie helpt de publicatie te betalen, zoals de jaarlijkse ontwikkelaarskosten voor de App Store. Er wordt niets mee ontgrendeld.</string>
+	<string name="donate_unavailable">Doneren is nu niet mogelijk.</string>
+	<string name="donate_retry">Opnieuw proberen</string>
+	<string name="donate_thanks">Bedankt voor je steun!</string>
+	<string name="donate_pending">Je donatie wacht op goedkeuring. Bedankt!</string>
+	<string name="donate_failed">De donatie is niet gelukt.</string>
 </resources>
