@@ -51,8 +51,9 @@ One Gradle module, `composeApp`, holds everything, UI included.
 - Check the standard library before adding a dependency or an expect declaration: `kotlin.time`
   has `Clock` and `Instant`, and kotlinx-datetime 0.8 no longer ships them.
 - Tests go in `commonTest` with `kotlin.test` and `kotlinx-coroutines-test`, so they run without a
-  device. The one exception is `KoinModulesVerifyTest` in `androidUnitTest`: Koin's `verify()`
-  reads constructors by reflection, which is JVM only.
+  device. The exceptions are in `androidUnitTest`, which is JVM only: `KoinModulesVerifyTest`
+  (Koin's `verify()` reads constructors by reflection) and the tests that run the Room queries and
+  migrations on real SQLite (`data/database`).
 - The build is a single module with `androidTarget()` and the Android application plugin. Moving
   to the AGP 9 module split is a known, deliberately postponed task, not a bug to flag.
 
