@@ -6,6 +6,7 @@ android-targetSdk = "37"
 androidx-activityCompose = "1.13.0"
 androidx-lifecycle = "2.11.0"
 androidx-navigation = "2.10.0"
+androidx-navigationevent = "1.1.0"
 compose-multiplatform = "1.12.2"
 compose-material3 = "1.9.0"
 material-icons = "1.7.3"
@@ -41,6 +42,7 @@ material-icons-extended = { group = "org.jetbrains.compose.material", name = "ma
 
 androidx-navigation-common = { group = "org.jetbrains.androidx.navigation", name = "navigation-common", version.ref = "androidx-navigation" }
 androidx-navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "androidx-navigation" }
+androidx-navigationevent-compose = { group = "org.jetbrains.androidx.navigationevent", name = "navigationevent-compose", version.ref = "androidx-navigationevent" }
 
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
 kotlinx-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
