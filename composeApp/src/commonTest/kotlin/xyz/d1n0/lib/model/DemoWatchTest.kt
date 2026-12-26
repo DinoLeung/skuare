@@ -3,35 +3,21 @@ package xyz.d1n0.lib.model
 import com.juul.kable.State
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.runTest
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
 import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.constant.HandGroup
 import xyz.d1n0.lib.constant.OpCode
 import xyz.d1n0.lib.constant.TimerStatus
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class DemoWatchTest {
-	@BeforeTest
-	fun startLog() {
-		startKoin { modules(module { single { Log } }) }
-	}
-
-	@AfterTest
-	fun stopLog() {
-		stopKoin()
-	}
-
 	private suspend fun connectedDemo() = Watch.demo().also { it.connect() }
 
 	@Test
@@ -196,6 +182,16 @@ class DemoWatchTest {
 		val saved = watch.writeName(WatchName("MY WATCH")).getOrThrow()
 
 		assertEquals(read, saved)
+	}
+
+	@Test
+	fun aRejectedHandAdjustGetsNoAck() = runTest {
+		val demo = DemoWatch()
+		assertContentEquals(HandAdjust.ACK, demo.write(HandAdjust.openPacket))
+
+		demo.ignoredWrites = setOf(OpCode.HAND_ADJUST)
+
+		assertNull(demo.write(HandAdjust.openPacket))
 	}
 
 	@Test
