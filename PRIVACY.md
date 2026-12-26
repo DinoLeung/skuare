@@ -42,7 +42,7 @@ If you choose your own sound for the **Phone finder**, Skuare reads only the aud
 
 The Android app can take a donation through Google Play, from the title bar menu. Google handles the payment under its own privacy policy. Skuare never sees your payment details. It asks Play for the amounts and their prices, and for your unfinished donations so it can complete them. It stores only a note that a donation may still need completing.
 
-For this, Skuare includes Google's Play Billing Library. The library adds the Internet and network state permissions to the app, and it may send Google technical information about its billing calls. Skuare creates the billing client only when you open the donation screen, or at a later start while a donation is unfinished. Skuare itself sends nothing over the network.
+For this, Skuare includes Google's Play Billing Library. The library adds the Internet and network state permissions to the app, and it may send Google technical information about its billing calls. Skuare creates the billing client only when you open the donation screen, or at a later start to check an earlier donation attempt that may still need completing. Skuare itself sends nothing over the network.
 
 ## Information stored on your device
 

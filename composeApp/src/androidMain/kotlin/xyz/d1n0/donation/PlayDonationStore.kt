@@ -48,8 +48,15 @@ class PlayDonationStore(private val context: Context) : DonationStore {
 	private var activity = WeakReference<Activity>(null)
 	private var products = emptyMap<DonationTier, ProductDetails>()
 
-	/** The [donate] call waiting for the purchase sheet to close. */
-	private var waiting: CompletableDeferred<DonationResult>? = null
+	/** A [donate] call waiting for the purchase sheet to close. */
+	private class Waiting(val tier: DonationTier) {
+		val result = CompletableDeferred<DonationResult>()
+	}
+
+	private var waiting: Waiting? = null
+
+	/** Counts the purchase sheets opened, see [consumePurchases]. */
+	private var attempts = 0
 	private val connectMutex = Mutex()
 
 	private val client by lazy {
@@ -83,8 +90,9 @@ class PlayDonationStore(private val context: Context) : DonationStore {
 		val product = products[tier] ?: return DonationResult.Failed
 		if (!connect()) return DonationResult.Failed
 		val activity = activity.get() ?: return DonationResult.Failed
-		val result = CompletableDeferred<DonationResult>()
-		waiting = result
+		val attempt = Waiting(tier)
+		waiting = attempt
+		attempts++
 		// before the sheet, the process may die while it is open
 		preferences.edit { putBoolean(KEY_UNFINISHED, true) }
 
@@ -100,30 +108,35 @@ class PlayDonationStore(private val context: Context) : DonationStore {
 			Log.w { "Couldn't open the purchase sheet: ${launched.responseCode} ${launched.debugMessage}" }
 			return DonationResult.Failed
 		}
-		return result.await()
+		return attempt.result.await()
 	}
 
 	private fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
+		// taken before anything suspends, another donation may be waiting by then
+		val attempt = waiting
 		scope.launch {
 			val result = when (billingResult.responseCode) {
 				BillingResponseCode.OK -> {
 					purchases.orEmpty().forEach { consume(it) }
-					if (purchases.orEmpty().any { it.purchaseState == Purchase.PurchaseState.PENDING }) {
-						DonationResult.Pending
-					} else DonationResult.Completed
+					// an earlier donation approved late also arrives here, it isn't this one's answer
+					val own = attempt?.let { a -> purchases.orEmpty().find { a.tier.productId in it.products } }
+						?: return@launch
+					if (own.purchaseState == Purchase.PurchaseState.PENDING) DonationResult.Pending
+					else DonationResult.Completed
 				}
 
 				BillingResponseCode.USER_CANCELED -> DonationResult.Cancelled
 				else -> {
 					Log.w { "Purchase failed: ${billingResult.responseCode} ${billingResult.debugMessage}" }
 					// e.g. the same amount still waits for its payment
-					if (billingResult.responseCode == BillingResponseCode.ITEM_ALREADY_OWNED && consumePurchases()) {
-						DonationResult.Pending
-					} else DonationResult.Failed
+					if (billingResult.responseCode == BillingResponseCode.ITEM_ALREADY_OWNED &&
+						attempt != null && attempt.tier.productId in consumePurchases()
+					) DonationResult.Pending
+					else DonationResult.Failed
 				}
 			}
-			waiting?.complete(result)
-			waiting = null
+			attempt?.result?.complete(result)
+			if (waiting === attempt) waiting = null
 		}
 	}
 
@@ -166,17 +179,21 @@ class PlayDonationStore(private val context: Context) : DonationStore {
 		}
 	}
 
-	/** Consumes what is paid for. Returns whether a purchase still waits for its payment. */
-	private suspend fun consumePurchases(): Boolean {
+	/** Consumes what is paid for. Returns the products still waiting for their payment. */
+	private suspend fun consumePurchases(): Set<String> {
+		val attemptsBefore = attempts
 		val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
 		val purchases = suspendCancellableCoroutine<List<Purchase>?> { continuation ->
 			client.queryPurchasesAsync(params) { billingResult, purchases ->
 				continuation.resume(purchases.takeIf { billingResult.responseCode == BillingResponseCode.OK })
 			}
-		} ?: return false
+		} ?: return emptySet()
 		val consumed = purchases.map { consume(it) }
-		if (consumed.all { it }) preferences.edit { putBoolean(KEY_UNFINISHED, false) }
-		return purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }
+		// not if a sheet opened meanwhile, its purchase may be missing from this list
+		if (consumed.all { it } && attempts == attemptsBefore) preferences.edit { putBoolean(KEY_UNFINISHED, false) }
+		return purchases.filter { it.purchaseState == Purchase.PurchaseState.PENDING }
+			.flatMap { it.products }
+			.toSet()
 	}
 
 	/** Whether nothing is left to do for [purchase]. A pending one can't be consumed yet. */
