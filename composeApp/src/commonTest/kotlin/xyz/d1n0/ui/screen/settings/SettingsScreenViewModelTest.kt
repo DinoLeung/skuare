@@ -101,6 +101,30 @@ class SettingsScreenViewModelTest {
 	}
 
 	@Test
+	fun aRefusedNameStaysInTheFieldUntilItIsValid() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+		assertEquals("A".repeat(20), viewModel.uiState.value.nameText)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		assertEquals("MY WATCH", viewModel.uiState.value.nameText)
+		assertFalse(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun aNewNameFromTheWatchReplacesARefusedName() = runTest {
+		val viewModel = loadedViewModel()
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+
+		watch.writeName(WatchName("OTHER WATCH"))
+
+		assertEquals("OTHER WATCH", viewModel.uiState.value.nameText)
+		assertNull(viewModel.uiState.value.pendingNameError)
+		assertFalse(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
 	fun anAutoSyncDelayOutOfRangeCantBeSaved() = runTest {
 		val viewModel = loadedViewModel()
 
