@@ -73,7 +73,7 @@
 		<item quantity="other">Also delete its %1$d recorded locations</item>
 	</plurals>
 
-	<!-- App settings, opened from the gear in the title bar. Settings of the app itself, the Settings tab is the watch's -->
+	<!-- App settings, opened from the title bar's menu. Settings of the app itself, the Settings tab is the watch's -->
 	<string name="app_settings_title">App settings</string>
 	<string name="app_settings_back">Back</string>
 	<string name="app_settings_location_title">Record location</string>
