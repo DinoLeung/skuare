@@ -76,6 +76,11 @@ kotlin {
 			implementation(libs.koin.test)
 		}
 
+		androidUnitTest.dependencies {
+			// SQLite for the computer that runs the tests, the Android artifact only has the phone's
+			implementation(libs.sqlite.bundled.jvm)
+		}
+
 //        listOf(
 //            macosX64(),
 //            macosArm64(),

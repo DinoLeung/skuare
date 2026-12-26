@@ -5,7 +5,8 @@ import androidx.sqlite.SQLiteStatement
 
 /**
  * The SQL of Room's generated auto migration [from] to [to], run against a connection that only
- * records it: the bundled SQLite driver doesn't load in unit tests.
+ * records it, so this runs on every target. The migrations run on real SQLite in
+ * `DatabaseMigrationTest` in `androidUnitTest`.
  */
 internal fun autoMigrationSql(from: Int, to: Int): List<String> {
 	val migration = SkuareDatabaseConstructor.initialize()
