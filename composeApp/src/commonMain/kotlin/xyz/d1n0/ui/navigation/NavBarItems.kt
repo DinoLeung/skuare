@@ -8,7 +8,7 @@ import androidx.compose.material.icons.sharp.Timer
 import androidx.compose.material.icons.sharp.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
-import xyz.d1n0.lib.model.WatchFeatures
+import xyz.d1n0.kasio.model.WatchFeatures
 import xyz.d1n0.resources.*
 
 data class NavBarItem(

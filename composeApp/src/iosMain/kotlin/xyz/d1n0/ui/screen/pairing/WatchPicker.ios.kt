@@ -1,7 +1,7 @@
 package xyz.d1n0.ui.screen.pairing
 
 import androidx.compose.runtime.Composable
-import com.juul.kable.Peripheral
+import xyz.d1n0.kasio.connection.WatchPeripheral
 
 @Composable
-actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? = null
+actual fun rememberWatchPicker(onPicked: (WatchPeripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? = null
