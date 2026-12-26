@@ -83,6 +83,16 @@ class WatchConnectionManager(
 	 */
 	val connecting: StateFlow<Set<String>> = _connecting.asStateFlow()
 
+	/**
+	 * Ids of the watches in [watches] or [connecting]. A watch going from one to the other is never
+	 * missing, which the two collected apart can't promise: it is added to [watches] before it leaves
+	 * [connecting], so [connecting] is read first.
+	 */
+	val held: Flow<Set<String>> = combine(watches, connecting) { _, _ ->
+		val connectingNow = connecting.value
+		connectingNow + watches.value.keys
+	}
+
 	// the watches being let go, by instance rather than id: a watch connected again with the same
 	// id, e.g. a new demo watch, isn't being let go while the old one still is. Once per disconnect,
 	// two of one watch can overlap, e.g. a double tap
