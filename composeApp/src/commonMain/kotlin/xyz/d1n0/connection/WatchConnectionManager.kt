@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.connection
 
 import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Peripheral
@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
-import xyz.d1n0.Log
+import xyz.d1n0.lib.KasioLog
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.knownAdvertisedName
 import xyz.d1n0.data.repository.PairedWatchRepository
@@ -48,7 +48,7 @@ class WatchConnectionManager(
 		val RELEASE_TIMEOUT = 5.seconds
 	}
 
-	private val log = Log
+	private val log = KasioLog
 
 	// one lock per id, kept once created: the map grows with every watch id connected in this
 	// process, paired or not, each a small Mutex, so it stays small in practice. Held around every

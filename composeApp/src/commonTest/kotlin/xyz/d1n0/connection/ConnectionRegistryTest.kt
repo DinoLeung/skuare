@@ -1,4 +1,4 @@
-package xyz.d1n0.lib.connection
+package xyz.d1n0.connection
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
