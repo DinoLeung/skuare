@@ -27,6 +27,8 @@ import xyz.d1n0.lib.constant.BleUuid
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.toJavaUuid
 
+actual val watchPickerGrantsBluetooth = false
+
 @Composable
 actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
 	val context = LocalContext.current
