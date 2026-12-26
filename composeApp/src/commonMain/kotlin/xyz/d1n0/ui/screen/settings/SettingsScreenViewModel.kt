@@ -48,6 +48,8 @@ data class SettingsUiState(
 	val savedName: WatchName = defaultWatchName,
 	val pendingName: WatchName = defaultWatchName,
 	val pendingNameError: Throwable? = null,
+	/** A refused name as typed, so its field shows what to delete, see [nameText]. */
+	val rejectedName: String? = null,
 
 	val isWatchSettingsInitialized: Boolean = false,
 	val isWatchSettingsLoading: Boolean = false,
@@ -71,6 +73,10 @@ data class SettingsUiState(
 	val pendingConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettingsError: Throwable? = null,
 ) {
+	/** What the name field shows. */
+	val nameText: String
+		get() = rejectedName ?: pendingName.value
+
 	val isInitialized: Boolean
 		get() = isNameInitialized && isWatchSettingsInitialized && isConnectionSettingsInitialized
 
@@ -159,17 +165,22 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 			watchInfo.collect { info ->
 				_uiState.updateCatching(
 					transform = {
+						val pendingName = followWatch(
+							pending = it.pendingName,
+							saved = it.savedName,
+							reported = info.name,
+						)
+						// a refused name is an edit of the old one, drop it with its error
+						val isNameReplaced = pendingName != it.pendingName
 						it.copy(
 							savedName = info.name ?: defaultWatchName,
 							savedWatchSettings = info.watchSettings ?: defaultWatchSettings,
 							savedConnectionSettings = info.connectionSettings
 								?: defaultConnectionSettings,
 
-							pendingName = followWatch(
-								pending = it.pendingName,
-								saved = it.savedName,
-								reported = info.name,
-							),
+							pendingName = pendingName,
+							pendingNameError = if (isNameReplaced) null else it.pendingNameError,
+							rejectedName = if (isNameReplaced) null else it.rejectedName,
 							pendingWatchSettings = followWatch(
 								pending = it.pendingWatchSettings,
 								saved = it.savedWatchSettings,
@@ -328,8 +339,8 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 
 	private fun onNameInputChange(name: String) = _uiState.updateCatching(
 		transform = { it.pendingName.copy(value = name) },
-		onSuccess = { copy(pendingName = it, pendingNameError = null) },
-		onFailure = { copy(pendingNameError = it) },
+		onSuccess = { copy(pendingName = it, pendingNameError = null, rejectedName = null) },
+		onFailure = { copy(pendingNameError = it, rejectedName = name) },
 	)
 
 	private fun onIs24HourChange(is24Hour: Boolean) = _uiState.updateCatching(

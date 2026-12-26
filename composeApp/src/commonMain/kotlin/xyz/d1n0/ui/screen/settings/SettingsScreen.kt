@@ -46,10 +46,10 @@ private fun SettingsScreenContent(
 	onEvent: (SettingsUiEvent) -> Unit,
 ) {
 	// Seed from pendingName so unsaved edits survive switching tabs
-	var nameFieldValue by remember { mutableStateOf(TextFieldValue(text = state.pendingName.value)) }
-	LaunchedEffect(state.pendingName) {
-		if (nameFieldValue.text != state.pendingName.value)
-			nameFieldValue = nameFieldValue.copy(state.pendingName.value)
+	var nameFieldValue by remember { mutableStateOf(TextFieldValue(text = state.nameText)) }
+	LaunchedEffect(state.nameText) {
+		if (nameFieldValue.text != state.nameText)
+			nameFieldValue = nameFieldValue.copy(state.nameText)
 	}
 	var showHandGroupDialog by remember { mutableStateOf(false) }
 
