@@ -92,6 +92,12 @@ kotlin {
 		}
 
 		iosMain.dependencies {}
+
+		// UI tests without a device, Robolectric stands in for Android
+		androidUnitTest.dependencies {
+			implementation(libs.robolectric)
+			implementation(libs.compose.ui.test.junit4)
+		}
 	}
 }
 
@@ -138,6 +144,9 @@ extensions.configure<ApplicationExtension> {
 			)
 		}
 	}
+	testOptions {
+		unitTests.isIncludeAndroidResources = true
+	}
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_11
 		targetCompatibility = JavaVersion.VERSION_11
@@ -146,6 +155,8 @@ extensions.configure<ApplicationExtension> {
 
 dependencies {
 	debugImplementation(libs.compose.ui.tooling)
+	// the empty activity the UI tests run in
+	debugImplementation(libs.compose.ui.test.manifest)
 
 	listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach {
 		add(it, libs.room.compiler)
