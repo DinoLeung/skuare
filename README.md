@@ -171,6 +171,21 @@ improve one, see [TRANSLATING.md](TRANSLATING.md).
 Bug reports, watch test reports, translations and pull requests are welcome. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and send a change.
 
+## License and reuse
+
+Copyright (C) 2024-2026 Dino Leung and contributors
+
+Skuare is licensed under the [GNU General Public License v3](LICENSE). If you distribute software
+that includes Skuare's code, modified or not, you must follow that license, including keeping the
+copyright notices and making its source code available under the GPLv3.
+
+The protocol notes in [`research/`](research) come mainly from Skuare's own captures and testing,
+with other sources credited where used. If they help your project, a credit and a link back to
+Skuare would be appreciated.
+
+Some translated city names come from Unicode CLDR, under its own license. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Disclaimer
 
 This project is an independent, open-source implementation for communicating with Casio watches over
