@@ -215,6 +215,13 @@ private fun PairingScreenContent(
 					Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.pairing_stop_searching))
 				}
 
+				// a new watch has no card to cancel its connect from
+				state.connectsWithoutCard.isNotEmpty() -> FloatingActionButton(
+					onClick = { onEvent(PairingUiEvent.CancelConnect(state.connectsWithoutCard)) },
+				) {
+					Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_cancel))
+				}
+
 				else -> FloatingActionButton(onClick = { onEvent(PairingUiEvent.Search) }) {
 					Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.pairing_pair_new_watch))
 				}
@@ -269,6 +276,8 @@ private fun PairingScreenContent(
 						canDisconnect = state.canDisconnect,
 						onOpen = { connection?.let { onEvent(PairingUiEvent.Open(it.id)) } },
 						onDisconnect = { connection?.let { onEvent(PairingUiEvent.Disconnect(it.id)) } },
+						onCancel = connection?.takeIf(state::canCancel)
+							?.let { { onEvent(PairingUiEvent.CancelConnect(setOf(it.id))) } },
 						onForget = { deleteLocations -> onEvent(PairingUiEvent.Forget(watch.address, deleteLocations)) },
 						modifier = Modifier.fillMaxWidth(),
 					)

@@ -4,6 +4,7 @@ import com.juul.kable.State
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -189,6 +190,27 @@ class WatchConnectionManagerTest {
 
 		assertEquals(listOf("started:$UUID_A", "ended:$UUID_A"), notifier.events)
 		assertEquals(emptyMap(), manager.watches.value)
+	}
+
+	@Test
+	fun cancellingAConnectThatHangsLetsTheNextOneConnect() = runTest {
+		val notifier = RecordingNotifier()
+		val manager = WatchConnectionManager(connectionNotifier = notifier, scope = backgroundScope)
+		val hanging = launch { manager.connectWatch(UUID_A, null, stand(UUID_A) { hangsConnect = true }) }
+		runCurrent()
+		// e.g. a background sync of the same watch
+		val next = async { manager.connectIfIdleWatch(UUID_A, null, null, onPresent = {}, newWatch = stand(UUID_A)) }
+		runCurrent()
+		assertEquals(setOf(UUID_A), manager.connecting.value)
+		assertEquals(listOf("started:$UUID_A"), notifier.events)
+
+		hanging.cancelAndJoin()
+		runCurrent()
+
+		// the cancelled one's notification ended before the next one's started
+		assertEquals(listOf("started:$UUID_A", "ended:$UUID_A", "started:$UUID_A"), notifier.events)
+		assertEquals(emptySet(), manager.connecting.value)
+		assertTrue(manager.watches.value[UUID_A] === next.await())
 	}
 
 	@Test
