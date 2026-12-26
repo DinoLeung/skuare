@@ -253,6 +253,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">最多 %1$d 个字符</item>
 	</plurals>
+	<string name="error_unsupported_characters">手表无法显示：%1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">必须少于 %1$d 小时</item>
 	</plurals>

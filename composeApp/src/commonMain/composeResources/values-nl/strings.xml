@@ -259,6 +259,7 @@
 		<item quantity="one">Maximaal %1$d teken</item>
 		<item quantity="other">Maximaal %1$d tekens</item>
 	</plurals>
+	<string name="error_unsupported_characters">Het horloge kan dit niet weergeven: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Moet korter zijn dan %1$d uur</item>
 		<item quantity="other">Moet korter zijn dan %1$d uur</item>

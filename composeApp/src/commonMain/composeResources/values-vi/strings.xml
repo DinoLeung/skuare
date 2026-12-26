@@ -254,6 +254,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">Tối đa %1$d ký tự</item>
 	</plurals>
+	<string name="error_unsupported_characters">Đồng hồ không hiển thị được: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">Phải ngắn hơn %1$d giờ</item>
 	</plurals>

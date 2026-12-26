@@ -258,6 +258,7 @@
 		<item quantity="one">Legfeljebb %1$d karakter</item>
 		<item quantity="other">Legfeljebb %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Az óra nem tudja megjeleníteni: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">%1$d óránál rövidebbnek kell lennie</item>
 		<item quantity="other">%1$d óránál rövidebbnek kell lennie</item>

@@ -262,6 +262,7 @@
 		<item quantity="few">Cel mult %1$d caractere</item>
 		<item quantity="other">Cel mult %1$d de caractere</item>
 	</plurals>
+	<string name="error_unsupported_characters">Ceasul nu poate afișa: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Trebuie să fie mai scurt de %1$d oră</item>
 		<item quantity="few">Trebuie să fie mai scurt de %1$d ore</item>

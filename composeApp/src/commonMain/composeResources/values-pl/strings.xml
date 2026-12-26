@@ -272,6 +272,7 @@
 		<item quantity="many">Maksymalnie %1$d znaków</item>
 		<item quantity="other">Maksymalnie %1$d znaku</item>
 	</plurals>
+	<string name="error_unsupported_characters">Zegarek nie może wyświetlić: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Musi być krótszy niż %1$d godzina</item>
 		<item quantity="few">Musi być krótszy niż %1$d godziny</item>

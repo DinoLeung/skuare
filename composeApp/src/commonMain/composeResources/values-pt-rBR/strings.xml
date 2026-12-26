@@ -263,6 +263,7 @@
 		<item quantity="many">No máximo %1$d caracteres</item>
 		<item quantity="other">No máximo %1$d caracteres</item>
 	</plurals>
+	<string name="error_unsupported_characters">O relógio não consegue mostrar: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Deve ser menor que %1$d hora</item>
 		<item quantity="many">Deve ser menor que %1$d horas</item>

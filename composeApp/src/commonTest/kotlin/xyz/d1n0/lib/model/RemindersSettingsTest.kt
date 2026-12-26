@@ -36,6 +36,27 @@ class RemindersSettingsTest {
 	}
 
 	@Test
+	fun titleRejectsCharactersTheWatchCannotShow() {
+		fun rejected(title: String) =
+			assertFailsWith<UnsupportedCharactersException> { ReminderTitle(title) }.characters
+
+		assertEquals("Tea at 4: ｶｲｷﾞ ♪", ReminderTitle("Tea at 4: ｶｲｷﾞ ♪").value)
+		assertEquals(listOf("é"), rejected("Café é"))
+		assertEquals(listOf("’"), rejected("Mum’s"))
+		assertEquals(listOf("Ч", "а", "й"), rejected("Чай"))
+		assertEquals(listOf("カ", "イ", "ギ"), rejected("カイギ"))
+	}
+
+	/** ■ stands for a byte outside the character set, a title the watch reports with one can be saved. */
+	@Test
+	fun titleReadFromTheWatchIsAccepted() {
+		val title = ReminderTitle.fromBytes("436166FF".hexToByteArray() + ByteArray(14))
+
+		assertEquals(ReminderTitle("Caf■"), title)
+		assertEquals(title, ReminderTitle.fromBytes(title.bytes))
+	}
+
+	@Test
 	fun configRoundTripsDatesRecurrenceAndDays() {
 		assertContentEquals(configPacket.sliceArray(2..configPacket.lastIndex), config.bytes)
 

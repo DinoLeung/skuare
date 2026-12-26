@@ -258,6 +258,7 @@
 		<item quantity="one">Højst %1$d tegn</item>
 		<item quantity="other">Højst %1$d tegn</item>
 	</plurals>
+	<string name="error_unsupported_characters">Uret kan ikke vise: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Skal være kortere end %1$d time</item>
 		<item quantity="other">Skal være kortere end %1$d timer</item>

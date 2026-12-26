@@ -256,6 +256,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">최대 %1$d자</item>
 	</plurals>
+	<string name="error_unsupported_characters">시계에 표시할 수 없는 문자: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">%1$d시간 미만이어야 합니다</item>
 	</plurals>

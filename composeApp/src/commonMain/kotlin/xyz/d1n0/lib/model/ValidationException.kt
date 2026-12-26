@@ -1,5 +1,6 @@
 package xyz.d1n0.lib.model
 
+import xyz.d1n0.lib.helper.unsupportedCasioCharacters
 import kotlin.time.Duration
 
 /**
@@ -18,3 +19,20 @@ class DurationTooLongException(val limit: Duration, message: String) : Validatio
 
 /** A number outside [range]. */
 class ValueOutOfRangeException(val range: IntRange, message: String) : ValidationException(message)
+
+/** [characters] are the ones the watch has no byte for. */
+class UnsupportedCharactersException(val characters: List<String>, message: String) : ValidationException(message)
+
+/**
+ * Throws if [text] has characters the watch can't show. ■, which stands for a byte outside the
+ * character set, is accepted, so a text read from the watch can be saved again.
+ */
+internal fun requireCasioCharacters(text: String, name: String) {
+	val unsupported = text.unsupportedCasioCharacters()
+	if (unsupported.isNotEmpty()) {
+		throw UnsupportedCharactersException(
+			unsupported,
+			"$name has characters outside the Casio character set: $unsupported",
+		)
+	}
+}

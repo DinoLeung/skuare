@@ -255,6 +255,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">%1$d 文字以内にしてください</item>
 	</plurals>
+	<string name="error_unsupported_characters">ウォッチに表示できない文字: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">%1$d 時間未満にしてください</item>
 	</plurals>
