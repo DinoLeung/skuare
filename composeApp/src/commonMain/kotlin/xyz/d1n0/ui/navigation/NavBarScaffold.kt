@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.sharp.ArrowBack
 import androidx.compose.material.icons.sharp.Build
 import androidx.compose.material.icons.sharp.LinkOff
+import androidx.compose.material.icons.sharp.Favorite
 import androidx.compose.material.icons.sharp.MoreVert
 import androidx.compose.material.icons.sharp.Place
 import androidx.compose.material.icons.sharp.Settings
@@ -84,6 +85,7 @@ fun NavBarScaffold(
 	onUnsavedTabs: (List<String>) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
+	onOpenDonation: (() -> Unit)?,
 ) {
 	val sessionHandler = koinInject<WatchSessionHandler>()
 	// gone e.g. when it disconnected while App settings covered these screens, or when the app is
@@ -323,6 +325,16 @@ fun NavBarScaffold(
 									onOpenAppSettings()
 								},
 							)
+							if (onOpenDonation != null) {
+								DropdownMenuItem(
+									text = { Text(stringResource(Res.string.donate_title)) },
+									leadingIcon = { Icon(Icons.Sharp.Favorite, contentDescription = null) },
+									onClick = {
+										menuExpanded = false
+										onOpenDonation()
+									},
+								)
+							}
 						}
 					}
 				},

@@ -280,4 +280,13 @@
 		<item quantity="many">%1$d minuti</item>
 		<item quantity="other">%1$d minuti</item>
 	</plurals>
+
+	<string name="donate_title">Dona</string>
+	<string name="donate_back">Indietro</string>
+	<string name="donate_description">Skuare è gratuito e open source. Una donazione aiuta a coprire i costi di pubblicazione, come la quota annuale da sviluppatore per l'App Store. Non sblocca nulla.</string>
+	<string name="donate_unavailable">Le donazioni non sono disponibili al momento.</string>
+	<string name="donate_retry">Riprova</string>
+	<string name="donate_thanks">Grazie per il tuo sostegno!</string>
+	<string name="donate_pending">La tua donazione è in attesa di approvazione. Grazie!</string>
+	<string name="donate_failed">La donazione non è andata a buon fine.</string>
 </resources>

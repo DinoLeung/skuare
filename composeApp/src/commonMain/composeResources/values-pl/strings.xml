@@ -290,4 +290,13 @@
 		<item quantity="many">%1$d minut</item>
 		<item quantity="other">%1$d minuty</item>
 	</plurals>
+
+	<string name="donate_title">Przekaż darowiznę</string>
+	<string name="donate_back">Wstecz</string>
+	<string name="donate_description">Skuare jest darmową aplikacją o otwartym kodzie. Darowizna pomaga pokryć koszty jej publikowania, takie jak roczna opłata deweloperska w App Store. Niczego nie odblokowuje.</string>
+	<string name="donate_unavailable">Darowizny są teraz niedostępne.</string>
+	<string name="donate_retry">Spróbuj ponownie</string>
+	<string name="donate_thanks">Dziękujemy za wsparcie!</string>
+	<string name="donate_pending">Twoja darowizna czeka na zatwierdzenie. Dziękujemy!</string>
+	<string name="donate_failed">Nie udało się przekazać darowizny.</string>
 </resources>

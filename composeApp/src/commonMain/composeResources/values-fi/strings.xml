@@ -272,4 +272,13 @@
 		<item quantity="one">%1$d minuutti</item>
 		<item quantity="other">%1$d minuuttia</item>
 	</plurals>
+
+	<string name="donate_title">Lahjoita</string>
+	<string name="donate_back">Takaisin</string>
+	<string name="donate_description">Skuare on ilmainen ja avointa lähdekoodia. Lahjoitus auttaa maksamaan julkaisemisen kuluja, kuten App Storen vuotuisen kehittäjämaksun. Se ei avaa mitään lisätoimintoja.</string>
+	<string name="donate_unavailable">Lahjoittaminen ei ole juuri nyt mahdollista.</string>
+	<string name="donate_retry">Yritä uudelleen</string>
+	<string name="donate_thanks">Kiitos tuestasi!</string>
+	<string name="donate_pending">Lahjoituksesi odottaa hyväksyntää. Kiitos!</string>
+	<string name="donate_failed">Lahjoitus ei onnistunut.</string>
 </resources>

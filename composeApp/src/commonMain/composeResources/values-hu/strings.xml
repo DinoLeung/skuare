@@ -272,4 +272,13 @@
 		<item quantity="one">%1$d perc</item>
 		<item quantity="other">%1$d perc</item>
 	</plurals>
+
+	<string name="donate_title">Adományozás</string>
+	<string name="donate_back">Vissza</string>
+	<string name="donate_description">A Skuare ingyenes és nyílt forráskódú. Az adomány a közzététel költségeit segít fedezni, például az App Store éves fejlesztői díját. Semmit sem old fel.</string>
+	<string name="donate_unavailable">Az adományozás most nem érhető el.</string>
+	<string name="donate_retry">Újra</string>
+	<string name="donate_thanks">Köszönjük a támogatást!</string>
+	<string name="donate_pending">Az adományod jóváhagyásra vár. Köszönjük!</string>
+	<string name="donate_failed">Az adományozás nem sikerült.</string>
 </resources>

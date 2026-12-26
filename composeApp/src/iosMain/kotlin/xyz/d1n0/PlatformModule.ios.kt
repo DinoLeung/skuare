@@ -2,6 +2,8 @@ package xyz.d1n0
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import xyz.d1n0.donation.DonationStore
+import xyz.d1n0.donation.UnsupportedDonationStore
 import xyz.d1n0.data.database.databaseBuilder
 import xyz.d1n0.phone.IosLocationProvider
 import xyz.d1n0.phone.AppleMapsLinks
@@ -41,5 +43,6 @@ actual val platformModule: Module = module {
 	//  a temporary file then moved over the old one, marked NSURLIsExcludedFromBackupKey, like
 	//  AndroidCustomSoundStore. Pass the extension as AVAudioPlayer's fileTypeHint when ringing.
 	single<CustomSoundStore> { UnsupportedCustomSoundStore() }
+	single<DonationStore> { UnsupportedDonationStore() }
 	single<MapLinkBuilder> { AppleMapsLinks }
 }

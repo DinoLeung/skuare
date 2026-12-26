@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
@@ -74,6 +75,7 @@ fun PairingScreen(
 	onOpen: (watchId: String) -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
+	onOpenDonation: (() -> Unit)?,
 ) {
 	val permissionsControllerFactory = rememberPermissionsControllerFactory()
 	val permissionsController =
@@ -140,6 +142,7 @@ fun PairingScreen(
 		onOpenSettings = viewModel.permissionsController::openAppSettings,
 		onOpenAppSettings = onOpenAppSettings,
 		onOpenLocations = onOpenLocations,
+		onOpenDonation = onOpenDonation,
 	)
 }
 
@@ -152,6 +155,7 @@ private fun PairingScreenContent(
 	onOpenSettings: () -> Unit,
 	onOpenAppSettings: () -> Unit,
 	onOpenLocations: () -> Unit,
+	onOpenDonation: (() -> Unit)?,
 ) {
 	Scaffold(
 		snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -181,6 +185,16 @@ private fun PairingScreenContent(
 									onOpenAppSettings()
 								},
 							)
+							if (onOpenDonation != null) {
+								DropdownMenuItem(
+									text = { Text(stringResource(Res.string.donate_title)) },
+									leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) },
+									onClick = {
+										menuExpanded = false
+										onOpenDonation()
+									},
+								)
+							}
 							// needs no permissions, the demo watch uses no Bluetooth
 							DropdownMenuItem(
 								text = { Text(stringResource(Res.string.pairing_connect_demo_watch)) },
@@ -312,6 +326,7 @@ private fun PairingScreenPreview() {
 			onOpenSettings = {},
 			onOpenAppSettings = {},
 			onOpenLocations = {},
+			onOpenDonation = {},
 		)
 	}
 }
@@ -328,6 +343,7 @@ private fun PairingScreenEmptyPreview() {
 			onOpenSettings = {},
 			onOpenAppSettings = {},
 			onOpenLocations = {},
+			onOpenDonation = {},
 		)
 	}
 }
@@ -342,6 +358,7 @@ private fun PairingScreenNoPermissionPreview() {
 			onOpenSettings = {},
 			onOpenAppSettings = {},
 			onOpenLocations = {},
+			onOpenDonation = {},
 		)
 	}
 }

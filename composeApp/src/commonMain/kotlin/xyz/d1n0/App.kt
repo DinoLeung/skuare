@@ -6,6 +6,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.KoinApplicationPreview
 import org.koin.compose.koinInject
 import org.koin.dsl.module
+import xyz.d1n0.donation.DonationStore
+import xyz.d1n0.donation.UnsupportedDonationStore
 import xyz.d1n0.phone.CustomSoundStore
 import xyz.d1n0.phone.PhoneRinger
 import xyz.d1n0.phone.UnsupportedCustomSoundStore
@@ -39,6 +41,7 @@ fun AppPreview() {
 		single<LocaleFormatter> { IsoLocaleFormatter }
 		single<PhoneRinger> { UnsupportedPhoneRinger() }
 		single<CustomSoundStore> { UnsupportedCustomSoundStore() }
+		single<DonationStore> { UnsupportedDonationStore() }
 	}
 	KoinApplicationPreview(application = { modules(coreModule, uiModule, previewModule) }) {
 		App()

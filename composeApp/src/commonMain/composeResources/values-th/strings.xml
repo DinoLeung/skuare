@@ -268,4 +268,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d นาที</item>
 	</plurals>
+
+	<string name="donate_title">บริจาค</string>
+	<string name="donate_back">กลับ</string>
+	<string name="donate_description">Skuare เป็นแอปฟรีและโอเพนซอร์ส เงินบริจาคช่วยจ่ายค่าเผยแพร่แอป เช่น ค่าสมาชิกนักพัฒนารายปีของ App Store การบริจาคไม่ได้ปลดล็อกสิ่งใด</string>
+	<string name="donate_unavailable">ขณะนี้ยังบริจาคไม่ได้</string>
+	<string name="donate_retry">ลองอีกครั้ง</string>
+	<string name="donate_thanks">ขอบคุณที่สนับสนุน!</string>
+	<string name="donate_pending">การบริจาคของคุณกำลังรออนุมัติ ขอบคุณ!</string>
+	<string name="donate_failed">การบริจาคไม่สำเร็จ</string>
 </resources>
