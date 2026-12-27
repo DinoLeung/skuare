@@ -9,13 +9,11 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestClocks
-import xyz.d1n0.lib.model.writeClocks
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestClocks
+import xyz.d1n0.kasio.model.writeClocks
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -33,7 +31,6 @@ class TimezonesScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -41,7 +38,6 @@ class TimezonesScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
@@ -116,11 +112,24 @@ class TimezonesScreenViewModelTest {
 		val pinned = viewModel.uiState.value.savedClocks.pin(1)
 
 		viewModel.onEvent(TimezonesUiEvent.PinClock(index = 1))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(pinned, watch.clocks.value)
 		assertEquals(pinned, viewModel.uiState.value.savedClocks)
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aRejectedWriteIsReported() = runTest {
+		watch.close()
+		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.CLOCK) })
+		val viewModel = loadedViewModel()
+		val read = viewModel.uiState.value.savedClocks
+
+		viewModel.onEvent(TimezonesUiEvent.PinClock(index = 1))
+
+		assertFalse(viewModel.save())
+		assertEquals(read, viewModel.uiState.value.pendingClocks)
 	}
 }

@@ -25,10 +25,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import xyz.d1n0.lib.model.Clock
-import xyz.d1n0.lib.model.DstSettings
-import xyz.d1n0.lib.model.HomeClock
-import xyz.d1n0.lib.model.WorldClock
+import xyz.d1n0.kasio.model.Clock
+import xyz.d1n0.kasio.model.DstSettings
+import xyz.d1n0.kasio.model.HomeClock
+import xyz.d1n0.kasio.model.WorldClock
 import xyz.d1n0.ui.text.displayCity
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource

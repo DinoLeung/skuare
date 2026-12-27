@@ -15,17 +15,17 @@ import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.TextTooLongException
-import xyz.d1n0.lib.model.ValueOutOfRangeException
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchName
-import xyz.d1n0.lib.model.requestConnectionSettings
-import xyz.d1n0.lib.model.requestName
-import xyz.d1n0.lib.model.requestWatchSettings
-import xyz.d1n0.lib.model.writeName
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.TextTooLongException
+import xyz.d1n0.kasio.model.ValueOutOfRangeException
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchName
+import xyz.d1n0.kasio.model.requestConnectionSettings
+import xyz.d1n0.kasio.model.requestName
+import xyz.d1n0.kasio.model.requestWatchSettings
+import xyz.d1n0.kasio.model.writeName
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -167,7 +167,7 @@ class SettingsScreenViewModelTest {
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
 		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 15))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals("MY WATCH", watch.info.value.name?.value)
 		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
@@ -204,7 +204,7 @@ class SettingsScreenViewModelTest {
 
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)

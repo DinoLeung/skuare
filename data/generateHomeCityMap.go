@@ -145,8 +145,8 @@ func assignCityCodes(cities []*homeCity, iataCities []*iataCity, links map[strin
 
 func generateKotlin(cities []*homeCity) string {
 	var kotlinMap strings.Builder
-	kotlinMap.WriteString("package xyz.d1n0.lib.constant\n\n")
-	kotlinMap.WriteString("import xyz.d1n0.lib.model.HomeTimezone\n\n")
+	kotlinMap.WriteString("package xyz.d1n0.kasio.constant\n\n")
+	kotlinMap.WriteString("import xyz.d1n0.kasio.model.HomeTimezone\n\n")
 	kotlinMap.WriteString("val HomeTimezoneData: Map<Int, HomeTimezone> = mapOf(\n")
 
 	for _, city := range cities {

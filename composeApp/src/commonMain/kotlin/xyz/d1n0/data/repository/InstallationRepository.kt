@@ -4,7 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import xyz.d1n0.data.database.AppConfig
 import xyz.d1n0.data.database.AppConfigDao
-import xyz.d1n0.lib.model.AppInfo
+import xyz.d1n0.kasio.model.AppInfo
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

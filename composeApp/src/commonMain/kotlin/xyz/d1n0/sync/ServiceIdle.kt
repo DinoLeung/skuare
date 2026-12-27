@@ -1,6 +1,6 @@
 package xyz.d1n0.sync
 
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 
 /**
  * Whether the background sync service has nothing left to show or serve, and can stop: no
