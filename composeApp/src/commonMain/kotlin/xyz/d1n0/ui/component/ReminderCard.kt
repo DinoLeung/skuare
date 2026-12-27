@@ -20,10 +20,16 @@ import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
 
+/**
+ * A reminder's title, switch and schedule.
+ *
+ * @param label Names the reminder for screen readers, on its switch, e.g. Reminder 3.
+ */
 @Composable
 fun ReminderCard(
 	modifier: Modifier = Modifier,
 	reminder: Reminder,
+	label: String,
 
 	titleText: String = reminder.title.value,
 	onTitleChange: (String) -> Unit,
@@ -62,6 +68,7 @@ fun ReminderCard(
 				check = reminder.config.enable,
 				onCheckedChange = toggleChange,
 				enabled = configEnabled,
+				switchLabel = label,
 				modifier = Modifier.fillMaxWidth()
 			)
 
@@ -155,6 +162,7 @@ private fun ReminderCardPreview() {
 	SkuareTheme {
 		Column {
 			ReminderCard(
+				label = "Reminder 1",
 				reminder = Reminder(
 					ReminderTitle("Reminder once"),
 					ReminderConfig(
@@ -173,6 +181,7 @@ private fun ReminderCardPreview() {
 				daysOfWeekChange = {},
 			)
 			ReminderCard(
+				label = "Reminder 2",
 				reminder = Reminder(
 					ReminderTitle("Reminder Daily"),
 					ReminderConfig(
@@ -191,6 +200,7 @@ private fun ReminderCardPreview() {
 				daysOfWeekChange = {},
 			)
 			ReminderCard(
+				label = "Reminder 3",
 				reminder = Reminder(
 					ReminderTitle("Reminder weekly"),
 					ReminderConfig(
@@ -213,6 +223,7 @@ private fun ReminderCardPreview() {
 				daysOfWeekChange = {},
 			)
 			ReminderCard(
+				label = "Reminder 4",
 				reminder = Reminder(
 					ReminderTitle("Reminder monthly"),
 					ReminderConfig(
@@ -231,6 +242,7 @@ private fun ReminderCardPreview() {
 				daysOfWeekChange = {},
 			)
 			ReminderCard(
+				label = "Reminder 5",
 				reminder = Reminder(
 					ReminderTitle("Reminder yearly"),
 					ReminderConfig(

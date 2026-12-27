@@ -425,7 +425,8 @@ class Watch private constructor(
 		try {
 			translateNotConnected { peripheral.write(ioCharacteristic, data, WriteType.WithResponse) }
 		} catch (e: Exception) {
-			log.e { "Failed to write ${data.toHexString(HexFormat.UpperCase)}: ${e.message}" }
+			// the opcode only, the rest of the packet can hold what the user typed
+			log.e { "Failed to write ${data.firstOrNull()?.toHexString(HexFormat.UpperCase)}: ${e.message}" }
 			throw e
 		}
 	}
@@ -502,7 +503,7 @@ class Watch private constructor(
 		try {
 			translateNotConnected { peripheral.write(batchTransferCharacteristic, batch, WriteType.WithResponse) }
 		} catch (e: Exception) {
-			log.e { "Failed to write batch ${batch.toHexString(HexFormat.UpperCase)}: ${e.message}" }
+			log.e { "Failed to write a batch of ${records.size} records: ${e.message}" }
 			throw e
 		}
 	}

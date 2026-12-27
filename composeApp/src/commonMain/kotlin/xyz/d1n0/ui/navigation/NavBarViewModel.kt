@@ -25,6 +25,7 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val connectionManager: WatchConnectionManager by inject()
 	private val log: Log by inject()
+	private val lostChangesNotice: LostChangesNotice by inject()
 
 	val watchState: StateFlow<ConnectionState> get() = watch.state
 
@@ -54,6 +55,17 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 
 	private val _isSaving = MutableStateFlow(false)
 	val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
+	private val _saveFailed = MutableStateFlow(false)
+
+	/** Whether the watch didn't take all of the last save's changes, until [dismissSaveFailure]. */
+	val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
+	// a save that was cancelled before it ended, e.g. as the watch's scope closed
+	private var saveCutOff = false
+
+	// the user chose to disconnect, and was asked about unsaved changes
+	private var isDisconnectRequested = false
 
 	// known by now, the watch screens only open after the session read it
 	private val address: String? = watch.info.value.address
@@ -140,7 +152,19 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 
 	/** Disconnects the watch, [disconnectEvents] follows once it is disconnected. */
 	fun disconnect() {
+		isDisconnectRequested = true
 		viewModelScope.launch { disconnectWatch() }
+	}
+
+	/**
+	 * Raises [LostChangesNotice] if the watch [isGone] without having all the changes: a save was
+	 * cut off or failed, or edits were pending, unless the user chose to disconnect.
+	 *
+	 * @param hasUnsavedChanges Whether a screen has edits that aren't saved.
+	 */
+	fun onWatchLost(hasUnsavedChanges: Boolean) {
+		val isSaveLost = _isSaving.value || saveCutOff || _saveFailed.value
+		if (isSaveLost || (hasUnsavedChanges && !isDisconnectRequested)) lostChangesNotice.raise()
 	}
 
 	/** Disconnects the watch, a failure is logged rather than thrown into [viewModelScope]. */
@@ -156,16 +180,27 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 	fun saveAll(screens: Collection<SaveableScreen>) {
 		if (_isSaving.value) return
 		_isSaving.value = true
+		_saveFailed.value = false
+		saveCutOff = false
 
 		watch.scope.launch {
+			var isFinished = false
 			try {
-				screens
+				// map, not all, so a failed screen doesn't keep the next ones from saving
+				val taken = screens
 					.filter { it.saveState.value.canSave }
-					.forEach { it.save() }
+					.map { it.save() }
+				_saveFailed.value = taken.any { !it }
+				isFinished = true
 			} finally {
+				saveCutOff = !isFinished
 				_isSaving.value = false
 			}
 		}
+	}
+
+	fun dismissSaveFailure() {
+		_saveFailed.value = false
 	}
 
 	fun dismissCustomModelIntro() {
@@ -198,6 +233,7 @@ class NavBarViewModel(val watch: Watch) : ViewModel(), KoinComponent {
 			}
 			if (disconnect) {
 				log.i { "Disconnecting to recover from a watch error, $model is used on reconnect" }
+				isDisconnectRequested = true
 				disconnectWatch()
 				return@launch
 			}

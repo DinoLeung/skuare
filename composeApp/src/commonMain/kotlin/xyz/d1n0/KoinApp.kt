@@ -26,6 +26,7 @@ import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler
+import xyz.d1n0.ui.navigation.LostChangesNotice
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
@@ -71,6 +72,7 @@ val coreModule = module {
 }
 
 val uiModule = module {
+	singleOf(::LostChangesNotice)
 	viewModel { params -> PairingScreenViewModel(permissionsController = params[0]) }
 	viewModel { params ->
 		AppSettingsScreenViewModel(
