@@ -181,8 +181,12 @@ suspend fun Watch.writeTime(delay: Duration = 0.seconds) {
 	} catch (e: CancellationException) {
 		throw e
 	} catch (e: Exception) {
-		throw timeWriteFailure(e) { state.first { it is State.Disconnecting || it is State.Disconnected } }
+		throw timeWriteFailure(e) { awaitDisconnecting() }
 	}
+}
+
+private suspend fun Watch.awaitDisconnecting() {
+	state.first { it is State.Disconnecting || it is State.Disconnected }
 }
 
 suspend fun Watch.requestAlarms() {
@@ -433,6 +437,9 @@ suspend fun Watch.writeClocksTimezones(clocksSettings: ClocksSettings): Result<C
  * 3. Writes time zone radio configuration and coordinates.
  * 4. Sends the current date and time (optionally delayed) to the watch.
  *
+ * A clocks or time zone write that fails as the watch disconnects is thrown as
+ * [ClocksWriteUnansweredException], see [clocksWriteFailure]. The time write throws as [writeTime].
+ *
  * @param delay Optional delay to apply to the current time before syncing (default is 0).
  */
 suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
@@ -448,7 +455,13 @@ suspend fun Watch.adjustTime(delay: Duration = 0.seconds) =
 				}
 			} ?: throw WatchTimeoutException("Timeout waiting for clocks initialization")
 		}
-		writeClocksAndTimeZoneData(clocks.value)
+		try {
+			writeClocksAndTimeZoneData(clocks.value)
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			throw clocksWriteFailure(e) { awaitDisconnecting() }
+		}
 		writeTime(delay = delay)
 	}.onSuccess {
 		log.d { "Time sync completed" }
