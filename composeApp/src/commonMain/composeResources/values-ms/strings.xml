@@ -145,6 +145,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Tajuk</string>
+	<string name="reminder_name">Peringatan %1$d</string>
 	<string name="reminder_recurrence">Pengulangan</string>
 	<string name="reminder_date_on">Pada</string>
 	<string name="reminder_from">Daripada</string>

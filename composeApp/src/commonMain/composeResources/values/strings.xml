@@ -205,6 +205,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Title</string>
+	<string name="reminder_name">Reminder %1$d</string>
 	<string name="reminder_recurrence">Recurrence</string>
 	<!-- Date of a reminder that happens once -->
 	<string name="reminder_date_on">On</string>

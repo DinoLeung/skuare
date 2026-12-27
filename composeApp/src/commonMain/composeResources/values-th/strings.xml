@@ -146,6 +146,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">หัวข้อ</string>
+	<string name="reminder_name">เตือนความจำ %1$d</string>
 	<string name="reminder_recurrence">การทำซ้ำ</string>
 	<string name="reminder_date_on">ในวันที่</string>
 	<string name="reminder_from">ตั้งแต่</string>
