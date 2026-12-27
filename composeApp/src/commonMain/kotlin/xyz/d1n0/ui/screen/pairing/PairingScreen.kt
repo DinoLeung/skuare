@@ -225,12 +225,14 @@ private fun PairingScreenContent(
 			Column(
 				modifier = Modifier
 					.fillMaxSize()
-					.padding(scaffoldPadding),
+					.padding(scaffoldPadding)
+					.padding(32.dp),
 				horizontalAlignment = Alignment.CenterHorizontally,
 				verticalArrangement = Arrangement.Center,
 			) {
 				Button(onClick = onOpenSettings) {
-					Text(stringResource(Res.string.pairing_grant_permissions))
+					// centred when it takes several lines
+					Text(stringResource(Res.string.pairing_grant_permissions), textAlign = TextAlign.Center)
 				}
 			}
 		} else if (state.pairedWatches.isEmpty()) {
