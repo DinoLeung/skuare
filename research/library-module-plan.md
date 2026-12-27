@@ -28,7 +28,8 @@ yet.
 | Logging          | A singleton like today's `object Log`, holding `var logger: Logger` (Kermit, tag `kasio`). Users assign their own `Logger`, or change its writers and severity. Kable's own logs are routed into it. |
 | Platforms        | `android`, `iosArm64`, `iosSimulatorArm64`, `iosX64`, `macosArm64`. `iosX64` added 2026-12-27, see [Platforms](#platforms). JVM, JS and wasmJs once someone asks. |
 | API checks       | No explicit API mode. Kotlin's ABI validation from `kasio-0.1.0` on, with the API dump committed, so every API change shows in the pull request diff. |
-| Distribution     | Source only for now: users include the repository as a Gradle composite build or a git submodule. No Maven Central or JitPack yet. |
+| Distribution     | Maven Central, decided 2026-12-27, replacing source only. A composite build still works. No JitPack, it builds on Linux only, so it has no Apple targets. |
+| Release notes    | GitHub releases, generated from `kasio` scoped commits, decided 2026-12-27. No changelog file. |
 | Versions, tags   | kasio has its own semantic version, tagged `kasio-x.y.z`. App tags stay as they are (`x.y.z`, `x.y.z-rcN`). |
 | Commit subjects  | Library commits use the `kasio` scope: `feat(kasio):`, `fix(kasio):`, `refactor(kasio):`. The store changelog skips `feat(kasio):`, see [Tags and changelogs](#tags-and-changelogs). |
 | Docs             | A kasio README, and `CLAUDE.md` and `CONTRIBUTING.md` updated for the two modules. |
@@ -164,7 +165,7 @@ watchOS, JVM, JS and wasmJs.
   changes, and a change they can see lands with its own app commit. `fix(kasio):` subjects still
   count towards the "Bug fixes" line, since a protocol fix usually fixes the app too.
   `github-release-notes.sh` keeps both, it already shows the scope (`**kasio:** ...`).
-- kasio needs its own changelog.
+- kasio's release notes come from `scripts/github-release-notes.sh kasio`.
 
 ## License
 
@@ -376,6 +377,5 @@ branches 1–4 missed, the fix goes in a later commit, never in commit 2.
 Not in the milestone:
 
 - License, before Skuare's first iOS release, see [License](#license)
-- Maven Central, once someone asks for a published artifact
 - JVM, JS and wasmJs targets, see [Platforms](#platforms)
 - `skuare-x.y.z` app tags, if a third released thing comes
