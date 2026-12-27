@@ -151,8 +151,13 @@ fun NavBarScaffold(
 	LaunchedEffect(viewModel.disconnectEvents) {
 		// disconnectEvents drops a disconnect nobody collected, e.g. while App settings covered
 		// these screens, so the state is checked when they're shown again
-		if (viewModel.isGone) onClose()
-		else viewModel.disconnectEvents.collect { onClose() }
+		val onGone = {
+			// read now, not from the composition this effect started in
+			viewModel.onWatchLost(saveableScreens.values.any { it.saveState.value.hasUpdates })
+			onClose()
+		}
+		if (viewModel.isGone) onGone()
+		else viewModel.disconnectEvents.collect { onGone() }
 	}
 
 	LaunchedEffect(viewModel.reloadEvents) {
