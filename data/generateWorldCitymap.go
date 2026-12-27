@@ -133,15 +133,17 @@ func run() error {
 	}
 	assignCityCodes(cities, iataCities)
 
+	path := kasioConstantDir + "/WorldTimeZoneData.kt"
 	output := generateKotlin(cities, ianaVersion, release.TagName)
-	if err := os.WriteFile("worldCities.kt", []byte(output), 0o644); err != nil {
-		return fmt.Errorf("write worldCities.kt: %w", err)
+	if err := os.WriteFile(path, []byte(output), 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
 	}
 
 	fmt.Printf(
-		"Kotlin map with %d IANA %s timezone IDs has been written to worldCities.kt\n",
+		"Kotlin map with %d IANA %s timezone IDs has been written to %s\n",
 		len(cities),
 		ianaVersion,
+		path,
 	)
 
 	// last, so a failed download or boundary check leaves the app's city names as they were

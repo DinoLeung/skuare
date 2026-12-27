@@ -351,7 +351,7 @@ branches 1–4 missed, the fix goes in a later commit, never in commit 2.
   many commits as it did on `lib/model/Watch.kt` before the move
 - [ ] Merged with a merge commit, never squashed. A squash folds the rename, the move and the
   fixes into one commit, and the history no longer follows the files
-- [ ] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
+- [x] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
 - [ ] `CLAUDE.md`: layout, and the protocol and translation rules point at kasio.
   `CONTRIBUTING.md` likewise
 - [ ] Check: `./gradlew check allTests` on Linux; iOS and macOS compile and tests on a Mac; the
