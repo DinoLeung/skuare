@@ -1,8 +1,10 @@
 # Skuare
 
 Companion app for Casio G-Shock watches over BLE, built with Kotlin Multiplatform and Compose
-Multiplatform for Android and iOS. The app is offline by design: there are no networking
-dependencies, and none should be added.
+Multiplatform for Android and iOS. The app is offline by design: it has no networking code of its
+own, and no networking dependencies should be added. The one exception is Play Billing, for
+donations, which adds the `INTERNET` and `ACCESS_NETWORK_STATE` permissions through its own
+dependencies. Don't use them for anything else.
 
 ## Commands
 

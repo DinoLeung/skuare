@@ -27,6 +27,7 @@ import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
+import xyz.d1n0.ui.screen.donation.DonationScreenViewModel
 import xyz.d1n0.ui.screen.locations.LocationsScreenViewModel
 import xyz.d1n0.ui.screen.timezones.TimezonesScreenViewModel
 import xyz.d1n0.ui.screen.pairing.PairingScreenViewModel
@@ -82,6 +83,7 @@ val uiModule = module {
 	}
 	// not viewModelOf, it would ask Koin for the clock and time zone too
 	viewModel { LocationsScreenViewModel(pressedLocationRepository = get(), appSettingsRepository = get()) }
+	viewModel { DonationScreenViewModel(store = get()) }
 
 	// the watch screens, for the watch they were opened for, see NavBarScaffold
 	viewModel { params -> NavBarViewModel(watch = params.get()) }

@@ -286,4 +286,13 @@
 		<item quantity="many">%1$d minuty</item>
 		<item quantity="other">%1$d minut</item>
 	</plurals>
+
+	<string name="donate_title">Přispět</string>
+	<string name="donate_back">Zpět</string>
+	<string name="donate_description">Skuare je zdarma a s otevřeným zdrojovým kódem. Příspěvek pomáhá hradit jeho vydávání, například roční vývojářský poplatek pro App Store. Nic neodemyká.</string>
+	<string name="donate_unavailable">Přispívání teď není dostupné.</string>
+	<string name="donate_retry">Zkusit znovu</string>
+	<string name="donate_thanks">Děkujeme za podporu!</string>
+	<string name="donate_pending">Váš příspěvek čeká na schválení. Děkujeme!</string>
+	<string name="donate_failed">Příspěvek se nezdařil.</string>
 </resources>

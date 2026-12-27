@@ -5,4 +5,5 @@ sealed class RootNavRoute(val route: String) {
 	data object Watch : RootNavRoute("watch")
 	data object AppSettings : RootNavRoute("app_settings")
 	data object Locations : RootNavRoute("locations")
+	data object Donation : RootNavRoute("donation")
 }

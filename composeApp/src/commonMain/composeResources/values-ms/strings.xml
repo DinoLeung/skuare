@@ -267,4 +267,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d minit</item>
 	</plurals>
+
+	<string name="donate_title">Derma</string>
+	<string name="donate_back">Kembali</string>
+	<string name="donate_description">Skuare percuma dan bersumber terbuka. Derma membantu membayar kos penerbitannya, seperti yuran pembangun tahunan untuk App Store. Derma tidak membuka sebarang ciri.</string>
+	<string name="donate_unavailable">Derma tidak tersedia buat masa ini.</string>
+	<string name="donate_retry">Cuba lagi</string>
+	<string name="donate_thanks">Terima kasih atas sokongan anda!</string>
+	<string name="donate_pending">Derma anda menunggu kelulusan. Terima kasih!</string>
+	<string name="donate_failed">Derma tidak berjaya.</string>
 </resources>

@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.tooling.preview.Preview
 import org.koin.android.ext.android.inject
+import xyz.d1n0.donation.PlayDonationStore
 import xyz.d1n0.sync.WatchNotifications
 import xyz.d1n0.sync.WatchOpenRequests
 
 class MainActivity : ComponentActivity() {
 	private val openRequests: WatchOpenRequests by inject()
+	private val donations: PlayDonationStore by inject()
 
 	/**
 	 * Tokens of the notification intents taken, see [WatchNotifications.EXTRA_OPEN_TOKEN], kept
@@ -56,6 +58,11 @@ class MainActivity : ComponentActivity() {
 
 			App()
 		}
+	}
+
+	override fun onResume() {
+		super.onResume()
+		donations.onResume(this)
 	}
 
 	override fun onSaveInstanceState(outState: Bundle) {

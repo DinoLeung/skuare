@@ -266,4 +266,13 @@
 	<plurals name="settings_connection_timeout_minutes">
 		<item quantity="other">%1$d phút</item>
 	</plurals>
+
+	<string name="donate_title">Quyên góp</string>
+	<string name="donate_back">Quay lại</string>
+	<string name="donate_description">Skuare là ứng dụng miễn phí và mã nguồn mở. Khoản quyên góp giúp trang trải chi phí phát hành, chẳng hạn phí nhà phát triển hằng năm của App Store. Quyên góp không mở khóa gì cả.</string>
+	<string name="donate_unavailable">Hiện chưa thể quyên góp.</string>
+	<string name="donate_retry">Thử lại</string>
+	<string name="donate_thanks">Cảm ơn bạn đã ủng hộ!</string>
+	<string name="donate_pending">Khoản quyên góp đang chờ phê duyệt. Cảm ơn bạn!</string>
+	<string name="donate_failed">Quyên góp không thành công.</string>
 </resources>

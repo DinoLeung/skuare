@@ -11,6 +11,7 @@ compose-material3 = "1.9.0"
 material-icons = "1.7.3"
 kotlin = "2.4.21"
 datetime = "0.8.0"
+billing = "9.2.1"
 coroutines = "1.11.0"
 kermit = "2.2.0"
 kable = "0.46.0"
@@ -45,6 +46,9 @@ androidx-navigation-compose = { group = "org.jetbrains.androidx.navigation", nam
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
 kotlinx-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+
+# Donations, Google Play only
+billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 
 # Logs
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }

@@ -273,4 +273,13 @@
 		<item quantity="one">%1$d λεπτό</item>
 		<item quantity="other">%1$d λεπτά</item>
 	</plurals>
+
+	<string name="donate_title">Δωρεά</string>
+	<string name="donate_back">Πίσω</string>
+	<string name="donate_description">Το Skuare είναι δωρεάν και ανοιχτού κώδικα. Μια δωρεά βοηθά να καλυφθεί το κόστος δημοσίευσής του, όπως η ετήσια συνδρομή προγραμματιστή για το App Store. Δεν ξεκλειδώνει τίποτα.</string>
+	<string name="donate_unavailable">Οι δωρεές δεν είναι διαθέσιμες αυτήν τη στιγμή.</string>
+	<string name="donate_retry">Δοκιμάστε ξανά</string>
+	<string name="donate_thanks">Σας ευχαριστούμε για την υποστήριξη!</string>
+	<string name="donate_pending">Η δωρεά σας περιμένει έγκριση. Σας ευχαριστούμε!</string>
+	<string name="donate_failed">Η δωρεά δεν ολοκληρώθηκε.</string>
 </resources>

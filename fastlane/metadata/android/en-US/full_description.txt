@@ -1,4 +1,4 @@
-Skuare is a minimal, open-source companion app for Casio G-Shock watches. It speaks the watch's Bluetooth protocol directly and never sends your data over the internet: the app has no network permission at all.
+Skuare is a minimal, open-source companion app for Casio G-Shock watches. It speaks the watch's Bluetooth protocol directly and never sends your data over the internet. The network permission is there only for Google Play's billing library, which takes optional donations.
 
 <b>Features</b>
 <ul>

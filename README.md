@@ -16,7 +16,8 @@ An alternative companion app that connects G-Shock watches via BLE.
 
 ## At a glance
 
-- Skuare has no account and no network permission. All data stays on the phone.
+- Skuare has no account and no server. Your watch data and locations stay on the phone. The
+  network permission is there for Google's billing library, which takes optional donations.
 - Skuare sets the time, home and world time zones, alarms, timer, reminders and watch settings.
   For the full list, see [Supported watch features](#supported-watch-features).
 - On Android, Skuare adjusts the watch time in the background when the watch connects.

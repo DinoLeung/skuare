@@ -285,4 +285,13 @@
 		<item quantity="many">%1$d минут</item>
 		<item quantity="other">%1$d минуты</item>
 	</plurals>
+
+	<string name="donate_title">Пожертвовать</string>
+	<string name="donate_back">Назад</string>
+	<string name="donate_description">Skuare — бесплатное приложение с открытым кодом. Пожертвование помогает оплатить его публикацию, например ежегодный взнос разработчика в App Store. Оно ничего не разблокирует.</string>
+	<string name="donate_unavailable">Пожертвования сейчас недоступны.</string>
+	<string name="donate_retry">Повторить</string>
+	<string name="donate_thanks">Спасибо за поддержку!</string>
+	<string name="donate_pending">Ваше пожертвование ожидает подтверждения. Спасибо!</string>
+	<string name="donate_failed">Пожертвование не прошло.</string>
 </resources>

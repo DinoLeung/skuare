@@ -278,4 +278,13 @@
 		<item quantity="few">%1$d minute</item>
 		<item quantity="other">%1$d de minute</item>
 	</plurals>
+
+	<string name="donate_title">Donează</string>
+	<string name="donate_back">Înapoi</string>
+	<string name="donate_description">Skuare este gratuită și open source. O donație ajută la acoperirea costurilor de publicare, cum ar fi taxa anuală de dezvoltator pentru App Store. Nu deblochează nimic.</string>
+	<string name="donate_unavailable">Donațiile nu sunt disponibile momentan.</string>
+	<string name="donate_retry">Încearcă din nou</string>
+	<string name="donate_thanks">Îți mulțumim pentru sprijin!</string>
+	<string name="donate_pending">Donația ta așteaptă aprobarea. Mulțumim!</string>
+	<string name="donate_failed">Donația nu a reușit.</string>
 </resources>

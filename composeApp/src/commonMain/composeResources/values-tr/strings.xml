@@ -274,4 +274,13 @@
 		<item quantity="one">%1$d dakika</item>
 		<item quantity="other">%1$d dakika</item>
 	</plurals>
+
+	<string name="donate_title">Bağış yap</string>
+	<string name="donate_back">Geri</string>
+	<string name="donate_description">Skuare ücretsiz ve açık kaynaklıdır. Bağışınız, App Store'un yıllık geliştirici ücreti gibi yayınlama giderlerine katkı sağlar. Herhangi bir özelliğin kilidini açmaz.</string>
+	<string name="donate_unavailable">Bağış şu anda yapılamıyor.</string>
+	<string name="donate_retry">Tekrar dene</string>
+	<string name="donate_thanks">Desteğiniz için teşekkürler!</string>
+	<string name="donate_pending">Bağışınız onay bekliyor. Teşekkürler!</string>
+	<string name="donate_failed">Bağış tamamlanamadı.</string>
 </resources>

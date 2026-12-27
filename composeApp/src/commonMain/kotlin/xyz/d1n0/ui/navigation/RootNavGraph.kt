@@ -12,12 +12,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import org.koin.compose.koinInject
+import xyz.d1n0.donation.DonationStore
 import xyz.d1n0.lib.model.Watch
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.ui.component.LeaveDialog
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreen
+import xyz.d1n0.ui.screen.donation.DonationScreen
 import xyz.d1n0.ui.screen.locations.LocationsScreen
 import xyz.d1n0.ui.screen.pairing.PairingScreen
 
@@ -35,6 +37,7 @@ fun RootNavGraph() {
 
 	val openRequests = koinInject<WatchOpenRequests>()
 	val sessionHandler = koinInject<WatchSessionHandler>()
+	val donationStore = koinInject<DonationStore>()
 
 	// the watch the watch screens are open for, see Watch.id. Kept across a reload
 	var watchId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,7 +120,8 @@ fun RootNavGraph() {
 	// list, so none stays below the watch opened
 	val onCoveringScreen = {
 		val route = rootNavHostController.currentDestination?.route
-		route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route
+		route == RootNavRoute.AppSettings.route || route == RootNavRoute.Locations.route ||
+			route == RootNavRoute.Donation.route
 	}
 	// a connection not reported yet, e.g. the screens were restored and not shown since, counts as
 	// current: replacing screens that may hold unsaved changes is the worse mistake, and screens
@@ -248,6 +252,11 @@ fun RootNavGraph() {
 		rootNavHostController.navigate(RootNavRoute.Locations.route) { launchSingleTop = true }
 	}
 
+	// like App settings, on top of the pairing or the watch screens. Null hides its menu item
+	val onOpenDonation: (() -> Unit)? = if (donationStore.isSupported) {
+		{ rootNavHostController.navigate(RootNavRoute.Donation.route) { launchSingleTop = true } }
+	} else null
+
 	// navigateUp never pops the start destination, a double tap on back can't empty the back stack
 	val onBack: () -> Unit = { rootNavHostController.navigateUp() }
 
@@ -260,6 +269,7 @@ fun RootNavGraph() {
 				onOpen = onOpenFromList,
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,
+				onOpenDonation = onOpenDonation,
 			)
 		}
 		composable(RootNavRoute.Watch.route) {
@@ -273,6 +283,7 @@ fun RootNavGraph() {
 				onUnsavedTabs = { unsavedTabs = it },
 				onOpenAppSettings = onOpenAppSettings,
 				onOpenLocations = onOpenLocations,
+				onOpenDonation = onOpenDonation,
 			)
 		}
 		composable(RootNavRoute.AppSettings.route) {
@@ -280,6 +291,9 @@ fun RootNavGraph() {
 		}
 		composable(RootNavRoute.Locations.route) {
 			LocationsScreen(onBack = onBack)
+		}
+		composable(RootNavRoute.Donation.route) {
+			DonationScreen(onBack = onBack)
 		}
 	}
 }

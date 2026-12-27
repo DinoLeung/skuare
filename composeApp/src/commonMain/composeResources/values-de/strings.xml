@@ -274,4 +274,13 @@
 		<item quantity="one">%1$d Minute</item>
 		<item quantity="other">%1$d Minuten</item>
 	</plurals>
+
+	<string name="donate_title">Spenden</string>
+	<string name="donate_back">Zurück</string>
+	<string name="donate_description">Skuare ist kostenlos und quelloffen. Eine Spende hilft, die Veröffentlichung zu bezahlen, etwa die jährliche Entwicklergebühr für den App Store. Sie schaltet nichts frei.</string>
+	<string name="donate_unavailable">Spenden sind gerade nicht möglich.</string>
+	<string name="donate_retry">Erneut versuchen</string>
+	<string name="donate_thanks">Danke für deine Unterstützung!</string>
+	<string name="donate_pending">Deine Spende wartet auf Bestätigung. Danke!</string>
+	<string name="donate_failed">Die Spende wurde nicht durchgeführt.</string>
 </resources>
