@@ -10,6 +10,7 @@
 	<string name="common_more_options">Mai multe opțiuni</string>
 	<string name="common_others">Altele</string>
 	<string name="common_save">Salvează</string>
+	<string name="common_save_failed">Nu toate modificările au fost salvate pe ceas</string>
 	<string name="common_selected">Selectat</string>
 	<string name="common_unknown_error">Eroare necunoscută</string>
 	<string name="common_list_join">%1$s, %2$s</string>

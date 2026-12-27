@@ -10,6 +10,7 @@
 	<string name="common_more_options">Інші параметри</string>
 	<string name="common_others">Інше</string>
 	<string name="common_save">Зберегти</string>
+	<string name="common_save_failed">Не всі зміни збережено в годиннику</string>
 	<string name="common_selected">Вибрано</string>
 	<string name="common_unknown_error">Невідома помилка</string>
 	<string name="common_list_join">%1$s, %2$s</string>

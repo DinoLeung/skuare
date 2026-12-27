@@ -18,6 +18,7 @@ import xyz.d1n0.lib.model.requestTimer
 import xyz.d1n0.lib.model.writeTimer
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wasTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -100,12 +101,15 @@ class TimerScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScre
 		watch.requestTimer()
 	}
 
-	override suspend fun save() {
-		val timer = _uiState.value.pendingTimer
+	override suspend fun save(): Boolean {
+		val state = _uiState.value
+		val timer = state.pendingTimer
 		_uiState.update { it.copy(isTimerLoading = true, isSaving = true) }
-		_uiState.writeAndReadBack(write = { watch.writeTimer(timer) }) { reported ->
+		val reported = _uiState.writeAndReadBack(write = { watch.writeTimer(timer) }) { reported ->
 			copy(isTimerLoading = false, isSaving = false, pendingTimer = reported ?: pendingTimer)
 		}
+		// only the duration is set, writing it resets the status
+		return wasTaken(state.savedTimer.duration, timer.duration, reported?.duration)
 	}
 
 	private fun onTimerInputChange(duration: Duration) = _uiState.updateCatching(

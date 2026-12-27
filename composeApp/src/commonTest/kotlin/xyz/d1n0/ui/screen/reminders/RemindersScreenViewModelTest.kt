@@ -123,7 +123,7 @@ class RemindersScreenViewModelTest {
 		val enable = !viewModel.uiState.value.savedConfigs[0].enable
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = enable))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(ReminderTitle("STANDUP"), watch.reminders.value.reminderTitles[0])
 		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
@@ -193,7 +193,8 @@ class RemindersScreenViewModelTest {
 
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = !config.enable))
-		viewModel.save()
+		// the title is taken, the config isn't
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(ReminderTitle("STANDUP"), state.savedTitles[0])

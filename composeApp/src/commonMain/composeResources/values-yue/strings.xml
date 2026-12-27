@@ -10,6 +10,7 @@
 	<string name="common_more_options">更多選項</string>
 	<string name="common_others">其他</string>
 	<string name="common_save">儲存</string>
+	<string name="common_save_failed">有啲改動冇儲存到隻錶度</string>
 	<string name="common_selected">揀咗</string>
 	<string name="common_unknown_error">未知錯誤</string>
 	<string name="common_list_join">%1$s、%2$s</string>

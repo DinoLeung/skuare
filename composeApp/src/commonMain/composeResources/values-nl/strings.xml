@@ -10,6 +10,7 @@
 	<string name="common_more_options">Meer opties</string>
 	<string name="common_others">Overige</string>
 	<string name="common_save">Opslaan</string>
+	<string name="common_save_failed">Niet alle wijzigingen zijn op het horloge opgeslagen</string>
 	<string name="common_selected">Geselecteerd</string>
 	<string name="common_unknown_error">Onbekende fout</string>
 	<string name="common_list_join">%1$s, %2$s</string>

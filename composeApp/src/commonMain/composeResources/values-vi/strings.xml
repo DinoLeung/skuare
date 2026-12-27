@@ -10,6 +10,7 @@
 	<string name="common_more_options">Thêm tùy chọn</string>
 	<string name="common_others">Khác</string>
 	<string name="common_save">Lưu</string>
+	<string name="common_save_failed">Không phải mọi thay đổi đều được lưu vào đồng hồ</string>
 	<string name="common_selected">Đã chọn</string>
 	<string name="common_unknown_error">Lỗi không xác định</string>
 	<string name="common_list_join">%1$s, %2$s</string>

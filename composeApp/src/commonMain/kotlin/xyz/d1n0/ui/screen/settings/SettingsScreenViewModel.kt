@@ -38,6 +38,7 @@ import xyz.d1n0.lib.model.writeName
 import xyz.d1n0.lib.model.writeWatchSettings
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wasTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -271,7 +272,7 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 		watch.requestConnectionSettings()
 	}
 
-	override suspend fun save() {
+	override suspend fun save(): Boolean {
 		// what to write is taken before the first write, editing is locked until the save ends
 		val state = _uiState.value
 		val isNameUpdated = state.isNameUpdated
@@ -287,21 +288,28 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 			)
 		}
 
+		var nameTaken = true
+		var watchSettingsTaken = true
+		var connectionSettingsTaken = true
 		// editing stays locked until every section ends, a watch error ends the loading of all of them
 		try {
 			if (isNameUpdated) {
-				_uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
+				val name = _uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
 					copy(isNameLoading = false, pendingName = reported ?: pendingName)
 				}
+				nameTaken = wasTaken(state.savedName, state.pendingName, name)
 				updateDisplayName()
 			}
 			if (isWatchSettingsUpdated) {
-				_uiState.writeAndReadBack(write = { watch.writeWatchSettings(state.pendingWatchSettings) }) { reported ->
+				val watchSettings = _uiState.writeAndReadBack(
+					write = { watch.writeWatchSettings(state.pendingWatchSettings) },
+				) { reported ->
 					copy(isWatchSettingsLoading = false, pendingWatchSettings = reported ?: pendingWatchSettings)
 				}
+				watchSettingsTaken = wasTaken(state.savedWatchSettings, state.pendingWatchSettings, watchSettings)
 			}
 			if (isConnectionSettingsUpdated) {
-				_uiState.writeAndReadBack(
+				val connectionSettings = _uiState.writeAndReadBack(
 					write = { watch.writeConnectionSettings(state.pendingConnectionSettings) },
 				) { reported ->
 					copy(
@@ -309,10 +317,13 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 						pendingConnectionSettings = reported ?: pendingConnectionSettings,
 					)
 				}
+				connectionSettingsTaken =
+					wasTaken(state.savedConnectionSettings, state.pendingConnectionSettings, connectionSettings)
 			}
 		} finally {
 			_uiState.update { it.copy(isSaving = false) }
 		}
+		return nameTaken && watchSettingsTaken && connectionSettingsTaken
 	}
 
 	/**

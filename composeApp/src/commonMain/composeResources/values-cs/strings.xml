@@ -10,6 +10,7 @@
 	<string name="common_more_options">Další možnosti</string>
 	<string name="common_others">Ostatní</string>
 	<string name="common_save">Uložit</string>
+	<string name="common_save_failed">Ne všechny změny se uložily do hodinek</string>
 	<string name="common_selected">Vybráno</string>
 	<string name="common_unknown_error">Neznámá chyba</string>
 	<string name="common_list_join">%1$s, %2$s</string>

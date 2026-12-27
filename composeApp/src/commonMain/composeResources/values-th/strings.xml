@@ -10,6 +10,7 @@
 	<string name="common_more_options">ตัวเลือกเพิ่มเติม</string>
 	<string name="common_others">อื่นๆ</string>
 	<string name="common_save">บันทึก</string>
+	<string name="common_save_failed">การเปลี่ยนแปลงบางรายการไม่ได้บันทึกลงนาฬิกา</string>
 	<string name="common_selected">เลือกแล้ว</string>
 	<string name="common_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
 	<string name="common_list_join">%1$s, %2$s</string>

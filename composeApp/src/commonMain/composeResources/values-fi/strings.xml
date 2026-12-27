@@ -10,6 +10,7 @@
 	<string name="common_more_options">Lisää vaihtoehtoja</string>
 	<string name="common_others">Muut</string>
 	<string name="common_save">Tallenna</string>
+	<string name="common_save_failed">Kaikkia muutoksia ei tallennettu kelloon</string>
 	<string name="common_selected">Valittu</string>
 	<string name="common_unknown_error">Tuntematon virhe</string>
 	<string name="common_list_join">%1$s, %2$s</string>

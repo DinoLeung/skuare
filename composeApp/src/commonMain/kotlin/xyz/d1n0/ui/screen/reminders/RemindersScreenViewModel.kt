@@ -17,6 +17,7 @@ import xyz.d1n0.lib.helper.replaceAt
 import xyz.d1n0.lib.model.*
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wereTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -192,7 +193,7 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 	 * Writes only the reminders that changed, each one is a packet of its own, then reads every
 	 * title, or every config, back.
 	 */
-	override suspend fun save() {
+	override suspend fun save(): Boolean {
 		val state = _uiState.value
 		val titleIndexes = state.updatedTitleIndexes
 		val configIndexes = state.updatedConfigIndexes
@@ -207,27 +208,32 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			reminderTitles = state.pendingTitles,
 			reminderConfigs = state.pendingConfigs,
 		)
+		var titlesTaken = true
+		var configsTaken = true
 		// editing stays locked until both stages end, a watch error ends the loading of both
 		try {
 			if (titleIndexes.isNotEmpty()) {
-				_uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
+				val titles = _uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
 					copy(
 						isTitlesLoading = false,
 						pendingTitles = reported?.zip(pendingTitles) { new, old -> new ?: old } ?: pendingTitles,
 					)
 				}
+				titlesTaken = state.pendingTitles.wereTaken(state.savedTitles, titles)
 			}
 			if (configIndexes.isNotEmpty()) {
-				_uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
+				val configs = _uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
 					copy(
 						isConfigsLoading = false,
 						pendingConfigs = reported?.zip(pendingConfigs) { new, old -> new ?: old } ?: pendingConfigs,
 					)
 				}
+				configsTaken = state.pendingConfigs.wereTaken(state.savedConfigs, configs)
 			}
 		} finally {
 			_uiState.update { it.copy(isSaving = false) }
 		}
+		return titlesTaken && configsTaken
 	}
 
 	private fun onReminderToggle(index: Int, enable: Boolean) = _uiState.updateCatching(

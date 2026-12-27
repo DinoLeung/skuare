@@ -10,6 +10,7 @@
 	<string name="common_more_options">Περισσότερες επιλογές</string>
 	<string name="common_others">Άλλα</string>
 	<string name="common_save">Αποθήκευση</string>
+	<string name="common_save_failed">Δεν αποθηκεύτηκαν όλες οι αλλαγές στο ρολόι</string>
 	<string name="common_selected">Επιλεγμένο</string>
 	<string name="common_unknown_error">Άγνωστο σφάλμα</string>
 	<string name="common_list_join">%1$s, %2$s</string>

@@ -167,7 +167,7 @@ class SettingsScreenViewModelTest {
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
 		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 15))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals("MY WATCH", watch.info.value.name?.value)
 		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
@@ -204,7 +204,7 @@ class SettingsScreenViewModelTest {
 
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)

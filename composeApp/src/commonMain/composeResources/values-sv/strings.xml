@@ -10,6 +10,7 @@
 	<string name="common_more_options">Fler alternativ</string>
 	<string name="common_others">Övrigt</string>
 	<string name="common_save">Spara</string>
+	<string name="common_save_failed">Alla ändringar sparades inte i klockan</string>
 	<string name="common_selected">Vald</string>
 	<string name="common_unknown_error">Okänt fel</string>
 	<string name="common_list_join">%1$s, %2$s</string>
