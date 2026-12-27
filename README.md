@@ -66,8 +66,8 @@ official app stores geolocation data online.
 
 As a long-time enthusiast of Casio watches and a proponent of user privacy, I was motivated to
 develop Skuare—a minimal app that speaks the G-Shock Bluetooth protocol.
-G-Shock watches are renowned for their robustness, and Skuare delivers the same level of
-resilience-ensure no personal data is ever transmitted over the internet.
+G-Shock watches are renowned for their robustness, and Skuare aims to be just as tough on privacy:
+no personal data is ever sent over the internet.
 
 The Bluetooth protocol was worked out mainly by capturing and analysing traffic between the official
 Casio app and my own watches.
@@ -164,12 +164,6 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
     - [x] Android companion device manager
     - [ ] iOS bluetooth central
 - [ ] Figure out unknown packets
-
-## To be fixed
-
-- [x] Handle multiple peripheral found when scanning for watches
-- [x] Handle multiple paired watches that can connect
-- [x] Default data when invalid data received from watch, including timezone
 
 ## Translations
 
