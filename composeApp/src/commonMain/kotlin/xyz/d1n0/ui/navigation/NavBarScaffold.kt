@@ -188,6 +188,20 @@ fun NavBarScaffold(
 		)
 	}
 
+	// in tab order, for the disconnect dialog
+	val unsavedTabs = navBarItems
+		.filter { saveStates[it.route]?.hasUpdates == true }
+		.map { stringResource(it.title) }
+	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
+	// now, and these would replace what those hold
+	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
+	var showDisconnectDialog by remember { mutableStateOf(false) }
+
+	// asks first if that would discard unsaved changes
+	val onDisconnectClick: () -> Unit = {
+		if (unsavedTabs.isEmpty()) viewModel.disconnect() else showDisconnectDialog = true
+	}
+
 	val watchError by viewModel.watchError.collectAsStateWithLifecycle()
 	watchError?.let { error ->
 		WatchErrorDialog(
@@ -200,7 +214,7 @@ fun NavBarScaffold(
 			},
 			onDisconnect = {
 				viewModel.dismissWatchError()
-				viewModel.disconnect()
+				onDisconnectClick()
 			},
 			onDismiss = viewModel::dismissWatchError,
 		)
@@ -219,15 +233,6 @@ fun NavBarScaffold(
 			onDismiss = { showCustomModelDialog = false },
 		)
 	}
-
-	// in tab order, for the disconnect dialog
-	val unsavedTabs = navBarItems
-		.filter { saveStates[it.route]?.hasUpdates == true }
-		.map { stringResource(it.title) }
-	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
-	// now, and these would replace what those hold
-	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
-	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {
 		DisconnectDialog(
@@ -258,7 +263,7 @@ fun NavBarScaffold(
 	val onBack: () -> Unit = {
 		when {
 			isSaving -> Unit
-			viewModel.isDemo -> if (unsavedTabs.isEmpty()) viewModel.disconnect() else showDisconnectDialog = true
+			viewModel.isDemo -> onDisconnectClick()
 			unsavedTabs.isEmpty() -> onClose()
 			else -> showLeaveDialog = true
 		}
@@ -301,10 +306,7 @@ fun NavBarScaffold(
 				},
 				actions = {
 					IconButton(
-						onClick = {
-							if (unsavedTabs.isEmpty()) viewModel.disconnect()
-							else showDisconnectDialog = true
-						},
+						onClick = onDisconnectClick,
 						// disconnecting mid-save could leave a write session half done
 						enabled = !isSaving && watchConnectionState.value is PeripheralState.Connected,
 					) {
