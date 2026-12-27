@@ -13,8 +13,8 @@ to them rather than repeating them.
 - **Report a bug** with the [bug report](https://github.com/DinoLeung/skuare/issues/new?template=bug_report.yml)
   form.
 - **Translate.** No Kotlin needed, see [TRANSLATING.md](TRANSLATING.md).
-- **Pick up an open item.** The README's Roadmap and To be fixed lists, and the notes in
-  [`research/`](research), list known open work.
+- **Pick up an open item.** The [open issues](https://github.com/DinoLeung/skuare/issues), the
+  README's Roadmap and the notes in [`research/`](research) list known open work.
 - **Suggest a feature** with the
   [feature request](https://github.com/DinoLeung/skuare/issues/new?template=feature_request.yml)
   form. Skuare is offline by design, so features that need a server or an account are out of scope.
