@@ -289,7 +289,7 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 		)
 
 	private fun onReminderStartDateChange(index: Int, date: LocalDate) = _uiState.updateCatching(
-		transform = { it.pendingConfigs[index].copy(startDate = date) },
+		transform = { it.pendingConfigs[index].withDates(startDate = date) },
 		onSuccess = {
 			copy(
 				pendingConfigs = pendingConfigs.replaceAt(index, it),
@@ -302,7 +302,7 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 	)
 
 	private fun onReminderEndDateChange(index: Int, date: LocalDate) = _uiState.updateCatching(
-		transform = { it.pendingConfigs[index].copy(endDate = date) },
+		transform = { it.pendingConfigs[index].withDates(endDate = date) },
 		onSuccess = {
 			copy(
 				pendingConfigs = pendingConfigs.replaceAt(index, it),

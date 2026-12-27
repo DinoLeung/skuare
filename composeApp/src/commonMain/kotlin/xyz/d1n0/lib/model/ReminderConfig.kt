@@ -10,8 +10,8 @@ import xyz.d1n0.lib.helper.toBcdByteArray
 data class ReminderConfig(
 	val enable: Boolean,
 	val recurrence: ReminderRecurrence,
-	var startDate: LocalDate,
-	var endDate: LocalDate,
+	val startDate: LocalDate,
+	val endDate: LocalDate,
 	val daysOfWeek: Set<ReminderDayOfWeek>,
 ) {
 	companion object {
@@ -33,16 +33,18 @@ data class ReminderConfig(
 				enable = bytes[0].toInt() and ReminderBitmask.ENABLE != 0,
 				recurrence = ReminderRecurrence.fromByte(bytes[0]),
 				startDate = startDate,
-				endDate = endDate,
+				endDate = maxOf(startDate, endDate),
 				daysOfWeek = ReminderDayOfWeek.daysFromByte(bytes[7]),
 			)
 		}
 	}
 
+	// The end date cannot precede the start date, use this instead of copy() to change either of them.
 	// Dates before the current date are kept as they are, what the watch does with them is not tested
-	init {
-		if (endDate < startDate) endDate = startDate
-	}
+	fun withDates(
+		startDate: LocalDate = this.startDate,
+		endDate: LocalDate = this.endDate,
+	) = copy(startDate = startDate, endDate = maxOf(startDate, endDate))
 
 	val bytes: ByteArray
 		get() = byteArrayOf(
