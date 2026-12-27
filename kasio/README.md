@@ -14,6 +14,10 @@ kasio works with the watches listed in the
 [Compatibility](../README.md#compatibility) table of the Skuare README. A watch marked Untested
 is not confirmed to work.
 
+## Changes
+
+See the [changelog](CHANGELOG.md).
+
 ## License
 
 kasio is licensed under GPL-3.0-only, see [LICENSE](../LICENSE).
@@ -21,9 +25,13 @@ kasio is licensed under GPL-3.0-only, see [LICENSE](../LICENSE).
 ## Use kasio
 
 kasio is not published to Maven Central or JitPack yet. Include this repository in your build
-instead, either as a Gradle composite build or as a git submodule.
+instead, as a Gradle composite build. You can keep a copy of it anywhere, for example as a git
+submodule of your project.
 
-Composite build, in your `settings.gradle.kts`:
+Your build must use the same Android Gradle plugin version as this repository, see `agp` in
+[`gradle/libs.versions.toml`](../gradle/libs.versions.toml). Gradle refuses to mix two versions.
+
+In your `settings.gradle.kts`:
 
 ```kotlin
 includeBuild("path/to/skuare") {
@@ -61,6 +69,11 @@ On iOS, add `NSBluetoothAlwaysUsageDescription` to your `Info.plist`.
 Find a watch with `Watch.scanner`, then connect to it with a `Watch`:
 
 ```kotlin
+import kotlinx.coroutines.flow.first
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.readName
+import xyz.d1n0.kasio.model.readTimer
+
 Watch.scanner.advertisements.first().let { advertisement ->
 	val watch = Watch(advertisement.peripheral(), advertisedName = advertisement.name)
 	try {
