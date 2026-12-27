@@ -62,7 +62,7 @@ interface PairedWatchDao {
 
 	/**
 	 * Updates the custom model of a watch paired as custom, a watch without one is left alone, so
-	 * a known [xyz.d1n0.lib.model.WatchModel] can't get one here. The first custom model is stored
+	 * a known [xyz.d1n0.kasio.model.WatchModel] can't get one here. The first custom model is stored
 	 * with the whole row when the watch is paired.
 	 *
 	 * @return Rows updated, 0 if the watch isn't paired or isn't custom.
@@ -121,7 +121,7 @@ interface PairedWatchDao {
 
 	/**
 	 * Removes the custom model and resets its intro, for a watch that is a known
-	 * [xyz.d1n0.lib.model.WatchModel] now, so its row is the same as a watch that never had one.
+	 * [xyz.d1n0.kasio.model.WatchModel] now, so its row is the same as a watch that never had one.
 	 */
 	@Query(
 		"""

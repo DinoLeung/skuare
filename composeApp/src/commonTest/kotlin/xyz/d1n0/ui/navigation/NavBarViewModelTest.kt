@@ -13,7 +13,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import com.juul.kable.State
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -25,11 +24,12 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.Watch
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -107,7 +107,7 @@ class NavBarViewModelTest {
 		viewModel.disconnect()
 		advanceTimeBy(6.seconds)
 
-		assertTrue(watch.state.value is State.Connected)
+		assertTrue(watch.state.value is ConnectionState.Connected)
 		assertTrue(viewModel.isGone)
 		assertEquals(1, closes.size)
 	}

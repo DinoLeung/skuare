@@ -13,10 +13,10 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.reminders.RemindersScreenViewModel

@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Saves a section of a [xyz.d1n0.ui.navigation.SaveableScreen] with [write], one of the watch's
- * writes that reads the section back, e.g. [xyz.d1n0.lib.model.writeAlarms], then ends the save
+ * writes that reads the section back, e.g. [xyz.d1n0.kasio.model.writeAlarms], then ends the save
  * with [onReadBack]. It gets what the watch reported, null when the read-back failed.
  *
  * The section should then show what the watch reported, even when it's the old value because the

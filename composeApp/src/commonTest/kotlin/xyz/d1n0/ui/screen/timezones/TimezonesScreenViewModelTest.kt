@@ -9,15 +9,11 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestClocks
-import xyz.d1n0.lib.model.writeClocks
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestClocks
+import xyz.d1n0.kasio.model.writeClocks
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,7 +31,6 @@ class TimezonesScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -43,7 +38,6 @@ class TimezonesScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
