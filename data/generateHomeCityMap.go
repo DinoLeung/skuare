@@ -46,10 +46,11 @@ func run() error {
 	}
 	assignCityCodes(cities, iataCities, parseTimeZoneLinks(ianaData))
 
-	if err := os.WriteFile("homeCities.kt", []byte(generateKotlin(cities)), 0o644); err != nil {
-		return fmt.Errorf("write homeCities.kt: %w", err)
+	path := kasioConstantDir + "/HomeTimeZoneData.kt"
+	if err := os.WriteFile(path, []byte(generateKotlin(cities)), 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
 	}
-	fmt.Println("Kotlin map has been written to homeCities.kt")
+	fmt.Printf("Kotlin map has been written to %s\n", path)
 
 	// last, so a failed download leaves the app's city names as they were
 	names := make([]cityDisplayName, 0, len(cities))
