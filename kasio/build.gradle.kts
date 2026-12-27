@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 plugins {
 	alias(libs.plugins.kotlinMultiplatform)
 	alias(libs.plugins.androidKotlinMultiplatformLibrary)
+	alias(libs.plugins.mavenPublish)
 }
 
 // Lets a composite build substitute xyz.d1n0:kasio with this project
@@ -55,6 +56,41 @@ kotlin {
 		commonTest.dependencies {
 			implementation(libs.kotlin.test)
 			implementation(libs.kotlinx.coroutines.test)
+		}
+	}
+}
+
+// Published as xyz.d1n0:kasio by .github/workflows/kasio-release.yml
+mavenPublishing {
+	// Uploads and validates only, the release is published by hand in the Central Portal
+	publishToMavenCentral()
+
+	// Maven Central needs signatures, publishToMavenLocal without a key still works
+	if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+		signAllPublications()
+	}
+
+	pom {
+		name.set("kasio")
+		description.set("Kotlin Multiplatform library for Casio G-Shock watches over Bluetooth Low Energy")
+		url.set("https://github.com/DinoLeung/skuare/tree/main/kasio")
+		licenses {
+			license {
+				name.set("GPL-3.0-only")
+				url.set("https://www.gnu.org/licenses/gpl-3.0.txt")
+			}
+		}
+		developers {
+			developer {
+				id.set("DinoLeung")
+				name.set("Dino Leung")
+				url.set("https://github.com/DinoLeung")
+			}
+		}
+		scm {
+			url.set("https://github.com/DinoLeung/skuare")
+			connection.set("scm:git:https://github.com/DinoLeung/skuare.git")
+			developerConnection.set("scm:git:ssh://git@github.com/DinoLeung/skuare.git")
 		}
 	}
 }
