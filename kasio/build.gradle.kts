@@ -29,7 +29,7 @@ kotlin {
 		}
 	}
 
-	// Apple targets only build on macOS, elsewhere Gradle skips them with a warning
+	// The libraries also build on Linux, but the Apple tests only run on macOS
 	iosArm64()
 	iosSimulatorArm64()
 	// Lets the tests run in the simulator on an Intel Mac

@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    # Apple targets only build on macOS, and the Unit Test workflow runs on Linux
+    # Apple tests only run on macOS, and the Unit Test workflow runs on Linux
     runs-on: macos-latest
     steps:
       - name: Checkout sources
@@ -45,7 +45,8 @@ jobs:
   publish:
     needs: build
     if: github.ref_type == 'tag'
-    runs-on: macos-latest
+    # Linux builds the Apple libraries too, as kasio has no cinterop or CocoaPods dependencies
+    runs-on: ubuntu-latest
     environment: maven-central
     steps:
       - name: Checkout sources
