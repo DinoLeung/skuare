@@ -4,7 +4,10 @@
 
 An alternative companion app that connects G-Shock watches via BLE.
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J1WRFA)
+<p>
+  <a href="https://play.google.com/store/apps/details?id=xyz.d1n0"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="54" align="middle"/></a>
+  <a href="https://ko-fi.com/J3J1WRFA"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" height="36" align="middle"/></a>
+</p>
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Time zones" width="160"/>
@@ -199,6 +202,7 @@ Some translated city names come from Unicode CLDR, under its own license. See
 This project is an independent, open-source implementation for communicating with Casio watches over
 Bluetooth. It is not affiliated with, endorsed by, or sponsored by Casio Computer Co., Ltd.
 All brand names and trademarks are the property of their respective owners.
+Google Play and the Google Play logo are trademarks of Google LLC.
 
 The Bluetooth communication protocol and data formats used by Casio watches were independently
 reverse-engineered through behavioral observation and traffic analysis.
