@@ -175,10 +175,10 @@ fun HandAdjustDialog(
 // A turn is clockwise or anticlockwise whatever the layout direction, so these must not mirror in
 // right-to-left languages like their AutoMirrored replacements do.
 @Suppress("DEPRECATION")
-private val anticlockwiseIcon = Icons.Outlined.RotateLeft
+internal val anticlockwiseIcon = Icons.Outlined.RotateLeft
 
 @Suppress("DEPRECATION")
-private val clockwiseIcon = Icons.Outlined.RotateRight
+internal val clockwiseIcon = Icons.Outlined.RotateRight
 
 /** How far a step moves the hands, for the steps field. */
 private val HandGroup.stepHint: StringResource
