@@ -89,8 +89,8 @@ and what a placeholder holds. You can delete any string you don't translate yet.
 ### 2. The notification (required)
 
 Copy `composeApp/src/androidMain/res/values/strings.xml` to
-`composeApp/src/androidMain/res/values-de/strings.xml` and translate the four notification
-strings. Leave out `app_name`, it is marked `translatable="false"`.
+`composeApp/src/androidMain/res/values-de/strings.xml` and translate all the strings.
+Leave out `app_name`, it is marked `translatable="false"`.
 
 ### 3. City names (optional)
 
@@ -194,8 +194,8 @@ on small screens.
 
 ## Send it
 
-Open a pull request with your files. Commit subjects follow conventional commits, and `feat` and
-`fix` subjects end up in the store changelog, so a new language is for example:
+Open a pull request with your files. Commit subjects follow conventional commits, and `feat`
+subjects are listed in the store changelog, so a new language is for example:
 
 ```
 feat: add German

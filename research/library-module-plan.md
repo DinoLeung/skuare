@@ -26,7 +26,7 @@ yet.
 | Custom models    | `useStoredAdvertisedName` becomes public behind `@DelicateKasioApi`: it overrides the advertised name the model comes from, and a wrong name fails silently. `useCustomModel` becomes plain public, describing an unknown watch is its normal use and misuse throws. `shouldSwitchToCustomModel` stays internal. |
 | Kable            | Not exposed in kasio's public API, see [Wrapping Kable](#wrapping-kable). |
 | Logging          | A singleton like today's `object Log`, holding `var logger: Logger` (Kermit, tag `kasio`). Users assign their own `Logger`, or change its writers and severity. Kable's own logs are routed into it. |
-| Platforms        | `android`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`. JVM, JS and wasmJs once someone asks, see [Platforms](#platforms). |
+| Platforms        | `android`, `iosArm64`, `iosSimulatorArm64`, `iosX64`, `macosArm64`. `iosX64` added 2026-12-27, see [Platforms](#platforms). JVM, JS and wasmJs once someone asks. |
 | API checks       | No explicit API mode. Kotlin's ABI validation from `kasio-0.1.0` on, with the API dump committed, so every API change shows in the pull request diff. |
 | Distribution     | Source only for now: users include the repository as a Gradle composite build or a git submodule. No Maven Central or JitPack yet. |
 | Versions, tags   | kasio has its own semantic version, tagged `kasio-x.y.z`. App tags stay as they are (`x.y.z`, `x.y.z-rcN`). |
@@ -144,7 +144,11 @@ watchOS, JVM, JS and wasmJs.
 - **JS, wasmJs:** Web Bluetooth, Chromium browsers only, and the user picks the device in a
   browser dialog. kotlinx-datetime also needs its time zone database artifact there, because
   `Timezone.kt` calls `TimeZone.of`.
-- **iosX64, watchOS:** left out. Kotlin is phasing out Intel Apple targets, and watchOS is niche.
+- **iosX64:** added 2026-12-27 (#154, #156), reversing the first decision to leave it out. On an
+  Intel Mac the iOS simulator is x86_64, so without the target kasio's tests can't run there, only
+  compile and link. Kotlin is phasing out Intel Apple targets, so remove it once Kotlin drops it,
+  it is one line in `kasio/build.gradle.kts`.
+- **watchOS:** left out, it is niche.
 
 ## Tags and changelogs
 
@@ -347,7 +351,7 @@ branches 1–4 missed, the fix goes in a later commit, never in commit 2.
   many commits as it did on `lib/model/Watch.kt` before the move
 - [ ] Merged with a merge commit, never squashed. A squash folds the rename, the move and the
   fixes into one commit, and the history no longer follows the files
-- [ ] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
+- [x] `data/generateWorldCitymap.go` and `data/generateHomeCityMap.go` write to the new paths
 - [ ] `CLAUDE.md`: layout, and the protocol and translation rules point at kasio.
   `CONTRIBUTING.md` likewise
 - [ ] Check: `./gradlew check allTests` on Linux; iOS and macOS compile and tests on a Mac; the

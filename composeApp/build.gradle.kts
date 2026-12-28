@@ -33,7 +33,12 @@ kotlin {
 	}
 
 	sourceSets {
+		// The app stores a watch's advertised name and gives it back, see useStoredAdvertisedName
+		all { languageSettings.optIn("xyz.d1n0.kasio.DelicateKasioApi") }
+
 		commonMain.dependencies {
+			implementation(projects.kasio)
+
 			implementation(libs.compose.runtime)
 			implementation(libs.compose.foundation)
 			implementation(libs.compose.material3)
@@ -53,8 +58,6 @@ kotlin {
 
 			implementation(libs.kermit)
 			implementation(libs.kermit.koin)
-
-			implementation(libs.kable)
 
 			api(libs.koin.core)
 			implementation(libs.koin.compose)
@@ -103,8 +106,8 @@ extensions.configure<ApplicationExtension> {
 		applicationId = "xyz.d1n0"
 		minSdk = libs.versions.android.minSdk.get().toInt()
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
-		versionCode = 18
-		versionName = "0.2.1-rc1"
+		versionCode = 19
+		versionName = "0.2.1-rc2"
 	}
 	packaging {
 		resources {

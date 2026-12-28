@@ -1,0 +1,21 @@
+- Add Cantonese
+- Add Kriol
+- Add Vietnamese
+- Add Ukrainian
+- Add Turkish
+- Add Swedish
+- Add Romanian
+- Add Dutch
+- Add Malay
+- Add Indonesian
+- Add Hungarian
+- Add Finnish
+- Add Greek
+- Add Danish
+- Add Czech
+- Add Norwegian Bokmål
+- Connect several watches at once
+- Add Polish
+- Open a watch's screens by tapping its notification
+- Choose a connected watch from the paired watch list
+- Bug fixes
