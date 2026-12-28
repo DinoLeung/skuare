@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">З’єднання з годинником</string>
+    <string name="notification_connected">Підключено до %1$s</string>
+    <string name="notification_connected_unnamed">Годинник підключено</string>
+    <string name="notification_syncing">Синхронізація часу</string>
+    <string name="notification_saving_location">Збереження місцеположення</string>
+    <string name="notification_channel_find_phone">Пошук телефона</string>
+    <string name="notification_find_phone_title">Годинник шукає цей телефон</string>
+    <string name="notification_find_phone_stop">Стоп</string>
+</resources>

@@ -6,7 +6,7 @@
     <string name="notification_connected_unnamed">Mit Uhr verbunden</string>
     <string name="notification_syncing">Uhrzeit wird synchronisiert</string>
     <string name="notification_saving_location">Standort wird gespeichert</string>
-    <string name="notification_channel_find_phone">Telefonsuche</string>
-    <string name="notification_find_phone_title">Deine Uhr sucht dieses Telefon</string>
+    <string name="notification_channel_find_phone">Handysuche</string>
+    <string name="notification_find_phone_title">Die Uhr sucht nach dem Handy</string>
     <string name="notification_find_phone_stop">Beenden</string>
 </resources>

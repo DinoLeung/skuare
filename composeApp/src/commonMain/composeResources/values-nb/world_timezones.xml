@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Norwegian Bokmål names of the cities in values/world_timezones.xml, where they differ from the English name.
+	Seeded from the Unicode CLDR 49 exemplar cities (nb, Unicode License v3, see THIRD_PARTY_NOTICES.md)
+	where the city is its time zone's city, translated by hand otherwise.
+	A city missing here, e.g. Berlin or GMT+5, shows its English name.
+-->
+<resources>
+	<string name="world_tz_4">Addis Abeba</string>
+	<string name="world_tz_6">Alger</string>
+	<string name="world_tz_15">Asjkhabad</string>
+	<string name="world_tz_19">Athen</string>
+	<string name="world_tz_23">Bagdad</string>
+	<string name="world_tz_35">Beograd</string>
+	<string name="world_tz_36">Belize by</string>
+	<string name="world_tz_39">Bisjkek</string>
+	<string name="world_tz_48">Brussel</string>
+	<string name="world_tz_49">București</string>
+	<string name="world_tz_52">Kairo</string>
+	<string name="world_tz_63">Chathamøyene</string>
+	<string name="world_tz_69">Tsjita</string>
+	<string name="world_tz_74">København</string>
+	<string name="world_tz_79">Damaskus</string>
+	<string name="world_tz_80">Dar-es-Salaam</string>
+	<string name="world_tz_93">Dusjanbe</string>
+	<string name="world_tz_94">Påskeøya</string>
+	<string name="world_tz_99">Firenze</string>
+	<string name="world_tz_104">Galápagosøyene</string>
+	<string name="world_tz_105">Genève</string>
+	<string name="world_tz_106">Genova</string>
+	<string name="world_tz_111">Guatemala by</string>
+	<string name="world_tz_118">Helsingfors</string>
+	<string name="world_tz_120">Ho Chi Minh-byen</string>
+	<string name="world_tz_122">Hongkong</string>
+	<string name="world_tz_140">Katmandu</string>
+	<string name="world_tz_149">Krasnojarsk</string>
+	<string name="world_tz_151">Kuwait by</string>
+	<string name="world_tz_158">Lisboa</string>
+	<string name="world_tz_166">Luxemburg</string>
+	<string name="world_tz_180">Mekka</string>
+	<string name="world_tz_184">Mexico by</string>
+	<string name="world_tz_186">Midwayøyene</string>
+	<string name="world_tz_187">Milano</string>
+	<string name="world_tz_194">Moskva</string>
+	<string name="world_tz_196">München</string>
+	<string name="world_tz_197">Muskat</string>
+	<string name="world_tz_200">Napoli</string>
+	<string name="world_tz_217">Panama by</string>
+	<string name="world_tz_232">Praha</string>
+	<string name="world_tz_239">Reykjavík</string>
+	<string name="world_tz_243">Roma</string>
+	<string name="world_tz_247">Sankt Petersburg</string>
+	<string name="world_tz_275">Tasjkent</string>
+	<string name="world_tz_278">Teheran</string>
+	<string name="world_tz_285">Torino</string>
+	<string name="world_tz_287">Ulan Bator</string>
+	<string name="world_tz_293">Wien</string>
+	<string name="world_tz_297">Warszawa</string>
+	<string name="world_tz_298">Washington D.C.</string>
+	<string name="world_tz_301">Jakutsk</string>
+	<string name="world_tz_305">Jekaterinburg</string>
+	<string name="world_tz_306">Jerevan</string>
+	<string name="world_tz_309">Zürich</string>
+	<string name="world_tz_311">Lord Howe-øya</string>
+	<string name="world_tz_312">Norfolkøya</string>
+	<string name="world_tz_313">Bakerøya</string>
+	<string name="world_tz_314">Marquesasøyene</string>
+</resources>

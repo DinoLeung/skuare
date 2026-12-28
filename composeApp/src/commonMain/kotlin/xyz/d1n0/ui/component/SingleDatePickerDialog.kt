@@ -1,13 +1,15 @@
 package xyz.d1n0.ui.component
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.datetime.LocalDate
-import xyz.d1n0.lib.helper.fromMillis
-import xyz.d1n0.lib.helper.toMillis
+import xyz.d1n0.kasio.helper.fromMillis
+import xyz.d1n0.kasio.helper.toMillis
 import xyz.d1n0.ui.boilerplate.DatePickerCustomFormatter
 import xyz.d1n0.ui.text.LocalLocaleFormatter
 import xyz.d1n0.ui.theme.SkuareTheme
@@ -43,6 +45,8 @@ fun SingleDatePickerDialog(
 			content = {
 				DatePicker(
 					state = state,
+					// a phone in landscape is lower than the calendar
+					modifier = Modifier.verticalScroll(rememberScrollState()),
 					showModeToggle = false,
 					dateFormatter = DatePickerCustomFormatter(LocalLocaleFormatter.current),
 				)

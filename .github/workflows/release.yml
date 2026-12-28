@@ -78,7 +78,7 @@ jobs:
           # Looks up the pull request behind each commit to credit other contributors
           GH_TOKEN: ${{ github.token }}
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           body_path: ${{ runner.temp }}/release-notes.md
           prerelease: ${{ steps.channel.outputs.prerelease }}
@@ -88,7 +88,7 @@ jobs:
           # a rerun after a failed Play upload replaces the assets of the first run
           overwrite_files: true
       - name: Upload to Google Play
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: xyz.d1n0

@@ -13,6 +13,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -75,6 +76,17 @@ class FindPhoneSoundsTest {
 
 		assertNull(sounds.choose(picked(bytes = bytes, size = null)))
 		assertEquals(FindPhoneSounds.MAX_SIZE_BYTES, store.stored?.size)
+	}
+
+	@Test
+	fun aNameLongerThanTheLimitIsCutAndKeepsItsExtension() = runTest {
+		// the name comes from the app that provides the file, not from a file system
+		assertNull(sounds.choose(picked(name = "a".repeat(5_000) + ".MP3")))
+
+		val name = assertNotNull(settings.findPhoneSettings().soundName)
+		assertEquals(FindPhoneSounds.MAX_NAME_LENGTH, name.length)
+		assertTrue(name.endsWith(".MP3"))
+		assertEquals("mp3", store.extension)
 	}
 
 	@Test
@@ -184,5 +196,16 @@ class FindPhoneSoundsTest {
 		assertEquals("", FindPhoneSounds.extensionOf("no extension"))
 		assertEquals("", FindPhoneSounds.extensionOf("odd.名字"))
 		assertEquals("", FindPhoneSounds.extensionOf("archive.tar.toolong"))
+	}
+
+	@Test
+	fun namesAreCutToTheLimit() {
+		val limit = FindPhoneSounds.MAX_NAME_LENGTH
+		assertEquals("Song.MP3", FindPhoneSounds.shortNameOf("Song.MP3"))
+		assertEquals("a".repeat(limit), FindPhoneSounds.shortNameOf("a".repeat(limit)))
+		assertEquals("a".repeat(limit), FindPhoneSounds.shortNameOf("a".repeat(limit + 1)))
+		assertEquals("a".repeat(limit - 4) + ".wav", FindPhoneSounds.shortNameOf("a".repeat(limit) + ".wav"))
+		// a character that takes two isn't cut in half
+		assertEquals("a".repeat(limit - 1), FindPhoneSounds.shortNameOf("a".repeat(limit - 1) + "\uD83C\uDFB5b"))
 	}
 }

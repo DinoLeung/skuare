@@ -16,6 +16,7 @@
 	<string name="common_more_options">More options</string>
 	<string name="common_others">Others</string>
 	<string name="common_save">Save</string>
+	<string name="common_save_failed">Not all changes were saved to the watch</string>
 	<string name="common_selected">Selected</string>
 	<string name="common_unknown_error">Unknown error</string>
 	<!-- Joins two items of a list, applied repeatedly for longer ones: "Alarms, Timer, Settings" -->
@@ -45,6 +46,8 @@
 	<string name="pairing_grant_permissions">Grant permissions from app settings</string>
 	<string name="pairing_no_watches">No paired watches</string>
 	<string name="pairing_no_watches_hint">Press and hold the MODE button (lower-left) on your watch, then tap + to pair it.</string>
+	<!-- Snackbar: the system's pairing dialog closed by itself because it found no watch -->
+	<string name="pairing_no_watch_found">No watch found. Press and hold the MODE button (lower-left) on your watch, then tap + to try again.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out. An unexpected error keeps its technical English description, see error_unexpected -->
 	<string name="pairing_connect_failed">Couldn't connect to the watch. %1$s</string>
 	<string name="paired_watch_forget_button">Forget watch</string>
@@ -71,7 +74,7 @@
 		<item quantity="other">Also delete its %1$d recorded locations</item>
 	</plurals>
 
-	<!-- App settings, opened from the gear in the title bar. Settings of the app itself, the Settings tab is the watch's -->
+	<!-- App settings, opened from the title bar's menu. Settings of the app itself, the Settings tab is the watch's -->
 	<string name="app_settings_title">App settings</string>
 	<string name="app_settings_back">Back</string>
 	<string name="app_settings_location_title">Record location</string>
@@ -178,6 +181,8 @@
 	<!-- Daylight saving time -->
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Pin</string>
+	<!-- Screen readers only: the state of the clock at the top of the list, see clock_pin -->
+	<string name="clock_pinned">Pinned</string>
 	<string name="timezone_picker_title">Select time zone</string>
 	<string name="timezone_picker_search">Time zone</string>
 	<string name="timezone_picker_clear_search">Clear search</string>
@@ -201,6 +206,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Title</string>
+	<string name="reminder_name">Reminder %1$d</string>
 	<string name="reminder_recurrence">Recurrence</string>
 	<!-- Date of a reminder that happens once -->
 	<string name="reminder_date_on">On</string>

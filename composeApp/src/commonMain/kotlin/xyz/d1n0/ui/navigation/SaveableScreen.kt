@@ -18,6 +18,10 @@ data class SaveState(
 interface SaveableScreen {
 	val saveState: StateFlow<SaveState>
 
-	/** Writes pending changes to the watch, suspending until the writes are sent. */
-	suspend fun save()
+	/**
+	 * Writes pending changes to the watch, suspending until it has been read back.
+	 *
+	 * @return False if the watch didn't take one of the changes, see [xyz.d1n0.ui.boilerplate.wasTaken].
+	 */
+	suspend fun save(): Boolean
 }

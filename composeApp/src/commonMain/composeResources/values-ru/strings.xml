@@ -10,6 +10,7 @@
 	<string name="common_more_options">Другие параметры</string>
 	<string name="common_others">Другое</string>
 	<string name="common_save">Сохранить</string>
+	<string name="common_save_failed">Не все изменения сохранены в часах</string>
 	<string name="common_selected">Выбрано</string>
 	<string name="common_unknown_error">Неизвестная ошибка</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -33,6 +34,7 @@
 	<string name="pairing_grant_permissions">Выдать разрешения в настройках приложения</string>
 	<string name="pairing_no_watches">Нет сопряжённых часов</string>
 	<string name="pairing_no_watches_hint">Нажмите и удерживайте кнопку MODE (слева внизу) на часах, затем нажмите +, чтобы выполнить сопряжение.</string>
+	<string name="pairing_no_watch_found">Часы не найдены. Нажмите и удерживайте кнопку MODE (слева внизу) на часах, затем нажмите +, чтобы повторить попытку.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">Не удалось подключиться к часам. %1$s</string>
 	<string name="paired_watch_forget_button">Забыть часы</string>
@@ -133,6 +135,7 @@
 	<string name="clock_world_time">Мировое время</string>
 	<string name="clock_dst">Летнее время</string>
 	<string name="clock_pin">Закрепить</string>
+	<string name="clock_pinned">Закреплено</string>
 	<string name="timezone_picker_title">Выберите часовой пояс</string>
 	<string name="timezone_picker_search">Часовой пояс</string>
 	<string name="timezone_picker_clear_search">Очистить поиск</string>
@@ -153,6 +156,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Название</string>
+	<string name="reminder_name">Напоминание %1$d</string>
 	<string name="reminder_recurrence">Повторение</string>
 	<string name="reminder_date_on">Дата</string>
 	<string name="reminder_from">С</string>

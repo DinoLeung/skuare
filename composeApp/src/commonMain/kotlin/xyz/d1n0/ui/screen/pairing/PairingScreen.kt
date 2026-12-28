@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +54,7 @@ import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import xyz.d1n0.ui.navigation.LostChangesNotice
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.sync.WatchConnection
@@ -61,8 +64,11 @@ import xyz.d1n0.ui.component.appVersion
 import xyz.d1n0.ui.text.userMessage
 import kotlin.time.Instant
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.koin.compose.koinInject
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import xyz.d1n0.resources.*
 
 @Composable
@@ -107,7 +113,26 @@ fun PairingScreen(
 			viewModel.onEvent(PairingUiEvent.ConnectErrorShown(connectError))
 		}
 	}
-	val watchPicker = rememberWatchPicker { viewModel.onEvent(PairingUiEvent.Connect(it)) }
+	// a disconnect closes the watch screens before they can say what was lost
+	val lostChangesNotice = koinInject<LostChangesNotice>()
+	val hasLostChanges by lostChangesNotice.pending.collectAsStateWithLifecycle()
+	val lostChangesMessage = stringResource(Res.string.common_save_failed)
+	LaunchedEffect(hasLostChanges) {
+		if (hasLostChanges) {
+			snackbarHostState.showSnackbar(lostChangesMessage)
+			lostChangesNotice.dismiss()
+		}
+	}
+	val scope = rememberCoroutineScope()
+	val watchPicker = rememberWatchPicker(
+		onPicked = { viewModel.onEvent(PairingUiEvent.Connect(it)) },
+		onNoWatchFound = {
+			// long, it says what to do on the watch
+			scope.launch {
+				snackbarHostState.showSnackbar(getString(Res.string.pairing_no_watch_found), duration = SnackbarDuration.Long)
+			}
+		},
+	)
 
 	BindEffect(viewModel.permissionsController)
 	LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -212,12 +237,14 @@ private fun PairingScreenContent(
 			Column(
 				modifier = Modifier
 					.fillMaxSize()
-					.padding(scaffoldPadding),
+					.padding(scaffoldPadding)
+					.padding(32.dp),
 				horizontalAlignment = Alignment.CenterHorizontally,
 				verticalArrangement = Arrangement.Center,
 			) {
 				Button(onClick = onOpenSettings) {
-					Text(stringResource(Res.string.pairing_grant_permissions))
+					// centred when it takes several lines
+					Text(stringResource(Res.string.pairing_grant_permissions), textAlign = TextAlign.Center)
 				}
 			}
 		} else if (state.pairedWatches.isEmpty()) {

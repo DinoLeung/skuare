@@ -7,12 +7,14 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.constant.WeekdayLanguage
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.constant.WeekdayLanguage
 import xyz.d1n0.ui.text.joinLocalized
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.theme.SkuareTheme
@@ -160,9 +162,11 @@ private fun <T> BaseEnumDropdown(
 								)
 						}
 					} else null,
-					modifier = if (isSelected)
+					modifier = (if (isSelected)
 						Modifier.background(MaterialTheme.colorScheme.primaryContainer)
-					else Modifier,
+					else Modifier)
+						// The check mark already says it in a menu with several choices
+						.then(if (isMultiSelect) Modifier else Modifier.semantics { selected = isSelected }),
 					colors = if (isSelected) MenuDefaults.itemColors(
 						textColor = MaterialTheme.colorScheme.onPrimaryContainer,
 						leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,

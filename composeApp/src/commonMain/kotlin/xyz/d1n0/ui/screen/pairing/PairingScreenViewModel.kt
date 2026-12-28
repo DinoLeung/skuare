@@ -2,8 +2,6 @@ package xyz.d1n0.ui.screen.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
 import dev.icerock.moko.permissions.Permission
@@ -22,7 +20,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -32,16 +29,20 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.sync.ConnectionStatus
+import xyz.d1n0.kasio.connection.WatchAdvertisement
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchConnection
+import xyz.d1n0.sync.WatchOpenOutcome
+import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.sync.WatchSessionHandler
+import xyz.d1n0.sync.connectionIn
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -90,7 +91,7 @@ sealed interface PairingUiEvent {
 	object StopSearching : PairingUiEvent
 	object RequestPermissions : PairingUiEvent
 	object StartDemo : PairingUiEvent
-	data class Connect(val peripheral: Peripheral) : PairingUiEvent
+	data class Connect(val peripheral: WatchPeripheral) : PairingUiEvent
 	data class Forget(val address: String, val deleteLocations: Boolean) : PairingUiEvent
 
 	/** Opens the watch screens for the connection with this [WatchConnection.id], once it is Ready. */
@@ -119,9 +120,22 @@ class PairingScreenViewModel(
 	private val pairedWatchRepository: PairedWatchRepository by inject()
 	private val pressedLocationRepository: PressedLocationRepository by inject()
 	private val presenceMonitor: WatchPresenceMonitor by inject()
+	private val watchOpenRequests: WatchOpenRequests by inject()
 
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
+
+	private val search = WatchSearch<WatchAdvertisement>(
+		scope = viewModelScope,
+		advertisements = { Watch.scanner.advertisements },
+		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
+		connect = { connect(it.peripheral(), advertisedName = it.name, unlessHeld = true) },
+		onFailure = {
+			log.e { "Failed to search: ${it.message}" }
+			_state.update { state -> state.copy(connectError = it) }
+		},
+		onSearching = { searching -> _state.update { it.copy(isSearching = searching) } },
+	)
 
 	// no buffer: a request sent while the screen isn't collecting, e.g. a second tap after the watch
 	// screens opened, is dropped rather than opening them again once the list is back
@@ -152,8 +166,12 @@ class PairingScreenViewModel(
 		}
 	}
 
-	private var searchJob: Job? = null
-	private var hasRequestedNotificationPermission = false
+	/**
+	 * The permissions are asked for once while this view model lives. A closed prompt resumes the
+	 * screen, which would ask again at once, and coming back from the watch screens, which keep it
+	 * on the back stack, would too.
+	 */
+	private var hasRequestedPermissions = false
 
 	init {
 		viewModelScope.launch {
@@ -168,23 +186,31 @@ class PairingScreenViewModel(
 			}
 		}
 
+		// a request from outside, e.g. a notification tap, opens a watch over the list. Like onOpening,
+		// the list takes no more taps meanwhile and drops the error it showed, and a scan left running
+		// would go on behind the watch screens. Only once the watch opens, not
+		// for a request that shows the list. A watch the scan found already is being paired, which
+		// isn't cancelled. isOpening ends when the list is shown again, as the watch opens over it, or
+		// when the open is declined
+		viewModelScope.launch {
+			watchOpenRequests.outcomes.collect {
+				if (it is WatchOpenOutcome.Open) {
+					stopScanning()
+					_state.update { state -> state.copy(isOpening = true, connectError = null) }
+				}
+				// the watch went before its screens could open: nothing is opening, the list takes taps again.
+				// After the Open it answers, the outcomes are in order
+				if (it is WatchOpenOutcome.Declined) _state.update { state -> state.copy(isOpening = false) }
+			}
+		}
+
 		viewModelScope.launch {
 			watchSessionHandler.connections.collect { connections ->
-				// a watch turning Ready, e.g. one a background session kept for the app after a
-				// lower-left long press: a search still running would connect the watch it finds in
-				// its place. The search's own watch turns Ready once the search is done anyway.
-				// Only one still held counts, not one let go for the search's own a moment ago. Held,
-				// not Ready: a session or a connect that started since still keeps the search from
-				// connecting a second watch
-				val wasReady = _state.value.connections.readyIds()
-				val turnedReady = connections.readyIds() - wasReady
-				if (turnedReady.any { watchConnectionManager.find(it) != null }) stopSearching()
 				_state.update { it.copy(connections = connections) }
 			}
 		}
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	fun onEvent(event: PairingUiEvent) {
 		// the watch screens are opening, see PairingUiState.isOpening. A picked watch isn't connected,
 		// nothing else would close it
@@ -200,7 +226,7 @@ class PairingScreenViewModel(
 		}
 		when (event) {
 			PairingUiEvent.RequestPermissions -> checkPermissions()
-			PairingUiEvent.Search -> startSearching()
+			PairingUiEvent.Search -> search.start()
 			PairingUiEvent.StopSearching -> stopSearching()
 			PairingUiEvent.StartDemo -> onStartDemo()
 			is PairingUiEvent.ConnectErrorShown -> _state.update {
@@ -209,11 +235,14 @@ class PairingScreenViewModel(
 			is PairingUiEvent.Connect -> viewModelScope.launch { connect(event.peripheral) }
 			is PairingUiEvent.Forget -> forget(event)
 			// checked again here, the status may have changed since the card was drawn. A search left
-			// running behind the watch screens would connect the watch it finds in place of this one
+			// running behind the watch screens would keep scanning where the user can't see it
 			is PairingUiEvent.Open -> watchSessionHandler.findReady(event.watchId)?.let {
 				if (_openRequests.trySend(it).isSuccess) onOpening()
 			}
+			// a search still scanning would find the watch once it is let go, if it advertises again, and
+			// pair it: the user has to search again for that
 			is PairingUiEvent.Disconnect -> watchSessionHandler.findReady(event.watchId)?.let {
+				stopScanning()
 				viewModelScope.launch { disconnect(it) }
 			}
 		}
@@ -223,6 +252,10 @@ class PairingScreenViewModel(
 	private val deferredForgets = mutableListOf<PairingUiEvent.Forget>()
 
 	private fun forget(event: PairingUiEvent.Forget) {
+		// like Disconnect, forgetting a connected watch lets it go. One with no connection on its card
+		// is left out, forgetting it doesn't end the search
+		val watch = _state.value.pairedWatches.firstOrNull { it.address == event.address }
+		if (watch?.connectionIn(_state.value.connections) != null) stopScanning()
 		viewModelScope.launch {
 			watchSessionHandler.forget(event.address, deleteLocations = event.deleteLocations)
 		}
@@ -253,35 +286,39 @@ class PairingScreenViewModel(
 	 * isn't kept for when it is back.
 	 */
 	private fun onOpening() {
-		stopSearching()
+		stopScanning()
 		_state.update { it.copy(isOpening = true, connectError = null) }
-	}
-
-	private fun startSearching() {
-		searchJob = viewModelScope.launch {
-			_state.update { it.copy(isSearching = true) }
-			// TODO: what if there are more than 1 peripheral found
-			Watch.scanner.advertisements.firstOrNull()?.let {
-				connect(Peripheral(it), advertisedName = it.name)
-				stopSearching()
-			}
-		}
 	}
 
 	/**
 	 * Connects and pairs the watch. It stays on the list, the user opens it once it is Ready.
 	 *
 	 * @param advertisedName See [WatchConnectionManager.connect].
+	 * @param unlessHeld Leaves the watch alone if it is connected by now, see
+	 *        [WatchSessionHandler.connectForegroundUnlessHeld].
+	 * @return False if the watch was left alone.
 	 */
-	private suspend fun connect(peripheral: Peripheral, advertisedName: String? = null) {
+	private suspend fun connect(
+		peripheral: WatchPeripheral,
+		advertisedName: String? = null,
+		unlessHeld: Boolean = false,
+	): Boolean {
+		var skipped = false
 		// a failed pairing is logged by the session, a watch without a card is disconnected there
-		runSuspendCatching { watchSessionHandler.connectForeground(peripheral, advertisedName) }
+		runSuspendCatching {
+			if (unlessHeld) {
+				watchSessionHandler.connectForegroundUnlessHeld(peripheral, advertisedName).also { skipped = it == null }
+			} else {
+				watchSessionHandler.connectForeground(peripheral, advertisedName)
+			}
+		}
 			.onFailure {
 				log.e { "Failed to connect: ${it.message}" }
 				_state.update { state -> state.copy(connectError = it) }
 			}
 			// a pairing that failed: the watch may stay on the list, with a card to open it from
-			.onSuccess { paired -> paired.exceptionOrNull()?.let { error -> _state.update { it.copy(connectError = error) } } }
+			.onSuccess { paired -> paired?.exceptionOrNull()?.let { error -> _state.update { it.copy(connectError = error) } } }
+		return !skipped
 	}
 
 	/** The [startDemo] running, see [onStartDemo]. */
@@ -306,7 +343,7 @@ class PairingScreenViewModel(
 	 * stored.
 	 */
 	private suspend fun startDemo() {
-		stopSearching()
+		stopScanning()
 		// the demo watch is held before this resumes with it, onListShown must not take it for a
 		// stray meanwhile. Set together with sendingDemo, nothing runs between
 		startingDemo = true
@@ -317,7 +354,7 @@ class PairingScreenViewModel(
 		}
 		// waits a moment for the screen, which may still be opening another watch. Not collected by
 		// then, e.g. App settings opened meanwhile: with no card to open it from, the demo watch
-		// would stay connected and keep background sync busy. A request the screen took but never
+		// would stay connected with nothing to disconnect it from. A request the screen took but never
 		// acted on is caught by onOpenRequestLost
 		var sent = false
 		try {
@@ -344,9 +381,9 @@ class PairingScreenViewModel(
 	 * Called each time the list is the screen on top again, e.g. back from the watch screens or
 	 * App settings, or the app coming back to the front. Ends [PairingUiState.isOpening].
 	 * A demo watch still connected then isn't open, back from its screens disconnects it, so its
-	 * open request was lost: it has no card to open or disconnect it from, and would keep
-	 * background sync busy. Not one whose request is still on its way, e.g. to a list shown again
-	 * after the activity was recreated.
+	 * open request was lost: it has no card to open or disconnect it from, so it would
+	 * stay connected with nothing to end it. Not one whose request is still on its way, e.g. to a
+	 * list shown again after the activity was recreated.
 	 */
 	fun onListShown() {
 		_state.update { it.copy(isOpening = false, isShown = true) }
@@ -367,14 +404,9 @@ class PairingScreenViewModel(
 			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
 	}
 
-	private fun List<WatchConnection>.readyIds(): Set<String> =
-		filter { it.status == ConnectionStatus.Ready }.mapTo(mutableSetOf()) { it.id }
+	private fun stopSearching() = search.stop()
 
-	private fun stopSearching() {
-		searchJob?.cancel().also {
-			_state.update { it.copy(isSearching = false) }
-		}
-	}
+	private fun stopScanning() = search.stopScanning()
 
 //    permissionsController.providePermission(Permission.BLUETOOTH_LE)
 //    permissionsController.providePermission(Permission.BACKGROUND_LOCATION)
@@ -386,10 +418,16 @@ class PairingScreenViewModel(
 				connectPermissionState = permissionsController.getPermissionState(Permission.BLUETOOTH_CONNECT)
 			)
 		}
+		// later resumes only read the states, e.g. after the user allowed them in the settings
+		if (hasRequestedPermissions) return@launch
+		hasRequestedPermissions = true
 		if (_state.value.scanPermissionState != PermissionState.Granted) requestScanPermission()
-		if (_state.value.connectPermissionState != PermissionState.Granted) requestConnectionPermission()
+		// Android asks for both with the same Nearby devices prompt, so not right after a denial of it
+		if (_state.value.scanPermissionState == PermissionState.Granted &&
+			_state.value.connectPermissionState != PermissionState.Granted
+		) requestConnectionPermission()
 		// Required for Android to show the ongoing connection notification in the notification shade.
-		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
+		if (presenceMonitor.isSupported) requestNotificationPermission()
 	}
 
 	private suspend fun requestScanPermission() = requestBluetoothPermission(
@@ -427,12 +465,7 @@ class PairingScreenViewModel(
 		}
 	}
 
-	/**
-	 * Asks once while this view model lives, so denying it doesn't bring the dialog back on every
-	 * resume, nor after coming back from the watch screens, which keep it on the back stack.
-	 */
 	private suspend fun requestNotificationPermission() {
-		hasRequestedNotificationPermission = true
 		val permissionState = permissionsController.getPermissionState(Permission.REMOTE_NOTIFICATION)
 		if (permissionState == PermissionState.Granted || permissionState == PermissionState.DeniedAlways) return
 		runSuspendCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }

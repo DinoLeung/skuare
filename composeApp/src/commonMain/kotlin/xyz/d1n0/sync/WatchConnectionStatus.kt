@@ -23,7 +23,7 @@ enum class ConnectionStatus {
 /**
  * A watch that is connecting or connected.
  *
- * @property id See [xyz.d1n0.lib.model.Watch.id], known before connecting.
+ * @property id See [xyz.d1n0.kasio.model.Watch.id], known before connecting.
  * @property address The address the watch reported, null until it does, partway through its
  *           session.
  */
@@ -35,7 +35,7 @@ data class WatchConnection(
 
 /**
  * The connections from what [WatchSessionHandler] and
- * [xyz.d1n0.lib.connection.WatchConnectionManager] know.
+ * [xyz.d1n0.connection.WatchConnectionManager] know.
  *
  * A watch connecting is [ConnectionStatus.Connecting], also while an older connection of it is let
  * go. A connected watch is [ConnectionStatus.Syncing] while a session runs for its id, until it is
@@ -66,16 +66,13 @@ internal fun watchConnections(
 /**
  * This watch's connection in [connections], null if it isn't connecting or connected.
  *
- * Found by [PairedWatch.peripheralId] first, known before connecting, unless the watch reported
- * another address: a stale row's peripheral id may be another watch's by now, e.g. on iOS. A row
- * stored before it had one matches by address, which is the peripheral id on Android. Once the
- * watch reported its address it matches by that too, e.g. on iOS for a row without a peripheral
- * id. A UUID never equals an address, so no watch takes another's connection. Addresses match
+ * Found by the address the watch reported, or by [WatchConnection.id] where that is the address,
+ * as on Android, which also finds it before the watch reports one. On iOS the id is a UUID, so a
+ * card shows nothing until the watch reports its address. [PairedWatch.peripheralId] is not
+ * matched: iOS may have given a stale row's UUID to another watch by now. Addresses match
  * ignoring case, like in [xyz.d1n0.data.repository.PairedWatchRepository.findByPeripheralId].
  */
 fun PairedWatch.connectionIn(connections: List<WatchConnection>): WatchConnection? =
 	connections.firstOrNull {
-		it.id == peripheralId && (it.address == null || it.address.equals(address, ignoreCase = true))
-	} ?: connections.firstOrNull {
 		it.id.equals(address, ignoreCase = true) || it.address.equals(address, ignoreCase = true)
 	}

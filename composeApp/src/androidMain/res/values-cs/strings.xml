@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Czech. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">Připojení k hodinkám</string>
+    <string name="notification_connected">Připojeno k %1$s</string>
+    <string name="notification_connected_unnamed">Připojeno k hodinkám</string>
+    <string name="notification_syncing">Synchronizace času</string>
+    <string name="notification_saving_location">Ukládání polohy</string>
+    <string name="notification_channel_find_phone">Hledání telefonu</string>
+    <string name="notification_find_phone_title">Vaše hodinky hledají tento telefon</string>
+    <string name="notification_find_phone_stop">Zastavit</string>
+</resources>

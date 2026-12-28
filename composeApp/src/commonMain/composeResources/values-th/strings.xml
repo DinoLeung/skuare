@@ -10,6 +10,7 @@
 	<string name="common_more_options">ตัวเลือกเพิ่มเติม</string>
 	<string name="common_others">อื่นๆ</string>
 	<string name="common_save">บันทึก</string>
+	<string name="common_save_failed">การเปลี่ยนแปลงบางรายการไม่ได้บันทึกลงนาฬิกา</string>
 	<string name="common_selected">เลือกแล้ว</string>
 	<string name="common_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -33,6 +34,7 @@
 	<string name="pairing_grant_permissions">ให้สิทธิ์ในการตั้งค่าแอป</string>
 	<string name="pairing_no_watches">ไม่มีนาฬิกาที่จับคู่ไว้</string>
 	<string name="pairing_no_watches_hint">กดปุ่ม MODE (ซ้ายล่าง) บนนาฬิกาค้างไว้ แล้วแตะ + เพื่อจับคู่</string>
+	<string name="pairing_no_watch_found">ไม่พบนาฬิกา กดปุ่ม MODE (ซ้ายล่าง) บนนาฬิกาค้างไว้ แล้วแตะ + เพื่อลองอีกครั้ง</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">เชื่อมต่อกับนาฬิกาไม่สำเร็จ %1$s</string>
 	<string name="paired_watch_forget_button">ลืมนาฬิกา</string>
@@ -124,6 +126,7 @@
 	<string name="clock_world_time">เวลาโลก</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">ปักหมุด</string>
+	<string name="clock_pinned">ปักหมุดแล้ว</string>
 	<string name="timezone_picker_title">เลือกเขตเวลา</string>
 	<string name="timezone_picker_search">เขตเวลา</string>
 	<string name="timezone_picker_clear_search">ล้างการค้นหา</string>
@@ -144,6 +147,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">หัวข้อ</string>
+	<string name="reminder_name">เตือนความจำ %1$d</string>
 	<string name="reminder_recurrence">การทำซ้ำ</string>
 	<string name="reminder_date_on">ในวันที่</string>
 	<string name="reminder_from">ตั้งแต่</string>

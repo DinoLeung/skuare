@@ -3,7 +3,9 @@ package xyz.d1n0.ui.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.WatchErrorPacket
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.WatchErrorPacket
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
@@ -46,7 +48,10 @@ fun WatchErrorDialog(
 		onDismissRequest = onDismiss,
 		title = { Text(stringResource(Res.string.watch_error_title)) },
 		text = {
-			Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+			Column(
+				modifier = Modifier.verticalScroll(rememberScrollState()),
+				verticalArrangement = Arrangement.spacedBy(12.dp),
+			) {
 				if (isClocksError) {
 					Text(stringResource(Res.string.watch_error_clocks))
 					Text(

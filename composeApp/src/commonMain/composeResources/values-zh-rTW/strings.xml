@@ -10,6 +10,7 @@
 	<string name="common_more_options">更多選項</string>
 	<string name="common_others">其他</string>
 	<string name="common_save">儲存</string>
+	<string name="common_save_failed">部分變更未儲存到手錶</string>
 	<string name="common_selected">已選取</string>
 	<string name="common_unknown_error">未知的錯誤</string>
 	<string name="common_list_join">%1$s、%2$s</string>
@@ -33,6 +34,7 @@
 	<string name="pairing_grant_permissions">請到應用程式設定中授予權限</string>
 	<string name="pairing_no_watches">沒有已配對的手錶</string>
 	<string name="pairing_no_watches_hint">按住手錶左下方的 MODE 按鈕，然後點一下 + 進行配對。</string>
+	<string name="pairing_no_watch_found">找不到手錶。按住手錶左下方的 MODE 按鈕，然後點一下 + 再試一次。</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">無法連線至手錶。%1$s</string>
 	<string name="paired_watch_forget_button">忘記手錶</string>
@@ -121,6 +123,7 @@
 	<string name="clock_world_time">世界時間</string>
 	<string name="clock_dst">夏令</string>
 	<string name="clock_pin">置頂</string>
+	<string name="clock_pinned">已置頂</string>
 	<string name="timezone_picker_title">選擇時區</string>
 	<string name="timezone_picker_search">時區</string>
 	<string name="timezone_picker_clear_search">清除搜尋</string>
@@ -141,6 +144,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">標題</string>
+	<string name="reminder_name">提醒 %1$d</string>
 	<string name="reminder_recurrence">重複</string>
 	<string name="reminder_date_on">日期</string>
 	<string name="reminder_from">從</string>

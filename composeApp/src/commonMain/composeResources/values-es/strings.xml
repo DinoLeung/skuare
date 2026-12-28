@@ -10,6 +10,7 @@
 	<string name="common_more_options">Más opciones</string>
 	<string name="common_others">Otros</string>
 	<string name="common_save">Guardar</string>
+	<string name="common_save_failed">No se han guardado todos los cambios en el reloj</string>
 	<string name="common_selected">Seleccionado</string>
 	<string name="common_unknown_error">Error desconocido</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -33,6 +34,7 @@
 	<string name="pairing_grant_permissions">Conceder permisos en los ajustes de la app</string>
 	<string name="pairing_no_watches">No hay relojes emparejados</string>
 	<string name="pairing_no_watches_hint">Mantén pulsado el botón MODE (abajo a la izquierda) del reloj y toca + para emparejarlo.</string>
+	<string name="pairing_no_watch_found">No se ha encontrado ningún reloj. Mantén pulsado el botón MODE (abajo a la izquierda) del reloj y toca + para volver a intentarlo.</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">No se pudo conectar con el reloj. %1$s</string>
 	<string name="paired_watch_forget_button">Olvidar reloj</string>
@@ -130,6 +132,7 @@
 	<string name="clock_world_time">Hora mundial</string>
 	<string name="clock_dst">DST</string>
 	<string name="clock_pin">Fijar</string>
+	<string name="clock_pinned">Fijado</string>
 	<string name="timezone_picker_title">Seleccionar zona horaria</string>
 	<string name="timezone_picker_search">Zona horaria</string>
 	<string name="timezone_picker_clear_search">Borrar búsqueda</string>
@@ -150,6 +153,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Título</string>
+	<string name="reminder_name">Recordatorio %1$d</string>
 	<string name="reminder_recurrence">Repetición</string>
 	<string name="reminder_date_on">El</string>
 	<string name="reminder_from">Desde</string>

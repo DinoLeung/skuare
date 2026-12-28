@@ -10,6 +10,7 @@
 	<string name="common_more_options">その他のオプション</string>
 	<string name="common_others">その他</string>
 	<string name="common_save">保存</string>
+	<string name="common_save_failed">一部の変更がウォッチに保存されませんでした</string>
 	<string name="common_selected">選択済み</string>
 	<string name="common_unknown_error">不明なエラー</string>
 	<string name="common_list_join">%1$s、%2$s</string>
@@ -33,6 +34,7 @@
 	<string name="pairing_grant_permissions">アプリの設定から権限を許可</string>
 	<string name="pairing_no_watches">ペアリング済みのウォッチはありません</string>
 	<string name="pairing_no_watches_hint">ウォッチの左下の MODE ボタンを長押ししてから、+ をタップしてペアリングします。</string>
+	<string name="pairing_no_watch_found">ウォッチが見つかりません。ウォッチの左下の MODE ボタンを長押ししてから、+ をタップしてもう一度お試しください。</string>
 	<!-- %1$s: why it failed, e.g. the watch timed out -->
 	<string name="pairing_connect_failed">ウォッチに接続できませんでした。%1$s</string>
 	<string name="paired_watch_forget_button">ウォッチの登録を解除</string>
@@ -124,6 +126,7 @@
 	<string name="clock_world_time">ワールドタイム</string>
 	<string name="clock_dst">サマータイム</string>
 	<string name="clock_pin">固定</string>
+	<string name="clock_pinned">固定済み</string>
 	<string name="timezone_picker_title">タイムゾーンを選択</string>
 	<string name="timezone_picker_search">タイムゾーン</string>
 	<string name="timezone_picker_clear_search">検索をクリア</string>
@@ -144,6 +147,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">タイトル</string>
+	<string name="reminder_name">リマインダー %1$d</string>
 	<string name="reminder_recurrence">繰り返し</string>
 	<string name="reminder_date_on">日付</string>
 	<string name="reminder_from">開始</string>

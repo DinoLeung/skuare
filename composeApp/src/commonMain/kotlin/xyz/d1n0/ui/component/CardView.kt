@@ -18,6 +18,7 @@ fun CardView(
 	enabled: Boolean = true,
 	onClick: (() -> Unit)? = null,
 	onLongClick: (() -> Unit)? = null,
+	onLongClickLabel: String? = null,
 	border: BorderStroke? = null,
 	leadingIcon: @Composable (() -> Unit)? = null,
 	title: @Composable (() -> Unit)? = null,
@@ -32,8 +33,16 @@ fun CardView(
 				modifier = Modifier.align(Alignment.Start).fillMaxWidth(),
 			) {
 				leadingIcon?.let { Box { it() } }
-				title?.let { Box(modifier = Modifier.weight(1f)) { it() } }
-				indicator?.let { Box { it() } }
+				// the indicator moves to its own line rather than break a word of the title, as the
+				// title takes at least its longest word
+				FlowRow(
+					modifier = Modifier.weight(1f),
+					horizontalArrangement = Arrangement.spacedBy(8.dp),
+					itemVerticalAlignment = Alignment.CenterVertically,
+				) {
+					title?.let { Box(modifier = Modifier.weight(1f)) { it() } }
+					indicator?.let { Box { it() } }
+				}
 			}
 			content?.let { it() }
 		}
@@ -51,6 +60,7 @@ fun CardView(
 				.combinedClickable(
 					enabled = enabled,
 					onClick = onClick ?: {},
+					onLongClickLabel = onLongClickLabel,
 					onLongClick = onLongClick,
 				),
 			shape = MaterialTheme.shapes.medium,

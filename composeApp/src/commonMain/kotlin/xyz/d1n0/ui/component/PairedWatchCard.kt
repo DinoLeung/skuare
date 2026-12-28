@@ -80,13 +80,20 @@ fun PairedWatchCard(
 				style = MaterialTheme.typography.bodyMedium,
 			)
 			watch.lastSyncFailureMessage?.let { ErrorText(it) }
-			FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-				if (isReady) {
-					TextButton(onClick = onOpen, enabled = canOpen) { Text(stringResource(Res.string.paired_watch_open)) }
-					TextButton(onClick = onDisconnect, enabled = canDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
-				}
+			// Forget is always the first button, in the lower start corner, and Open and Disconnect
+			// are in the lower end corner
+			FlowRow(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.SpaceBetween,
+			) {
 				TextButton(onClick = { showForgetDialog = true }) {
 					Text(stringResource(Res.string.paired_watch_forget_button))
+				}
+				if (isReady) {
+					Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+						TextButton(onClick = onOpen, enabled = canOpen) { Text(stringResource(Res.string.paired_watch_open)) }
+						TextButton(onClick = onDisconnect, enabled = canDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
+					}
 				}
 			}
 		}

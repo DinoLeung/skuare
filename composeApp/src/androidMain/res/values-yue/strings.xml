@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cantonese, written colloquially in Traditional Chinese. See values/strings.xml for what each string is. -->
+<resources>
+    <string name="notification_channel_watch_connection">手錶連線</string>
+    <string name="notification_connected">接通咗 %1$s</string>
+    <string name="notification_connected_unnamed">接通咗隻錶</string>
+    <string name="notification_syncing">同步緊時間</string>
+    <string name="notification_saving_location">記緊位置</string>
+    <string name="notification_channel_find_phone">搵手機</string>
+    <string name="notification_find_phone_title">隻錶搵緊部手機</string>
+    <string name="notification_find_phone_stop">停止</string>
+</resources>

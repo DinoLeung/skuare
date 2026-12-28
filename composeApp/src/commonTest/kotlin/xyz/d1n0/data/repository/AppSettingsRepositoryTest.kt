@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppSettingsDao
+import xyz.d1n0.phone.FindPhoneSounds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -50,6 +51,17 @@ class AppSettingsRepositoryTest {
 		assertEquals(60.seconds, settings.ringDuration)
 		assertNull(settings.soundName)
 		assertEquals(settings, repository.observeFindPhoneSettings().first())
+	}
+
+	@Test
+	fun aStoredSoundNameOverTheLimitIsCutWhenRead() = runTest {
+		// stored before the name was limited
+		val repository = AppSettingsRepository(FakeAppSettingsDao())
+		repository.setFindPhoneSoundName("a".repeat(5_000) + ".mp3")
+
+		val name = repository.findPhoneSettings().soundName
+
+		assertEquals("a".repeat(FindPhoneSounds.MAX_NAME_LENGTH - 4) + ".mp3", name)
 	}
 
 	@Test
