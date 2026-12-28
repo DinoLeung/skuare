@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -37,6 +38,7 @@ import xyz.d1n0.kasio.connection.WatchAdvertisement
 import xyz.d1n0.kasio.connection.WatchPeripheral
 import xyz.d1n0.kasio.helper.runSuspendCatching
 import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.sync.WatchConnection
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
@@ -48,6 +50,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * @property locationCounts Recorded locations per watch address, for the forget dialog.
  * @property connections The watches connecting or connected, see [PairedWatch.connectionIn].
+ * @property cancellableConnects Ids of the watches with a connect from the list the user can
+ *           cancel, see [WatchConnects].
  * @property isOpening The screen took an open request and the watch screens are opening over the
  *           list, until it is shown again. The list connects, opens and disconnects nothing
  *           meanwhile, e.g. a tap while it fades out: a connect would let the watch being opened go.
@@ -64,6 +68,7 @@ data class PairingUiState(
 	val pairedWatches: List<PairedWatch> = emptyList(),
 	val locationCounts: Map<String, Int> = emptyMap(),
 	val connections: List<WatchConnection> = emptyList(),
+	val cancellableConnects: Set<String> = emptySet(),
 	val scanPermissionState: PermissionState = PermissionState.NotDetermined,
 	val connectPermissionState: PermissionState = PermissionState.NotDetermined,
 ) {
@@ -84,6 +89,22 @@ data class PairingUiState(
 	 */
 	val canDisconnect: Boolean
 		get() = !isOpening
+
+	/** Whether [connection] is a connect from the list the user can cancel, not a background sync. */
+	fun canCancel(connection: WatchConnection): Boolean =
+		connection.status != ConnectionStatus.Ready && connection.id in cancellableConnects
+
+	/**
+	 * The [cancellableConnects] with no card to cancel them from: a new watch, or on iOS a paired
+	 * one that hasn't reported its address yet, see [PairedWatch.connectionIn].
+	 */
+	val connectsWithoutCard: Set<String>
+		get() = cancellableConnects.filterTo(mutableSetOf()) { id ->
+			pairedWatches.none {
+				// also by address, the card's connection shows a moment after its connect starts
+				it.address.equals(id, ignoreCase = true) || it.connectionIn(connections)?.id == id
+			}
+		}
 }
 
 sealed interface PairingUiEvent {
@@ -99,6 +120,12 @@ sealed interface PairingUiEvent {
 
 	/** Disconnects the connection with this [WatchConnection.id], once it is Ready. */
 	data class Disconnect(val watchId: String) : PairingUiEvent
+
+	/**
+	 * Cancels the connects from the list of the watches with these [WatchConnection.id]s, also while
+	 * they pair or sync. The watches are disconnected.
+	 */
+	data class CancelConnect(val watchIds: Set<String>) : PairingUiEvent
 
 	/**
 	 * The screen showed [error]. A later error that replaced it stays, for the screen to show.
@@ -125,11 +152,18 @@ class PairingScreenViewModel(
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
 
+	private val connects = WatchConnects { ids -> _state.update { it.copy(cancellableConnects = ids) } }
+
 	private val search = WatchSearch<WatchAdvertisement>(
 		scope = viewModelScope,
 		advertisements = { Watch.scanner.advertisements },
 		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
-		connect = { connect(it.peripheral(), advertisedName = it.name, unlessHeld = true) },
+		connect = {
+			// cancelled with the whole search, which would find the watch again and connect it
+			connects.run(Watch.idOf(it), onCancel = ::stopSearching) {
+				connect(it.peripheral(), advertisedName = it.name, unlessHeld = true)
+			}
+		},
 		onFailure = {
 			log.e { "Failed to search: ${it.message}" }
 			_state.update { state -> state.copy(connectError = it) }
@@ -216,7 +250,7 @@ class PairingScreenViewModel(
 		// nothing else would close it
 		if (_state.value.isOpening) when (event) {
 			PairingUiEvent.Search, PairingUiEvent.StartDemo, is PairingUiEvent.Open,
-			is PairingUiEvent.Disconnect -> return
+			is PairingUiEvent.Disconnect, is PairingUiEvent.CancelConnect -> return
 
 			// the user's call, it may be the watch being opened: done once the list is shown again
 			is PairingUiEvent.Forget -> return run { deferredForgets += event }
@@ -232,7 +266,13 @@ class PairingScreenViewModel(
 			is PairingUiEvent.ConnectErrorShown -> _state.update {
 				if (it.connectError === event.error) it.copy(connectError = null) else it
 			}
-			is PairingUiEvent.Connect -> viewModelScope.launch { connect(event.peripheral) }
+			is PairingUiEvent.Connect -> viewModelScope.launch {
+				val job = coroutineContext.job
+				connects.run(Watch.idOf(event.peripheral), onCancel = { job.cancel() }) {
+					connect(event.peripheral)
+				}
+			}
+			is PairingUiEvent.CancelConnect -> event.watchIds.forEach(connects::cancel)
 			is PairingUiEvent.Forget -> forget(event)
 			// checked again here, the status may have changed since the card was drawn. A search left
 			// running behind the watch screens would keep scanning where the user can't see it
@@ -404,7 +444,7 @@ class PairingScreenViewModel(
 			.onFailure { log.e { "Failed to disconnect: ${it.message}" } }
 	}
 
-	private fun stopSearching() = search.stop()
+	private fun stopSearching(): Unit = search.stop()
 
 	private fun stopScanning() = search.stopScanning()
 

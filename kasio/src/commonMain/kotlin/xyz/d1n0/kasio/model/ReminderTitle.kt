@@ -8,6 +8,7 @@ data class ReminderTitle(val value: String) {
 		if (value.length > MAX_LENGTH) {
 			throw TextTooLongException(MAX_LENGTH, "Reminder title must not exceed $MAX_LENGTH characters")
 		}
+		requireCasioCharacters(value, "Reminder title")
 	}
 
 	companion object {

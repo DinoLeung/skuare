@@ -52,6 +52,20 @@ Both run across the two Gradle modules: `kasio`, the protocol library, and `comp
 CI runs both on every push and pull request. If you fork the repo, enable Actions on your fork
 to see the same result on your branch before you open a pull request.
 
+### kasio's public API
+
+The files in [`kasio/api/`](kasio/api) list everything public in kasio, for Android and for the
+Apple targets. They are generated, and `./gradlew check` fails when the code no longer matches
+them. If you meant to change the API, update them and commit the result with your change:
+
+```
+./gradlew :kasio:updateKotlinAbi
+```
+
+Read the diff before you commit it. A removed or changed line usually means the change breaks code
+that uses kasio. If you didn't mean to change the API, fix the code instead, for example by making
+a new declaration `internal`.
+
 ## Rules worth knowing
 
 [CLAUDE.md](CLAUDE.md) holds the project's conventions. It is written for coding agents but reads

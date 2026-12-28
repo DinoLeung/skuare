@@ -38,7 +38,7 @@ import xyz.d1n0.resources.*
 /**
  * A paired watch with its connection status and last background sync, and a button to forget it
  * after confirming. A [ConnectionStatus.Ready] watch opens from its Open button, and
- * has a Disconnect button.
+ * has a Disconnect button. One connecting or syncing has a Cancel button if [onCancel] is given.
  *
  * @param status The watch's connection status, null if it isn't connecting or connected.
  * @param locationCount Locations recorded with this watch. With any, the forget dialog asks
@@ -46,9 +46,11 @@ import xyz.d1n0.resources.*
  * @param canOpen Whether the Open button is enabled, e.g. not while the list slides in, when
  *        nothing would open the watch screens yet.
  * @param onOpen Opens the watch screens, only called while the watch is Ready.
- * @param canDisconnect Whether the Disconnect button is enabled, e.g. not while the watch screens
- *        open, when the tap would be ignored.
+ * @param canDisconnect Whether the Disconnect or Cancel button is enabled, e.g. not while the
+ *        watch screens open, when the tap would be ignored.
  * @param onDisconnect Disconnects the watch, only called while it is Ready.
+ * @param onCancel Cancels the connect started from the app, null if there is none to cancel, e.g.
+ *        during a background sync.
  * @param onForget Called with whether to delete the watch's locations too.
  */
 @Composable
@@ -60,6 +62,7 @@ fun PairedWatchCard(
 	canOpen: Boolean = true,
 	canDisconnect: Boolean = true,
 	onDisconnect: () -> Unit,
+	onCancel: (() -> Unit)? = null,
 	onForget: (deleteLocations: Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -80,8 +83,8 @@ fun PairedWatchCard(
 				style = MaterialTheme.typography.bodyMedium,
 			)
 			watch.lastSyncFailureMessage?.let { ErrorText(it) }
-			// Forget is always the first button, in the lower start corner, and Open and Disconnect
-			// are in the lower end corner
+			// Forget is always the first button, in the lower start corner, and Open and Disconnect,
+			// or Cancel, are in the lower end corner
 			FlowRow(
 				modifier = Modifier.fillMaxWidth(),
 				horizontalArrangement = Arrangement.SpaceBetween,
@@ -94,6 +97,8 @@ fun PairedWatchCard(
 						TextButton(onClick = onOpen, enabled = canOpen) { Text(stringResource(Res.string.paired_watch_open)) }
 						TextButton(onClick = onDisconnect, enabled = canDisconnect) { Text(stringResource(Res.string.common_disconnect)) }
 					}
+				} else if (onCancel != null) {
+					TextButton(onClick = onCancel, enabled = canDisconnect) { Text(stringResource(Res.string.common_cancel)) }
 				}
 			}
 		}
@@ -233,6 +238,7 @@ private fun PairedWatchCardSyncingPreview() {
 			locationCount = 0,
 			onOpen = {},
 			onDisconnect = {},
+			onCancel = {},
 			onForget = {},
 		)
 	}

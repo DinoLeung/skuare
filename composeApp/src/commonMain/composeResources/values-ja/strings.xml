@@ -156,6 +156,9 @@
 	<string name="reminder_every_day">毎日</string>
 	<string name="reminder_never">なし</string>
 	<string name="reminder_starts_on">開始日</string>
+	<string name="reminder_reset">リセット</string>
+	<string name="reminder_reset_title">リマインダー %1$d をリセットしますか？</string>
+	<string name="reminder_reset_text">タイトル、日付、繰り返しが初期値に戻ります。ウォッチには保存すると反映されます。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">表示</string>
@@ -257,6 +260,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">%1$d 文字以内にしてください</item>
 	</plurals>
+	<string name="error_unsupported_characters">ウォッチに表示できない文字: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">%1$d 時間未満にしてください</item>
 	</plurals>

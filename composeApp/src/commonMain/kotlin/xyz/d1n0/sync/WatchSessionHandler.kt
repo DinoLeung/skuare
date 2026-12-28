@@ -124,8 +124,9 @@ class WatchSessionHandler(
 	private val log = Log
 
 	/**
-	 * Held while a location is stored and while a watch is forgotten, so a read still finishing
-	 * can't store a location for a watch the user just forgot, see [finishLocationRead].
+	 * Held while a location or a paired watch is stored and while a watch is forgotten, so a read or
+	 * a pairing still finishing can't store anything for a watch the user just forgot, see
+	 * [finishLocationRead] and [pair].
 	 */
 	private val locationStore = Mutex()
 
@@ -135,6 +136,21 @@ class WatchSessionHandler(
 	 * not even for a watch paired again since, see [finishLocationRead].
 	 */
 	private val locationDeletions = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+	/**
+	 * The address of every watch forgotten since the app started, oldest first. A session from the
+	 * app notes its size before connecting, so [pair] can tell a watch forgotten since, whose row
+	 * must not come back, from a new one, see [isForgottenSince].
+	 */
+	private val forgotten = MutableStateFlow<List<String>>(emptyList())
+
+	/** Whether the watch with [address] was forgotten after [forgotten] had [count] addresses. */
+	private fun isForgottenSince(count: Int, address: String?): Boolean =
+		forgotten.value.drop(count).any { it.equals(address, ignoreCase = true) }
+
+	/** Why [pair] stored nothing: the user forgot the watch while it was connecting or syncing. */
+	private class ForgottenWhilePairingException(address: String) :
+		IllegalStateException("$address was forgotten while pairing")
 
 	/**
 	 * How many sessions run per watch id, see [inSession]. Counted, so a session ending doesn't
@@ -238,6 +254,9 @@ class WatchSessionHandler(
 	 * search stopped or the app closed, and if pairing failed, unless a paired watch card matches
 	 * it and it reported its address, which the watch screens need.
 	 *
+	 * A watch the user forgets meanwhile isn't paired again, it is disconnected. That is no error to
+	 * show, the result succeeds.
+	 *
 	 * @param advertisedName See [WatchConnectionManager.connect].
 	 * @return See [runForeground]. A failed connect throws.
 	 */
@@ -281,10 +300,11 @@ class WatchSessionHandler(
 		peripheralId: String,
 		connect: suspend () -> ConnectedWatch?,
 	): Result<Unit>? = inSession(peripheralId) {
+		val forgottenBefore = forgotten.value.size
 		val watch = connect() ?: return@inSession null
 		var result: Result<Unit>? = null
 		try {
-			runForeground(watch).also { result = it }
+			runForeground(watch, forgottenBefore).also { result = it }
 		} finally {
 			withContext(NonCancellable) {
 				// a watch with no card has nothing to open or disconnect it from, it would stay
@@ -293,6 +313,10 @@ class WatchSessionHandler(
 				val keep = result?.let { it.isSuccess || hasPairedRow(watch) } ?: false
 				if (!keep) disconnectAndAwaitRelease(watch)
 			}
+		}.let {
+			// also one that failed because forget disconnected the watch. Not one that reported another
+			// device's address, it fails like any other time
+			if (isForgottenSince(forgottenBefore, ownAddress(watch))) Result.success(Unit) else it
 		}
 	}
 
@@ -327,25 +351,31 @@ class WatchSessionHandler(
 	 *
 	 * Only pairing errors fail the result, a failed watch name, row lookup, watch status or time
 	 * adjustment is logged. Every time adjustment is stored in [PairedWatch], like a background sync.
+	 * A watch forgotten meanwhile stops at step 2.
 	 *
 	 * A device that reports another address than the one the phone connected to isn't paired, and
 	 * the row for the address it reported isn't read or changed, it may be another watch's, see
 	 * [ownAddress].
 	 *
 	 * @param watch A connected watch.
+	 * @param forgottenBefore The size of [forgotten] before the watch connected.
 	 * @return A [Result] that fails if the watch could not be paired.
 	 */
-	internal suspend fun runForeground(watch: ConnectedWatch): Result<Unit> {
+	internal suspend fun runForeground(
+		watch: ConnectedWatch,
+		forgottenBefore: Int = forgotten.value.size,
+	): Result<Unit> {
 		val result = runSuspendCatching<Unit> {
 			val appInfo = AppInfo.fromPacket(watch.query(OpCode.APP_INFO))
 			watch.query(OpCode.CONNECT_REASON)
 			watch.queryName()
 			val reported = checkNotNull(watch.info.value.address) { "Watch address unknown" }
 			val address = checkNotNull(ownAddress(watch)) { "${watch.id} reported the address $reported, not its own" }
-			pair(watch, address, appInfo)
+			pair(watch, address, appInfo, forgottenBefore)
 		}.onFailure { error ->
 			log.e { "Failed to pair watch: ${error.message}" }
 		}
+		if (result.exceptionOrNull() is ForgottenWhilePairingException) return result
 		// the row found before connecting may be another watch's, and only pair replaces its name
 		// and model. Also when pairing failed, the time is adjusted with the model of the row for
 		// the address the watch reported, the default one if the address is unknown. Nothing
@@ -533,7 +563,8 @@ class WatchSessionHandler(
 	 * 2. Deletes its [PairedWatch] row.
 	 * 3. Disconnects the watch if it is connected, found by address, and waits for its release, see
 	 *    [disconnectAndAwaitRelease]: with its card gone, nothing else could let it go. A failed
-	 *    disconnect is logged.
+	 *    disconnect is logged. One still connecting from the app hasn't reported its address yet, its
+	 *    session disconnects it once it does, see [connectForeground].
 	 *
 	 * The watch keeps our app info, connecting to it from the app pairs it again.
 	 *
@@ -563,6 +594,7 @@ class WatchSessionHandler(
 			// not cancellable once the lock is held: cancelled after the delete but before the count, a
 			// read for the watch paired again would still store its location, see [locationDeletions]
 			withContext(NonCancellable) {
+				forgotten.update { it + address }
 				pairedWatchRepository.remove(address)
 				if (deleteLocations) {
 					pressedLocationRepository.deleteFor(address)
@@ -758,9 +790,16 @@ class WatchSessionHandler(
 	 *    its intro flag.
 	 * 3. Registers the watch with [WatchPresenceMonitor] for background sync.
 	 *
+	 * @param forgottenBefore See [runForeground].
 	 * @return The stored watch.
+	 * @throws ForgottenWhilePairingException If the user forgot the watch meanwhile, it isn't stored.
 	 */
-	private suspend fun pair(watch: ConnectedWatch, address: String, appInfo: AppInfo): PairedWatch {
+	private suspend fun pair(
+		watch: ConnectedWatch,
+		address: String,
+		appInfo: AppInfo,
+		forgottenBefore: Int,
+	): PairedWatch {
 		val ourAppInfo = installationRepository.appInfo()
 		if (appInfo != ourAppInfo) {
 			log.i { "Pairing $address, it held $appInfo" }
@@ -800,9 +839,12 @@ class WatchSessionHandler(
 			peripheralId = watch.id,
 		)
 		return presenceMonitor.register(pairedWatch).also {
-			// first, so no two rows hold the id even if storing the watch fails
-			pairedWatchRepository.clearPeripheralIdOfOtherWatches(address, watch.id)
-			pairedWatchRepository.upsert(it)
+			locationStore.withLock {
+				if (isForgottenSince(forgottenBefore, address)) throw ForgottenWhilePairingException(address)
+				// first, so no two rows hold the id even if storing the watch fails
+				pairedWatchRepository.clearPeripheralIdOfOtherWatches(address, watch.id)
+				pairedWatchRepository.upsert(it)
+			}
 		}
 	}
 

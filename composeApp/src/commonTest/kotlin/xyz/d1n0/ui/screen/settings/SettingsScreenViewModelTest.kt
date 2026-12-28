@@ -19,6 +19,7 @@ import xyz.d1n0.kasio.constant.HandGroup
 import xyz.d1n0.kasio.constant.OpCode
 import xyz.d1n0.kasio.model.DemoWatch
 import xyz.d1n0.kasio.model.TextTooLongException
+import xyz.d1n0.kasio.model.UnsupportedCharactersException
 import xyz.d1n0.kasio.model.ValueOutOfRangeException
 import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.kasio.model.WatchName
@@ -98,6 +99,30 @@ class SettingsScreenViewModelTest {
 		assertIs<TextTooLongException>(viewModel.uiState.value.pendingNameError)
 		assertEquals("CASIO GW-B5600#", viewModel.uiState.value.pendingName.value)
 		assertTrue(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun aRefusedNameStaysInTheFieldUntilItIsValid() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+		assertEquals("A".repeat(20), viewModel.uiState.value.nameText)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		assertEquals("MY WATCH", viewModel.uiState.value.nameText)
+		assertFalse(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun aNewNameFromTheWatchReplacesARefusedName() = runTest {
+		val viewModel = loadedViewModel()
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+
+		watch.writeName(WatchName("OTHER WATCH"))
+
+		assertEquals("OTHER WATCH", viewModel.uiState.value.nameText)
+		assertNull(viewModel.uiState.value.pendingNameError)
+		assertFalse(viewModel.saveState.value.hasErrors)
 	}
 
 	@Test
@@ -212,6 +237,18 @@ class SettingsScreenViewModelTest {
 		assertEquals("MY WATCH", state.savedName.value)
 		assertFalse(state.isLoading)
 		assertFalse(state.hasUpdates)
+	}
+
+	@Test
+	fun aNameTheWatchCannotShowBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoë"))
+		assertIs<UnsupportedCharactersException>(viewModel.uiState.value.pendingNameError)
+		assertTrue(viewModel.uiState.value.hasErrors)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoe"))
+		assertFalse(viewModel.uiState.value.hasErrors)
 	}
 
 	@Test

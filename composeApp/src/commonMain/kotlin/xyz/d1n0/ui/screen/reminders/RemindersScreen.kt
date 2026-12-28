@@ -50,6 +50,7 @@ private fun RemindersScreenContent(
 			item {
 				ReminderCard(
 					modifier = Modifier.fillMaxWidth(),
+					number = index + 1,
 					reminder = reminder,
 					label = stringResource(Res.string.reminder_name, index + 1),
 					titleText = state.titleTexts[index],
@@ -76,6 +77,7 @@ private fun RemindersScreenContent(
 					daysOfWeekChange = {
 						onEvent(RemindersUiEvent.ReminderDaysChange(index = index, days = it))
 					},
+					onReset = { onEvent(RemindersUiEvent.ReminderReset(index = index)) },
 				)
 			}
 		}
