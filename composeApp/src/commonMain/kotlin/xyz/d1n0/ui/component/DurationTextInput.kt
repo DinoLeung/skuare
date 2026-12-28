@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,9 +54,10 @@ fun DurationTextInput(
 	}
 
 	LaunchedEffect(duration) {
+		val text = durationFieldText(textFieldValue.text, duration)
 		textFieldValue = textFieldValue.copy(
-			text = duration.toHHMMSSString(),
-			selection = TextRange(duration.toHHMMSSString().length)
+			text = text,
+			selection = TextRange(text.length)
 		)
 		onDurationChange(duration)
 	}
@@ -63,8 +65,7 @@ fun DurationTextInput(
 	OutlinedTextField(
 		value = textFieldValue,
 		onValueChange = { input ->
-			val raw =
-				input.text.filter { it.isDigit() }.trimStart { it == '0' }.take(6).padStart(6, '0')
+			val raw = durationDigits(input.text)
 			val newDuration = Duration.fromHHMMSS(raw)
 			textFieldValue = input.copy(
 				text = raw,
@@ -80,9 +81,31 @@ fun DurationTextInput(
 		isError = isError,
 		supportingText = supportingText,
 		singleLine = true,
-		modifier = modifier
+		// a saved value equal to the typed one doesn't run the effect above, so normalize here
+		modifier = modifier.onFocusChanged { focus ->
+			if (!focus.isFocused) {
+				// the typed text, not duration: a refused value stays in the field with its error
+				val text = normalizedDurationText(textFieldValue.text)
+				textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+			}
+		}
 	)
 }
+
+/** The field's six HHMMSS digits after an edit, filled from the right. */
+internal fun durationDigits(input: String): String =
+	input.filter { it.isDigit() }.trimStart { it == '0' }.take(6).padStart(6, '0')
+
+/**
+ * The text for [duration]. [current] stays when it already means the same length, so typed digits
+ * such as 60 seconds don't turn into 1 minute before the next digit.
+ */
+internal fun durationFieldText(current: String, duration: Duration): String =
+	if (Duration.fromHHMMSS(current) == duration) current else duration.toHHMMSSString()
+
+/** The usual form of the typed [text], for focus loss: 90 seconds shows as 1 minute 30 seconds. */
+internal fun normalizedDurationText(text: String): String =
+	Duration.fromHHMMSS(text).toHHMMSSString()
 
 private class MaskVisualTransformation : VisualTransformation {
 	private val mask = "##h ##m ##s"
