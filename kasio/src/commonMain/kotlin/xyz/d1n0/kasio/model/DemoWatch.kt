@@ -66,7 +66,13 @@ class DemoWatch {
 	 */
 	var connectFailure: Throwable? = null
 
-	internal fun connect() {
+	/**
+	 * Connecting never returns, like a peripheral out of range. For tests, false in the app.
+	 */
+	var hangsConnect: Boolean = false
+
+	internal suspend fun connect() {
+		if (hangsConnect) awaitCancellation()
 		connectFailure?.let { throw it }
 		state.value = ConnectionState.Connected
 	}

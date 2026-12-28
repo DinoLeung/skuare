@@ -632,12 +632,14 @@ public final class xyz/d1n0/kasio/model/DemoWatch {
 	public fun <init> ()V
 	public final fun getConnectFailure ()Ljava/lang/Throwable;
 	public final fun getErroredRequests ()Ljava/util/Set;
+	public final fun getHangsConnect ()Z
 	public final fun getHangsDisconnect ()Z
 	public final fun getId ()Ljava/lang/String;
 	public final fun getIgnoredWrites ()Ljava/util/Set;
 	public final fun getIgnoresDisconnect ()Z
 	public final fun setConnectFailure (Ljava/lang/Throwable;)V
 	public final fun setErroredRequests (Ljava/util/Set;)V
+	public final fun setHangsConnect (Z)V
 	public final fun setHangsDisconnect (Z)V
 	public final fun setId (Ljava/lang/String;)V
 	public final fun setIgnoredWrites (Ljava/util/Set;)V
