@@ -133,15 +133,17 @@ func run() error {
 	}
 	assignCityCodes(cities, iataCities)
 
+	path := kasioConstantDir + "/WorldTimeZoneData.kt"
 	output := generateKotlin(cities, ianaVersion, release.TagName)
-	if err := os.WriteFile("worldCities.kt", []byte(output), 0o644); err != nil {
-		return fmt.Errorf("write worldCities.kt: %w", err)
+	if err := os.WriteFile(path, []byte(output), 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
 	}
 
 	fmt.Printf(
-		"Kotlin map with %d IANA %s timezone IDs has been written to worldCities.kt\n",
+		"Kotlin map with %d IANA %s timezone IDs has been written to %s\n",
 		len(cities),
 		ianaVersion,
+		path,
 	)
 
 	// last, so a failed download or boundary check leaves the app's city names as they were
@@ -488,8 +490,8 @@ func pointInRing(longitude, latitude float64, points ring) bool {
 
 func generateKotlin(cities []*cityRecord, ianaVersion, boundaryVersion string) string {
 	var kotlinMap strings.Builder
-	kotlinMap.WriteString("package xyz.d1n0.lib.constant\n\n")
-	kotlinMap.WriteString("import xyz.d1n0.lib.model.WorldTimezone\n\n")
+	kotlinMap.WriteString("package xyz.d1n0.kasio.constant\n\n")
+	kotlinMap.WriteString("import xyz.d1n0.kasio.model.WorldTimezone\n\n")
 	fmt.Fprintf(
 		&kotlinMap,
 		"// IANA timezone data %s; timezone-boundary-builder %s.\n",
