@@ -158,6 +158,9 @@
 	<string name="reminder_every_day">Her gün</string>
 	<string name="reminder_never">Hiçbir zaman</string>
 	<string name="reminder_starts_on">Başlangıç tarihi</string>
+	<string name="reminder_reset">Sıfırla</string>
+	<string name="reminder_reset_title">Hatırlatma %1$d sıfırlansın mı?</string>
+	<string name="reminder_reset_text">Başlık, tarihler ve tekrar fabrika değerlerine döner. Saat, kaydettiğinizde değişir.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Ekran</string>
@@ -262,6 +265,7 @@
 		<item quantity="one">En fazla %1$d karakter</item>
 		<item quantity="other">En fazla %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Saat şunları gösteremiyor: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">%1$d saatten kısa olmalı</item>
 		<item quantity="other">%1$d saatten kısa olmalı</item>

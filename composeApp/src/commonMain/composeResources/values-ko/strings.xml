@@ -156,6 +156,9 @@
 	<string name="reminder_every_day">매일</string>
 	<string name="reminder_never">안 함</string>
 	<string name="reminder_starts_on">시작일</string>
+	<string name="reminder_reset">초기화</string>
+	<string name="reminder_reset_title">리마인더 %1$d을(를) 초기화할까요?</string>
+	<string name="reminder_reset_text">제목, 날짜, 반복이 초기값으로 돌아갑니다. 저장하면 시계에 반영됩니다.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">디스플레이</string>
@@ -258,6 +261,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">최대 %1$d자</item>
 	</plurals>
+	<string name="error_unsupported_characters">시계에 표시할 수 없는 문자: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">%1$d시간 미만이어야 합니다</item>
 	</plurals>

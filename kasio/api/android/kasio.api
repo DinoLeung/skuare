@@ -632,12 +632,14 @@ public final class xyz/d1n0/kasio/model/DemoWatch {
 	public fun <init> ()V
 	public final fun getConnectFailure ()Ljava/lang/Throwable;
 	public final fun getErroredRequests ()Ljava/util/Set;
+	public final fun getHangsConnect ()Z
 	public final fun getHangsDisconnect ()Z
 	public final fun getId ()Ljava/lang/String;
 	public final fun getIgnoredWrites ()Ljava/util/Set;
 	public final fun getIgnoresDisconnect ()Z
 	public final fun setConnectFailure (Ljava/lang/Throwable;)V
 	public final fun setErroredRequests (Ljava/util/Set;)V
+	public final fun setHangsConnect (Z)V
 	public final fun setHangsDisconnect (Z)V
 	public final fun setId (Ljava/lang/String;)V
 	public final fun setIgnoredWrites (Ljava/util/Set;)V
@@ -916,6 +918,11 @@ public abstract class xyz/d1n0/kasio/model/Timezone {
 	public static synthetic fun isExpectedDst$default (Lxyz/d1n0/kasio/model/Timezone;Lkotlin/time/Instant;ILjava/lang/Object;)Z
 	public final fun offsetString (Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;)Ljava/lang/String;
 	public static synthetic fun offsetString$default (Lxyz/d1n0/kasio/model/Timezone;Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class xyz/d1n0/kasio/model/UnsupportedCharactersException : xyz/d1n0/kasio/model/ValidationException {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun getCharacters ()Ljava/util/List;
 }
 
 public abstract class xyz/d1n0/kasio/model/ValidationException : java/lang/IllegalArgumentException {

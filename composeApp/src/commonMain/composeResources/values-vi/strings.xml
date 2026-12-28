@@ -154,6 +154,9 @@
 	<string name="reminder_every_day">Mỗi ngày</string>
 	<string name="reminder_never">Không bao giờ</string>
 	<string name="reminder_starts_on">Bắt đầu vào</string>
+	<string name="reminder_reset">Đặt lại</string>
+	<string name="reminder_reset_title">Đặt lại nhắc nhở %1$d?</string>
+	<string name="reminder_reset_text">Tiêu đề, ngày và lặp lại sẽ trở về giá trị gốc. Đồng hồ thay đổi khi bạn lưu.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Hiển thị</string>
@@ -256,6 +259,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">Tối đa %1$d ký tự</item>
 	</plurals>
+	<string name="error_unsupported_characters">Đồng hồ không hiển thị được: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">Phải ngắn hơn %1$d giờ</item>
 	</plurals>
