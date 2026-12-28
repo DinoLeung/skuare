@@ -91,7 +91,9 @@ rules and the translation rules. The ones most often missed:
   commits. The GitHub release notes list `feat`, `fix` and `refactor` subjects. So write them as a
   user would read them, e.g. `feat: add German` or
   `fix: keep the alarm time when the watch disconnects`. Changes to the protocol library use the
-  `kasio` scope, e.g. `fix(kasio): ...`.
+  `kasio` scope, e.g. `fix(kasio): ...`, and kasio's release notes list only those. Mark a change
+  that breaks kasio's API with `!`, e.g. `refactor(kasio)!: ...`, and keep app and kasio changes in
+  separate commits where you can.
 - One topic per pull request, small enough to review in one sitting.
 - Fill in the pull request template: what changed, how you tested it, and on which watch.
 - Pull requests are reviewed by the maintainer, with help from CodeRabbit. The maintainer may ask

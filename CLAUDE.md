@@ -110,5 +110,8 @@ database and no display text. `composeApp` is the app, UI included, and depends 
   `feat`, `fix` and `refactor` subjects for the GitHub release, so those must read as user-facing
   notes.
 - Commits that change `kasio` use the `kasio` scope (`feat(kasio):`, `fix(kasio):`,
-  `refactor(kasio):`). The store changelog skips `feat(kasio):` subjects, `fix(kasio):` still
-  counts towards the "Bug fixes" line.
+  `refactor(kasio):`), with `!` if they break kasio's API (`refactor(kasio)!:`). Keep app and
+  kasio changes in separate commits where possible. kasio's GitHub release notes are generated
+  from these commits, there is no changelog file. The app's notes leave out `feat(kasio):` and
+  `refactor(kasio):` subjects, the store changelog skips `feat(kasio):`, and `fix(kasio):` counts
+  in both.

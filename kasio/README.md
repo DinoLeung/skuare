@@ -16,7 +16,8 @@ is not confirmed to work.
 
 ## Changes
 
-See the [changelog](CHANGELOG.md).
+Each version has notes on the [releases page](https://github.com/DinoLeung/skuare/releases), under
+its `kasio-x.y.z` tag.
 
 ## License
 
@@ -24,9 +25,17 @@ kasio is licensed under GPL-3.0-only, see [LICENSE](../LICENSE).
 
 ## Use kasio
 
-kasio is not published to Maven Central or JitPack yet. Include this repository in your build
-instead, as a Gradle composite build. You can keep a copy of it anywhere, for example as a git
-submodule of your project.
+kasio is on Maven Central:
+
+```kotlin
+implementation("xyz.d1n0:kasio:0.1.0")
+```
+
+### From source
+
+To try changes that are not released yet, include this repository in your build as a Gradle
+composite build. You can keep a copy of it anywhere, for example as a git submodule of your
+project.
 
 Your build must use the same Android Gradle plugin version as this repository, see `agp` in
 [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). Gradle refuses to mix two versions.

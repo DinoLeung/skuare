@@ -1,0 +1,95 @@
+name: "Release kasio"
+
+on:
+  push:
+    tags:
+      - 'kasio-[0-9]+.[0-9]+.[0-9]+'
+  # A change to how kasio is published builds it on macOS, without publishing anything
+  pull_request:
+    paths:
+      - '.github/workflows/kasio-release.yml'
+      - 'kasio/build.gradle.kts'
+      - 'gradle/libs.versions.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Apple targets only build on macOS, and the Unit Test workflow runs on Linux
+    runs-on: macos-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Verify tag matches version
+        if: github.ref_type == 'tag'
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"$/\1/p' kasio/build.gradle.kts)
+          [ "kasio-$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; }
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+      - name: Test and assemble the publication
+        run: ./gradlew :kasio:check :kasio:allTests :kasio:publishToMavenLocal
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: macos-latest
+    environment: maven-central
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+      - name: Upload to Maven Central
+        run: ./gradlew :kasio:publishToMavenCentral
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          # Full history and tags for scripts/github-release-notes.sh
+          fetch-depth: 0
+      - name: Write release notes
+        run: scripts/github-release-notes.sh kasio | tee "$RUNNER_TEMP/release-notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          body_path: ${{ runner.temp }}/release-notes.md
+          # Latest stays on the app's release, the README sends people there for the APK
+          make_latest: "false"
