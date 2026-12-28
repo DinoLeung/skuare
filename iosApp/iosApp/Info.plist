@@ -59,6 +59,8 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>
+		<!-- Find phone: rings after a long press on the watch, also with the app in the background, see IosPhoneRinger -->
+		<string>audio</string>
 	</array>
 	<!-- Choosing a watch with AccessorySetupKit. The picker's descriptor has to match these, iOS ends the app otherwise, see WatchAccessorySession -->
 	<key>NSAccessorySetupKitSupports</key>

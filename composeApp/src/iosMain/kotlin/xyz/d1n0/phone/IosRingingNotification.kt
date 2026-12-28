@@ -33,9 +33,9 @@ import xyz.d1n0.resources.find_phone_stop
  * level active: time sensitive would break through Focus, but needs a capability of a paid account,
  * see research/ios-app-plan.md.
  *
- * Only type-checked so far (no device). [start] belongs at app launch with iOS background sync, it
- * sets the app's notification center delegate, which iOS needs before launch ends to deliver a Stop
- * tapped while the app wasn't running.
+ * Only type-checked so far (no device). [onAppLaunch][xyz.d1n0.onAppLaunch] calls [start], it sets
+ * the app's notification center delegate, which iOS needs before launch ends to deliver a Stop tapped
+ * while the app wasn't running.
  */
 class IosRingingNotification(private val phoneFinder: PhoneFinder) {
 	private val center = UNUserNotificationCenter.currentNotificationCenter()

@@ -260,9 +260,8 @@ findings:
   with `PhoneRinger.isSupported` left false until it has run on a phone (decided 2026-12-10, issue
   #45).
 - Written compile-only (#45): `IosPhoneRinger` plays with `AVAudioPlayer(data:)`, the simpler of the
-  two players, with the tested session setup. `IosRingingNotification` is in Koin but not started,
-  `start` belongs at app launch with background sync (branch 5), as it sets the notification center
-  delegate. Not checked on a device yet: all of it.
+  two players, with the tested session setup. `onAppLaunch` starts `IosRingingNotification`,
+  as it sets the notification center delegate. Not checked on a device yet: all of it.
 
 ## Pairing and the rest
 
@@ -379,6 +378,15 @@ and what it takes for granted:
   and approximate location, the map link opens Maps
 
 ### Branch 5: find phone, `feat/ios-find-phone`, #97
+
+Written compile-only, except `isSupported = true`, which waits for a run on a phone (#45). The boxes
+stay open until then. Until it is true, a long press doesn't ring and the Find phone card says
+"not available". Taken for granted: the audio starts before the background task of the session that woke the
+app ends, from then on the `audio` mode keeps the app running.
+
+Draft note for App Review: "Skuare rings the phone when the user holds a button on their paired
+watch, to help them find it. The sound starts while the app is in the background, so the app needs
+the audio background mode. It plays only until the user stops it or the ring time they set ends."
 
 - [ ] `IosPhoneRinger` with the audio session from Device findings, vibration on a timer,
   `canForceMaxVolume = false`, `isSupported = true`

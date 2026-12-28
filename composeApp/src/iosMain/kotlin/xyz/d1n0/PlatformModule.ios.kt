@@ -60,10 +60,10 @@ actual val platformModule: Module = module {
 	single<LocationProvider> { IosLocationProvider() }
 	// Find phone, see "Find phone" in research/ios-app-plan.md. Compile-only until it has run on a
 	// phone, IosPhoneRinger.isSupported stays false and the Find phone card says it isn't available
-	// yet. It only becomes useful with iOS background sync (same file), a long press needs it.
+	// yet.
 	single<PhoneRinger> { IosPhoneRinger() }
 	single<CustomSoundStore> { IosCustomSoundStore() }
-	// started at launch by iOS background sync once there is one
+	// started by onAppLaunch
 	single { IosRingingNotification(phoneFinder = get()) }
 	single<MapLinkBuilder> { AppleMapsLinks }
 }
