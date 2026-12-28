@@ -19,9 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -166,17 +168,12 @@ fun ReminderCard(
 									enabled = configEnabled
 								)
 							}
-							if (datesStacked) {
-								Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
-									from(Modifier.fillMaxWidth())
-									to(Modifier.fillMaxWidth())
-								}
-							} else {
-								Row(horizontalArrangement = Arrangement.spacedBy(FieldSpacing)) {
-									from(Modifier.weight(1f))
-									to(Modifier.weight(1f))
-								}
-							}
+							StackOrRow(
+								stacked = datesStacked,
+								spacing = FieldSpacing,
+								first = { from(Modifier.fillMaxWidth()) },
+								second = { to(Modifier.fillMaxWidth()) },
+							)
 						}
 
 						ReminderRecurrence.REPEAT_WEEKLY -> {
@@ -208,20 +205,13 @@ fun ReminderCard(
 					}
 				}
 
-				if (stacked) {
-					Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
-						recurrence(Modifier.fillMaxWidth())
-						dates()
-					}
-				} else {
-					Row(
-						horizontalArrangement = Arrangement.spacedBy(RowSpacing),
-						verticalAlignment = Alignment.CenterVertically
-					) {
-						recurrence(Modifier.width(menuWidth))
-						Box(modifier = Modifier.weight(1f)) { dates() }
-					}
-				}
+				StackOrRow(
+					stacked = stacked,
+					spacing = RowSpacing,
+					firstWidth = menuWidth,
+					first = { recurrence(Modifier.fillMaxWidth()) },
+					second = dates,
+				)
 			}
 			configError?.let { ErrorText(text = it.userMessage) }
 		}
@@ -261,6 +251,54 @@ private fun ReminderMenu(enabled: Boolean, onReset: () -> Unit) {
 					onReset()
 				},
 			)
+		}
+	}
+}
+
+/**
+ * [first] beside [second], or above it if [stacked]. It is one layout for both, so an open menu or
+ * date picker in them stays open when the width changes, e.g. on rotation.
+ *
+ * @param spacing The space between them side by side, [FieldSpacing] is between them when stacked.
+ * @param firstWidth The width of [first] beside [second], which takes the rest. Half each if null.
+ */
+@Composable
+private fun StackOrRow(
+	stacked: Boolean,
+	spacing: Dp,
+	first: @Composable () -> Unit,
+	second: @Composable () -> Unit,
+	firstWidth: Dp? = null,
+) {
+	Layout(
+		contents = listOf<@Composable () -> Unit>(
+			{ Box(propagateMinConstraints = true) { first() } },
+			{ Box(propagateMinConstraints = true) { second() } },
+		),
+		modifier = Modifier.fillMaxWidth(),
+	) { (firstMeasurables, secondMeasurables), constraints ->
+		val width = constraints.maxWidth
+		val gap = spacing.roundToPx()
+		val startWidth = when {
+			stacked -> width
+			firstWidth != null -> firstWidth.roundToPx()
+			else -> (width - gap) / 2
+		}.coerceIn(0, width)
+		val endWidth = if (stacked) width else (width - gap - startWidth).coerceAtLeast(0)
+		val start = firstMeasurables.single().measure(Constraints.fixedWidth(startWidth))
+		val end = secondMeasurables.single().measure(Constraints.fixedWidth(endWidth))
+		if (stacked) {
+			val below = start.height + FieldSpacing.roundToPx()
+			layout(width, below + end.height) {
+				start.placeRelative(0, 0)
+				end.placeRelative(0, below)
+			}
+		} else {
+			val height = maxOf(start.height, end.height)
+			layout(width, height) {
+				start.placeRelative(0, (height - start.height) / 2)
+				end.placeRelative(startWidth + gap, (height - end.height) / 2)
+			}
 		}
 	}
 }

@@ -1,6 +1,8 @@
 package xyz.d1n0.ui.component
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,15 +33,18 @@ fun TimePickerDialog(
 		BasicAlertDialog(
 			onDismissRequest = onDismiss,
 			modifier = Modifier.wrapContentSize(),
-			properties = DialogProperties()
+			// The platform's default width is set when the window opens and does not follow a rotation. The
+			// wide picker of a landscape phone (display and dial side by side) then overlapped itself.
+			properties = DialogProperties(usePlatformDefaultWidth = false)
 		) {
 			Surface(
-				modifier = Modifier.wrapContentSize(),
+				modifier = Modifier.padding(horizontal = 16.dp).wrapContentSize(),
 				shape = MaterialTheme.shapes.large,
 				color = AlertDialogDefaults.containerColor,
 				tonalElevation = AlertDialogDefaults.TonalElevation
 			) {
-				Column(modifier = Modifier.padding(16.dp)) {
+				// a phone in landscape is lower than the picker and its button
+				Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
 					TimePicker(state = state)
 					Spacer(modifier = Modifier.height(24.dp))
 					TextButton(
