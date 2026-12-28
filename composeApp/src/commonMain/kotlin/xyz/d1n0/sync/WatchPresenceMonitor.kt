@@ -18,12 +18,3 @@ interface WatchPresenceMonitor {
 
 	suspend fun unregister(watch: PairedWatch)
 }
-
-/**
- * Used on platforms without background support, background sync never runs.
- */
-class UnsupportedWatchPresenceMonitor : WatchPresenceMonitor {
-	override val isSupported = false
-	override suspend fun register(watch: PairedWatch) = watch
-	override suspend fun unregister(watch: PairedWatch) = Unit
-}

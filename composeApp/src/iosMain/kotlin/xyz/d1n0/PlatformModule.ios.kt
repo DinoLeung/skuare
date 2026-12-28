@@ -11,7 +11,8 @@ import xyz.d1n0.phone.MapLinkBuilder
 import xyz.d1n0.phone.PhoneRinger
 import xyz.d1n0.phone.UnsupportedCustomSoundStore
 import xyz.d1n0.phone.UnsupportedPhoneRinger
-import xyz.d1n0.sync.UnsupportedWatchPresenceMonitor
+import xyz.d1n0.sync.AccessoryWatchPresenceMonitor
+import xyz.d1n0.sync.WatchAccessorySession
 import xyz.d1n0.sync.WatchConnectionNotifier
 import xyz.d1n0.sync.WatchPresenceMonitor
 import xyz.d1n0.ui.text.IosLocaleFormatter
@@ -19,7 +20,8 @@ import xyz.d1n0.ui.text.LocaleFormatter
 
 actual val platformModule: Module = module {
 	single { databaseBuilder() }
-	single<WatchPresenceMonitor> { UnsupportedWatchPresenceMonitor() }
+	single { WatchAccessorySession(log = get()) }
+	single<WatchPresenceMonitor> { AccessoryWatchPresenceMonitor(accessorySession = get(), log = get()) }
 	single<WatchConnectionNotifier> { WatchConnectionNotifier.None }
 	single<LocaleFormatter> { IosLocaleFormatter() }
 	single<LocationProvider> { IosLocationProvider() }
