@@ -55,6 +55,24 @@
 	<!-- Talking to the watch over Bluetooth. iOS terminates an app that uses CoreBluetooth without it -->
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Skuare uses Bluetooth to connect to your watch, to sync its time and settings.</string>
+	<!-- Background time adjustment: iOS keeps the pending connects and wakes the app for them. iOS ends an app that uses CoreBluetooth state restoration without it, see AppLaunch.kt -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
+	<!-- Choosing a watch with AccessorySetupKit. The picker's descriptor has to match these, iOS ends the app otherwise, see WatchAccessorySession -->
+	<key>NSAccessorySetupKitSupports</key>
+	<array>
+		<string>Bluetooth</string>
+	</array>
+	<key>NSAccessorySetupBluetoothServices</key>
+	<array>
+		<string>1804</string>
+	</array>
+	<key>NSAccessorySetupBluetoothNames</key>
+	<array>
+		<string>CASIO</string>
+	</array>
 	<!-- Location recording on a short press of the watch's lower-right button, asked for only when the user turns it on -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Skuare saves where your phone is when you briefly press the lower-right button on your watch.</string>
