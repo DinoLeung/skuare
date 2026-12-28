@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.HandAdjuster
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.HandAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
 
 /**
