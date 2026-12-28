@@ -5,9 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
-import com.juul.kable.toIdentifier
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -16,14 +13,17 @@ import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import xyz.d1n0.Log
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.resources.Res
 import xyz.d1n0.resources.pairing_picker_watch
 import xyz.d1n0.sync.WatchAccessorySession
 import xyz.d1n0.sync.WatchAccessorySession.PickResult
 import xyz.d1n0.sync.WatchSessionHandler
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /** How long to look for the picked watch's advertisement, see [pickedPeripheral]. */
 private val SCAN_TIMEOUT = 2.seconds
@@ -31,7 +31,7 @@ private val SCAN_TIMEOUT = 2.seconds
 actual val watchPickerGrantsBluetooth = true
 
 @Composable
-actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
+actual fun rememberWatchPicker(onPicked: (WatchPeripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)? {
 	val accessorySession = koinInject<WatchAccessorySession>()
 	val pairedWatches = koinInject<PairedWatchRepository>()
 	val sessionHandler = koinInject<WatchSessionHandler>()
@@ -65,14 +65,14 @@ actual fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: (
 }
 
 /**
- * The picked watch for Kable. The first use creates Kable's CBCentralManager, which finds no watch
- * by its UUID until Bluetooth is reported on. Kable only waits for that when scanning, so this scans
+ * The picked watch to connect to. The first use of Bluetooth creates a CBCentralManager, which finds
+ * no watch by its UUID until Bluetooth is reported on. Only a scan waits for that, so this scans
  * first, and goes by the UUID if the watch stopped advertising meanwhile.
  *
  * @throws NoSuchElementException If iOS doesn't know the watch.
  */
-@OptIn(ExperimentalKableApi::class)
-private suspend fun pickedPeripheral(id: String): Peripheral =
+@OptIn(ExperimentalUuidApi::class)
+private suspend fun pickedPeripheral(id: String): WatchPeripheral =
 	withTimeoutOrNull(SCAN_TIMEOUT) { Watch.scanner.advertisements.first { Watch.idOf(it) == id } }
-		?.let { Peripheral(it) }
-		?: Peripheral(id.toIdentifier())
+		?.peripheral()
+		?: WatchPeripheral(Uuid.parse(id))

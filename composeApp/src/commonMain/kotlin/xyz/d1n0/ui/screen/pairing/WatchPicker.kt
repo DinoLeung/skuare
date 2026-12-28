@@ -1,7 +1,7 @@
 package xyz.d1n0.ui.screen.pairing
 
 import androidx.compose.runtime.Composable
-import com.juul.kable.Peripheral
+import xyz.d1n0.kasio.connection.WatchPeripheral
 
 /**
  * Whether picking a watch is all the Bluetooth access the platform needs, so the app must not ask for
@@ -20,4 +20,4 @@ expect val watchPickerGrantsBluetooth: Boolean
  *         instead.
  */
 @Composable
-expect fun rememberWatchPicker(onPicked: (Peripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)?
+expect fun rememberWatchPicker(onPicked: (WatchPeripheral) -> Unit, onNoWatchFound: () -> Unit): (() -> Unit)?

@@ -71,7 +71,7 @@ class WatchOpenRequests {
 		_outcomes.tryEmit(WatchOpenOutcome.Declined(watchId))
 	}
 
-	/** Asks to open the watch with [watchId], see [xyz.d1n0.lib.model.Watch.id]. */
+	/** Asks to open the watch with [watchId], see [xyz.d1n0.kasio.model.Watch.id]. */
 	fun request(watchId: String) {
 		pending.value = watchId
 	}
