@@ -62,8 +62,8 @@ kotlin {
 
 // Published as xyz.d1n0:kasio by .github/workflows/kasio-release.yml
 mavenPublishing {
-	// Uploads and validates only, the release is published by hand in the Central Portal
-	publishToMavenCentral()
+	// Releases the upload once Central has validated it. A published version can't be changed or removed
+	publishToMavenCentral(automaticRelease = true)
 
 	// Maven Central needs signatures, publishToMavenLocal without a key still works
 	if (providers.gradleProperty("signingInMemoryKey").isPresent) {
