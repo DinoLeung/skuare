@@ -3,6 +3,7 @@ package xyz.d1n0
 import androidx.room.RoomDatabase
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.koin.KermitKoinLogger
+import co.touchlab.kermit.mutableLoggerConfigInit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,18 +13,20 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.SkuareDatabase
 import xyz.d1n0.data.database.buildSkuareDatabase
 import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.kasio.KasioLog
 import xyz.d1n0.phone.FindPhoneSounds
 import xyz.d1n0.phone.PhoneFinder
 import xyz.d1n0.phone.builtInFindPhoneSound
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler
+import xyz.d1n0.ui.navigation.LostChangesNotice
 import xyz.d1n0.ui.navigation.NavBarViewModel
 import xyz.d1n0.ui.screen.alarms.AlarmsScreenViewModel
 import xyz.d1n0.ui.screen.appsettings.AppSettingsScreenViewModel
@@ -69,6 +72,7 @@ val coreModule = module {
 }
 
 val uiModule = module {
+	singleOf(::LostChangesNotice)
 	viewModel { params -> PairingScreenViewModel(permissionsController = params[0]) }
 	viewModel { params ->
 		AppSettingsScreenViewModel(
@@ -99,6 +103,15 @@ val uiModule = module {
  */
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 	if (KoinPlatform.getKoinOrNull() != null) return
+	// Same writers and severity as the app's Log, so the library's lines reach the same places.
+	// In a config of its own, which can be changed in place without changing the app's Log
+	KasioLog.logger = Logger(
+		config = mutableLoggerConfigInit(
+			*Log.config.logWriterList.toTypedArray(),
+			minSeverity = Log.config.minSeverity,
+		),
+		tag = KasioLog.logger.tag,
+	)
 	startKoin {
 		logger(KermitKoinLogger(Logger.withTag("koin")))
 		appDeclaration()

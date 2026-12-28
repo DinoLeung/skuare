@@ -1,6 +1,5 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.NotConnectedException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,15 +19,12 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.AppSettings
 import xyz.d1n0.data.database.FakeAppConfigDao
 import xyz.d1n0.data.database.FakeAppSettingsDao
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.database.FakePressedLocationDao
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PressedLocation
 import xyz.d1n0.data.database.SyncFailure
@@ -36,25 +32,24 @@ import xyz.d1n0.data.repository.AppSettingsRepository
 import xyz.d1n0.data.repository.InstallationRepository
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
 import xyz.d1n0.phone.FakeLocationProvider
 import xyz.d1n0.phone.FakePhoneRinger
 import xyz.d1n0.phone.GeoPoint
 import xyz.d1n0.phone.LocationResult
 import xyz.d1n0.phone.PhoneFinder
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.constant.ConnectReason
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.AppInfo
-import xyz.d1n0.lib.model.CustomWatchModel
-import xyz.d1n0.lib.model.TimeWriteUnansweredException
-import xyz.d1n0.lib.model.WatchErrorPacket
-import xyz.d1n0.lib.model.WatchFeatures
-import xyz.d1n0.lib.model.WatchInfo
-import xyz.d1n0.lib.model.WatchModel
-import xyz.d1n0.lib.model.WatchName
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.resolveWatchModel
-import xyz.d1n0.lib.model.shouldSwitchToCustomModel
+import xyz.d1n0.kasio.constant.ConnectReason
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.AppInfo
+import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.TimeWriteUnansweredException
+import xyz.d1n0.kasio.model.WatchErrorPacket
+import xyz.d1n0.kasio.model.WatchFeatures
+import xyz.d1n0.kasio.model.WatchInfo
+import xyz.d1n0.kasio.model.WatchModel
+import xyz.d1n0.kasio.model.WatchName
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.resolveWatchModel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -93,8 +88,12 @@ class WatchSessionHandlerTest {
 		val registered = mutableListOf<PairedWatch>()
 		val unregistered = mutableListOf<PairedWatch>()
 
+		/** Runs while a watch is registered, right before pairing stores it. */
+		var onRegister: suspend () -> Unit = {}
+
 		override suspend fun register(watch: PairedWatch): PairedWatch {
 			registered += watch
+			onRegister()
 			return watch.copy(platformAssociationId = 42)
 		}
 
@@ -176,7 +175,9 @@ class WatchSessionHandlerTest {
 
 		override fun useCustomModel(customModel: CustomWatchModel) {
 			customModelsUsed += customModel
-			if (shouldSwitchToCustomModel(model, customModel)) model = customModel
+			// like shouldSwitchToCustomModel
+			check(model is CustomWatchModel) { "$model is a known model, its features can't be changed" }
+			if (model != customModel) model = customModel
 		}
 
 		// like Watch.useStoredAdvertisedName
@@ -1099,7 +1100,7 @@ class WatchSessionHandlerTest {
 	fun manualSyncStillRecordsAConnectionLostBeforeTheTimeWrite() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
-		val lost = NotConnectedException("Disconnected")
+		val lost = WatchNotConnectedException("Disconnected")
 		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC, adjustResult = Result.failure(lost))
 
 		val result = fixture.handler.runBackground(ADDRESS) { watch }
@@ -1247,17 +1248,11 @@ class WatchSessionHandlerTest {
 
 	@Test
 	fun aConnectedWatchIsHeldAndAnotherIsNot() = runTest {
-		// a Watch logs through Koin
-		startKoin { modules(module { single { Log } }) }
-		try {
-			val fixture = Fixture()
-			fixture.connectionManager.connectDemo()
+		val fixture = Fixture()
+		fixture.connectionManager.connectDemo()
 
-			assertTrue(fixture.handler.isHeld(Watch.DEMO_ID))
-			assertFalse(fixture.handler.isHeld(ADDRESS))
-		} finally {
-			stopKoin()
-		}
+		assertTrue(fixture.handler.isHeld(Watch.DEMO_ID))
+		assertFalse(fixture.handler.isHeld(ADDRESS))
 	}
 
 	@Test
@@ -1648,6 +1643,94 @@ class WatchSessionHandlerTest {
 	}
 
 	@Test
+	fun forgettingAWatchWhileItConnectsDoesNotPairItAgain() = runTest {
+		val fixture = Fixture()
+		fixture.pair(peripheralId = IOS_PERIPHERAL_ID)
+		val watch = FakeConnectedWatch(id = IOS_PERIPHERAL_ID)
+
+		val result = fixture.handler.connectForeground(IOS_PERIPHERAL_ID) {
+			// it hasn't reported its address yet, so forget finds no connected watch
+			fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		assertNull(fixture.repository.find(ADDRESS))
+		// no card to disconnect it from
+		assertEquals(1, watch.disconnectCount)
+		assertEquals(0, watch.adjustCount)
+		// the user asked for it, no error to show
+		assertTrue(result.isSuccess)
+		assertEquals(emptySet(), fixture.handler.sessionIds)
+	}
+
+	@Test
+	fun forgettingAWatchRightBeforePairingStoresItDoesNotBringItBack() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		// reported in another case than the stored row's
+		val watch = FakeConnectedWatch(address = ADDRESS.lowercase())
+		fixture.presenceMonitor.onRegister = {
+			fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { watch })
+		}
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(ADDRESS.lowercase()))
+		assertTrue(watch.disconnectCount > 0)
+		assertEquals(0, watch.adjustCount)
+		assertTrue(result.isSuccess)
+	}
+
+	@Test
+	fun forgettingAnotherWatchWhileOneConnectsStillPairsIt() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS)
+		val watch = FakeConnectedWatch()
+
+		val result = fixture.handler.connectForeground(ADDRESS) {
+			fixture.handler.forget(OTHER_ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		assertTrue(result.isSuccess)
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
+	fun aDeviceReportingAForgottenWatchsAddressStillFails() = runTest {
+		val fixture = Fixture()
+		fixture.pair(address = OTHER_ADDRESS)
+		val watch = FakeConnectedWatch(address = OTHER_ADDRESS)
+
+		val result = fixture.handler.connectForeground(ADDRESS) {
+			fixture.handler.forget(OTHER_ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+			watch
+		}
+
+		// not the forgotten watch, so its error is shown
+		assertTrue(result.isFailure)
+		assertNull(fixture.repository.find(ADDRESS))
+		assertNull(fixture.repository.find(OTHER_ADDRESS))
+		assertEquals(1, watch.disconnectCount)
+	}
+
+	@Test
+	fun aWatchForgottenBeforePairsAgain() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		fixture.handler.forget(ADDRESS, deleteLocations = false, findConnectedWatch = { null })
+		val watch = FakeConnectedWatch()
+
+		val result = fixture.handler.connectForeground(ADDRESS) { watch }
+
+		assertTrue(result.isSuccess)
+		assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(0, watch.disconnectCount)
+	}
+
+	@Test
 	fun manualSyncRecordsLocationAfterTheWatchDisconnected() = runTest {
 		val fixture = Fixture()
 		fixture.pair()
@@ -1950,37 +2033,25 @@ class WatchSessionHandlerTest {
 
 	@Test
 	fun connectionsFollowTheAddressAConnectedWatchReportsLater() = runTest {
-		// a Watch logs through Koin
-		startKoin { modules(module { single { Log } }) }
-		try {
-			connectionsFollowTheReportedAddress()
-		} finally {
-			stopKoin()
-		}
+		connectionsFollowTheReportedAddress()
 	}
 
 	@Test
 	fun aWatchLetGoIsNeverReadyAgainOnItsWayOut() = runTest {
-		// a Watch logs through Koin
-		startKoin { modules(module { single { Log } }) }
-		try {
-			val fixture = Fixture()
-			val demo = fixture.connectionManager.connectDemo()
-			val seen = mutableListOf<List<WatchConnection>>()
-			backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { fixture.handler.connections.collect { seen += it } }
-			runCurrent()
-			assertEquals(ConnectionStatus.Ready, seen.last().single().status)
-			seen.clear()
+		val fixture = Fixture()
+		val demo = fixture.connectionManager.connectDemo()
+		val seen = mutableListOf<List<WatchConnection>>()
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { fixture.handler.connections.collect { seen += it } }
+		runCurrent()
+		assertEquals(ConnectionStatus.Ready, seen.last().single().status)
+		seen.clear()
 
-			fixture.connectionManager.disconnect(demo)
-			runCurrent()
+		fixture.connectionManager.disconnect(demo)
+		runCurrent()
 
-			// not marked as being let go and still connected, in one snapshot or the other
-			assertTrue(seen.none { connections -> connections.any { it.status == ConnectionStatus.Ready } })
-			assertEquals(emptyList(), seen.last())
-		} finally {
-			stopKoin()
-		}
+		// not marked as being let go and still connected, in one snapshot or the other
+		assertTrue(seen.none { connections -> connections.any { it.status == ConnectionStatus.Ready } })
+		assertEquals(emptyList(), seen.last())
 	}
 
 	private suspend fun TestScope.connectionsFollowTheReportedAddress() {
@@ -1992,7 +2063,8 @@ class WatchSessionHandlerTest {
 		assertNull(seen.last().single().address)
 
 		// reported partway through the session, e.g. after the app info was read
-		demo._info.value = WatchInfo(address = ADDRESS)
+		demo.write("1040A2D5AFA1ED7F01030FFFFFFFFF27000000".hexToByteArray())
+		demo.request(OpCode.CONNECT_REASON)
 		runCurrent()
 
 		assertEquals(ADDRESS, seen.last().single().address)

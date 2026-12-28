@@ -13,31 +13,32 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import xyz.d1n0.lib.constant.AutoSyncDelay
-import xyz.d1n0.lib.constant.BacklightDuration
-import xyz.d1n0.lib.constant.ConnectionTimeout
-import xyz.d1n0.lib.constant.DateFormat
+import xyz.d1n0.kasio.constant.AutoSyncDelay
+import xyz.d1n0.kasio.constant.BacklightDuration
+import xyz.d1n0.kasio.constant.ConnectionTimeout
+import xyz.d1n0.kasio.constant.DateFormat
 import xyz.d1n0.Log
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.constant.FontStyle
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.WeekdayLanguage
-import xyz.d1n0.lib.model.ConnectionSettings
-import xyz.d1n0.lib.model.handAdjuster
+import xyz.d1n0.kasio.constant.FontStyle
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.WeekdayLanguage
+import xyz.d1n0.kasio.model.ConnectionSettings
+import xyz.d1n0.kasio.model.handAdjuster
 import xyz.d1n0.ui.component.HandAdjustUiState
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchInfo
-import xyz.d1n0.lib.model.WatchName
-import xyz.d1n0.lib.model.WatchPreferences
-import xyz.d1n0.lib.model.WatchSettings
-import xyz.d1n0.lib.model.requestConnectionSettings
-import xyz.d1n0.lib.model.requestName
-import xyz.d1n0.lib.model.requestWatchSettings
-import xyz.d1n0.lib.model.writeConnectionSettings
-import xyz.d1n0.lib.model.writeName
-import xyz.d1n0.lib.model.writeWatchSettings
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchInfo
+import xyz.d1n0.kasio.model.WatchName
+import xyz.d1n0.kasio.model.WatchPreferences
+import xyz.d1n0.kasio.model.WatchSettings
+import xyz.d1n0.kasio.model.requestConnectionSettings
+import xyz.d1n0.kasio.model.requestName
+import xyz.d1n0.kasio.model.requestWatchSettings
+import xyz.d1n0.kasio.model.writeConnectionSettings
+import xyz.d1n0.kasio.model.writeName
+import xyz.d1n0.kasio.model.writeWatchSettings
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wasTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -48,17 +49,19 @@ data class SettingsUiState(
 	val savedName: WatchName = defaultWatchName,
 	val pendingName: WatchName = defaultWatchName,
 	val pendingNameError: Throwable? = null,
+	/** A refused name as typed, so its field shows what to delete, see [nameText]. */
+	val rejectedName: String? = null,
 
 	val isWatchSettingsInitialized: Boolean = false,
 	val isWatchSettingsLoading: Boolean = false,
 	val savedWatchSettings: WatchSettings = defaultWatchSettings,
 	val pendingWatchSettings: WatchSettings = defaultWatchSettings,
 	val pendingWatchSettingsError: Throwable? = null,
-	// Only watches with a font style setting, see [xyz.d1n0.lib.model.WatchFeatures.hasFontStyle]
+	// Only watches with a font style setting, see [xyz.d1n0.kasio.model.WatchFeatures.hasFontStyle]
 	val hasFontStyle: Boolean = false,
-	// Only watches that can change it, see [xyz.d1n0.lib.model.WatchFeatures.hasWeekdayLanguage]
+	// Only watches that can change it, see [xyz.d1n0.kasio.model.WatchFeatures.hasWeekdayLanguage]
 	val hasWeekdayLanguage: Boolean = true,
-	// Only analog watches, see [xyz.d1n0.lib.model.WatchFeatures.canAdjustHands]
+	// Only analog watches, see [xyz.d1n0.kasio.model.WatchFeatures.canAdjustHands]
 	val canAdjustHands: Boolean = false,
 	// The hand adjust session, null when none is running
 	val handAdjust: HandAdjustUiState? = null,
@@ -71,6 +74,10 @@ data class SettingsUiState(
 	val pendingConnectionSettings: ConnectionSettings = defaultConnectionSettings,
 	val pendingConnectionSettingsError: Throwable? = null,
 ) {
+	/** What the name field shows. */
+	val nameText: String
+		get() = rejectedName ?: pendingName.value
+
 	val isInitialized: Boolean
 		get() = isNameInitialized && isWatchSettingsInitialized && isConnectionSettingsInitialized
 
@@ -159,17 +166,22 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 			watchInfo.collect { info ->
 				_uiState.updateCatching(
 					transform = {
+						val pendingName = followWatch(
+							pending = it.pendingName,
+							saved = it.savedName,
+							reported = info.name,
+						)
+						// a refused name is an edit of the old one, drop it with its error
+						val isNameReplaced = pendingName != it.pendingName
 						it.copy(
 							savedName = info.name ?: defaultWatchName,
 							savedWatchSettings = info.watchSettings ?: defaultWatchSettings,
 							savedConnectionSettings = info.connectionSettings
 								?: defaultConnectionSettings,
 
-							pendingName = followWatch(
-								pending = it.pendingName,
-								saved = it.savedName,
-								reported = info.name,
-							),
+							pendingName = pendingName,
+							pendingNameError = if (isNameReplaced) null else it.pendingNameError,
+							rejectedName = if (isNameReplaced) null else it.rejectedName,
 							pendingWatchSettings = followWatch(
 								pending = it.pendingWatchSettings,
 								saved = it.savedWatchSettings,
@@ -271,7 +283,7 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 		watch.requestConnectionSettings()
 	}
 
-	override suspend fun save() {
+	override suspend fun save(): Boolean {
 		// what to write is taken before the first write, editing is locked until the save ends
 		val state = _uiState.value
 		val isNameUpdated = state.isNameUpdated
@@ -287,21 +299,28 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 			)
 		}
 
+		var nameTaken = true
+		var watchSettingsTaken = true
+		var connectionSettingsTaken = true
 		// editing stays locked until every section ends, a watch error ends the loading of all of them
 		try {
 			if (isNameUpdated) {
-				_uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
+				val name = _uiState.writeAndReadBack(write = { watch.writeName(state.pendingName) }) { reported ->
 					copy(isNameLoading = false, pendingName = reported ?: pendingName)
 				}
+				nameTaken = wasTaken(state.savedName, state.pendingName, name)
 				updateDisplayName()
 			}
 			if (isWatchSettingsUpdated) {
-				_uiState.writeAndReadBack(write = { watch.writeWatchSettings(state.pendingWatchSettings) }) { reported ->
+				val watchSettings = _uiState.writeAndReadBack(
+					write = { watch.writeWatchSettings(state.pendingWatchSettings) },
+				) { reported ->
 					copy(isWatchSettingsLoading = false, pendingWatchSettings = reported ?: pendingWatchSettings)
 				}
+				watchSettingsTaken = wasTaken(state.savedWatchSettings, state.pendingWatchSettings, watchSettings)
 			}
 			if (isConnectionSettingsUpdated) {
-				_uiState.writeAndReadBack(
+				val connectionSettings = _uiState.writeAndReadBack(
 					write = { watch.writeConnectionSettings(state.pendingConnectionSettings) },
 				) { reported ->
 					copy(
@@ -309,10 +328,13 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 						pendingConnectionSettings = reported ?: pendingConnectionSettings,
 					)
 				}
+				connectionSettingsTaken =
+					wasTaken(state.savedConnectionSettings, state.pendingConnectionSettings, connectionSettings)
 			}
 		} finally {
 			_uiState.update { it.copy(isSaving = false) }
 		}
+		return nameTaken && watchSettingsTaken && connectionSettingsTaken
 	}
 
 	/**
@@ -328,8 +350,8 @@ class SettingsScreenViewModel(private val watch: Watch) : ViewModel(), KoinCompo
 
 	private fun onNameInputChange(name: String) = _uiState.updateCatching(
 		transform = { it.pendingName.copy(value = name) },
-		onSuccess = { copy(pendingName = it, pendingNameError = null) },
-		onFailure = { copy(pendingNameError = it) },
+		onSuccess = { copy(pendingName = it, pendingNameError = null, rejectedName = null) },
+		onFailure = { copy(pendingNameError = it, rejectedName = name) },
 	)
 
 	private fun onIs24HourChange(is24Hour: Boolean) = _uiState.updateCatching(

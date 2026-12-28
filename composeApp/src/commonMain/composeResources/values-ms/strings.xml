@@ -10,6 +10,7 @@
 	<string name="common_more_options">Lagi pilihan</string>
 	<string name="common_others">Lain-lain</string>
 	<string name="common_save">Simpan</string>
+	<string name="common_save_failed">Tidak semua perubahan disimpan pada jam</string>
 	<string name="common_selected">Dipilih</string>
 	<string name="common_unknown_error">Ralat tidak diketahui</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -145,6 +146,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Tajuk</string>
+	<string name="reminder_name">Peringatan %1$d</string>
 	<string name="reminder_recurrence">Pengulangan</string>
 	<string name="reminder_date_on">Pada</string>
 	<string name="reminder_from">Daripada</string>

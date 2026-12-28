@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.model.Reminder
-import xyz.d1n0.lib.model.ReminderConfig
-import xyz.d1n0.lib.model.ReminderTitle
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.model.Reminder
+import xyz.d1n0.kasio.model.ReminderConfig
+import xyz.d1n0.kasio.model.ReminderTitle
 import xyz.d1n0.ui.text.label
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
@@ -33,9 +33,10 @@ import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*
 
 /**
- * A reminder's fields, with a menu beside the switch to reset it.
+ * A reminder's title, switch and schedule, with a menu beside the switch to reset it.
  *
  * @param number The reminder's number, from 1, named in the reset dialog.
+ * @param label Names the reminder for screen readers, on its switch, e.g. Reminder 3.
  * @param onReset Called after confirming the reset in a dialog.
  */
 @Composable
@@ -43,6 +44,7 @@ fun ReminderCard(
 	modifier: Modifier = Modifier,
 	number: Int,
 	reminder: Reminder,
+	label: String,
 
 	titleText: String = reminder.title.value,
 	onTitleChange: (String) -> Unit,
@@ -89,6 +91,7 @@ fun ReminderCard(
 					check = reminder.config.enable,
 					onCheckedChange = toggleChange,
 					enabled = configEnabled,
+					switchLabel = label,
 					modifier = Modifier.weight(1f)
 				)
 				ReminderMenu(
@@ -225,6 +228,7 @@ private fun ReminderCardPreview() {
 		Column {
 			ReminderCard(
 				number = 1,
+				label = "Reminder 1",
 				reminder = Reminder(
 					ReminderTitle("Reminder once"),
 					ReminderConfig(
@@ -245,6 +249,7 @@ private fun ReminderCardPreview() {
 			)
 			ReminderCard(
 				number = 2,
+				label = "Reminder 2",
 				reminder = Reminder(
 					ReminderTitle("Reminder Daily"),
 					ReminderConfig(
@@ -265,6 +270,7 @@ private fun ReminderCardPreview() {
 			)
 			ReminderCard(
 				number = 3,
+				label = "Reminder 3",
 				reminder = Reminder(
 					ReminderTitle("Reminder weekly"),
 					ReminderConfig(
@@ -289,6 +295,7 @@ private fun ReminderCardPreview() {
 			)
 			ReminderCard(
 				number = 4,
+				label = "Reminder 4",
 				reminder = Reminder(
 					ReminderTitle("Reminder monthly"),
 					ReminderConfig(
@@ -309,6 +316,7 @@ private fun ReminderCardPreview() {
 			)
 			ReminderCard(
 				number = 5,
+				label = "Reminder 5",
 				reminder = Reminder(
 					ReminderTitle("Reminder yearly"),
 					ReminderConfig(
