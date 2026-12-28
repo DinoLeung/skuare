@@ -33,8 +33,16 @@ fun CardView(
 				modifier = Modifier.align(Alignment.Start).fillMaxWidth(),
 			) {
 				leadingIcon?.let { Box { it() } }
-				title?.let { Box(modifier = Modifier.weight(1f)) { it() } }
-				indicator?.let { Box { it() } }
+				// the indicator moves to its own line rather than break a word of the title, as the
+				// title takes at least its longest word
+				FlowRow(
+					modifier = Modifier.weight(1f),
+					horizontalArrangement = Arrangement.spacedBy(8.dp),
+					itemVerticalAlignment = Alignment.CenterVertically,
+				) {
+					title?.let { Box(modifier = Modifier.weight(1f)) { it() } }
+					indicator?.let { Box { it() } }
+				}
 			}
 			content?.let { it() }
 		}

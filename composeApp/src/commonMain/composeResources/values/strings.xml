@@ -16,6 +16,7 @@
 	<string name="common_more_options">More options</string>
 	<string name="common_others">Others</string>
 	<string name="common_save">Save</string>
+	<string name="common_save_failed">Not all changes were saved to the watch</string>
 	<string name="common_selected">Selected</string>
 	<string name="common_unknown_error">Unknown error</string>
 	<!-- Joins two items of a list, applied repeatedly for longer ones: "Alarms, Timer, Settings" -->
@@ -75,7 +76,7 @@
 		<item quantity="other">Also delete its %1$d recorded locations</item>
 	</plurals>
 
-	<!-- App settings, opened from the gear in the title bar. Settings of the app itself, the Settings tab is the watch's -->
+	<!-- App settings, opened from the title bar's menu. Settings of the app itself, the Settings tab is the watch's -->
 	<string name="app_settings_title">App settings</string>
 	<string name="app_settings_back">Back</string>
 	<string name="app_settings_location_title">Record location</string>
@@ -207,6 +208,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Title</string>
+	<string name="reminder_name">Reminder %1$d</string>
 	<string name="reminder_recurrence">Recurrence</string>
 	<!-- Date of a reminder that happens once -->
 	<string name="reminder_date_on">On</string>
