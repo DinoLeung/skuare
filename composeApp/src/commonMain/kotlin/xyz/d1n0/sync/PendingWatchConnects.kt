@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The connections that wake the app, apart from the ones the sessions use: connect requests that
- * wait, without a time limit, until the watch advertises. Ids are [xyz.d1n0.lib.model.Watch.id]s.
+ * wait, without a time limit, until the watch advertises. Ids are [xyz.d1n0.kasio.model.Watch.id]s.
  */
 internal interface WatchLinks {
 	/**
@@ -50,7 +50,7 @@ internal fun interface AwakeRunner {
  * again, for a platform where the app itself has to ask for every wake (iOS).
  *
  * @param held Ids of the watches connecting or connected for a session or the app, see
- *        [xyz.d1n0.lib.connection.WatchConnectionManager]. A watch isn't waited for meanwhile: it
+ *        [xyz.d1n0.connection.WatchConnectionManager]. A watch isn't waited for meanwhile: it
  *        is connected already, so the wait would end at once, over and over.
  * @param runSession Runs the background session on a watch, false if it failed.
  */

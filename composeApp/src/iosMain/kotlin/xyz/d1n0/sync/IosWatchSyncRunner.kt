@@ -1,12 +1,13 @@
 package xyz.d1n0.sync
 
-import com.juul.kable.Peripheral
-import com.juul.kable.toIdentifier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.d1n0.Log
+import xyz.d1n0.kasio.connection.WatchPeripheral
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * Runs [WatchSessionHandler.runBackground] on a watch that connected, the counterpart of Android's
@@ -43,11 +44,12 @@ internal class IosWatchSyncRunner(
 	 * Bluetooth is reported on. Kable doesn't tell when that is, and a scan, which would wait for it,
 	 * doesn't find a watch that is connected.
 	 */
-	private suspend fun peripheral(id: String): Peripheral? = withTimeoutOrNull(KABLE_TIMEOUT) {
-		var found: Peripheral? = null
+	@OptIn(ExperimentalUuidApi::class)
+	private suspend fun peripheral(id: String): WatchPeripheral? = withTimeoutOrNull(KABLE_TIMEOUT) {
+		var found: WatchPeripheral? = null
 		while (found == null) {
 			found = try {
-				Peripheral(id.toIdentifier())
+				WatchPeripheral(Uuid.parse(id))
 			} catch (_: NoSuchElementException) {
 				delay(KABLE_POLL)
 				null

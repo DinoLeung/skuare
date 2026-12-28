@@ -7,7 +7,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import xyz.d1n0.data.database.databaseBuilder
-import xyz.d1n0.lib.connection.WatchConnectionManager
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.phone.IosLocationProvider
 import xyz.d1n0.phone.AppleMapsLinks
 import xyz.d1n0.phone.CustomSoundStore

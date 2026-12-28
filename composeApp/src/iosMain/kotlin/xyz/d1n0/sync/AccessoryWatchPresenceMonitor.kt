@@ -6,7 +6,7 @@ import kotlinx.coroutines.launch
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.helper.runSuspendCatching
+import xyz.d1n0.kasio.helper.runSuspendCatching
 
 /**
  * Wakes the app with a pending connect to each paired watch, see [PendingWatchConnects]. A watch
