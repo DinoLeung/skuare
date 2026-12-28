@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.model.Alarm
+import xyz.d1n0.kasio.model.Alarm
 import xyz.d1n0.ui.theme.SkuareTheme
 
 /**
@@ -21,7 +21,7 @@ import xyz.d1n0.ui.theme.SkuareTheme
  * @param label Names the alarm for screen readers, on its time field and its switch, e.g. Alarm 3
  *        or Snooze Alarm.
  * @param isSnooze Shows the snooze icon, for the snooze alarm of watches with one, see
- *        [xyz.d1n0.lib.model.WatchFeatures.hasSnoozeAlarm].
+ *        [xyz.d1n0.kasio.model.WatchFeatures.hasSnoozeAlarm].
  */
 @Composable
 fun AlarmField(

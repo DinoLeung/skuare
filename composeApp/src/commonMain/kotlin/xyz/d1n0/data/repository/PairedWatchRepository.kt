@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.PairedWatchDao
 import xyz.d1n0.data.database.SyncFailure
-import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.kasio.model.CustomWatchModel
 import kotlin.time.Clock
 import kotlin.time.Instant
 

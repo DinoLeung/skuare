@@ -10,6 +10,7 @@
 	<string name="common_more_options">Altre opzioni</string>
 	<string name="common_others">Altri</string>
 	<string name="common_save">Salva</string>
+	<string name="common_save_failed">Non tutte le modifiche sono state salvate sull'orologio</string>
 	<string name="common_selected">Selezionato</string>
 	<string name="common_unknown_error">Errore sconosciuto</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -152,6 +153,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titolo</string>
+	<string name="reminder_name">Promemoria %1$d</string>
 	<string name="reminder_recurrence">Ripetizione</string>
 	<string name="reminder_date_on">Il</string>
 	<string name="reminder_from">Dal</string>

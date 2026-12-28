@@ -20,6 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
@@ -39,7 +41,8 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.ConnectionState
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchSessionHandler
 import xyz.d1n0.resources.*
 import xyz.d1n0.ui.component.CustomWatchModelDialog
@@ -53,10 +56,9 @@ import xyz.d1n0.ui.screen.timezones.TimezonesScreenViewModel
 import xyz.d1n0.ui.screen.reminders.RemindersScreenViewModel
 import xyz.d1n0.ui.screen.settings.SettingsScreenViewModel
 import xyz.d1n0.ui.screen.timer.TimerScreenViewModel
-import com.juul.kable.State as PeripheralState
 
 /**
- * @param watchId [xyz.d1n0.lib.model.Watch.id] of the watch to show. [onClose] is called
+ * @param watchId [xyz.d1n0.kasio.model.Watch.id] of the watch to show. [onClose] is called
  *        instead if it isn't [xyz.d1n0.sync.ConnectionStatus.Ready].
  * @param boundWatch The connection the screens are being opened for, found when they were asked
  *        for. Used instead of looking [watchId] up again, which may be gone by now: they would close
@@ -149,8 +151,13 @@ fun NavBarScaffold(
 	LaunchedEffect(viewModel.disconnectEvents) {
 		// disconnectEvents drops a disconnect nobody collected, e.g. while App settings covered
 		// these screens, so the state is checked when they're shown again
-		if (viewModel.isGone) onClose()
-		else viewModel.disconnectEvents.collect { onClose() }
+		val onGone = {
+			// read now, not from the composition this effect started in
+			viewModel.onWatchLost(saveableScreens.values.any { it.saveState.value.hasUpdates })
+			onClose()
+		}
+		if (viewModel.isGone) onGone()
+		else viewModel.disconnectEvents.collect { onGone() }
 	}
 
 	LaunchedEffect(viewModel.reloadEvents) {
@@ -181,6 +188,20 @@ fun NavBarScaffold(
 		)
 	}
 
+	// in tab order, for the disconnect dialog
+	val unsavedTabs = navBarItems
+		.filter { saveStates[it.route]?.hasUpdates == true }
+		.map { stringResource(it.title) }
+	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
+	// now, and these would replace what those hold
+	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
+	var showDisconnectDialog by remember { mutableStateOf(false) }
+
+	// asks first if that would discard unsaved changes
+	val onDisconnectClick: () -> Unit = {
+		if (unsavedTabs.isEmpty()) viewModel.disconnect() else showDisconnectDialog = true
+	}
+
 	val watchError by viewModel.watchError.collectAsStateWithLifecycle()
 	watchError?.let { error ->
 		WatchErrorDialog(
@@ -193,7 +214,7 @@ fun NavBarScaffold(
 			},
 			onDisconnect = {
 				viewModel.dismissWatchError()
-				viewModel.disconnect()
+				onDisconnectClick()
 			},
 			onDismiss = viewModel::dismissWatchError,
 		)
@@ -212,15 +233,6 @@ fun NavBarScaffold(
 			onDismiss = { showCustomModelDialog = false },
 		)
 	}
-
-	// in tab order, for the disconnect dialog
-	val unsavedTabs = navBarItems
-		.filter { saveStates[it.route]?.hasUpdates == true }
-		.map { stringResource(it.title) }
-	// nor the unsaved tabs of a watch gone already: screens set aside for this one may be back by
-	// now, and these would replace what those hold
-	LaunchedEffect(unsavedTabs) { if (!viewModel.isGone) onUnsavedTabs(unsavedTabs) }
-	var showDisconnectDialog by remember { mutableStateOf(false) }
 
 	if (showDisconnectDialog) {
 		DisconnectDialog(
@@ -251,7 +263,7 @@ fun NavBarScaffold(
 	val onBack: () -> Unit = {
 		when {
 			isSaving -> Unit
-			viewModel.isDemo -> if (unsavedTabs.isEmpty()) viewModel.disconnect() else showDisconnectDialog = true
+			viewModel.isDemo -> onDisconnectClick()
 			unsavedTabs.isEmpty() -> onClose()
 			else -> showLeaveDialog = true
 		}
@@ -269,7 +281,18 @@ fun NavBarScaffold(
 		onBackCompleted = onBack,
 	)
 
+	val snackbarHostState = remember { SnackbarHostState() }
+	val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
+	val saveFailedMessage = stringResource(Res.string.common_save_failed)
+	LaunchedEffect(saveFailed) {
+		if (saveFailed) {
+			snackbarHostState.showSnackbar(saveFailedMessage)
+			viewModel.dismissSaveFailure()
+		}
+	}
+
 	Scaffold(
+		snackbarHost = { SnackbarHost(snackbarHostState) },
 		topBar = {
 			TopAppBar(
 				title = {
@@ -283,12 +306,9 @@ fun NavBarScaffold(
 				},
 				actions = {
 					IconButton(
-						onClick = {
-							if (unsavedTabs.isEmpty()) viewModel.disconnect()
-							else showDisconnectDialog = true
-						},
+						onClick = onDisconnectClick,
 						// disconnecting mid-save could leave a write session half done
-						enabled = !isSaving && watchConnectionState.value is PeripheralState.Connected,
+						enabled = !isSaving && watchConnectionState.value is ConnectionState.Connected,
 					) {
 						Icon(Icons.Sharp.LinkOff, contentDescription = stringResource(Res.string.common_disconnect))
 					}
@@ -312,7 +332,7 @@ fun NavBarScaffold(
 										menuExpanded = false
 										openCustomModelDialog(false)
 									},
-									enabled = !isSaving && watchConnectionState.value is PeripheralState.Connected,
+									enabled = !isSaving && watchConnectionState.value is ConnectionState.Connected,
 								)
 							}
 							DropdownMenuItem(
@@ -358,7 +378,7 @@ fun NavBarScaffold(
 		floatingActionButton = {
 			SaveFab(
 				visible = isSaving == false &&
-					watchConnectionState.value is PeripheralState.Connected &&
+					watchConnectionState.value is ConnectionState.Connected &&
 					saveStates.values.any { it.canSave },
 				onClick = { viewModel.saveAll(saveableScreens.values) },
 			)
@@ -371,7 +391,7 @@ fun NavBarScaffold(
 				.consumeWindowInsets(scaffoldPadding)
 				.imePadding()
 		) {
-			if (watchConnectionState.value is PeripheralState.Connected)
+			if (watchConnectionState.value is ConnectionState.Connected)
 				NavGraph(
 					navHostController = navHostController,
 					startDestination = startDestination,

@@ -9,6 +9,9 @@ import (
 	"strings"
 )
 
+// kasioConstantDir is where kasio keeps its generated time zone tables.
+const kasioConstantDir = "../kasio/src/commonMain/kotlin/xyz/d1n0/kasio/constant"
+
 // composeValuesDir is where Compose Multiplatform reads the base (English) strings from.
 const composeValuesDir = "../composeApp/src/commonMain/composeResources/values"
 
