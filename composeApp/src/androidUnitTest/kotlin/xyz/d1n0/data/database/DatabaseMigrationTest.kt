@@ -5,7 +5,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.kasio.model.CustomWatchModel
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest

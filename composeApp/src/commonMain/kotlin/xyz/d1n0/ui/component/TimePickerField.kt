@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalTime
 import androidx.compose.ui.tooling.preview.Preview
-import xyz.d1n0.lib.helper.toHHMMString
+import xyz.d1n0.kasio.helper.toHHMMString
 import xyz.d1n0.ui.theme.SkuareTheme
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.resources.*

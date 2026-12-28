@@ -12,7 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import org.koin.compose.koinInject
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
 import xyz.d1n0.sync.WatchSessionHandler

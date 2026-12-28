@@ -1,6 +1,7 @@
 package xyz.d1n0
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import org.koin.android.ext.koin.androidContext
 import xyz.d1n0.sync.WatchNotifications
 
@@ -10,6 +11,7 @@ import xyz.d1n0.sync.WatchNotifications
 class SkuareApplication : Application() {
 	override fun onCreate() {
 		super.onCreate()
+		if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) Log.logEverything()
 		initKoin {
 			androidContext(this@SkuareApplication)
 		}

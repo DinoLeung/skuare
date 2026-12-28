@@ -8,18 +8,14 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.constant.TimerStatus
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.DurationTooLongException
-import xyz.d1n0.lib.model.Timer
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestTimer
-import xyz.d1n0.lib.model.writeTimer
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.constant.TimerStatus
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.DurationTooLongException
+import xyz.d1n0.kasio.model.Timer
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestTimer
+import xyz.d1n0.kasio.model.writeTimer
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -41,7 +37,6 @@ class TimerScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -49,7 +44,6 @@ class TimerScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
@@ -94,7 +88,7 @@ class TimerScreenViewModelTest {
 
 		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
 		assertTrue(viewModel.saveState.value.hasUpdates)
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(3.minutes, watch.timer.value.timer?.duration)
 		assertEquals(3.minutes, viewModel.uiState.value.savedTimer.duration)
@@ -123,7 +117,7 @@ class TimerScreenViewModelTest {
 		val saved = viewModel.uiState.value.savedTimer
 
 		viewModel.onEvent(TimerUiEvent.TimerInputChange(3.minutes))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		// the read-back equals what the watch had, so the timer never changed and only save can end it
 		val state = viewModel.uiState.value
