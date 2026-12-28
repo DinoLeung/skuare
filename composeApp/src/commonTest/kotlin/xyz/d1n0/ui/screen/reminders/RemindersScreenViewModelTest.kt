@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.setMain
 import xyz.d1n0.kasio.constant.OpCode
 import xyz.d1n0.kasio.model.DemoWatch
 import xyz.d1n0.kasio.model.ReminderTitle
+import xyz.d1n0.kasio.model.UnsupportedCharactersException
 import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.kasio.model.requestReminderConfigs
 import xyz.d1n0.kasio.model.requestReminderTitles
@@ -20,6 +21,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
@@ -176,6 +178,22 @@ class RemindersScreenViewModelTest {
 		}
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aTitleTheWatchCannotShowBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "Café"))
+		assertTrue(viewModel.saveState.value.hasErrors)
+		assertIs<UnsupportedCharactersException>(viewModel.uiState.value.pendingTitleErrors[0])
+		assertEquals("Café", viewModel.uiState.value.titleTexts[0])
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "Caf■"))
+		assertFalse(viewModel.saveState.value.hasErrors)
+		viewModel.save()
+
+		assertEquals(ReminderTitle("Caf■"), watch.reminders.value.reminderTitles[0])
 	}
 
 	@Test

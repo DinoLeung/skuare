@@ -918,6 +918,11 @@ public abstract class xyz/d1n0/kasio/model/Timezone {
 	public static synthetic fun offsetString$default (Lxyz/d1n0/kasio/model/Timezone;Lxyz/d1n0/kasio/model/DstSettings;Lkotlin/time/Instant;ILjava/lang/Object;)Ljava/lang/String;
 }
 
+public final class xyz/d1n0/kasio/model/UnsupportedCharactersException : xyz/d1n0/kasio/model/ValidationException {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun getCharacters ()Ljava/util/List;
+}
+
 public abstract class xyz/d1n0/kasio/model/ValidationException : java/lang/IllegalArgumentException {
 	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }

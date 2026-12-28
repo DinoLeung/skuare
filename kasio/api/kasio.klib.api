@@ -972,6 +972,13 @@ final class xyz.d1n0.kasio.model/TimerSettings { // xyz.d1n0.kasio.model/TimerSe
     final fun toString(): kotlin/String // xyz.d1n0.kasio.model/TimerSettings.toString|toString(){}[0]
 }
 
+final class xyz.d1n0.kasio.model/UnsupportedCharactersException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/UnsupportedCharactersException|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String) // xyz.d1n0.kasio.model/UnsupportedCharactersException.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String){}[0]
+
+    final val characters // xyz.d1n0.kasio.model/UnsupportedCharactersException.characters|{}characters[0]
+        final fun <get-characters>(): kotlin.collections/List<kotlin/String> // xyz.d1n0.kasio.model/UnsupportedCharactersException.characters.<get-characters>|<get-characters>(){}[0]
+}
+
 final class xyz.d1n0.kasio.model/ValueOutOfRangeException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/ValueOutOfRangeException|null[0]
     constructor <init>(kotlin.ranges/IntRange, kotlin/String) // xyz.d1n0.kasio.model/ValueOutOfRangeException.<init>|<init>(kotlin.ranges.IntRange;kotlin.String){}[0]
 
