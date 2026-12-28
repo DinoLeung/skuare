@@ -10,15 +10,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalTime
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.HourlySignal
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestAlarms
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.HourlySignal
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestAlarms
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,7 +32,6 @@ class AlarmsScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -44,7 +39,6 @@ class AlarmsScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
@@ -54,6 +48,13 @@ class AlarmsScreenViewModelTest {
 		viewModel = AlarmsScreenViewModel(watch)
 		watch.requestAlarms()
 		return viewModel
+	}
+
+	/** What a demo watch replies before anything is written to it. */
+	private suspend fun initialPacket(opCode: OpCode): ByteArray {
+		val untouched = Watch.demo()
+		untouched.connect()
+		return untouched.query(opCode).also { untouched.close() }
 	}
 
 	@Test
@@ -90,7 +91,7 @@ class AlarmsScreenViewModelTest {
 		viewModel.onEvent(AlarmsUiEvent.AlarmToggle(index = 1, enable = true))
 		viewModel.onEvent(AlarmsUiEvent.AlarmTimeChange(index = 1, time = LocalTime(7, 30)))
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmTimeChange(time = LocalTime(6, 45)))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		val alarms = watch.alarms.value
 		assertEquals(!hourlySignal, alarms.hourlySignal?.enable)
@@ -134,7 +135,7 @@ class AlarmsScreenViewModelTest {
 
 		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		// the read-back equals what the watch had, so the alarms never changed and only save can end it
 		val state = viewModel.uiState.value
@@ -153,12 +154,11 @@ class AlarmsScreenViewModelTest {
 		val saved = viewModel.uiState.value
 		assertFalse(saved.isAlarmsInitialized)
 		demo.erroredRequests = emptySet()
-		val before = demo.reply(OpCode.ALARM_B, position = null, clockCount = 6)
 
 		viewModel.onEvent(AlarmsUiEvent.HourlySignalToggle(enable = !saved.savedHourlySignal.enable))
 		viewModel.save()
 
-		assertContentEquals(before, demo.reply(OpCode.ALARM_B, position = null, clockCount = 6))
+		assertContentEquals(initialPacket(OpCode.ALARM_B), watch.query(OpCode.ALARM_B))
 		assertEquals(!saved.savedHourlySignal.enable, watch.alarms.value.hourlySignal?.enable)
 	}
 
@@ -171,12 +171,11 @@ class AlarmsScreenViewModelTest {
 		val saved = viewModel.uiState.value
 		assertFalse(saved.isHourlySignalInitialized)
 		demo.erroredRequests = emptySet()
-		val before = demo.reply(OpCode.ALARM_A, position = null, clockCount = 6)
 
 		viewModel.onEvent(AlarmsUiEvent.SnoozeAlarmToggle(enable = !saved.savedSnoozeAlarm.enable))
 		viewModel.save()
 
-		assertContentEquals(before, demo.reply(OpCode.ALARM_A, position = null, clockCount = 6))
+		assertContentEquals(initialPacket(OpCode.ALARM_A), watch.query(OpCode.ALARM_A))
 		assertEquals(!saved.savedSnoozeAlarm.enable, watch.alarms.value.snoozeAlarm?.enable)
 	}
 
@@ -211,5 +210,12 @@ class AlarmsScreenViewModelTest {
 		assertEquals(hourlySignal, state.pendingHourlySignal)
 		assertEquals(!saved.savedSnoozeAlarm.enable, state.pendingSnoozeAlarm.enable)
 		assertTrue(state.hasUpdates)
+	}
+
+	@Test
+	fun oneAlarmErrorBlocksSaving() {
+		val state = AlarmsUiState(pendingAlarmsErrors = listOf(IllegalArgumentException(), null, null, null))
+
+		assertTrue(state.hasErrors)
 	}
 }

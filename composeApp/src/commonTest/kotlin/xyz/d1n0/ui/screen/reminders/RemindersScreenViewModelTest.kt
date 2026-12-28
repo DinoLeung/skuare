@@ -9,16 +9,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.ReminderTitle
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestReminderConfigs
-import xyz.d1n0.lib.model.requestReminderTitles
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.ReminderTitle
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestReminderConfigs
+import xyz.d1n0.kasio.model.requestReminderTitles
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -38,7 +34,6 @@ class RemindersScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -46,7 +41,6 @@ class RemindersScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
@@ -123,12 +117,29 @@ class RemindersScreenViewModelTest {
 		val enable = !viewModel.uiState.value.savedConfigs[0].enable
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = enable))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(ReminderTitle("STANDUP"), watch.reminders.value.reminderTitles[0])
 		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aTitleThatIsTooLongBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+		val longest = "A".repeat(ReminderTitle.MAX_LENGTH)
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest))
+		assertFalse(viewModel.saveState.value.hasErrors)
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest + "B"))
+		assertTrue(viewModel.saveState.value.hasErrors)
+		// the field keeps the text that was typed, so the user sees what to delete
+		assertEquals(longest + "B", viewModel.uiState.value.titleTexts[0])
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = longest))
+		assertFalse(viewModel.saveState.value.hasErrors)
+		assertEquals(longest, viewModel.uiState.value.titleTexts[0])
 	}
 
 	@Test
@@ -176,7 +187,8 @@ class RemindersScreenViewModelTest {
 
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = !config.enable))
-		viewModel.save()
+		// the title is taken, the config isn't
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(ReminderTitle("STANDUP"), state.savedTitles[0])

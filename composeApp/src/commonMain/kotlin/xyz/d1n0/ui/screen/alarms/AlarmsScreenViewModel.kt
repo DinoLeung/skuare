@@ -11,21 +11,23 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.model.Alarm
-import xyz.d1n0.lib.model.AlarmsSettings
-import xyz.d1n0.lib.model.HourlySignal
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestAlarms
-import xyz.d1n0.lib.model.writeAlarms
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.model.Alarm
+import xyz.d1n0.kasio.model.AlarmsSettings
+import xyz.d1n0.kasio.model.HourlySignal
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestAlarms
+import xyz.d1n0.kasio.model.writeAlarms
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wasTaken
+import xyz.d1n0.ui.boilerplate.wereTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
 
 data class AlarmsUiState(
-	// Without it the fifth alarm is shown with the others, see [xyz.d1n0.lib.model.WatchFeatures.hasSnoozeAlarm]
+	// Without it the fifth alarm is shown with the others, see [xyz.d1n0.kasio.model.WatchFeatures.hasSnoozeAlarm]
 	val hasSnoozeAlarm: Boolean = true,
 
 	val isHourlySignalInitialized: Boolean = false,
@@ -61,7 +63,7 @@ data class AlarmsUiState(
 	val hasErrors: Boolean
 		get() = pendingHourlySignalError != null ||
 				pendingSnoozeAlarmError != null ||
-				pendingAlarmsErrors.all { it != null }
+				pendingAlarmsErrors.any { it != null }
 
 	val isHourlySignalUpdated: Boolean
 		get() = savedHourlySignal != pendingHourlySignal
@@ -175,7 +177,7 @@ class AlarmsScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScr
 		watch.requestAlarms()
 	}
 
-	override suspend fun save() {
+	override suspend fun save(): Boolean {
 		val state = _uiState.value
 		_uiState.update {
 			it.copy(
@@ -190,7 +192,7 @@ class AlarmsScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScr
 			alarms = state.pendingAlarms,
 			snoozeAlarm = state.pendingSnoozeAlarm,
 		)
-		_uiState.writeAndReadBack(write = { watch.writeAlarms(settings) }) { reported ->
+		val reported = _uiState.writeAndReadBack(write = { watch.writeAlarms(settings) }) { reported ->
 			copy(
 				isSaving = false,
 				isHourlySignalLoading = false,
@@ -201,6 +203,9 @@ class AlarmsScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScr
 				pendingSnoozeAlarm = reported?.snoozeAlarm ?: pendingSnoozeAlarm,
 			)
 		}
+		return wasTaken(state.savedHourlySignal, state.pendingHourlySignal, reported?.hourlySignal) &&
+			state.pendingAlarms.wereTaken(state.savedAlarms, reported?.alarms) &&
+			wasTaken(state.savedSnoozeAlarm, state.pendingSnoozeAlarm, reported?.snoozeAlarm)
 	}
 
 	private fun onHourlySignalToggle(enable: Boolean) = _uiState.updateCatching(

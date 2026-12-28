@@ -2,9 +2,6 @@ package xyz.d1n0.ui.screen.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.juul.kable.Advertisement
-import com.juul.kable.ExperimentalKableApi
-import com.juul.kable.Peripheral
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
 import dev.icerock.moko.permissions.Permission
@@ -32,12 +29,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import xyz.d1n0.Log
+import xyz.d1n0.connection.WatchConnectionManager
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.repository.PairedWatchRepository
 import xyz.d1n0.data.repository.PressedLocationRepository
-import xyz.d1n0.lib.connection.WatchConnectionManager
-import xyz.d1n0.lib.helper.runSuspendCatching
-import xyz.d1n0.lib.model.Watch
+import xyz.d1n0.kasio.connection.WatchAdvertisement
+import xyz.d1n0.kasio.connection.WatchPeripheral
+import xyz.d1n0.kasio.helper.runSuspendCatching
+import xyz.d1n0.kasio.model.Watch
 import xyz.d1n0.sync.WatchConnection
 import xyz.d1n0.sync.WatchOpenOutcome
 import xyz.d1n0.sync.WatchOpenRequests
@@ -92,7 +91,7 @@ sealed interface PairingUiEvent {
 	object StopSearching : PairingUiEvent
 	object RequestPermissions : PairingUiEvent
 	object StartDemo : PairingUiEvent
-	data class Connect(val peripheral: Peripheral) : PairingUiEvent
+	data class Connect(val peripheral: WatchPeripheral) : PairingUiEvent
 	data class Forget(val address: String, val deleteLocations: Boolean) : PairingUiEvent
 
 	/** Opens the watch screens for the connection with this [WatchConnection.id], once it is Ready. */
@@ -126,12 +125,11 @@ class PairingScreenViewModel(
 	private val _state = MutableStateFlow(PairingUiState())
 	val state: StateFlow<PairingUiState> = _state.asStateFlow()
 
-	@OptIn(ExperimentalKableApi::class)
-	private val search = WatchSearch<Advertisement>(
+	private val search = WatchSearch<WatchAdvertisement>(
 		scope = viewModelScope,
 		advertisements = { Watch.scanner.advertisements },
 		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
-		connect = { connect(Peripheral(it), advertisedName = it.name, unlessHeld = true) },
+		connect = { connect(it.peripheral(), advertisedName = it.name, unlessHeld = true) },
 		onFailure = {
 			log.e { "Failed to search: ${it.message}" }
 			_state.update { state -> state.copy(connectError = it) }
@@ -168,7 +166,12 @@ class PairingScreenViewModel(
 		}
 	}
 
-	private var hasRequestedNotificationPermission = false
+	/**
+	 * The permissions are asked for once while this view model lives. A closed prompt resumes the
+	 * screen, which would ask again at once, and coming back from the watch screens, which keep it
+	 * on the back stack, would too.
+	 */
+	private var hasRequestedPermissions = false
 
 	init {
 		viewModelScope.launch {
@@ -208,7 +211,6 @@ class PairingScreenViewModel(
 		}
 	}
 
-	@OptIn(ExperimentalKableApi::class)
 	fun onEvent(event: PairingUiEvent) {
 		// the watch screens are opening, see PairingUiState.isOpening. A picked watch isn't connected,
 		// nothing else would close it
@@ -297,7 +299,7 @@ class PairingScreenViewModel(
 	 * @return False if the watch was left alone.
 	 */
 	private suspend fun connect(
-		peripheral: Peripheral,
+		peripheral: WatchPeripheral,
 		advertisedName: String? = null,
 		unlessHeld: Boolean = false,
 	): Boolean {
@@ -416,10 +418,16 @@ class PairingScreenViewModel(
 				connectPermissionState = permissionsController.getPermissionState(Permission.BLUETOOTH_CONNECT)
 			)
 		}
+		// later resumes only read the states, e.g. after the user allowed them in the settings
+		if (hasRequestedPermissions) return@launch
+		hasRequestedPermissions = true
 		if (_state.value.scanPermissionState != PermissionState.Granted) requestScanPermission()
-		if (_state.value.connectPermissionState != PermissionState.Granted) requestConnectionPermission()
+		// Android asks for both with the same Nearby devices prompt, so not right after a denial of it
+		if (_state.value.scanPermissionState == PermissionState.Granted &&
+			_state.value.connectPermissionState != PermissionState.Granted
+		) requestConnectionPermission()
 		// Required for Android to show the ongoing connection notification in the notification shade.
-		if (presenceMonitor.isSupported && !hasRequestedNotificationPermission) requestNotificationPermission()
+		if (presenceMonitor.isSupported) requestNotificationPermission()
 	}
 
 	private suspend fun requestScanPermission() = requestBluetoothPermission(
@@ -457,12 +465,7 @@ class PairingScreenViewModel(
 		}
 	}
 
-	/**
-	 * Asks once while this view model lives, so denying it doesn't bring the dialog back on every
-	 * resume, nor after coming back from the watch screens, which keep it on the back stack.
-	 */
 	private suspend fun requestNotificationPermission() {
-		hasRequestedNotificationPermission = true
 		val permissionState = permissionsController.getPermissionState(Permission.REMOTE_NOTIFICATION)
 		if (permissionState == PermissionState.Granted || permissionState == PermissionState.DeniedAlways) return
 		runSuspendCatching { permissionsController.providePermission(Permission.REMOTE_NOTIFICATION) }
