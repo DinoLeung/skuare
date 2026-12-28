@@ -164,6 +164,9 @@
 	<string name="reminder_every_day">Každý den</string>
 	<string name="reminder_never">Nikdy</string>
 	<string name="reminder_starts_on">Začíná</string>
+	<string name="reminder_reset">Resetovat</string>
+	<string name="reminder_reset_title">Resetovat připomínku %1$d?</string>
+	<string name="reminder_reset_text">Název, data a opakování se vrátí na tovární hodnoty. Hodinky se změní po uložení.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Displej</string>
@@ -270,6 +273,7 @@
 		<item quantity="many">Nejvýše %1$d znaku</item>
 		<item quantity="other">Nejvýše %1$d znaků</item>
 	</plurals>
+	<string name="error_unsupported_characters">Hodinky neumí zobrazit: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Musí být kratší než %1$d hodina</item>
 		<item quantity="few">Musí být kratší než %1$d hodiny</item>

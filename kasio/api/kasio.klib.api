@@ -679,6 +679,9 @@ final class xyz.d1n0.kasio.model/DemoWatch { // xyz.d1n0.kasio.model/DemoWatch|n
     final var erroredRequests // xyz.d1n0.kasio.model/DemoWatch.erroredRequests|{}erroredRequests[0]
         final fun <get-erroredRequests>(): kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode> // xyz.d1n0.kasio.model/DemoWatch.erroredRequests.<get-erroredRequests>|<get-erroredRequests>(){}[0]
         final fun <set-erroredRequests>(kotlin.collections/Set<xyz.d1n0.kasio.constant/OpCode>) // xyz.d1n0.kasio.model/DemoWatch.erroredRequests.<set-erroredRequests>|<set-erroredRequests>(kotlin.collections.Set<xyz.d1n0.kasio.constant.OpCode>){}[0]
+    final var hangsConnect // xyz.d1n0.kasio.model/DemoWatch.hangsConnect|{}hangsConnect[0]
+        final fun <get-hangsConnect>(): kotlin/Boolean // xyz.d1n0.kasio.model/DemoWatch.hangsConnect.<get-hangsConnect>|<get-hangsConnect>(){}[0]
+        final fun <set-hangsConnect>(kotlin/Boolean) // xyz.d1n0.kasio.model/DemoWatch.hangsConnect.<set-hangsConnect>|<set-hangsConnect>(kotlin.Boolean){}[0]
     final var hangsDisconnect // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect|{}hangsDisconnect[0]
         final fun <get-hangsDisconnect>(): kotlin/Boolean // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect.<get-hangsDisconnect>|<get-hangsDisconnect>(){}[0]
         final fun <set-hangsDisconnect>(kotlin/Boolean) // xyz.d1n0.kasio.model/DemoWatch.hangsDisconnect.<set-hangsDisconnect>|<set-hangsDisconnect>(kotlin.Boolean){}[0]
@@ -970,6 +973,13 @@ final class xyz.d1n0.kasio.model/TimerSettings { // xyz.d1n0.kasio.model/TimerSe
     final fun hashCode(): kotlin/Int // xyz.d1n0.kasio.model/TimerSettings.hashCode|hashCode(){}[0]
     final fun parseTimerPacket(kotlin/ByteArray): xyz.d1n0.kasio.model/TimerSettings // xyz.d1n0.kasio.model/TimerSettings.parseTimerPacket|parseTimerPacket(kotlin.ByteArray){}[0]
     final fun toString(): kotlin/String // xyz.d1n0.kasio.model/TimerSettings.toString|toString(){}[0]
+}
+
+final class xyz.d1n0.kasio.model/UnsupportedCharactersException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/UnsupportedCharactersException|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String) // xyz.d1n0.kasio.model/UnsupportedCharactersException.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String){}[0]
+
+    final val characters // xyz.d1n0.kasio.model/UnsupportedCharactersException.characters|{}characters[0]
+        final fun <get-characters>(): kotlin.collections/List<kotlin/String> // xyz.d1n0.kasio.model/UnsupportedCharactersException.characters.<get-characters>|<get-characters>(){}[0]
 }
 
 final class xyz.d1n0.kasio.model/ValueOutOfRangeException : xyz.d1n0.kasio.model/ValidationException { // xyz.d1n0.kasio.model/ValueOutOfRangeException|null[0]

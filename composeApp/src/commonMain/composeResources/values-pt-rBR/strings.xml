@@ -162,6 +162,9 @@
 	<string name="reminder_every_day">Todos os dias</string>
 	<string name="reminder_never">Nunca</string>
 	<string name="reminder_starts_on">Começa em</string>
+	<string name="reminder_reset">Redefinir</string>
+	<string name="reminder_reset_title">Redefinir o lembrete %1$d?</string>
+	<string name="reminder_reset_text">O título, as datas e a repetição voltam aos valores de fábrica. O relógio muda quando você salvar.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Tela</string>
@@ -265,6 +268,7 @@
 		<item quantity="many">No máximo %1$d caracteres</item>
 		<item quantity="other">No máximo %1$d caracteres</item>
 	</plurals>
+	<string name="error_unsupported_characters">O relógio não consegue mostrar: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Deve ser menor que %1$d hora</item>
 		<item quantity="many">Deve ser menor que %1$d horas</item>
