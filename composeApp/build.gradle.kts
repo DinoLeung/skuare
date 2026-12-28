@@ -110,8 +110,8 @@ extensions.configure<ApplicationExtension> {
 		applicationId = "xyz.d1n0"
 		minSdk = libs.versions.android.minSdk.get().toInt()
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
-		versionCode = 19
-		versionName = "0.2.1-rc2"
+		versionCode = 20
+		versionName = "0.2.1-rc3"
 	}
 	packaging {
 		resources {
