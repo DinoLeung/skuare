@@ -10,6 +10,7 @@
 	<string name="common_more_options">更多選項</string>
 	<string name="common_others">其他</string>
 	<string name="common_save">儲存</string>
+	<string name="common_save_failed">有啲改動冇儲存到隻錶度</string>
 	<string name="common_selected">揀咗</string>
 	<string name="common_unknown_error">未知錯誤</string>
 	<string name="common_list_join">%1$s、%2$s</string>
@@ -142,6 +143,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">標題</string>
+	<string name="reminder_name">提醒 %1$d</string>
 	<string name="reminder_recurrence">重複</string>
 	<string name="reminder_date_on">日期</string>
 	<string name="reminder_from">由</string>
@@ -150,6 +152,9 @@
 	<string name="reminder_every_day">每日</string>
 	<string name="reminder_never">從不</string>
 	<string name="reminder_starts_on">開始日期</string>
+	<string name="reminder_reset">重設</string>
+	<string name="reminder_reset_title">真係要重設提醒 %1$d？</string>
+	<string name="reminder_reset_text">標題、日期同重複會變返原廠設定。儲存之後隻錶先會改。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">顯示</string>
@@ -253,6 +258,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">最多 %1$d 個字</item>
 	</plurals>
+	<string name="error_unsupported_characters">隻錶顯示唔到：%1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">要少過 %1$d 個鐘</item>
 	</plurals>

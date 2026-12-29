@@ -10,6 +10,7 @@
 	<string name="common_more_options">Flere valgmuligheder</string>
 	<string name="common_others">Andre</string>
 	<string name="common_save">Gem</string>
+	<string name="common_save_failed">Ikke alle ændringer blev gemt på uret</string>
 	<string name="common_selected">Valgt</string>
 	<string name="common_unknown_error">Ukendt fejl</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -147,6 +148,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titel</string>
+	<string name="reminder_name">Påmindelse %1$d</string>
 	<string name="reminder_recurrence">Gentagelse</string>
 	<string name="reminder_date_on">Den</string>
 	<string name="reminder_from">Fra</string>
@@ -155,6 +157,9 @@
 	<string name="reminder_every_day">Hver dag</string>
 	<string name="reminder_never">Aldrig</string>
 	<string name="reminder_starts_on">Starter den</string>
+	<string name="reminder_reset">Nulstil</string>
+	<string name="reminder_reset_title">Nulstil påmindelse %1$d?</string>
+	<string name="reminder_reset_text">Titel, datoer og gentagelse sættes tilbage til fabriksværdierne. Uret ændres, når du gemmer.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Display</string>
@@ -258,6 +263,7 @@
 		<item quantity="one">Højst %1$d tegn</item>
 		<item quantity="other">Højst %1$d tegn</item>
 	</plurals>
+	<string name="error_unsupported_characters">Uret kan ikke vise: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Skal være kortere end %1$d time</item>
 		<item quantity="other">Skal være kortere end %1$d timer</item>

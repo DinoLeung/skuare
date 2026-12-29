@@ -1,16 +1,17 @@
 package xyz.d1n0.ui.text
 
 import androidx.compose.runtime.Composable
-import com.juul.kable.NotConnectedException
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.data.database.SyncFailure
-import xyz.d1n0.lib.model.DurationTooLongException
-import xyz.d1n0.lib.model.TextTooLongException
-import xyz.d1n0.lib.model.ValueOutOfRangeException
-import xyz.d1n0.lib.model.WatchErrorPacket
-import xyz.d1n0.lib.model.WatchTimeoutException
+import xyz.d1n0.kasio.connection.WatchNotConnectedException
+import xyz.d1n0.kasio.model.DurationTooLongException
+import xyz.d1n0.kasio.model.TextTooLongException
+import xyz.d1n0.kasio.model.UnsupportedCharactersException
+import xyz.d1n0.kasio.model.ValueOutOfRangeException
+import xyz.d1n0.kasio.model.WatchErrorPacket
+import xyz.d1n0.kasio.model.WatchTimeoutException
 import xyz.d1n0.resources.*
 
 /**
@@ -23,6 +24,12 @@ val Throwable.userMessage: String
 		is TextTooLongException ->
 			pluralStringResource(Res.plurals.error_text_too_long, maxLength, maxLength)
 
+		// a space the watch doesn't have, e.g. the full-width one, would be invisible in the list
+		is UnsupportedCharactersException -> stringResource(
+			Res.string.error_unsupported_characters,
+			characters.map { if (it.isBlank()) "␣" else it }.distinct().joinLocalized(),
+		)
+
 		is DurationTooLongException -> limit.inWholeHours.toInt().let { hours ->
 			pluralStringResource(Res.plurals.error_duration_too_long_hours, hours, hours)
 		}
@@ -32,7 +39,7 @@ val Throwable.userMessage: String
 
 		is WatchErrorPacket -> stringResource(Res.string.error_watch_replied, hex)
 		is WatchTimeoutException -> stringResource(Res.string.error_watch_timeout)
-		is NotConnectedException -> stringResource(Res.string.error_connection_lost)
+		is WatchNotConnectedException -> stringResource(Res.string.error_connection_lost)
 		else -> unexpectedErrorMessage(message)
 	}
 

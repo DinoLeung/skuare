@@ -10,6 +10,7 @@
 	<string name="common_more_options">更多选项</string>
 	<string name="common_others">其他</string>
 	<string name="common_save">保存</string>
+	<string name="common_save_failed">部分更改未保存到手表</string>
 	<string name="common_selected">已选择</string>
 	<string name="common_unknown_error">未知错误</string>
 	<string name="common_list_join">%1$s、%2$s</string>
@@ -143,6 +144,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">标题</string>
+	<string name="reminder_name">提醒 %1$d</string>
 	<string name="reminder_recurrence">重复</string>
 	<string name="reminder_date_on">日期</string>
 	<string name="reminder_from">从</string>
@@ -151,6 +153,9 @@
 	<string name="reminder_every_day">每天</string>
 	<string name="reminder_never">永不</string>
 	<string name="reminder_starts_on">开始日期</string>
+	<string name="reminder_reset">重置</string>
+	<string name="reminder_reset_title">要重置提醒 %1$d 吗？</string>
+	<string name="reminder_reset_text">标题、日期和重复会恢复为出厂值。保存后手表才会更改。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">显示</string>
@@ -253,6 +258,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">最多 %1$d 个字符</item>
 	</plurals>
+	<string name="error_unsupported_characters">手表无法显示：%1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">必须少于 %1$d 小时</item>
 	</plurals>

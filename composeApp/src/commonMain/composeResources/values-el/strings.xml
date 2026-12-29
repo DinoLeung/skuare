@@ -10,6 +10,7 @@
 	<string name="common_more_options">Περισσότερες επιλογές</string>
 	<string name="common_others">Άλλα</string>
 	<string name="common_save">Αποθήκευση</string>
+	<string name="common_save_failed">Δεν αποθηκεύτηκαν όλες οι αλλαγές στο ρολόι</string>
 	<string name="common_selected">Επιλεγμένο</string>
 	<string name="common_unknown_error">Άγνωστο σφάλμα</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -148,6 +149,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Τίτλος</string>
+	<string name="reminder_name">Υπενθύμιση %1$d</string>
 	<string name="reminder_recurrence">Επανάληψη</string>
 	<string name="reminder_date_on">Στις</string>
 	<string name="reminder_from">Από</string>
@@ -156,6 +158,9 @@
 	<string name="reminder_every_day">Κάθε μέρα</string>
 	<string name="reminder_never">Ποτέ</string>
 	<string name="reminder_starts_on">Ξεκινά στις</string>
+	<string name="reminder_reset">Επαναφορά</string>
+	<string name="reminder_reset_title">Επαναφορά υπενθύμισης %1$d;</string>
+	<string name="reminder_reset_text">Ο τίτλος, οι ημερομηνίες και η επανάληψη επιστρέφουν στις εργοστασιακές τιμές. Το ρολόι αλλάζει μόλις αποθηκεύσετε.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Οθόνη</string>
@@ -259,6 +264,7 @@
 		<item quantity="one">Το πολύ %1$d χαρακτήρας</item>
 		<item quantity="other">Το πολύ %1$d χαρακτήρες</item>
 	</plurals>
+	<string name="error_unsupported_characters">Το ρολόι δεν μπορεί να εμφανίσει: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Πρέπει να είναι μικρότερο από %1$d ώρα</item>
 		<item quantity="other">Πρέπει να είναι μικρότερο από %1$d ώρες</item>

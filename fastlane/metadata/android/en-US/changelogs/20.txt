@@ -1,0 +1,3 @@
+- Reset a reminder from its card
+- Cancel a watch connection that hangs
+- Bug fixes

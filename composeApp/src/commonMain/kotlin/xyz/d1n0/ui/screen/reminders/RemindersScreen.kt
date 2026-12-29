@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import xyz.d1n0.lib.model.ReminderTitle
+import xyz.d1n0.kasio.model.ReminderTitle
 import xyz.d1n0.ui.component.ReminderCard
 import xyz.d1n0.ui.text.userMessage
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.jetbrains.compose.resources.stringResource
+import xyz.d1n0.resources.*
 
 @Composable
 fun RemindersScreen(viewModel: RemindersScreenViewModel) {
@@ -48,7 +50,9 @@ private fun RemindersScreenContent(
 			item {
 				ReminderCard(
 					modifier = Modifier.fillMaxWidth(),
+					number = index + 1,
 					reminder = reminder,
+					label = stringResource(Res.string.reminder_name, index + 1),
 					titleText = state.titleTexts[index],
 					titleEnabled = state.isTitlesInitialized && state.isLoading == false,
 					titleIsError = state.pendingTitleErrors[index] != null,
@@ -73,6 +77,7 @@ private fun RemindersScreenContent(
 					daysOfWeekChange = {
 						onEvent(RemindersUiEvent.ReminderDaysChange(index = index, days = it))
 					},
+					onReset = { onEvent(RemindersUiEvent.ReminderReset(index = index)) },
 				)
 			}
 		}

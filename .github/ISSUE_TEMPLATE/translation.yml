@@ -1,6 +1,6 @@
 name: Translation
 description: Add a language or fix an existing translation.
-labels: ["translation"]
+labels: ["area: i18n"]
 body:
   - type: markdown
     attributes:

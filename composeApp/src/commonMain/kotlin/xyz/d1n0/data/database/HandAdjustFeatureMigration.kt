@@ -3,7 +3,7 @@ package xyz.d1n0.data.database
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
-import xyz.d1n0.lib.model.CustomWatchModel
+import xyz.d1n0.kasio.model.CustomWatchModel
 
 /**
  * Database version 3 to 4, adds [CustomWatchModel.canAdjustHands].

@@ -2,7 +2,7 @@ package xyz.d1n0.data.repository
 
 import kotlinx.coroutines.test.runTest
 import xyz.d1n0.data.database.FakeAppConfigDao
-import xyz.d1n0.lib.model.AppInfo
+import xyz.d1n0.kasio.model.AppInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

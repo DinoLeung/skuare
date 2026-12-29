@@ -10,6 +10,7 @@
 	<string name="common_more_options">Altre opzioni</string>
 	<string name="common_others">Altri</string>
 	<string name="common_save">Salva</string>
+	<string name="common_save_failed">Non tutte le modifiche sono state salvate sull'orologio</string>
 	<string name="common_selected">Selezionato</string>
 	<string name="common_unknown_error">Errore sconosciuto</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -152,6 +153,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titolo</string>
+	<string name="reminder_name">Promemoria %1$d</string>
 	<string name="reminder_recurrence">Ripetizione</string>
 	<string name="reminder_date_on">Il</string>
 	<string name="reminder_from">Dal</string>
@@ -160,6 +162,9 @@
 	<string name="reminder_every_day">Ogni giorno</string>
 	<string name="reminder_never">Mai</string>
 	<string name="reminder_starts_on">Inizia il</string>
+	<string name="reminder_reset">Ripristina</string>
+	<string name="reminder_reset_title">Ripristinare il promemoria %1$d?</string>
+	<string name="reminder_reset_text">Il titolo, le date e la ripetizione tornano ai valori di fabbrica. L'orologio cambia quando salvi.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Display</string>
@@ -264,6 +269,7 @@
 		<item quantity="many">Al massimo %1$d caratteri</item>
 		<item quantity="other">Al massimo %1$d caratteri</item>
 	</plurals>
+	<string name="error_unsupported_characters">L'orologio non può mostrare: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Deve durare meno di %1$d ora</item>
 		<item quantity="many">Deve durare meno di %1$d ore</item>

@@ -10,6 +10,7 @@
 	<string name="common_more_options">Diğer seçenekler</string>
 	<string name="common_others">Diğerleri</string>
 	<string name="common_save">Kaydet</string>
+	<string name="common_save_failed">Değişikliklerin tümü saate kaydedilmedi</string>
 	<string name="common_selected">Seçili</string>
 	<string name="common_unknown_error">Bilinmeyen hata</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -148,6 +149,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Başlık</string>
+	<string name="reminder_name">Hatırlatma %1$d</string>
 	<string name="reminder_recurrence">Tekrar</string>
 	<string name="reminder_date_on">Tarih</string>
 	<string name="reminder_from">Başlangıç</string>
@@ -156,6 +158,9 @@
 	<string name="reminder_every_day">Her gün</string>
 	<string name="reminder_never">Hiçbir zaman</string>
 	<string name="reminder_starts_on">Başlangıç tarihi</string>
+	<string name="reminder_reset">Sıfırla</string>
+	<string name="reminder_reset_title">Hatırlatma %1$d sıfırlansın mı?</string>
+	<string name="reminder_reset_text">Başlık, tarihler ve tekrar fabrika değerlerine döner. Saat, kaydettiğinizde değişir.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Ekran</string>
@@ -260,6 +265,7 @@
 		<item quantity="one">En fazla %1$d karakter</item>
 		<item quantity="other">En fazla %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Saat şunları gösteremiyor: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">%1$d saatten kısa olmalı</item>
 		<item quantity="other">%1$d saatten kısa olmalı</item>

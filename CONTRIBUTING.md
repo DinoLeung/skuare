@@ -13,8 +13,8 @@ to them rather than repeating them.
 - **Report a bug** with the [bug report](https://github.com/DinoLeung/skuare/issues/new?template=bug_report.yml)
   form.
 - **Translate.** No Kotlin needed, see [TRANSLATING.md](TRANSLATING.md).
-- **Pick up an open item.** The README's Roadmap and To be fixed lists, and the notes in
-  [`research/`](research), list known open work.
+- **Pick up an open item.** The [open issues](https://github.com/DinoLeung/skuare/issues), the
+  README's Roadmap and the notes in [`research/`](research) list known open work.
 - **Suggest a feature** with the
   [feature request](https://github.com/DinoLeung/skuare/issues/new?template=feature_request.yml)
   form. Skuare is offline by design, so features that need a server or an account are out of scope.
@@ -48,8 +48,23 @@ features on a phone.
 ./gradlew allTests   # unit tests in commonTest, no device needed
 ```
 
+Both run across the two Gradle modules: `kasio`, the protocol library, and `composeApp`, the app.
 CI runs both on every push and pull request. If you fork the repo, enable Actions on your fork
 to see the same result on your branch before you open a pull request.
+
+### kasio's public API
+
+The files in [`kasio/api/`](kasio/api) list everything public in kasio, for Android and for the
+Apple targets. They are generated, and `./gradlew check` fails when the code no longer matches
+them. If you meant to change the API, update them and commit the result with your change:
+
+```
+./gradlew :kasio:updateKotlinAbi
+```
+
+Read the diff before you commit it. A removed or changed line usually means the change breaks code
+that uses kasio. If you didn't mean to change the API, fix the code instead, for example by making
+a new declaration `internal`.
 
 ## Rules worth knowing
 
@@ -59,8 +74,8 @@ rules and the translation rules. The ones most often missed:
 
 - **The protocol is reverse-engineered.** Opcodes, byte offsets and packet layouts come from
   captures of the official app. Don't change raw bytes without a capture or a test that supports
-  it, and keep unknown bytes as they are. A packet model change needs a test in `commonTest` with
-  bytes from a real capture, and a note in [`research/`](research) when it records a new finding.
+  it, and keep unknown bytes as they are. The protocol code is in `kasio`. A packet model change
+  needs a test in `kasio/src/commonTest` with bytes from a real capture, and a note in [`research/`](research) when it records a new finding.
 - **No networking dependencies.** The app is offline by design.
 - **No text in code.** UI text comes from string resources, see the Translation section of
   CLAUDE.md. `./gradlew check` fails on hard-coded text in `ui/`.
@@ -75,7 +90,10 @@ rules and the translation rules. The ones most often missed:
 - The store changelog lists each `feat` subject and adds one "Bug fixes" line for all `fix`
   commits. The GitHub release notes list `feat`, `fix` and `refactor` subjects. So write them as a
   user would read them, e.g. `feat: add German` or
-  `fix: keep the alarm time when the watch disconnects`.
+  `fix: keep the alarm time when the watch disconnects`. Changes to the protocol library use the
+  `kasio` scope, e.g. `fix(kasio): ...`, and kasio's release notes list only those. Mark a change
+  that breaks kasio's API with `!`, e.g. `refactor(kasio)!: ...`, and keep app and kasio changes in
+  separate commits where you can.
 - One topic per pull request, small enough to review in one sitting.
 - Fill in the pull request template: what changed, how you tested it, and on which watch.
 - Pull requests are reviewed by the maintainer, with help from CodeRabbit. The maintainer may ask

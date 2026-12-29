@@ -10,14 +10,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.model.Clock
-import xyz.d1n0.lib.model.ClocksSettings
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestClocks
-import xyz.d1n0.lib.model.writeClocksTimezones
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.model.Clock
+import xyz.d1n0.kasio.model.ClocksSettings
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestClocks
+import xyz.d1n0.kasio.model.writeClocksTimezones
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wereTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -124,12 +125,13 @@ class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 		watch.requestClocks()
 	}
 
-	override suspend fun save() {
-		val clocks = _uiState.value.pendingClocks
+	override suspend fun save(): Boolean {
+		val state = _uiState.value
+		val clocks = state.pendingClocks
 		_uiState.update { it.copy(isClocksLoading = true, isSaving = true) }
 		// show what the watch kept, it ignores clocks it doesn't have, e.g. a 4th clock on a watch
 		// with 3, so waiting for the read back to match the pending clocks never ends
-		_uiState.writeAndReadBack(write = { watch.writeClocksTimezones(clocks) }) { reported ->
+		val reported = _uiState.writeAndReadBack(write = { watch.writeClocksTimezones(clocks) }) { reported ->
 			copy(
 				isClocksLoading = false,
 				isSaving = false,
@@ -137,7 +139,20 @@ class TimezonesScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 				pendingClocks = reported ?: pendingClocks,
 			)
 		}
+		return clocks.chosen.wereTaken(state.savedClocks.chosen, reported?.chosen)
 	}
+
+	/**
+	 * What the user chose for each clock: the time zone, auto DST or not, and DST on or off when
+	 * it isn't auto, as the watch sets it itself when it is.
+	 */
+	private val ClocksSettings.chosen: List<Triple<Short, Boolean, Boolean>?>
+		get() = (listOf(pinnedClock) + clocks).map { clock ->
+			clock?.let {
+				val dst = it.dstSettings
+				Triple(it.timeZone.identifier, dst.auto, !dst.auto && dst.enable)
+			}
+		}
 
 	private fun onPinnedClockChange(clock: Clock) = _uiState.updateCatching(
 		transform = {

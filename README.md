@@ -4,6 +4,7 @@
 
 An alternative companion app that connects G-Shock watches via BLE.
 
+[![Google Play version](https://playbadges.pavi2410.com/badge/version?id=xyz.d1n0&label=Google%20Play)](https://play.google.com/store/apps/details?id=xyz.d1n0)
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J1WRFA)
 
 <p>
@@ -20,7 +21,13 @@ An alternative companion app that connects G-Shock watches via BLE.
 - Skuare sets the time, home and world time zones, alarms, timer, reminders and watch settings.
   For the full list, see [Supported watch features](#supported-watch-features).
 - On Android, Skuare adjusts the watch time in the background when the watch connects.
+- Several watches can be connected at the same time (from version 0.2.1, now a pre-release).
 - Skuare works with square and round watches. See [Compatibility](#compatibility).
+
+## Library
+
+The Bluetooth protocol code is in [kasio](kasio/README.md), a separate Kotlin library in this
+repository. Other projects can use it to talk to G-Shock watches.
 
 ## Install
 
@@ -36,6 +43,9 @@ There is no iOS release at this time.
 1. Open Skuare. Give the Bluetooth permission.
 2. On the watch, push and hold the MODE button (lower-left) until the watch starts to connect.
 3. In Skuare, tap **+**. Select the watch.
+
+From version 0.2.1, Skuare stays on the list of paired watches. When the card of the watch shows
+**Connected**, tap **Open** to see the watch screens.
 
 If you do not have a watch, open the title bar menu and select **Connect to a demo watch**.
 
@@ -57,12 +67,14 @@ official app stores geolocation data online.
 
 As a long-time enthusiast of Casio watches and a proponent of user privacy, I was motivated to
 develop Skuare—a minimal app that speaks the G-Shock Bluetooth protocol.
-G-Shock watches are renowned for their robustness, and Skuare delivers the same level of
-resilience-ensure no personal data is ever transmitted over the internet.
+G-Shock watches are renowned for their robustness, and Skuare aims to be just as tough on privacy:
+no personal data is ever sent over the internet.
 
-The underlying protocol was reverse-engineered from the official Casio app, with significant
-assistance from
-[GShockAPI](https://github.com/izivkov/GShockAPI/tree/main).
+The Bluetooth protocol was worked out mainly by capturing and analysing traffic between the official
+Casio app and my own watches.
+[GShockAPI](https://github.com/izivkov/GShockAPI) was a valuable starting point for this research and
+helped identify several packet opcodes.
+Skuare's code is written from scratch.
 
 ## Compatibility
 
@@ -123,6 +135,7 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
     - [x] Power saving mode
     - [x] Backlight duration
     - [x] Auto backlight
+    - [x] Button tone
 - [x] Time adjustment procedure
 - [x] Home timezone and world timezone
     - [x] Timezone names, info and DST settings
@@ -153,21 +166,34 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
     - [ ] iOS bluetooth central
 - [ ] Figure out unknown packets
 
-## To be fixed
-
-- [x] Handle multiple peripheral found when scanning for watches
-- [x] Handle multiple paired watches that can connect
-- [x] Default data when invalid data received from watch, including timezone
-
 ## Translations
 
-Skuare is available in English and Traditional Chinese (Hong Kong and Taiwan). To add a language or
-improve one, see [TRANSLATING.md](TRANSLATING.md).
+From version 0.2.1 (now a pre-release), Skuare is available in 30 languages: Cantonese, Czech,
+Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Japanese,
+Korean, Kriol (partial), Malay, Norwegian Bokmål, Polish, Portuguese (Brazil), Romanian, Russian,
+Simplified Chinese, Spanish, Swedish, Thai, Traditional Chinese (Hong Kong), Traditional Chinese
+(Taiwan), Turkish, Ukrainian and Vietnamese. Version 0.2.0 has English and Traditional Chinese
+(Hong Kong and Taiwan). To add a language or improve one, see [TRANSLATING.md](TRANSLATING.md).
 
 ## Contributing
 
 Bug reports, watch test reports, translations and pull requests are welcome. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and send a change.
+
+## License and reuse
+
+Copyright (C) 2024-2026 Dino Leung and contributors
+
+Skuare is licensed under the [GNU General Public License v3](LICENSE). If you distribute software
+that includes Skuare's code, modified or not, you must follow that license, including keeping the
+copyright notices and making its source code available under the GPLv3.
+
+The protocol notes in [`research/`](research) come mainly from Skuare's own captures and testing,
+with other sources credited where used. If they help your project, a credit and a link back to
+Skuare would be appreciated.
+
+Some translated city names come from Unicode CLDR, under its own license. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Disclaimer
 

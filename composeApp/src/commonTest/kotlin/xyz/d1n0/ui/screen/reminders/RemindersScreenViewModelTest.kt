@@ -9,21 +9,20 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import xyz.d1n0.Log
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.ReminderTitle
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.requestReminderConfigs
-import xyz.d1n0.lib.model.requestReminderTitles
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.ReminderTitle
+import xyz.d1n0.kasio.model.UnsupportedCharactersException
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.requestReminderConfigs
+import xyz.d1n0.kasio.model.requestReminderTitles
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
@@ -38,7 +37,6 @@ class RemindersScreenViewModelTest {
 	@BeforeTest
 	fun setUp() {
 		Dispatchers.setMain(UnconfinedTestDispatcher())
-		startKoin { modules(module { single { Log } }) }
 		watch = Watch.demo()
 	}
 
@@ -46,7 +44,6 @@ class RemindersScreenViewModelTest {
 	fun tearDown() {
 		if (::viewModel.isInitialized) viewModel.viewModelScope.cancel()
 		watch.close()
-		stopKoin()
 		Dispatchers.resetMain()
 	}
 
@@ -123,7 +120,7 @@ class RemindersScreenViewModelTest {
 		val enable = !viewModel.uiState.value.savedConfigs[0].enable
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = enable))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals(ReminderTitle("STANDUP"), watch.reminders.value.reminderTitles[0])
 		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
@@ -185,6 +182,22 @@ class RemindersScreenViewModelTest {
 	}
 
 	@Test
+	fun aTitleTheWatchCannotShowBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "Café"))
+		assertTrue(viewModel.saveState.value.hasErrors)
+		assertIs<UnsupportedCharactersException>(viewModel.uiState.value.pendingTitleErrors[0])
+		assertEquals("Café", viewModel.uiState.value.titleTexts[0])
+
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "Caf■"))
+		assertFalse(viewModel.saveState.value.hasErrors)
+		viewModel.save()
+
+		assertEquals(ReminderTitle("Caf■"), watch.reminders.value.reminderTitles[0])
+	}
+
+	@Test
 	fun aRejectedWriteShowsWhatTheWatchHas() = runTest {
 		watch.close()
 		watch = Watch.demo(DemoWatch().apply { ignoredWrites = setOf(OpCode.REMINDER_CONFIG) })
@@ -193,7 +206,8 @@ class RemindersScreenViewModelTest {
 
 		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = "STANDUP"))
 		viewModel.onEvent(RemindersUiEvent.ReminderToggle(index = 0, enable = !config.enable))
-		viewModel.save()
+		// the title is taken, the config isn't
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(ReminderTitle("STANDUP"), state.savedTitles[0])
@@ -224,5 +238,44 @@ class RemindersScreenViewModelTest {
 		states.drop(1).dropLast(1).forEach { assertTrue(it.isLoading) }
 		assertFalse(viewModel.uiState.value.isLoading)
 		assertEquals(enable, watch.reminders.value.reminderConfigs[0]?.enable)
+	}
+
+	@Test
+	fun aResetWaitsForSaveAndKeepsTheOtherEdits() = runTest {
+		val viewModel = loadedViewModel()
+		val onWatch = watch.reminders.value
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 1, title = "STANDUP"))
+
+		viewModel.onEvent(RemindersUiEvent.ReminderReset(index = 0))
+
+		// nothing is written yet
+		watch.requestReminderTitles()
+		watch.requestReminderConfigs()
+		assertEquals(onWatch, watch.reminders.value)
+		assertEquals("", viewModel.uiState.value.titleTexts[0])
+		assertEquals("STANDUP", viewModel.uiState.value.titleTexts[1])
+		assertTrue(viewModel.saveState.value.hasUpdates)
+
+		viewModel.save()
+
+		val saved = watch.reminders.value
+		assertContentEquals(byteArrayOf(0x30, 1) + ByteArray(18), saved.reminderTitlePackets[0])
+		assertContentEquals(byteArrayOf(0x31, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0), saved.reminderConfigPackets[0])
+		assertEquals(ReminderTitle("STANDUP"), saved.reminderTitles[1])
+		assertEquals(onWatch.reminderConfigs.drop(1), saved.reminderConfigs.drop(1))
+		assertFalse(viewModel.uiState.value.hasUpdates)
+	}
+
+	@Test
+	fun aResetClearsATitleThatIsTooLong() = runTest {
+		val viewModel = loadedViewModel()
+		val tooLong = "A".repeat(ReminderTitle.MAX_LENGTH + 1)
+		viewModel.onEvent(RemindersUiEvent.ReminderTitleChange(index = 0, title = tooLong))
+		assertTrue(viewModel.saveState.value.hasErrors)
+
+		viewModel.onEvent(RemindersUiEvent.ReminderReset(index = 0))
+
+		assertFalse(viewModel.saveState.value.hasErrors)
+		assertEquals("", viewModel.uiState.value.titleTexts[0])
 	}
 }

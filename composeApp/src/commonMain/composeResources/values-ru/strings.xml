@@ -10,6 +10,7 @@
 	<string name="common_more_options">Другие параметры</string>
 	<string name="common_others">Другое</string>
 	<string name="common_save">Сохранить</string>
+	<string name="common_save_failed">Не все изменения сохранены в часах</string>
 	<string name="common_selected">Выбрано</string>
 	<string name="common_unknown_error">Неизвестная ошибка</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -155,6 +156,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Название</string>
+	<string name="reminder_name">Напоминание %1$d</string>
 	<string name="reminder_recurrence">Повторение</string>
 	<string name="reminder_date_on">Дата</string>
 	<string name="reminder_from">С</string>
@@ -163,6 +165,9 @@
 	<string name="reminder_every_day">Каждый день</string>
 	<string name="reminder_never">Никогда</string>
 	<string name="reminder_starts_on">Начало</string>
+	<string name="reminder_reset">Сбросить</string>
+	<string name="reminder_reset_title">Сбросить напоминание %1$d?</string>
+	<string name="reminder_reset_text">Название, даты и повторение вернутся к заводским значениям. Часы изменятся после сохранения.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Дисплей</string>
@@ -267,6 +272,7 @@
 		<item quantity="many">Не более %1$d символов</item>
 		<item quantity="other">Не более %1$d символа</item>
 	</plurals>
+	<string name="error_unsupported_characters">Часы не могут показать: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Должно быть меньше %1$d часа</item>
 		<item quantity="few">Должно быть меньше %1$d часов</item>
