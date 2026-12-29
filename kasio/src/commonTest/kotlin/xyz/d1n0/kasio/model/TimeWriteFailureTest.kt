@@ -41,4 +41,23 @@ class TimeWriteFailureTest {
 		val notConnected = WatchNotConnectedException("Disconnected")
 		assertSame(notConnected, timeWriteFailure(notConnected) {})
 	}
+
+	@Test
+	fun failedClocksWriteFollowedByDisconnectIsUnanswered() = runTest {
+		val error = clocksWriteFailure(gattError) { delay(1.milliseconds) }
+
+		val unanswered = assertIs<ClocksWriteUnansweredException>(error)
+		assertSame(gattError, unanswered.cause)
+	}
+
+	@Test
+	fun failedClocksWriteOnAConnectionThatStaysIsThrownAsItIs() = runTest {
+		assertSame(gattError, clocksWriteFailure(gattError) { awaitCancellation() })
+	}
+
+	@Test
+	fun clocksWriteWithTheLinkAlreadyGoneIsNotUnanswered() = runTest {
+		val notConnected = WatchNotConnectedException("Disconnected")
+		assertSame(notConnected, clocksWriteFailure(notConnected) {})
+	}
 }

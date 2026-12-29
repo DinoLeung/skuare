@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,6 +43,7 @@ import xyz.d1n0.kasio.constant.ConnectReason
 import xyz.d1n0.kasio.constant.OpCode
 import xyz.d1n0.kasio.model.AppInfo
 import xyz.d1n0.kasio.model.CustomWatchModel
+import xyz.d1n0.kasio.model.ClocksWriteUnansweredException
 import xyz.d1n0.kasio.model.TimeWriteUnansweredException
 import xyz.d1n0.kasio.model.WatchErrorPacket
 import xyz.d1n0.kasio.model.WatchFeatures
@@ -1132,10 +1134,54 @@ class WatchSessionHandlerTest {
 		assertEquals(SyncFailure.CONNECTION_LOST, fixture.repository.find(ADDRESS)?.lastSyncFailure)
 	}
 
+	@Test
+	fun foregroundRecordsUnansweredClocksWriteAsLostConnection() = runTest {
+		val fixture = Fixture()
+		val watch = FakeConnectedWatch(adjustResult = Result.failure(unansweredClocksWrite()))
+
+		fixture.handler.runForeground(watch)
+
+		assertEquals(SyncFailure.CONNECTION_LOST, fixture.repository.find(ADDRESS)?.lastSyncFailure)
+	}
+
+	@Test
+	fun manualSyncDoesNotCountUnansweredClocksWriteAsSynced() = runTest {
+		val fixture = Fixture()
+		fixture.pair()
+		val unanswered = unansweredClocksWrite()
+		val watch = FakeConnectedWatch(connectReason = ConnectReason.MANUAL_SYNC, adjustResult = Result.failure(unanswered))
+
+		val result = fixture.handler.runBackground(ADDRESS) { watch }
+
+		assertTrue(assertIs<BackgroundSessionResult.Synced>(result).error === unanswered)
+		assertEquals(SyncFailure.CONNECTION_LOST, fixture.repository.find(ADDRESS)?.lastSyncFailure)
+	}
+
+	@Test
+	fun recordsAnUnexpectedFailureAsItIsAndWithoutWaiting() = runTest {
+		val fixture = Fixture()
+		val gattError = IllegalStateException("GATT_ERROR(133)")
+		val watch = FakeConnectedWatch(adjustResult = Result.failure(gattError))
+		launch {
+			delay(5.milliseconds)
+			watch.disconnected.complete(Unit)
+		}
+		val start = currentTime
+
+		fixture.handler.runForeground(watch)
+
+		assertTrue(currentTime - start < 1.seconds.inWholeMilliseconds)
+		val stored = assertNotNull(fixture.repository.find(ADDRESS))
+		assertEquals(SyncFailure.OTHER, stored.lastSyncFailure)
+		assertEquals("GATT_ERROR(133)", stored.lastSyncErrorDetail)
+	}
+
 	/** What the older GMW-B5000 module gives after taking the time, see [TimeWriteUnansweredException]. */
 	private fun unansweredTimeWrite() = TimeWriteUnansweredException(
 		IllegalStateException("OnCharacteristicWrite(characteristic=26eb002d-b012-49a8-b1f8-394fb2032b0f, status=GATT_ERROR(133))"),
 	)
+
+	private fun unansweredClocksWrite() = ClocksWriteUnansweredException(IllegalStateException("GATT_ERROR(133)"))
 
 	@Test
 	fun setupRequestKeepsWatchConnectedAndEndsItsSession() = runTest {

@@ -599,6 +599,10 @@ final class xyz.d1n0.kasio.model/ClocksSettings { // xyz.d1n0.kasio.model/Clocks
     }
 }
 
+final class xyz.d1n0.kasio.model/ClocksWriteUnansweredException : kotlin/IllegalStateException { // xyz.d1n0.kasio.model/ClocksWriteUnansweredException|null[0]
+    constructor <init>(kotlin/Throwable) // xyz.d1n0.kasio.model/ClocksWriteUnansweredException.<init>|<init>(kotlin.Throwable){}[0]
+}
+
 final class xyz.d1n0.kasio.model/ConnectionSettings { // xyz.d1n0.kasio.model/ConnectionSettings|null[0]
     constructor <init>(kotlin/Boolean, xyz.d1n0.kasio.constant/AutoSyncDelay, xyz.d1n0.kasio.constant/ConnectionTimeout) // xyz.d1n0.kasio.model/ConnectionSettings.<init>|<init>(kotlin.Boolean;xyz.d1n0.kasio.constant.AutoSyncDelay;xyz.d1n0.kasio.constant.ConnectionTimeout){}[0]
 

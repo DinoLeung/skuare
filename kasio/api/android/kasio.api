@@ -567,6 +567,10 @@ public final class xyz/d1n0/kasio/model/ClocksSettings$Companion {
 	public final fun getClocksUpdateSessionStartPacket ()[B
 }
 
+public final class xyz/d1n0/kasio/model/ClocksWriteUnansweredException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
 public final class xyz/d1n0/kasio/model/ConnectionSettings {
 	public static final field Companion Lxyz/d1n0/kasio/model/ConnectionSettings$Companion;
 	public synthetic fun <init> (ZILxyz/d1n0/kasio/constant/ConnectionTimeout;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
