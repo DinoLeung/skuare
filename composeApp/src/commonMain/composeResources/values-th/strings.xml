@@ -10,6 +10,7 @@
 	<string name="common_more_options">ตัวเลือกเพิ่มเติม</string>
 	<string name="common_others">อื่นๆ</string>
 	<string name="common_save">บันทึก</string>
+	<string name="common_save_failed">การเปลี่ยนแปลงบางรายการไม่ได้บันทึกลงนาฬิกา</string>
 	<string name="common_selected">เลือกแล้ว</string>
 	<string name="common_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -146,6 +147,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">หัวข้อ</string>
+	<string name="reminder_name">เตือนความจำ %1$d</string>
 	<string name="reminder_recurrence">การทำซ้ำ</string>
 	<string name="reminder_date_on">ในวันที่</string>
 	<string name="reminder_from">ตั้งแต่</string>
@@ -154,6 +156,9 @@
 	<string name="reminder_every_day">ทุกวัน</string>
 	<string name="reminder_never">ไม่ทำซ้ำ</string>
 	<string name="reminder_starts_on">เริ่มวันที่</string>
+	<string name="reminder_reset">รีเซ็ต</string>
+	<string name="reminder_reset_title">รีเซ็ตเตือนความจำ %1$d ใช่ไหม</string>
+	<string name="reminder_reset_text">หัวข้อ วันที่ และการทำซ้ำจะกลับเป็นค่าจากโรงงาน นาฬิกาจะเปลี่ยนเมื่อคุณบันทึก</string>
 
 	<!-- Settings -->
 	<string name="settings_display">การแสดงผล</string>
@@ -256,6 +261,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">ไม่เกิน %1$d ตัวอักษร</item>
 	</plurals>
+	<string name="error_unsupported_characters">นาฬิกาแสดงอักขระเหล่านี้ไม่ได้: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">ต้องสั้นกว่า %1$d ชั่วโมง</item>
 	</plurals>

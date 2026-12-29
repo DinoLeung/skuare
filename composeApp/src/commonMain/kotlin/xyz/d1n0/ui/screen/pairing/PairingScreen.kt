@@ -54,6 +54,7 @@ import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import xyz.d1n0.ui.navigation.LostChangesNotice
 import xyz.d1n0.data.database.PairedWatch
 import xyz.d1n0.sync.ConnectionStatus
 import xyz.d1n0.sync.WatchConnection
@@ -63,6 +64,7 @@ import xyz.d1n0.ui.component.appVersion
 import xyz.d1n0.ui.text.userMessage
 import kotlin.time.Instant
 import xyz.d1n0.ui.theme.SkuareTheme
+import org.koin.compose.koinInject
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.onStart
@@ -109,6 +111,16 @@ fun PairingScreen(
 			// the watch screens clears it, see PairingScreenViewModel.onOpening
 			snackbarHostState.showSnackbar(connectErrorMessage)
 			viewModel.onEvent(PairingUiEvent.ConnectErrorShown(connectError))
+		}
+	}
+	// a disconnect closes the watch screens before they can say what was lost
+	val lostChangesNotice = koinInject<LostChangesNotice>()
+	val hasLostChanges by lostChangesNotice.pending.collectAsStateWithLifecycle()
+	val lostChangesMessage = stringResource(Res.string.common_save_failed)
+	LaunchedEffect(hasLostChanges) {
+		if (hasLostChanges) {
+			snackbarHostState.showSnackbar(lostChangesMessage)
+			lostChangesNotice.dismiss()
 		}
 	}
 	val scope = rememberCoroutineScope()
@@ -215,6 +227,13 @@ private fun PairingScreenContent(
 					Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.pairing_stop_searching))
 				}
 
+				// a new watch has no card to cancel its connect from
+				state.connectsWithoutCard.isNotEmpty() -> FloatingActionButton(
+					onClick = { onEvent(PairingUiEvent.CancelConnect(state.connectsWithoutCard)) },
+				) {
+					Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_cancel))
+				}
+
 				else -> FloatingActionButton(onClick = { onEvent(PairingUiEvent.Search) }) {
 					Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.pairing_pair_new_watch))
 				}
@@ -225,12 +244,14 @@ private fun PairingScreenContent(
 			Column(
 				modifier = Modifier
 					.fillMaxSize()
-					.padding(scaffoldPadding),
+					.padding(scaffoldPadding)
+					.padding(32.dp),
 				horizontalAlignment = Alignment.CenterHorizontally,
 				verticalArrangement = Arrangement.Center,
 			) {
 				Button(onClick = onOpenSettings) {
-					Text(stringResource(Res.string.pairing_grant_permissions))
+					// centred when it takes several lines
+					Text(stringResource(Res.string.pairing_grant_permissions), textAlign = TextAlign.Center)
 				}
 			}
 		} else if (state.pairedWatches.isEmpty()) {
@@ -269,6 +290,8 @@ private fun PairingScreenContent(
 						canDisconnect = state.canDisconnect,
 						onOpen = { connection?.let { onEvent(PairingUiEvent.Open(it.id)) } },
 						onDisconnect = { connection?.let { onEvent(PairingUiEvent.Disconnect(it.id)) } },
+						onCancel = connection?.takeIf(state::canCancel)
+							?.let { { onEvent(PairingUiEvent.CancelConnect(setOf(it.id))) } },
 						onForget = { deleteLocations -> onEvent(PairingUiEvent.Forget(watch.address, deleteLocations)) },
 						modifier = Modifier.fillMaxWidth(),
 					)

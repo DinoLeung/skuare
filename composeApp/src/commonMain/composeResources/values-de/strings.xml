@@ -10,6 +10,7 @@
 	<string name="common_more_options">Weitere Optionen</string>
 	<string name="common_others">Sonstige</string>
 	<string name="common_save">Speichern</string>
+	<string name="common_save_failed">Nicht alle Änderungen wurden auf der Uhr gespeichert</string>
 	<string name="common_selected">Ausgewählt</string>
 	<string name="common_unknown_error">Unbekannter Fehler</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -149,6 +150,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titel</string>
+	<string name="reminder_name">Erinnerung %1$d</string>
 	<string name="reminder_recurrence">Wiederholung</string>
 	<string name="reminder_date_on">Am</string>
 	<string name="reminder_from">Von</string>
@@ -157,6 +159,9 @@
 	<string name="reminder_every_day">Jeden Tag</string>
 	<string name="reminder_never">Nie</string>
 	<string name="reminder_starts_on">Beginnt am</string>
+	<string name="reminder_reset">Zurücksetzen</string>
+	<string name="reminder_reset_title">Erinnerung %1$d zurücksetzen?</string>
+	<string name="reminder_reset_text">Titel, Daten und Wiederholung werden auf die Werkseinstellungen zurückgesetzt. Die Uhr ändert sich erst beim Speichern.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Anzeige</string>
@@ -260,6 +265,7 @@
 		<item quantity="one">Höchstens %1$d Zeichen</item>
 		<item quantity="other">Höchstens %1$d Zeichen</item>
 	</plurals>
+	<string name="error_unsupported_characters">Die Uhr kann Folgendes nicht anzeigen: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Muss kürzer als %1$d Stunde sein</item>
 		<item quantity="other">Muss kürzer als %1$d Stunden sein</item>

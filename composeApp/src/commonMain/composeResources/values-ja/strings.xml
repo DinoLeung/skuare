@@ -10,6 +10,7 @@
 	<string name="common_more_options">その他のオプション</string>
 	<string name="common_others">その他</string>
 	<string name="common_save">保存</string>
+	<string name="common_save_failed">一部の変更がウォッチに保存されませんでした</string>
 	<string name="common_selected">選択済み</string>
 	<string name="common_unknown_error">不明なエラー</string>
 	<string name="common_list_join">%1$s、%2$s</string>
@@ -146,6 +147,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">タイトル</string>
+	<string name="reminder_name">リマインダー %1$d</string>
 	<string name="reminder_recurrence">繰り返し</string>
 	<string name="reminder_date_on">日付</string>
 	<string name="reminder_from">開始</string>
@@ -154,6 +156,9 @@
 	<string name="reminder_every_day">毎日</string>
 	<string name="reminder_never">なし</string>
 	<string name="reminder_starts_on">開始日</string>
+	<string name="reminder_reset">リセット</string>
+	<string name="reminder_reset_title">リマインダー %1$d をリセットしますか？</string>
+	<string name="reminder_reset_text">タイトル、日付、繰り返しが初期値に戻ります。ウォッチには保存すると反映されます。</string>
 
 	<!-- Settings -->
 	<string name="settings_display">表示</string>
@@ -255,6 +260,7 @@
 	<plurals name="error_text_too_long">
 		<item quantity="other">%1$d 文字以内にしてください</item>
 	</plurals>
+	<string name="error_unsupported_characters">ウォッチに表示できない文字: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="other">%1$d 時間未満にしてください</item>
 	</plurals>

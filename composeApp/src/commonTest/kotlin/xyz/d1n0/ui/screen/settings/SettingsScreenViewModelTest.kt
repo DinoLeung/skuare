@@ -15,17 +15,18 @@ import org.koin.dsl.module
 import xyz.d1n0.Log
 import xyz.d1n0.data.database.FakePairedWatchDao
 import xyz.d1n0.data.repository.PairedWatchRepository
-import xyz.d1n0.lib.constant.HandGroup
-import xyz.d1n0.lib.constant.OpCode
-import xyz.d1n0.lib.model.DemoWatch
-import xyz.d1n0.lib.model.TextTooLongException
-import xyz.d1n0.lib.model.ValueOutOfRangeException
-import xyz.d1n0.lib.model.Watch
-import xyz.d1n0.lib.model.WatchName
-import xyz.d1n0.lib.model.requestConnectionSettings
-import xyz.d1n0.lib.model.requestName
-import xyz.d1n0.lib.model.requestWatchSettings
-import xyz.d1n0.lib.model.writeName
+import xyz.d1n0.kasio.constant.HandGroup
+import xyz.d1n0.kasio.constant.OpCode
+import xyz.d1n0.kasio.model.DemoWatch
+import xyz.d1n0.kasio.model.TextTooLongException
+import xyz.d1n0.kasio.model.UnsupportedCharactersException
+import xyz.d1n0.kasio.model.ValueOutOfRangeException
+import xyz.d1n0.kasio.model.Watch
+import xyz.d1n0.kasio.model.WatchName
+import xyz.d1n0.kasio.model.requestConnectionSettings
+import xyz.d1n0.kasio.model.requestName
+import xyz.d1n0.kasio.model.requestWatchSettings
+import xyz.d1n0.kasio.model.writeName
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -101,6 +102,30 @@ class SettingsScreenViewModelTest {
 	}
 
 	@Test
+	fun aRefusedNameStaysInTheFieldUntilItIsValid() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+		assertEquals("A".repeat(20), viewModel.uiState.value.nameText)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
+		assertEquals("MY WATCH", viewModel.uiState.value.nameText)
+		assertFalse(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
+	fun aNewNameFromTheWatchReplacesARefusedName() = runTest {
+		val viewModel = loadedViewModel()
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("A".repeat(20)))
+
+		watch.writeName(WatchName("OTHER WATCH"))
+
+		assertEquals("OTHER WATCH", viewModel.uiState.value.nameText)
+		assertNull(viewModel.uiState.value.pendingNameError)
+		assertFalse(viewModel.saveState.value.hasErrors)
+	}
+
+	@Test
 	fun anAutoSyncDelayOutOfRangeCantBeSaved() = runTest {
 		val viewModel = loadedViewModel()
 
@@ -167,7 +192,7 @@ class SettingsScreenViewModelTest {
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
 		viewModel.onEvent(SettingsUiEvent.AutoSyncDelayChange(minutes = 15))
-		viewModel.save()
+		assertTrue(viewModel.save())
 
 		assertEquals("MY WATCH", watch.info.value.name?.value)
 		assertEquals(!is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
@@ -204,7 +229,7 @@ class SettingsScreenViewModelTest {
 
 		viewModel.onEvent(SettingsUiEvent.NameInputChange("MY WATCH"))
 		viewModel.onEvent(SettingsUiEvent.Is24HourChange(!is24Hour))
-		viewModel.save()
+		assertFalse(viewModel.save())
 
 		val state = viewModel.uiState.value
 		assertEquals(is24Hour, watch.info.value.watchSettings?.preferences?.is24HourTime)
@@ -212,6 +237,18 @@ class SettingsScreenViewModelTest {
 		assertEquals("MY WATCH", state.savedName.value)
 		assertFalse(state.isLoading)
 		assertFalse(state.hasUpdates)
+	}
+
+	@Test
+	fun aNameTheWatchCannotShowBlocksSaving() = runTest {
+		val viewModel = loadedViewModel()
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoë"))
+		assertIs<UnsupportedCharactersException>(viewModel.uiState.value.pendingNameError)
+		assertTrue(viewModel.uiState.value.hasErrors)
+
+		viewModel.onEvent(SettingsUiEvent.NameInputChange("Zoe"))
+		assertFalse(viewModel.uiState.value.hasErrors)
 	}
 
 	@Test

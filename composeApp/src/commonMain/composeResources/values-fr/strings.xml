@@ -10,6 +10,7 @@
 	<string name="common_more_options">Plus d'options</string>
 	<string name="common_others">Autres</string>
 	<string name="common_save">Enregistrer</string>
+	<string name="common_save_failed">Certaines modifications n'ont pas été enregistrées sur la montre</string>
 	<string name="common_selected">Sélectionné</string>
 	<string name="common_unknown_error">Erreur inconnue</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -152,6 +153,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titre</string>
+	<string name="reminder_name">Rappel %1$d</string>
 	<string name="reminder_recurrence">Répétition</string>
 	<string name="reminder_date_on">Le</string>
 	<string name="reminder_from">Du</string>
@@ -160,6 +162,9 @@
 	<string name="reminder_every_day">Tous les jours</string>
 	<string name="reminder_never">Jamais</string>
 	<string name="reminder_starts_on">Commence le</string>
+	<string name="reminder_reset">Réinitialiser</string>
+	<string name="reminder_reset_title">Réinitialiser le rappel %1$d ?</string>
+	<string name="reminder_reset_text">Le titre, les dates et la répétition reprennent leurs valeurs d'usine. La montre change lorsque vous enregistrez.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Affichage</string>
@@ -263,6 +268,7 @@
 		<item quantity="many">%1$d caractères au maximum</item>
 		<item quantity="other">%1$d caractères au maximum</item>
 	</plurals>
+	<string name="error_unsupported_characters">La montre ne peut pas afficher : %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Doit être inférieur à %1$d heure</item>
 		<item quantity="many">Doit être inférieur à %1$d heures</item>

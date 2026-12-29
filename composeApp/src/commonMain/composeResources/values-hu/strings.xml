@@ -10,6 +10,7 @@
 	<string name="common_more_options">További lehetőségek</string>
 	<string name="common_others">Egyéb</string>
 	<string name="common_save">Mentés</string>
+	<string name="common_save_failed">Nem minden módosítás lett elmentve az órára</string>
 	<string name="common_selected">Kiválasztva</string>
 	<string name="common_unknown_error">Ismeretlen hiba</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -147,6 +148,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Cím</string>
+	<string name="reminder_name">%1$d. teendő</string>
 	<string name="reminder_recurrence">Ismétlődés</string>
 	<string name="reminder_date_on">Napja</string>
 	<string name="reminder_from">Kezdete</string>
@@ -155,6 +157,9 @@
 	<string name="reminder_every_day">Minden nap</string>
 	<string name="reminder_never">Soha</string>
 	<string name="reminder_starts_on">Kezdő nap</string>
+	<string name="reminder_reset">Visszaállítás</string>
+	<string name="reminder_reset_title">Visszaállítja a(z) %1$d. teendőt?</string>
+	<string name="reminder_reset_text">A cím, a dátumok és az ismétlődés visszaáll a gyári értékekre. Az óra a mentéskor változik meg.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Kijelző</string>
@@ -258,6 +263,7 @@
 		<item quantity="one">Legfeljebb %1$d karakter</item>
 		<item quantity="other">Legfeljebb %1$d karakter</item>
 	</plurals>
+	<string name="error_unsupported_characters">Az óra nem tudja megjeleníteni: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">%1$d óránál rövidebbnek kell lennie</item>
 		<item quantity="other">%1$d óránál rövidebbnek kell lennie</item>

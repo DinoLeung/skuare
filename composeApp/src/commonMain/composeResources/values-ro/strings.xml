@@ -10,6 +10,7 @@
 	<string name="common_more_options">Mai multe opțiuni</string>
 	<string name="common_others">Altele</string>
 	<string name="common_save">Salvează</string>
+	<string name="common_save_failed">Nu toate modificările au fost salvate pe ceas</string>
 	<string name="common_selected">Selectat</string>
 	<string name="common_unknown_error">Eroare necunoscută</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -150,6 +151,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titlu</string>
+	<string name="reminder_name">Memento %1$d</string>
 	<string name="reminder_recurrence">Repetare</string>
 	<string name="reminder_date_on">Pe</string>
 	<string name="reminder_from">De la</string>
@@ -158,6 +160,9 @@
 	<string name="reminder_every_day">În fiecare zi</string>
 	<string name="reminder_never">Niciodată</string>
 	<string name="reminder_starts_on">Începe la</string>
+	<string name="reminder_reset">Resetează</string>
+	<string name="reminder_reset_title">Resetezi mementoul %1$d?</string>
+	<string name="reminder_reset_text">Titlul, datele și repetarea revin la valorile din fabrică. Ceasul se modifică atunci când salvezi.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Afișaj</string>
@@ -262,6 +267,7 @@
 		<item quantity="few">Cel mult %1$d caractere</item>
 		<item quantity="other">Cel mult %1$d de caractere</item>
 	</plurals>
+	<string name="error_unsupported_characters">Ceasul nu poate afișa: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Trebuie să fie mai scurt de %1$d oră</item>
 		<item quantity="few">Trebuie să fie mai scurt de %1$d ore</item>

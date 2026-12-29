@@ -16,6 +16,7 @@
 	<string name="common_more_options">More options</string>
 	<string name="common_others">Others</string>
 	<string name="common_save">Save</string>
+	<string name="common_save_failed">Not all changes were saved to the watch</string>
 	<string name="common_selected">Selected</string>
 	<string name="common_unknown_error">Unknown error</string>
 	<!-- Joins two items of a list, applied repeatedly for longer ones: "Alarms, Timer, Settings" -->
@@ -73,7 +74,7 @@
 		<item quantity="other">Also delete its %1$d recorded locations</item>
 	</plurals>
 
-	<!-- App settings, opened from the gear in the title bar. Settings of the app itself, the Settings tab is the watch's -->
+	<!-- App settings, opened from the title bar's menu. Settings of the app itself, the Settings tab is the watch's -->
 	<string name="app_settings_title">App settings</string>
 	<string name="app_settings_back">Back</string>
 	<string name="app_settings_location_title">Record location</string>
@@ -205,6 +206,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Title</string>
+	<string name="reminder_name">Reminder %1$d</string>
 	<string name="reminder_recurrence">Recurrence</string>
 	<!-- Date of a reminder that happens once -->
 	<string name="reminder_date_on">On</string>
@@ -215,6 +217,12 @@
 	<string name="reminder_every_day">Every day</string>
 	<string name="reminder_never">Never</string>
 	<string name="reminder_starts_on">Starts On</string>
+	<!-- Menu item on a reminder's card and the confirm button of its dialog -->
+	<string name="reminder_reset">Reset</string>
+	<!-- %1$d: the reminder's number, from 1 -->
+	<string name="reminder_reset_title">Reset reminder %1$d?</string>
+	<!-- The reset is an unsaved edit like any other, the watch only gets it from the Save button -->
+	<string name="reminder_reset_text">Its title, dates and repeat go back to the factory values. The watch changes when you save.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Display</string>
@@ -329,6 +337,8 @@
 		<item quantity="one">At most %1$d character</item>
 		<item quantity="other">At most %1$d characters</item>
 	</plurals>
+	<!-- Under a reminder's title or the watch name, blocks Save. %1$s: the characters the watch has no letter for, e.g. é, ’ -->
+	<string name="error_unsupported_characters">The watch can't show: %1$s</string>
 	<!-- %1$d: hours the duration must be shorter than, e.g. a timer under 24 hours -->
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Must be shorter than %1$d hour</item>

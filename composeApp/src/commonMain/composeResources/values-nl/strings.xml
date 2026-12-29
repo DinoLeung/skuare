@@ -10,6 +10,7 @@
 	<string name="common_more_options">Meer opties</string>
 	<string name="common_others">Overige</string>
 	<string name="common_save">Opslaan</string>
+	<string name="common_save_failed">Niet alle wijzigingen zijn op het horloge opgeslagen</string>
 	<string name="common_selected">Geselecteerd</string>
 	<string name="common_unknown_error">Onbekende fout</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -148,6 +149,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Titel</string>
+	<string name="reminder_name">Herinnering %1$d</string>
 	<string name="reminder_recurrence">Herhaling</string>
 	<string name="reminder_date_on">Op</string>
 	<string name="reminder_from">Van</string>
@@ -156,6 +158,9 @@
 	<string name="reminder_every_day">Elke dag</string>
 	<string name="reminder_never">Nooit</string>
 	<string name="reminder_starts_on">Begint op</string>
+	<string name="reminder_reset">Resetten</string>
+	<string name="reminder_reset_title">Herinnering %1$d resetten?</string>
+	<string name="reminder_reset_text">De titel, datums en herhaling gaan terug naar de fabriekswaarden. Het horloge verandert wanneer je opslaat.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Weergave</string>
@@ -259,6 +264,7 @@
 		<item quantity="one">Maximaal %1$d teken</item>
 		<item quantity="other">Maximaal %1$d tekens</item>
 	</plurals>
+	<string name="error_unsupported_characters">Het horloge kan dit niet weergeven: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Moet korter zijn dan %1$d uur</item>
 		<item quantity="other">Moet korter zijn dan %1$d uur</item>

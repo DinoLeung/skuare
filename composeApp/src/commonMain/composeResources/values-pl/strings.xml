@@ -13,6 +13,7 @@
 	<string name="common_more_options">Więcej opcji</string>
 	<string name="common_others">Inne</string>
 	<string name="common_save">Zapisz</string>
+	<string name="common_save_failed">Nie wszystkie zmiany zostały zapisane w zegarku</string>
 	<string name="common_selected">Wybrano</string>
 	<string name="common_unknown_error">Nieznany błąd</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -157,6 +158,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Tytuł</string>
+	<string name="reminder_name">Przypomnienie %1$d</string>
 	<string name="reminder_recurrence">Powtarzanie</string>
 	<string name="reminder_date_on">Dnia</string>
 	<string name="reminder_from">Od</string>
@@ -165,6 +167,9 @@
 	<string name="reminder_every_day">Codziennie</string>
 	<string name="reminder_never">Nigdy</string>
 	<string name="reminder_starts_on">Zaczyna się</string>
+	<string name="reminder_reset">Resetuj</string>
+	<string name="reminder_reset_title">Zresetować przypomnienie %1$d?</string>
+	<string name="reminder_reset_text">Tytuł, daty i powtarzanie wrócą do wartości fabrycznych. Zegarek zmieni się po zapisaniu.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Wyświetlacz</string>
@@ -272,6 +277,7 @@
 		<item quantity="many">Maksymalnie %1$d znaków</item>
 		<item quantity="other">Maksymalnie %1$d znaku</item>
 	</plurals>
+	<string name="error_unsupported_characters">Zegarek nie może wyświetlić: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Musi być krótszy niż %1$d godzina</item>
 		<item quantity="few">Musi być krótszy niż %1$d godziny</item>

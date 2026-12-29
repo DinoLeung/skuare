@@ -10,6 +10,7 @@
 	<string name="common_more_options">Інші параметри</string>
 	<string name="common_others">Інше</string>
 	<string name="common_save">Зберегти</string>
+	<string name="common_save_failed">Не всі зміни збережено в годиннику</string>
 	<string name="common_selected">Вибрано</string>
 	<string name="common_unknown_error">Невідома помилка</string>
 	<string name="common_list_join">%1$s, %2$s</string>
@@ -153,6 +154,7 @@
 
 	<!-- Reminders -->
 	<string name="reminder_title">Назва</string>
+	<string name="reminder_name">Нагадування %1$d</string>
 	<string name="reminder_recurrence">Повторення</string>
 	<string name="reminder_date_on">Дата</string>
 	<string name="reminder_from">З</string>
@@ -161,6 +163,9 @@
 	<string name="reminder_every_day">Щодня</string>
 	<string name="reminder_never">Ніколи</string>
 	<string name="reminder_starts_on">Початок</string>
+	<string name="reminder_reset">Скинути</string>
+	<string name="reminder_reset_title">Скинути нагадування %1$d?</string>
+	<string name="reminder_reset_text">Назва, дати й повторення повернуться до заводських значень. Годинник зміниться після збереження.</string>
 
 	<!-- Settings -->
 	<string name="settings_display">Дисплей</string>
@@ -267,6 +272,7 @@
 		<item quantity="many">Не більше %1$d символів</item>
 		<item quantity="other">Не більше %1$d символу</item>
 	</plurals>
+	<string name="error_unsupported_characters">Годинник не може показати: %1$s</string>
 	<plurals name="error_duration_too_long_hours">
 		<item quantity="one">Має бути менше за %1$d годину</item>
 		<item quantity="few">Має бути менше за %1$d години</item>

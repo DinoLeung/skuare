@@ -3,12 +3,14 @@ Skuare is a minimal, open-source companion app for Casio G-Shock watches. It spe
 <b>Features</b>
 <ul>
 <li>Pair through the Android companion device manager</li>
+<li>Connect several watches at once</li>
 <li>Automatic time adjustment in the background when the watch connects</li>
 <li>Home time and world time zones, including DST, coordinates and radio signal settings</li>
 <li>Alarms and hourly signal</li>
 <li>Timer</li>
 <li>Reminder titles and settings</li>
 <li>Watch settings: name, connection timeout, time adjustment, date and time display, power saving, backlight duration and auto backlight</li>
+<li>Hand adjustment on analog watches</li>
 <li>Optional: a short press of the watch's lower-right button records the phone's location, kept only on the phone</li>
 <li>Optional: hold the lower-right button to find your phone, it rings like an alarm even in silent mode, at full volume and with your own ringtone if you like</li>
 </ul>
@@ -17,7 +19,8 @@ Skuare is a minimal, open-source companion app for Casio G-Shock watches. It spe
 Location is only asked for when you turn on location recording in App settings, and the recorded locations never leave the phone. The watch connection runs in the background, so recording also needs background location. Pairing and syncing don't use location: Bluetooth scanning is declared as never used for location.
 
 <b>Tested modules</b>
-3459, 3461, 3539, 3540, 3575 and 3578.
+Tested: 3459, 3461, 3539, 3540, 3578 and 5689.
+Reported working by users: 3501, 3543, 3575 and 5691.
 
 <b>Disclaimer</b>
 Skuare is an independent implementation and is not affiliated with, endorsed by, or sponsored by Casio Computer Co., Ltd. All brand names and trademarks are the property of their respective owners.

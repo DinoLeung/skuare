@@ -11,12 +11,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import xyz.d1n0.lib.constant.ReminderDayOfWeek
-import xyz.d1n0.lib.constant.ReminderRecurrence
-import xyz.d1n0.lib.helper.replaceAt
-import xyz.d1n0.lib.model.*
+import xyz.d1n0.kasio.constant.ReminderDayOfWeek
+import xyz.d1n0.kasio.constant.ReminderRecurrence
+import xyz.d1n0.kasio.helper.replaceAt
+import xyz.d1n0.kasio.model.*
 import xyz.d1n0.ui.boilerplate.followWatch
 import xyz.d1n0.ui.boilerplate.updateCatching
+import xyz.d1n0.ui.boilerplate.wereTaken
 import xyz.d1n0.ui.boilerplate.writeAndReadBack
 import xyz.d1n0.ui.navigation.SaveState
 import xyz.d1n0.ui.navigation.SaveableScreen
@@ -87,6 +88,8 @@ sealed interface RemindersUiEvent {
 
 	data class ReminderDaysChange(val index: Int, val days: Set<ReminderDayOfWeek>) :
 		RemindersUiEvent
+
+	data class ReminderReset(val index: Int) : RemindersUiEvent
 }
 
 class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), SaveableScreen {
@@ -175,6 +178,8 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			index = event.index,
 			date = event.date
 		)
+
+		is RemindersUiEvent.ReminderReset -> onReminderReset(index = event.index)
 	}
 
 	private fun requestReminders() = watch.scope.launch {
@@ -192,7 +197,7 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 	 * Writes only the reminders that changed, each one is a packet of its own, then reads every
 	 * title, or every config, back.
 	 */
-	override suspend fun save() {
+	override suspend fun save(): Boolean {
 		val state = _uiState.value
 		val titleIndexes = state.updatedTitleIndexes
 		val configIndexes = state.updatedConfigIndexes
@@ -207,27 +212,32 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			reminderTitles = state.pendingTitles,
 			reminderConfigs = state.pendingConfigs,
 		)
+		var titlesTaken = true
+		var configsTaken = true
 		// editing stays locked until both stages end, a watch error ends the loading of both
 		try {
 			if (titleIndexes.isNotEmpty()) {
-				_uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
+				val titles = _uiState.writeAndReadBack(write = { watch.writeReminderTitles(settings, titleIndexes) }) { reported ->
 					copy(
 						isTitlesLoading = false,
 						pendingTitles = reported?.zip(pendingTitles) { new, old -> new ?: old } ?: pendingTitles,
 					)
 				}
+				titlesTaken = state.pendingTitles.wereTaken(state.savedTitles, titles)
 			}
 			if (configIndexes.isNotEmpty()) {
-				_uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
+				val configs = _uiState.writeAndReadBack(write = { watch.writeReminderConfigs(settings, configIndexes) }) { reported ->
 					copy(
 						isConfigsLoading = false,
 						pendingConfigs = reported?.zip(pendingConfigs) { new, old -> new ?: old } ?: pendingConfigs,
 					)
 				}
+				configsTaken = state.pendingConfigs.wereTaken(state.savedConfigs, configs)
 			}
 		} finally {
 			_uiState.update { it.copy(isSaving = false) }
 		}
+		return titlesTaken && configsTaken
 	}
 
 	private fun onReminderToggle(index: Int, enable: Boolean) = _uiState.updateCatching(
@@ -313,15 +323,28 @@ class RemindersScreenViewModel(private val watch: Watch) : ViewModel(), Saveable
 			copy(pendingConfigErrors = pendingConfigErrors.replaceAt(index, it))
 		}
 	)
+
+	/** Empties the reminder as an unsaved edit, [save] writes it to the watch. */
+	private fun onReminderReset(index: Int) = _uiState.update {
+		it.copy(
+			pendingTitles = it.pendingTitles.replaceAt(index, defaultReminderTitle),
+			pendingTitleErrors = it.pendingTitleErrors.replaceAt(index, null),
+			rejectedTitles = it.rejectedTitles.replaceAt(index, null),
+			pendingConfigs = it.pendingConfigs.replaceAt(index, defaultReminderConfig),
+			pendingConfigErrors = it.pendingConfigErrors.replaceAt(index, null),
+		)
+	}
 }
 
-private val defaultReminderTitles = List(5) { ReminderTitle("") }
-private val defaultReminderConfigs = List(5) {
-	ReminderConfig(
-		enable = false,
-		recurrence = ReminderRecurrence.ONCE,
-		startDate = ReminderConfig.DEFAULT_DATE,
-		endDate = ReminderConfig.DEFAULT_DATE,
-		daysOfWeek = setOf()
-	)
-}
+// A reminder that was never set reads back as these. The config writes its dates as 00 01 01, the
+// watch's own are 00 00 00, see research/reminder-reset.md.
+private val defaultReminderTitle = ReminderTitle("")
+private val defaultReminderConfig = ReminderConfig(
+	enable = false,
+	recurrence = ReminderRecurrence.ONCE,
+	startDate = ReminderConfig.DEFAULT_DATE,
+	endDate = ReminderConfig.DEFAULT_DATE,
+	daysOfWeek = setOf()
+)
+private val defaultReminderTitles = List(5) { defaultReminderTitle }
+private val defaultReminderConfigs = List(5) { defaultReminderConfig }

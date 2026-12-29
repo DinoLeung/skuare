@@ -17,8 +17,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalTime
-import xyz.d1n0.lib.model.Alarm
-import xyz.d1n0.lib.model.HourlySignal
+import xyz.d1n0.kasio.model.Alarm
+import xyz.d1n0.kasio.model.HourlySignal
 import xyz.d1n0.ui.component.AlarmField
 import xyz.d1n0.ui.component.CardView
 import xyz.d1n0.ui.component.SwitchField
