@@ -4,6 +4,7 @@
 
 An alternative companion app that connects G-Shock watches via BLE.
 
+[![Google Play version](https://playbadges.pavi2410.com/badge/version?id=xyz.d1n0&label=Google%20Play)](https://play.google.com/store/apps/details?id=xyz.d1n0)
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J1WRFA)
 
 <p>
