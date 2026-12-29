@@ -200,7 +200,6 @@ Some translated city names come from Unicode CLDR, under its own license. See
 This project is an independent, open-source implementation for communicating with Casio watches over
 Bluetooth. It is not affiliated with, endorsed by, or sponsored by Casio Computer Co., Ltd.
 All brand names and trademarks are the property of their respective owners.
-Google Play and the Google Play logo are trademarks of Google LLC.
 
 The Bluetooth communication protocol and data formats used by Casio watches were independently
 reverse-engineered through behavioral observation and traffic analysis.
