@@ -113,5 +113,5 @@ image, nor a byte or word sum. Unknown.
 - Header `fa f5 00` and the watch's `06 …` reply.
 - Whether `09` means "CRC of the whole image OK".
 - Whether skuare should do the backup/restore itself after a firmware update it didn't run,
-  i.e. detect connect reason `05`.
+  i.e. detect connect reason `05`. For now skuare accepts `05` and disconnects without a sync.
 - Where the app gets the image (Casio server, HTTPS, not captured).

@@ -31,6 +31,13 @@ class WatchInfoTest {
 	}
 
 	@Test
+	fun parsesReconnectAfterFirmwareUpdate() {
+		// GW-BX5600 3578 packet with byte 8 set to 05, as seen in the firmware update capture
+		val packet = "1045463914bafd7f05030fffffffff27000000".hexToByteArray()
+		assertEquals(ConnectReason.FIRMWARE_UPDATE, WatchInfo().parseConnectReasonPacket(packet).connectReason)
+	}
+
+	@Test
 	fun rejectsInvalidPackets() {
 		val packet = connectReasons.keys.first().hexToByteArray()
 		assertFailsWith<IllegalArgumentException> { WatchInfo().parseConnectReasonPacket(packet.copyOf(18)) }
