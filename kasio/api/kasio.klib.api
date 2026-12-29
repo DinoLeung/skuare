@@ -74,6 +74,7 @@ final enum class xyz.d1n0.kasio.constant/ConnectReason : kotlin/Enum<xyz.d1n0.ka
     enum entry AUTO_SYNC // xyz.d1n0.kasio.constant/ConnectReason.AUTO_SYNC|null[0]
     enum entry DEFAULT // xyz.d1n0.kasio.constant/ConnectReason.DEFAULT|null[0]
     enum entry FIND // xyz.d1n0.kasio.constant/ConnectReason.FIND|null[0]
+    enum entry FIRMWARE_UPDATE // xyz.d1n0.kasio.constant/ConnectReason.FIRMWARE_UPDATE|null[0]
     enum entry MANUAL_SYNC // xyz.d1n0.kasio.constant/ConnectReason.MANUAL_SYNC|null[0]
     enum entry SETUP // xyz.d1n0.kasio.constant/ConnectReason.SETUP|null[0]
 

@@ -184,6 +184,7 @@ public final class xyz/d1n0/kasio/constant/ConnectReason : java/lang/Enum {
 	public static final field Companion Lxyz/d1n0/kasio/constant/ConnectReason$Companion;
 	public static final field DEFAULT Lxyz/d1n0/kasio/constant/ConnectReason;
 	public static final field FIND Lxyz/d1n0/kasio/constant/ConnectReason;
+	public static final field FIRMWARE_UPDATE Lxyz/d1n0/kasio/constant/ConnectReason;
 	public static final field MANUAL_SYNC Lxyz/d1n0/kasio/constant/ConnectReason;
 	public static final field SETUP Lxyz/d1n0/kasio/constant/ConnectReason;
 	public final fun getByte ()B
