@@ -35,5 +35,7 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
+      # check and allTests do not compile commonMain or iosMain on their own. That compile
+      # fails when the code imports a library that the project does not declare.
       - name: Gradle Check and allTests
-        run: ./gradlew check allTests
+        run: ./gradlew check allTests compileCommonMainKotlinMetadata compileIosMainKotlinMetadata
