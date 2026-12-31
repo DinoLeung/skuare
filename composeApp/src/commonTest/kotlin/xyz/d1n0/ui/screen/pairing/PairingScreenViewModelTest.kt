@@ -19,6 +19,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -134,7 +135,12 @@ class PairingScreenViewModelTest {
 		}
 		return ViewModelProvider.create(
 			viewModelStore,
-			viewModelFactory { initializer { PairingScreenViewModel(permissions.asController()) } },
+			viewModelFactory {
+				initializer {
+					// a scan that finds nothing and doesn't end
+					PairingScreenViewModel(permissions.asController(), advertisements = { MutableSharedFlow() })
+				}
+			},
 		)[PairingScreenViewModel::class]
 	}
 
@@ -316,6 +322,46 @@ class PairingScreenViewModelTest {
 		// the watch went before its screens opened
 		openRequests.declined(ADDRESS)
 		assertFalse(viewModel.state.value.isOpening)
+	}
+
+	// the search
+
+	@Test
+	fun disconnectStopsTheSearch() = runTest {
+		val viewModel = viewModel()
+		connect(ADDRESS)
+		viewModel.onEvent(PairingUiEvent.Search)
+		assertTrue(viewModel.state.value.isSearching)
+
+		viewModel.onEvent(PairingUiEvent.Disconnect(ADDRESS))
+
+		assertFalse(viewModel.state.value.isSearching)
+	}
+
+	@Test
+	fun forgettingAConnectedWatchStopsTheSearch() = runTest {
+		val viewModel = viewModel()
+		pair(ADDRESS)
+		connect(ADDRESS)
+		viewModel.onEvent(PairingUiEvent.Search)
+		assertTrue(viewModel.state.value.isSearching)
+
+		viewModel.onEvent(PairingUiEvent.Forget(ADDRESS, deleteLocations = false))
+
+		assertFalse(viewModel.state.value.isSearching)
+	}
+
+	@Test
+	fun forgettingAWatchThatIsNotConnectedKeepsSearching() = runTest {
+		val viewModel = viewModel()
+		pair(ADDRESS)
+		viewModel.onEvent(PairingUiEvent.Search)
+		assertTrue(viewModel.state.value.isSearching)
+
+		viewModel.onEvent(PairingUiEvent.Forget(ADDRESS, deleteLocations = false))
+
+		assertFalse(isPaired(ADDRESS))
+		assertTrue(viewModel.state.value.isSearching)
 	}
 
 	// forgetting a watch

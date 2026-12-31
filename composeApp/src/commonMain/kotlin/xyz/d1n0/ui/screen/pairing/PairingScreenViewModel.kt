@@ -133,8 +133,10 @@ sealed interface PairingUiEvent {
 	class ConnectErrorShown(val error: Throwable) : PairingUiEvent
 }
 
+/** @param advertisements The Bluetooth scan of the search, see [WatchSearch]. Tests replace it. */
 class PairingScreenViewModel(
 	val permissionsController: PermissionsController,
+	advertisements: () -> Flow<WatchAdvertisement> = { Watch.scanner.advertisements },
 ) : ViewModel(), KoinComponent {
 	private companion object {
 		/** How long the demo watch's open request waits for the screen to collect it. */
@@ -156,7 +158,7 @@ class PairingScreenViewModel(
 
 	private val search = WatchSearch<WatchAdvertisement>(
 		scope = viewModelScope,
-		advertisements = { Watch.scanner.advertisements },
+		advertisements = advertisements,
 		isHeld = { watchSessionHandler.isHeld(Watch.idOf(it)) },
 		connect = {
 			// cancelled with the whole search, which would find the watch again and connect it

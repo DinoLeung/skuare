@@ -45,7 +45,7 @@ class KoinModulesVerifyTest {
 				definition<TimerScreenViewModel>(Watch::class),
 				definition<RemindersScreenViewModel>(Watch::class),
 				definition<SettingsScreenViewModel>(Watch::class),
-				definition<PairingScreenViewModel>(PermissionsController::class),
+				definition<PairingScreenViewModel>(PermissionsController::class, Function0::class),
 				definition<AppSettingsScreenViewModel>(PermissionRequester::class),
 				// passed by their definitions rather than looked up: the sound loaders and the scopes
 				definition<PhoneFinder>(Function1::class, CoroutineScope::class),
