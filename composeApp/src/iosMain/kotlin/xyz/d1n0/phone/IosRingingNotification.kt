@@ -53,20 +53,26 @@ class IosRingingNotification(private val phoneFinder: PhoneFinder) {
 		}
 	}
 
-	private suspend fun category(): UNNotificationCategory =
-		UNNotificationCategory.categoryWithIdentifier(
+	// the texts are read before the calls: arguments already converted for Objective-C may be freed
+	// while getString suspends
+	private suspend fun category(): UNNotificationCategory {
+		val stop = getString(Res.string.find_phone_stop)
+		return UNNotificationCategory.categoryWithIdentifier(
 			CATEGORY,
 			actions = listOf(
-				UNNotificationAction.actionWithIdentifier(STOP_ACTION, getString(Res.string.find_phone_stop), UNNotificationActionOptionNone),
+				UNNotificationAction.actionWithIdentifier(STOP_ACTION, stop, UNNotificationActionOptionNone),
 			),
 			intentIdentifiers = emptyList<String>(),
 			options = UNNotificationCategoryOptionCustomDismissAction,
 		)
+	}
 
 	private suspend fun show() {
+		val title = getString(Res.string.find_phone_ringing_title)
+		val text = getString(Res.string.find_phone_ringing_text)
 		val content = UNMutableNotificationContent().apply {
-			setTitle(getString(Res.string.find_phone_ringing_title))
-			setBody(getString(Res.string.find_phone_ringing_text))
+			setTitle(title)
+			setBody(text)
 			setCategoryIdentifier(CATEGORY)
 			setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelActive)
 		}
