@@ -21,7 +21,7 @@ An alternative companion app that connects G-Shock watches via BLE.
 - Skuare sets the time, home and world time zones, alarms, timer, reminders and watch settings.
   For the full list, see [Supported watch features](#supported-watch-features).
 - On Android, Skuare adjusts the watch time in the background when the watch connects.
-- Several watches can be connected at the same time (from version 0.2.1, now a pre-release).
+- Several watches can be connected at the same time (from version 0.2.1).
 - Skuare works with square and round watches. See [Compatibility](#compatibility).
 
 ## Library
@@ -168,7 +168,7 @@ excellent opportunity to learn JetBrains Compose Multiplatform and core BLE comm
 
 ## Translations
 
-From version 0.2.1 (now a pre-release), Skuare is available in 30 languages: Cantonese, Czech,
+From version 0.2.1, Skuare is available in 30 languages: Cantonese, Czech,
 Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Japanese,
 Korean, Kriol (partial), Malay, Norwegian Bokmål, Polish, Portuguese (Brazil), Romanian, Russian,
 Simplified Chinese, Spanish, Swedish, Thai, Traditional Chinese (Hong Kong), Traditional Chinese
