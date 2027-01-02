@@ -1,0 +1,79 @@
+name: "iPhone Simulator (optional)"
+
+# Only by hand, and no other workflow depends on it. Read scripts/x86sim/README.md first: Apple's
+# licence allows its simulator only on Apple computers, and the second job is a Linux machine.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Build the app
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+      - name: Use the newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- build -quiet
+          # packed, an artifact doesn't keep the app's file permissions
+          tar -C "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" -czf skuare-simulator.tgz \
+            "$(basename "$RUNNER_TEMP"/build/Build/Products/Debug-iphonesimulator/*.app)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skuare-simulator
+          path: skuare-simulator.tgz
+
+  pretend-watch:
+    name: Pair a pretend watch
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OUT: ${{ github.workspace }}/screens
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: skuare-simulator
+      - name: Install x86sim
+        run: |
+          # it needs the room, and namespaces without root, which Ubuntu turns off
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 fs.inotify.max_user_instances=1024
+          scripts/x86sim/run.sh install
+      # Nothing of Apple's is uploaded or cached here. Keep it that way, both would share it with others.
+      - name: Start a simulated iPhone
+        run: scripts/x86sim/run.sh start
+      - name: Pair the watch and open each screen
+        run: |
+          mkdir app && tar -C app -xzf skuare-simulator.tgz
+          scripts/x86sim/run.sh check app/*.app
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: screens
