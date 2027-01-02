@@ -1519,3 +1519,6 @@ final suspend inline fun <#A: kotlin/Any?> xyz.d1n0.kasio.helper/runSuspendCatch
 
 // Targets: [ios]
 final fun xyz.d1n0.kasio.connection/WatchPeripheral(kotlin.uuid/Uuid): xyz.d1n0.kasio.connection/WatchPeripheral // xyz.d1n0.kasio.connection/WatchPeripheral|WatchPeripheral(kotlin.uuid.Uuid){}[0]
+
+// Targets: [ios]
+final fun xyz.d1n0.kasio.connection/enableBluetoothStateRestoration() // xyz.d1n0.kasio.connection/enableBluetoothStateRestoration|enableBluetoothStateRestoration(){}[0]

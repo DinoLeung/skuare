@@ -82,7 +82,13 @@ fun AppSettingsScreen(onBack: () -> Unit) {
 		onRingUntilStoppedChange = viewModel::setRingUntilStopped,
 		onMaxVolumeChange = viewModel::setMaxVolume,
 		onRingLengthChange = viewModel::setRingLength,
-		onChooseSound = soundPicker,
+		// the iOS picker opens inside the app without pausing the screen, Play sound would go on behind it
+		onChooseSound = soundPicker?.let { pick ->
+			{
+				viewModel.stopSoundPlayback()
+				pick()
+			}
+		},
 		onResetSound = viewModel::resetSound,
 		onToggleSoundPlayback = viewModel::toggleSoundPlayback,
 		onOpenSystemSettings = viewModel::openSystemSettings,
