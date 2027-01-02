@@ -20,8 +20,8 @@ directly, not with skuare's code or Kable, so they still have to be repeated her
 | Background time adjustment | done, CDM + `WatchSyncService` | `UnsupportedWatchPresenceMonitor` |
 | Lower-left long press opens the app | done, the connection notification | nothing, needs background sync, no notification on iOS (decided) |
 | Location recording (lower-right short press) | done | `IosLocationProvider` written, hidden until background sync |
-| Find phone (lower-right long press) | done, `AndroidPhoneRinger` + notification with Stop | `UnsupportedPhoneRinger`, card shows "not available" |
-| Custom find phone sound | done | `UnsupportedCustomSoundStore`, no picker |
+| Find phone (lower-right long press) | done, `AndroidPhoneRinger` + notification with Stop | `IosPhoneRinger` and `IosRingingNotification` written (compile-only, #45), `isSupported` false, card shows "not available" |
+| Custom find phone sound | done | `IosCustomSoundStore` and the document picker written (compile-only, #45), hidden with the card |
 | Recorded locations, map link | done, `geo:` | `AppleMapsLinks` with `maps://`, see below |
 | Dates and numbers | `AndroidLocaleFormatter` | `IosLocaleFormatter`, never run |
 | Languages | done | `CFBundleLocalizations` lists all 13, permission texts English only |
@@ -87,12 +87,12 @@ what's missing is the iOS implementations, an iOS app entry point and Info.plist
 | `WatchPresenceMonitor` | `CompanionWatchPresenceMonitor` | `UnsupportedWatchPresenceMonitor` | Yes. `register` starts a pending connect to `PairedWatch.peripheralId`, `unregister` cancels it and removes the AccessorySetupKit accessory, as Android disassociates from CDM. iOS also has to arm every paired watch again at each launch, CDM keeps its own list. That's an iOS-only start function, not an interface change |
 | `WatchConnectionNotifier` | `AndroidWatchConnectionNotifier`, foreground service notification | `None` | Yes, `None` stays. iOS has no ongoing notification. The ringing notification is driven by `PhoneFinder.ringing`, as on Android. No open-app notification on iOS, see the lower-left long press |
 | `LocationProvider` | `AndroidLocationProvider` | `IosLocationProvider`, bound | Yes |
-| `PhoneRinger` | `AndroidPhoneRinger` | `UnsupportedPhoneRinger` | Yes. `canForceMaxVolume = false` is already handled by App settings. `isSupported` is a constant, background playback is shown to work (see Device findings) |
-| `CustomSoundStore` | `AndroidCustomSoundStore` | `UnsupportedCustomSoundStore` | Yes |
+| `PhoneRinger` | `AndroidPhoneRinger` | `IosPhoneRinger`, compile-only, `isSupported` false | Yes. `canForceMaxVolume = false` is already handled by App settings. `isSupported` is a constant, background playback is shown to work (see Device findings) |
+| `CustomSoundStore` | `AndroidCustomSoundStore` | `IosCustomSoundStore`, compile-only | Yes |
 | `MapLinkBuilder` | `GeoUriMapLinks` | `AppleMapsLinks` | Yes, the link format needs changing (below) |
 | `LocaleFormatter` | `AndroidLocaleFormatter` | `IosLocaleFormatter` | Yes, untested |
 | `expect rememberWatchPicker` | CDM dialog | returns null | Yes, the AccessorySetupKit picker (below) |
-| `expect rememberAudioFilePicker` | SAF picker | returns null | Yes |
+| `expect rememberAudioFilePicker` | SAF picker | document picker, compile-only | Yes |
 | `expect appVersion`, `dynamicColorScheme`, `SkuareDatabaseConstructor`, `platformModule` | done | done | Yes |
 
 Kotlin/Native 2.4.21 ships an `AccessorySetupKit` platform library next to `CoreBluetooth`, so all
@@ -257,6 +257,10 @@ findings:
 - Compile-only code for the ringer, sound store and picker can go in before anyone has a device,
   with `PhoneRinger.isSupported` left false until it has run on a phone (decided 2026-12-10, issue
   #45).
+- Written compile-only (#45): `IosPhoneRinger` plays with `AVAudioPlayer(data:)`, the simpler of the
+  two players, with the tested session setup. `IosRingingNotification` is in Koin but not started,
+  `start` belongs at app launch with background sync (branch 5), as it sets the notification center
+  delegate. Not checked on a device yet: all of it.
 
 ## Pairing and the rest
 
