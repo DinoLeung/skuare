@@ -1,0 +1,7 @@
+- Connect several watches at once
+- Choose a connected watch from the paired watch list
+- Open a watch's screens by tapping its notification
+- Reset a reminder from its card
+- Cancel a watch connection that hangs
+- 27 new languages, including French, German, Japanese, Korean, Spanish and Simplified Chinese
+- Bug fixes
