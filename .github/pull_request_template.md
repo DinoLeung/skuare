@@ -7,7 +7,6 @@ Closes #
 
 ## How it was tested
 
-- [ ] `./gradlew check` and `./gradlew allTests` pass
 - [ ] Tried on a phone with a watch: <!-- model, e.g. GW-B5600; or "not watch related" -->
 
 ## Checklist
